@@ -76,11 +76,11 @@ function boum(x,y,R,deg,ami,perce){                    // ami : un tir français
   for(const e of ennemis){const q=Math.hypot(e.x-x,e.y-y)-(ENNEMIS[e.t].r||3);if(q<R*1.6){const abri=e.c>0&&hAt(e.x,e.y)<-.4?.55:1;toucher(e,deg*(q<R*.5?1:1-(q-R*.5)/(R*1.1)*.75)*abri*(ami?1:.6),perce);if(!ENNEMIS[e.t].lourd&&rnd()<.6)e.c=Math.max(e.c,rnd(.5,1.5))}}
   if(!ami)for(const d of defs){const q=Math.hypot(d.x-x,d.y-y);if(q<R*1.7)blesserDef(d,deg*(1-q/(R*2.2)))}
   if(!ami)for(const c of camions){const q=Math.hypot(c.x-x,c.y-y);if(q<R*1.7)blesserDef(c,deg*(1-q/(R*2.2)))}
-  secousse=Math.max(secousse,clamp(R*.25-1,0,5));S.boum(R,150)}
+  secousse=Math.max(secousse,clamp(R*.25-1,0,5));S.boum(R,x,y)}
 function tomber(t,a){arbres.splice(arbres.indexOf(t),1);const L=rnd(28,36);tronc(t.x,t.y,a,L,3,t.feu||t.brule?BRULE:ECORCE);decor.unshift({n:'souche',x:t.x,y:t.y,i:alea()*2|0});if(t.feu)for(let i=0;i<2;i++)feux.push({x:t.x+Math.cos(a)*L*(.3+i*.4),y:t.y+Math.sin(a)*L*(.3+i*.4),t:rnd(6,14),s:rnd(6)});feuillage()}
 function toucher(e,deg,perce){if(e.mort)return;const c=ENNEMIS[e.t];if(e.marque>0)deg*=1.25;e.pv-=perce&&c.armure?deg*1.4:degatsRecus(deg,c.armure);e.mal=.12;if(e.pv<=0){e.mort=1;argent+=c.prime;stats.tues++;const g=gAt(e.x,e.y);peur[g]=Math.min(8,peur[g]+.8);if(c.lourd){fx.push({n:'explosion',x:e.x,y:e.y,t:0,v:10,k:8});const m={n:'char',x:e.x,y:e.y,i:0,lourd:1};decor.push(m);bloc(e.x,e.y,14,18,1.5);touche(e.x-16,e.y-20,e.x+16,e.y+20);ui.bandeau('Char détruit','Son épave fait un mur.')}else{morts.push({n:e.t==='cavalier'?'cheval':'de_mort',x:e.x,y:e.y,i:e.t==='cavalier'?0:alea()*8|0});if(morts.length>200)morts.splice(0,40)}ui.maj()}}
 function blesserDef(d,deg){if(d.pv<=0)return;d.pv-=deg;d.mal=.15;if(d.camion){if(d.pv<=0){d.fini=1;fx.push({n:'explosion',x:d.x,y:d.y,t:0,v:11,k:8});feux.push({x:d.x,y:d.y,t:8,s:1});ui.bandeau('Camion perdu','Trois points de moral en moins.');perdreMoral(CAMION.moral)}return}if(d.pv<=0){defs.splice(defs.indexOf(d),1);stats.perdues++;fluxSale=true;for(let i=0;i<5;i++)fumees.push({n:'vapeur',x:d.x+rnd(-8,8),y:d.y+rnd(-8,8),t:0,d:rnd(3,6)});for(let i=0;i<3;i++)decor.push({n:'debris',x:d.x+rnd(-9,9),y:d.y+rnd(-9,9),i:alea()*8|0});if(!DEFENSES[d.id].trait)ui.bandeau(DEFENSES[d.id].nom+' : position perdue','');ui.maj()}}
-function tirer(x,y,R,deg,ami,vol=1.5,o,perce=0){obus.push({x,y,R,deg,ami,perce,t:vol,d:vol,o});if(!ami||vol>1)S.siffle(150)}
+function tirer(x,y,R,deg,ami,vol=1.5,o,perce=0){obus.push({x,y,R,deg,ami,perce,t:vol,d:vol,o});if(!ami||vol>1)S.siffle(x,y)}
 /* ---------- défenses ---------- */
 function defenseTick(d,dt){
   const c=DEFENSES[d.id],s=st(d);d.mal-=dt;d.rec=Math.max(0,d.rec-dt*5);d.gaz=Math.max(0,d.gaz-dt);
@@ -93,12 +93,12 @@ function defenseTick(d,dt){
   const but=Math.atan2(e.y-d.y,e.x-d.x);let da=Math.atan2(Math.sin(but-d.a),Math.cos(but-d.a));d.a+=clamp(da,-dt*7,dt*7);
   if(c.lampe||d.cd>0||Math.abs(da)>.35)return;
   d.cd=s.cad*(d.gaz>0&&d.niv<1&&!MODS.masque?2.6:1)*rnd(.9,1.1);d.rec=1;
-  if(c.courbe){const v=1.25,k=e.c>0||e.stop?0:v*.8*ENNEMIS[e.t].v*.7,tx=e.x+Math.cos(e.a)*k+rnd(-6,6),ty=e.y+Math.sin(e.a)*k+rnd(-6,6);tirer(tx,ty,s.R,s.deg,true,v,{x:d.x,y:d.y});S.fusee();return}
-  if(c.R){const v=.1+dst(d,e)/900;tirer(e.x+Math.cos(e.a)*3+rnd(-3,3),e.y+Math.sin(e.a)*3+rnd(-3,3),s.R,s.deg,true,v,{x:d.x,y:d.y,droit:1},s.perce);eclairs.push({x:d.x+Math.cos(d.a)*18,y:d.y+Math.sin(d.a)*18,r:40,t:.12});S.fusil();return}
+  if(c.courbe){const v=1.25,k=e.c>0||e.stop?0:v*.8*ENNEMIS[e.t].v*.7,tx=e.x+Math.cos(e.a)*k+rnd(-6,6),ty=e.y+Math.sin(e.a)*k+rnd(-6,6);tirer(tx,ty,s.R,s.deg,true,v,{x:d.x,y:d.y});S.fusee(d.x,d.y);return}
+  if(c.R){const v=.1+dst(d,e)/900;tirer(e.x+Math.cos(e.a)*3+rnd(-3,3),e.y+Math.sin(e.a)*3+rnd(-3,3),s.R,s.deg,true,v,{x:d.x,y:d.y,droit:1},s.perce);eclairs.push({x:d.x+Math.cos(d.a)*18,y:d.y+Math.sin(d.a)*18,r:40,t:.12});S.canon(d.x,d.y);return}
   const p=e.c>0?.42:.86,ok=rnd()<p,x=e.x+(ok?0:rnd(-9,9)),y=e.y+(ok?0:rnd(-9,9)),i=d.id==='tirailleurs'?(d.homme=((d.homme||0)+1)%3):0;
   balles.push({x0:d.x+(i?(i===1?-7:7):0),y0:d.y-3,x,y,t:.07});if(ok)toucher(e,s.deg);else fx.push({n:'impact',x,y,t:0,v:12,k:3});
   if(c.cloue)for(const q of ennemis)if(!q.elan&&!ENNEMIS[q.t].armure&&q.c<=0&&Math.abs(q.x-x)<16&&Math.abs(q.y-y)<16&&rnd()<s.cloue)q.c=rnd(.5,1.3);
-  c.cloue?S.balle():S.fusil()}
+  c.cloue?S.balle(d.x,d.y):S.fusil(d.x,d.y)}
 function viser(d,s){                             // le plus avancé qu'on voit vraiment
   const c=DEFENSES[d.id],r=relever(s.r,d.x,d.y),z=zDe(d.id,d.x,d.y);let l=[];
   for(const e of ennemis){if(e.mort)continue;const q=dst(e,d);if(q<(c.min||0)||q>(c.lampe?r:porteeVue(r,obscur,e.vu>0||q<60)))continue;let v=fluxP[gAt(e.x,e.y)]+q*.05;if(c.R&&!c.courbe&&ENNEMIS[e.t].armure)v-=60;if(e===d.cible)v-=3;if(c.lampe&&e.vu>0)v+=25;l.push([v,e])}
@@ -112,10 +112,10 @@ function ennemiTick(e,dt){
   // il s'en prend aux défenses à portée
   const pt=c.tir||c.grenade||c.feu||c.canon||14;e.ct=(e.ct||0)-dt;if(e.ct<0){e.ct=.4;e.but=null;let q=pt;for(const d of camions.length?[...camions,...defs]:defs){if(d.id==='fougasse')continue;const l=dst(d,e);if(l<q&&(c.grenade||l<16||vue(e.x,e.y,hAt(e.x,e.y)+(c.r?2.2:1.5),d.x,d.y,hAt(d.x,d.y)+1.3))){q=l;e.but=d}}}
   if(e.but&&e.but.pv>0&&e.y>70){const d=e.but,l=dst(d,e);if(c.arret)e.stop=1;
-    if(e.cd<0){if(c.canon){e.cd=3.6;tirer(d.x+rnd(-5,5),d.y+rnd(-5,5),9,26,false,.35,{x:e.x,y:e.y,droit:1});S.fusil()}
+    if(e.cd<0){if(c.canon){e.cd=3.6;tirer(d.x+rnd(-5,5),d.y+rnd(-5,5),9,26,false,.35,{x:e.x,y:e.y,droit:1});S.canon(e.x,e.y)}
       else if(c.grenade){e.cd=3.4;tirer(d.x+rnd(-7,7),d.y+rnd(-7,7),7,15,false,.9,{x:e.x,y:e.y})}
       else if(c.feu){e.cd=.12;blesserDef(d,2.3);const k=rnd();feuFx(e.x+(d.x-e.x)*k,e.y+(d.y-e.y)*k)}
-      else if(c.tir){e.cd=c.arret?.3:1.3;balles.push({x0:e.x,y0:e.y,x:d.x+rnd(-5,5),y:d.y+rnd(-5,5),t:.07,e:1});blesserDef(d,c.deg);if(c.arret)S.balle()}
+      else if(c.tir){e.cd=c.arret?.3:1.3;balles.push({x0:e.x,y0:e.y,x:d.x+rnd(-5,5),y:d.y+rnd(-5,5),t:.07,e:1});blesserDef(d,c.deg);if(c.arret)S.balle(e.x,e.y)}
       else if(l<15){e.cd=.6;blesserDef(d,c.r?6:3)}}}
   if(e.c>0){e.c-=dt*(e.elan?3:1);return}if(e.stop)return;
   const flux=c.lourd?fluxC:fluxP,k=suivant(e.x,e.y,flux,!c.lourd),tx=(k%GW)*8+4+(e.k-.5)*6,ty=(k/GW|0)*8+4,but=Math.atan2(ty-e.y,tx-e.x),da=Math.atan2(Math.sin(but-e.a),Math.cos(but-e.a));e.a+=clamp(da,-dt*(c.lourd?1.1:6),dt*(c.lourd?1.1:6));

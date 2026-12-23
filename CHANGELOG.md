@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0 — 2026-12-23
+- Sons entièrement refaits : le grésillement permanent a disparu
+- La pluie ne s’entend que quand il pleut ; au repos, une canonnade lointaine et discrète
+- Coups de feu et explosions plus mats, placés à gauche ou à droite selon l’endroit, plus sourds hors de l’écran
+
 ## 0.3.0 — 2026-12-23
 - Plein écran : bouton sur l’écran titre et dans la pause, touche F
 - Sur iPhone, où Safari le refuse, le jeu explique comment l’installer sur l’écran d’accueil

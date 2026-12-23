@@ -3,7 +3,7 @@
 ## À mesurer
 
 - Lisibilité et confort sur un vrai iPhone et avec un vrai Backbone.
-- Mixage du son, jamais écouté sur téléphone.
+- Son refait en 0.4.0 d'après des mesures : à faire écouter par Jérôme sur téléphone et au casque. Piste suivante si la synthèse ne suffit pas : de vrais enregistrements libres de droits.
 - Difficulté ressentie : les robots ne remplacent pas un joueur.
 
 ## À l'étude

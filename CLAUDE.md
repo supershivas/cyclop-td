@@ -44,6 +44,7 @@
 - `js/chemins.js` : champ de distances vers la tranchée, cases de 8 px.
 - `js/regles.js` : règles pures. `js/jeu.js` : simulation à pas fixe, sans écran.
 - `js/rendu.js` : dessin, ne modifie jamais l'état. `js/interface.js` : entrées, menus, sauvegarde. `js/maj.js` : version et mise à jour.
+- `js/synthese.js` : fabrique chaque son au chargement, sans fichier. `js/son.js` : le joue (panoramique, voix limitées, limiteur).
 - `js/atlas.js` : généré par `python3 outils/make_atlas.py <dossier>` (écrit atlas.js et atlas.png). Ne pas éditer à la main.
 
 ## Vérifier et livrer
@@ -53,6 +54,7 @@ node outils/test-run.mjs          # règles, données, chemins, sauvegarde
 node outils/equilibre.mjs 4       # deux robots sur chaque front, environ 4 min
 node outils/captures.mjs --cibles paysage,bureau
 node outils/audit-ecran.mjs
+node outils/ecouter.mjs s.wav 40  # enregistre le son d'une vraie bataille, pour le mesurer
 node outils/stamp-version.mjs     # après chaque changement de version.json
 ```
 
@@ -68,10 +70,11 @@ node outils/stamp-version.mjs     # après chaque changement de version.json
 - Les compétences agissent par `MODS`, fixé au départ d'une mission et sauvé avec elle : en changer sur la carte ne touche pas la bataille en cours.
 - Où va l'ennemi : `buts()` et `arrive()` dans `chemins.js`, selon `mission.type`. Un nouveau type de mission commence là.
 - Plein écran : l'API est refusée aux pages sur iPhone, `aidePlein()` y explique l'installation ; les boutons se cachent quand le jeu est installé. Le stockage du jeu installé est distinct de celui de Safari, d'où l'export et l'import.
+- Son : pas de bruit blanc brut ni de boucle qui tourne à volume fixe. En 0.3, la pluie partait à son plein volume dès le premier toucher et ne se coupait jamais par temps sec : un souffle à 4 kHz que Jérôme a trouvé très désagréable. Au repos, rester sous -45 dB dans les médiums.
 - Un bouton de jeu passe par `appui()` : après un glissement, le navigateur avale le premier clic.
 
 ## Exceptions aux conventions
 
 - Scripts classiques et non modules ES : moteur repris de La traversée, qui partage une portée commune (y compris les tests, par `outils/monde-node.mjs`).
 - Pas de `<dialog>` : la scène pivote quand le téléphone est tenu droit, et un dialogue sortirait de la rotation.
-- Pas de volume « Musique » : il n'y a pas de musique. Le second curseur règle l'ambiance (pluie).
+- Pas de volume « Musique » : il n'y a pas de musique. Le second curseur règle l'ambiance (pluie, canonnade lointaine).

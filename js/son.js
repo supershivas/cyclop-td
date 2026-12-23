@@ -1,15 +1,28 @@
 'use strict';
-// Tous les sons sont synthétisés (Web Audio), déverrouillés au premier geste.
+// Joue les sons de synthese.js : panoramique, éloignement, nombre de voix limité, puis un limiteur. Déverrouillé au premier geste.
 const volumes={effets:.8,ambiance:.6};let son=true;
-const S=(()=>{let a,m,ma,kp=0,br,pl,pg,tb=0;
-  const env=(n,f,q,v,d,t='lowpass',f2=0)=>{if(!a||!son)return;const s=a.createBufferSource(),b=a.createBiquadFilter(),e=a.createGain(),c=a.currentTime;s.buffer=br;s.loop=true;b.type=t;b.frequency.setValueAtTime(f,c);if(f2)b.frequency.exponentialRampToValueAtTime(f2,c+d);b.Q.value=q;e.gain.setValueAtTime(v,c);e.gain.exponentialRampToValueAtTime(.0008,c+d);s.connect(b).connect(e).connect(m);s.start(c,Math.random()*1.5);s.stop(c+d)};
-  const ton=(f,f2,v,d,t='sine',r=0)=>{if(!a||!son)return;const o=a.createOscillator(),e=a.createGain(),c=a.currentTime+r;o.type=t;o.frequency.setValueAtTime(f,c);o.frequency.exponentialRampToValueAtTime(f2,c+d);e.gain.setValueAtTime(.0008,c);e.gain.linearRampToValueAtTime(v,c+Math.min(.05,d/3));e.gain.exponentialRampToValueAtTime(.0008,c+d);o.connect(e).connect(m);o.start(c);o.stop(c+d)};
-  return{init(){if(a){if(a.state==='suspended')a.resume().catch(()=>{});return}try{a=new(window.AudioContext||webkitAudioContext)()}catch(e){return}m=a.createGain();m.connect(a.destination);ma=a.createGain();ma.connect(a.destination);br=a.createBuffer(1,a.sampleRate*2,a.sampleRate);const d=br.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
-      pl=a.createBufferSource();pl.buffer=br;pl.loop=true;const f=a.createBiquadFilter(),e=a.createGain();f.type='bandpass';f.frequency.value=1500;f.Q.value=.35;e.gain.value=.055;pg=e;pl.connect(f).connect(e).connect(ma);pl.start();this.vol()},
-    prend(){ton(880,900,.08,.09,'triangle');ton(1320,1330,.08,.14,'triangle',.08)},tonnerre(){env(0,300,.5,.7,2.6,'lowpass',50)},avion(){ton(92,70,.16,4.5,'sawtooth')},harmonica(){[392,440,494,523,494,440,392,330,392].forEach((f,i)=>{ton(f,f*1.003,.05,.75,'triangle',i*.8+.4);ton(f*1.25,f*1.25,.025,.7,'triangle',i*.8+.4)})},pluie(k){if(pg&&Math.abs(k-kp)>.01){kp=k;pg.gain.value=.055*k}},
-    vol(){if(!m)return;const v=son&&!document.hidden?1:0;m.gain.value=v*volumes.effets;ma.gain.value=v*volumes.ambiance*1.4},stop(){},
-    boum(R,d){const v=clamp(1.2-d/330,.1,1)*(.4+R/26);env(0,900,.6,v*.9,1.1+R*.03,'lowpass',60);ton(95,28,v*.8,.6)},
-    siffle(d){const v=clamp(.17-d/1400,.015,.13);ton(1700,420,v,1.5)},balle(){const c=a?a.currentTime:0;if(c-tb<.07)return;tb=c;env(0,2100,1,.32,.07,'bandpass')},fusee(){env(0,700,2,.18,1.1,'bandpass',2600)},
-    craque(){env(0,500,3,.5,.5,'bandpass',140);env(0,1800,4,.2,.12,'bandpass')},pas(e){env(0,e?900:330,1.5,e?.14:.09,.12,'bandpass',e?400:160)},pelle(){env(0,1200,2,.16,.16,'bandpass',500)},
-    fusil(){env(0,2600,.8,.75,.09,'bandpass');env(0,700,.6,.6,.32,'lowpass',90)},culasse(){env(0,2400,5,.2,.05,'bandpass');setTimeout(()=>env(0,1700,5,.22,.06,'bandpass'),900);setTimeout(()=>env(0,2900,6,.25,.05,'bandpass'),1650)},vide(){ton(1900,1500,.1,.04,'square')},
-    coupe(){ton(2600,1900,.12,.08,'square')},touche(){env(0,400,1,.6,.25);ton(3200,3100,.05,1.8)},alerte(){ton(520,500,.12,.16,'square');ton(700,690,.12,.2,'square',.17)},cri(){for(let i=0;i<6;i++)setTimeout(()=>env(0,rnd(500,900),4,.09,1.3,'bandpass',rnd(300,500)),i*130)},sifflet(){ton(2300,2350,.1,.7,'triangle');ton(2360,2300,.08,.7,'triangle')}}})();
+const S=(()=>{
+  let a,eff,amb,pl,plG,voix=0,tLoin=0,pluieV=-1;const pistes={},buf={},der={};
+  // volume, délai mini entre deux départs (s), variation de hauteur
+  const REGLES={fusil:[.34,.05,.1],rafale:[.26,.075,.07],canon:[.62,.06,.08],mortier:[.42,.08,.08],petit:[.6,.05,.12],gros:[.85,.06,.12],siffle:[.13,.45,.12],tonnerre:[.7,2,.1],avion:[.32,1,.03],pelle:[.32,.06,.1],fil:[.24,.05,.1],prend:[.3,.05,0],vide:[.35,.05,0],alerte:[.34,.25,0],sifflet:[.2,.5,.03]};
+  const VOIX=16;
+  // On prépare un son par tranche de temps libre, dès le chargement, pour ne rien figer au premier toucher
+  const reste=typeof SONS==='undefined'?[]:Object.keys(SONS);
+  const preparer=()=>{const n=reste.shift();if(!n)return;const[k,f]=SONS[n];pistes[n]=Array.from({length:k},f);if(a)charger(n);setTimeout(preparer,12)};
+  const charger=n=>{buf[n]=pistes[n].map(x=>{const b=a.createBuffer(1,x.length,FE);b.getChannelData(0).set(x);return b});if(n==='front')boucler(buf.front[0],0,amb,.55);if(n==='pluie'){plG=a.createGain();plG.gain.value=0;plG.connect(amb);boucler(buf.pluie[0],-.6,plG,1);boucler(buf.pluie[1],.6,plG,1);pluieV=-1}};
+  const cote=p=>{if(!a.createStereoPanner)return null;const n=a.createStereoPanner();n.pan.value=p;return n};
+  const boucler=(b,p,vers,v)=>{const s=a.createBufferSource(),g=a.createGain(),n=cote(p);s.buffer=b;s.loop=true;g.gain.value=v;s.connect(g);n?g.connect(n).connect(vers):g.connect(vers);s.start(0,Math.random()*b.duration)};
+  // où est le son par rapport à l'écran : à gauche, à droite, ou hors champ (plus sourd)
+  const lieu=(x,y)=>{if(x===undefined||typeof cam==='undefined')return[0,1];const X=(HT-1-y-cam.x)/vw*2-1,Y=(x-cam.y)/vh*2-1,h=Math.max(0,Math.abs(X)-1,Math.abs(Y)-1);return[clamp(X,-1,1)*.65,1/(1+h*1.8)]};
+  const joue=(n,x,y,v=1,bus,taux=1)=>{if(!a||!son||!buf[n]||voix>=VOIX)return;const[g0,d,h]=REGLES[n]||[1,0,0],t=a.currentTime;if(t-(der[n]??-9)<d)return;der[n]=t;
+    const[p,l]=lieu(x,y),s=a.createBufferSource(),g=a.createGain(),c=cote(p),b=buf[n];s.buffer=b[Math.random()*b.length|0];s.playbackRate.value=taux*(1+(Math.random()*2-1)*h);g.gain.value=g0*v*l*(1-voix/VOIX*.45);s.connect(g);c?g.connect(c).connect(bus||eff):g.connect(bus||eff);voix++;s.onended=()=>{voix--};s.start()};
+  setTimeout(preparer,60);
+  return{
+    init(){if(a){if(a.state!=='running')a.resume().catch(()=>{});return}try{a=new(window.AudioContext||webkitAudioContext)()}catch(e){return}
+      const lim=a.createDynamicsCompressor(),doux=a.createBiquadFilter(),sortie=a.createGain();lim.threshold.value=-16;lim.knee.value=14;lim.ratio.value=9;lim.attack.value=.004;lim.release.value=.22;doux.type='lowpass';doux.frequency.value=6500;doux.Q.value=.4;sortie.gain.value=.62;
+      eff=a.createGain();amb=a.createGain();eff.gain.value=amb.gain.value=0;eff.connect(doux);doux.connect(lim).connect(sortie).connect(a.destination);amb.connect(sortie);for(const n in pistes)charger(n);this.vol()},
+    vol(){if(!a)return;const v=son&&!document.hidden?1:0,t=a.currentTime;eff.gain.setTargetAtTime(v*volumes.effets*1.1,t,.04);amb.gain.setTargetAtTime(v*volumes.ambiance*.42,t,.15)},
+    // appelé à chaque pas : la pluie monte et descend sans à-coup, et la canonnade lointaine tonne de temps en temps
+    pluie(k){if(!a)return;if(plG&&Math.abs(k-pluieV)>.02){pluieV=k;plG.gain.setTargetAtTime(k<.02?0:.3+k*.4,a.currentTime,.5)}if(a.currentTime>tLoin){if(tLoin)joue('lointain',undefined,0,.35+Math.random()*.6,amb,.75+Math.random()*.5);tLoin=a.currentTime+2+Math.random()*6}},
+    boum(R,x,y){joue(R<10.5?'petit':'gros',x,y,clamp(.45+R/26,.5,1))},fusil:(x,y)=>joue('fusil',x,y),balle:(x,y)=>joue('rafale',x,y),canon:(x,y)=>joue('canon',x,y),fusee:(x,y)=>joue('mortier',x,y),siffle:(x,y)=>joue('siffle',x,y),
+    tonnerre:()=>joue('tonnerre'),avion:()=>joue('avion'),pelle:()=>joue('pelle'),coupe:()=>joue('fil'),prend:()=>joue('prend'),vide:()=>joue('vide'),alerte:()=>joue('alerte'),sifflet:()=>joue('sifflet')}})();
