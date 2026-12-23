@@ -1,0 +1,536 @@
+"""Cyclopéen : génère tous les sprites -> atlas.png + atlas.js (index + image en data URI)."""
+import math, random, json, base64, io, sys
+from PIL import Image, ImageDraw
+OUT = sys.argv[1]
+C = dict(
+ ink='#14110f', bleu0='#2f3b4e', bleu1='#4d6380', bleu2='#7690b0', bleu3='#a5bcd4',
+ cuir0='#3a2a1e', cuir1='#5e4430', cuir2='#86654a', peau='#c79a78',
+ gris0='#2c322b', gris1='#465044', gris2='#66705d', gris3='#8b9480',
+ bois0='#2b2019', bois1='#49372a', bois2='#6d5440', bois3='#94775a',
+ fer0='#26282b', fer1='#4b4f54', fer2='#7f858a', fer3='#b9bdbd',
+ toile0='#4a4031', toile1='#75664c', toile2='#a08e6b', toile3='#c4b48e',
+ feu0='#6e2413', feu1='#c2481a', feu2='#f0912b', feu3='#ffd979', feu4='#fff6d6',
+ fum0='#25211f', fum1='#3d3733', fum2='#5c544d', fum3='#837a70',
+ boue0='#1d1712', boue1='#33281e', boue2='#4d3d2d', boue3='#6b563f',
+ eau1='#4a5a60', eau2='#7d9094', eau3='#b4c3c2', gaz0='#5f6428',gaz1='#8c8f3c',gaz2='#b9b45a',rouge0='#5a1c1a',rouge1='#96302a',rouge2='#c4503f',nuit0='#1d2433',nuit1='#2e3a52',nuit2='#4a5a78',vert0='#1f2a1c',vert1='#33422a',vert2='#4d5e38',vert3='#6f7f4a',sap0='#16211f',sap1='#243530',sap2='#385046',nei1='#a9b6bf',nei2='#d5dde0',nei3='#f1f4f3',bet0='#3e3c39',bet1='#5f5c57',bet2='#827e76',bet3='#a8a398',blanc='#ece6d8', noir='#0c0a09', sang='#5b2420')
+def rgb(n, a=255):
+    h = C[n]; return (int(h[1:3],16), int(h[3:5],16), int(h[5:7],16), a)
+B4 = [[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]]
+def bay(x,y): return (B4[y&3][x&3]+.5)/16
+frames = {}   # nom -> liste d'images
+groups = []   # (groupe, nom, légende, fps)
+def add(group, name, legend, imgs, fps=0):
+    frames[name] = imgs; groups.append((group, name, legend, fps))
+def new(w,h=None): return Image.new('RGBA',(w,h or w),(0,0,0,0))
+def outline(im, col='ink'):
+    o = im.copy(); w,h = im.size; p = im.load(); q = o.load()
+    for y in range(h):
+        for x in range(w):
+            if p[x,y][3]==0 and any(0<=x+a<w and 0<=y+b<h and p[x+a,y+b][3]==255 for a,b in((1,0),(-1,0),(0,1),(0,-1))):
+                q[x,y]=rgb(col)
+    return o
+# ---- formes orientées : la lumière reste en haut à gauche quelle que soit la direction
+def shapes(size, ang, L, ol=True):
+    im = new(size); p = im.load(); c=(size-1)/2; ca,sa=math.cos(ang),math.sin(ang)
+    for s in L:
+        kind,cx,cy = s[0],s[1],s[2]
+        wx,wy = cx*ca-cy*sa, cx*sa+cy*ca
+        for y in range(size):
+            for x in range(size):
+                X,Y = x-c, y-c; u = X*ca+Y*sa; v = -X*sa+Y*ca
+                if kind=='e':
+                    rx,ry,ramp = s[3],s[4],s[5]
+                    if ((u-cx)/rx)**2+((v-cy)/ry)**2<=1:
+                        k = ((X-wx)+(Y-wy))/(rx+ry)
+                        p[x,y]=rgb(ramp[2] if k<-.26 else ramp[0] if k>.34 else ramp[1])
+                elif kind=='l':   # segment : x1,y1,x2,y2,ép,couleur
+                    x1,y1,x2,y2,t,col = s[1:7]; dx,dy=x2-x1,y2-y1
+                    k=max(0,min(1,((u-x1)*dx+(v-y1)*dy)/(dx*dx+dy*dy+1e-6)))
+                    if math.hypot(u-x1-k*dx,v-y1-k*dy)<=t: p[x,y]=rgb(col)
+    return outline(im) if ol else im
+UNI = {'fr':dict(coat=('bleu0','bleu1','bleu2'),helm=('bleu1','bleu2','bleu3'),crest='bleu3',pack=('cuir0','cuir1','cuir2')),
+       'f14':dict(coat=('nuit0','nuit1','nuit2'),helm=('rouge0','rouge1','rouge2'),crest='nuit0',pack=('cuir0','ink','cuir1'),leg=('rouge0','rouge1','rouge2')),
+       'f15':dict(coat=('nuit0','nuit1','nuit2'),helm=('nuit1','bleu1','bleu2'),crest='nuit0',pack=('cuir0','ink','cuir1'),leg=('nuit0','bleu0','bleu1')),
+       'de':dict(coat=('gris0','gris1','gris2'),helm=('gris0','gris1','gris3'),crest='gris1',pack=('cuir0','cuir1','cuir1'))}
+def debout(u, ang, ph, tool='rifle', sw=0):
+    U=UNI[u]; s=math.sin(ph*math.pi/2)*2.6 if ph is not None else 0
+    G_=U.get('leg',('ink','cuir0','cuir1')); L=[('e',s,-1.9,2.3,1.5,G_),('e',-s,1.9,2.3,1.5,G_),
+       ('e',-2.7,0,2.2,3.1,U['pack']),('e',0,0,2.7,4.9,U['coat'])]
+    if tool=='rifle': L+=[('l',.5,3.9,7.6,1.6,.62,'bois2'),('l',5,2.4,8.4,1.4,.5,'fer2'),('e',3.4,2.7,1.1,1.1,('peau',)*3)]
+    if tool=='pelle': L+=[('l',1,3.4,6+sw,1-sw*.5,.62,'bois3'),('e',7.2+sw,.6-sw*.5,1.7,1.7,('fer1','fer2','fer3')),('e',3.2,2.4,1.1,1.1,('peau',)*3)]
+    L+=[('e',.7,0,2.9,2.7,U['helm']),('l',-1.2,0,2.6,0,.45,U['crest'])]
+    return shapes(20,ang,L)
+def couche(u, ang, ph, tool='rifle'):
+    U=UNI[u]; s=math.sin(ph*math.pi/2)*1.8
+    L=[('e',-8.4+s,-2.2,1.8,1.3,('ink','cuir0','cuir1')),('e',-8.4-s,2.2,1.8,1.3,('ink','cuir0','cuir1')),
+       ('l',-7+s,-2,-2.5,-1.3,1.15,U['leg'][0] if 'leg' in U else U['coat'][0]),('l',-7-s,2,-2.5,1.3,1.15,U['leg'][1] if 'leg' in U else U['coat'][1]),
+       ('e',-.2,0,4,2.9,U['coat']),('e',-1,0,2.2,2.1,U['pack']),
+       ('l',2,-2.4,5.4+s,-3.6,.9,U['coat'][1]),('l',2,2.4,5.4-s,3.4,.9,U['coat'][1])]
+    if tool: L+=[('l',3,3.3,10.4,2.4,.6,'bois2'),('l',8,2.7,11,2.4,.5,'fer2')]
+    L+=[('e',4.6,0,2.7,2.5,U['helm']),('l',3,0,6.4,0,.45,U['crest'])]
+    return shapes(26,ang,L)
+def mort(u, ang, v):
+    U=UNI[u]; a,b,c,d=[(-3.6,3.4,-4.6,3),( -1.4,4.6,-4,-1),(-3,2,-2.4,5)][v]
+    return shapes(26,ang,[('l',-2,-1,-8.6,a,1.1,U.get('leg',U['coat'])[0]),('l',-2,1,-8,b,1.1,U.get('leg',U['coat'])[1 if 'leg' in U else 0]),
+       ('e',-8.8,a,1.5,1.2,('ink','cuir0','cuir0')),('e',-8.2,b,1.5,1.2,('ink','cuir0','cuir0')),
+       ('l',2,-2,6,c,.9,U['coat'][1]),('l',2,2,5,d+2,.9,U['coat'][1]),
+       ('e',0,0,3.8,2.7,(U['coat'][0],U['coat'][0],U['coat'][1])),('e',.8,.6,1.3,1.1,('sang',)*3),
+       ('e',5,.3,1.7,1.6,('cuir0','cuir1','peau')),('e',8.6,-3 if v else 3,2.3,2.1,(U['helm'][0],U['helm'][0],U['helm'][1]))])
+D=[k*math.pi/4 for k in range(8)]
+G='Le poilu'
+add(G,'fr_marche','Marche et course, 8 directions',[debout('fr',a,p) for a in D for p in range(4)],8)
+add(G,'fr_rampe','Ramper, 8 directions',[couche('fr',a,p) for a in D for p in range(4)],6)
+add(G,'fr_pelle','Creuser, 8 directions',[debout('fr',a,None,'pelle',s) for a in D for s in(-1.5,.5,2)],5)
+add(G,'fr_mort','Tombés',[mort('fr',D[k],k%3) for k in range(8)])
+def porte(u,ang,ph):
+    U=UNI[u]; s=math.sin(ph*math.pi/2)*2.2; G_=U.get('leg',('ink','cuir0','cuir1'))
+    return shapes(26,ang,[('e',s,-1.9,2.3,1.5,G_),('e',-s,1.9,2.3,1.5,G_),('e',0,0,2.7,4.9,U['coat']),('e',2,0,2.8,2.6,U['helm']),('l',.4,0,3.6,0,.45,U['crest']),
+      ('l',-2.6,-3,-2.2,-9.6,1.2,G_[1]),('e',-2.4,.5,2.2,5,U['coat']),('e',-2.6,1.4,1.2,1.4,('sang','sang','blanc')),('e',-2.8,6.6,1.9,1.9,('cuir0','cuir1','peau')),('l',-1.6,3.5,1.6,7.5,.7,U['coat'][1])])
+def blesse(u,f):
+    U=UNI[u]; G_=U.get('leg',('ink','cuir0','cuir1'))
+    return shapes(26,.35,[('l',-2,-1,-8.6,-3,1.2,G_[0]),('l',-2,1,-8,2.6,1.2,G_[1]),('e',0,0,3.8,2.8,U['coat']),('e',-3.4,1.6,1.9,1.5,('sang','blanc','blanc')),('l',2,2,4.6,5.4 if f else 3,.8,U['coat'][1]),('l',2,-2,(6 if f else 3.4),(-6.6 if f else -5.6),.9,U['coat'][2]),('e',6.4 if f else 3.6,-7.2 if f else -6.2,1,1,('peau',)*3),('e',5,0,1.9,1.8,('cuir1','peau','peau')),('e',5.4,.1,2,.7,('blanc','blanc','blanc'))])
+add(G,'fr_porte','Porter un blessé, 8 directions',[porte('fr',a,p) for a in D for p in range(4)],6)
+add(G,'fr_blesse','Blessé qui appelle',[blesse('fr',f) for f in range(2)],2)
+G='1914, pantalon rouge'
+add(G,'f14_marche','Marche et course, 8 directions',[debout('f14',a,p) for a in D for p in range(4)],8)
+add(G,'f14_rampe','Ramper, 8 directions',[couche('f14',a,p) for a in D for p in range(4)],6)
+add(G,'f14_pelle','Creuser, 8 directions',[debout('f14',a,None,'pelle',s) for a in D for s in(-1.5,.5,2)],5)
+add(G,'f14_porte','Porter un blessé, 8 directions',[porte('f14',a,p) for a in D for p in range(4)],6)
+add(G,'f14_mort','Tombés',[mort('f14',D[k],k%3) for k in range(8)])
+add(G,'f14_blesse','Blessé qui appelle',[blesse('f14',f) for f in range(2)],2)
+G='1915, képi couvert de bleu'
+add(G,'f15_marche','Marche et course, 8 directions',[debout('f15',a,p) for a in D for p in range(4)],8)
+add(G,'f15_rampe','Ramper, 8 directions',[couche('f15',a,p) for a in D for p in range(4)],6)
+add(G,'f15_pelle','Creuser, 8 directions',[debout('f15',a,None,'pelle',s) for a in D for s in(-1.5,.5,2)],5)
+add(G,'f15_porte','Porter un blessé, 8 directions',[porte('f15',a,p) for a in D for p in range(4)],6)
+add(G,'f15_mort','Tombés',[mort('f15',D[k],k%3) for k in range(8)])
+add(G,'f15_blesse','Blessé qui appelle',[blesse('f15',f) for f in range(2)],2)
+G='En face'
+add(G,'de_marche','Sentinelle, 8 directions',[debout('de',a,p) for a in D for p in range(4)],6)
+add(G,'de_rampe','Couché, 8 directions',[couche('de',a,p) for a in D for p in range(4)],6)
+add(G,'de_mort','Tombés',[mort('de',D[k],(k+1)%3) for k in range(8)])
+def nid(on):
+    im=new(34,40); d=ImageDraw.Draw(im); random.seed(4)
+    for col,(x,r) in enumerate([(6,15),(11,17),(16,15)]):
+        for y in range(20-r,20+r-4,7):
+            yy=y+(col%2)*3
+            d.rectangle([x,yy,x+4,yy+6],fill=rgb('toile1')); d.line([x,yy,x,yy+5],fill=rgb('toile2')); d.line([x+4,yy,x+4,yy+6],fill=rgb('toile0')); d.point([x,yy+6],fill=(0,0,0,0))
+    if on:
+        d.rectangle([2,18,17,21],fill=rgb('fer1')); d.line([2,18,17,18],fill=rgb('fer3')); d.rectangle([17,16,24,23],fill=rgb('fer0')); d.ellipse([20,24,27,31],fill=rgb('gris1')); d.ellipse([21,25,25,29],fill=rgb('gris3'))
+        d.ellipse([18,5,28,15],fill=rgb('fer1')); d.ellipse([18,6,25,13],fill=rgb('feu3' if on==1 else 'fer0'))
+        if on==1: d.ellipse([19,7,23,11],fill=rgb('feu4'))
+    else:
+        for _ in range(40):
+            x,y=random.randrange(5,24),random.randrange(6,34); d.rectangle([x,y,x+random.randrange(3),y+1],fill=rgb(random.choice(['fum0','boue1','boue2','toile0'])))
+        d.line([10,14,20,24],fill=rgb('fer1'))
+    return outline(im)
+add(G,'nid','Nid de mitrailleuse : actif, détruit, servant touché',[nid(1),nid(0),nid(2)])
+# ---- arbres
+def arbre(seed, burnt=False):
+    random.seed(seed); im=new(64); d=ImageDraw.Draw(im); segs=[]
+    def br(x,y,a,l,t):
+        if l<4: return
+        x2,y2=x+math.cos(a)*l,y+math.sin(a)*l; segs.append((x,y,x2,y2,t))
+        for k in range(2 if random.random()<.8 else 3): br(x2,y2,a+random.uniform(-.75,.75),l*random.uniform(.55,.8),t-1)
+    n=random.randint(4,5); o=random.random()*6
+    for i in range(n): br(31,31,o+i*6.283/n+random.uniform(-.3,.3),random.uniform(8,12),3)
+    for x,y,a,b,t in segs: d.line([x+5,y+6,a+5,b+6],fill=(8,6,5,110),width=max(1,t))
+    A,Bc,Cc=('fum0','fum1','feu0') if burnt else ('bois0','bois1','bois2')
+    for x,y,a,b,t in segs: d.line([x,y,a,b],fill=rgb(A),width=max(1,t+(t>1)))
+    for x,y,a,b,t in segs: d.line([x,y,a,b],fill=rgb(Bc),width=max(1,t-1))
+    for x,y,a,b,t in segs:
+        if t>1: d.line([x-1,y-1,a-1,b-1],fill=rgb(Cc))
+    d.ellipse([27,27,35,35],fill=rgb(A)); d.ellipse([28,28,34,34],fill=rgb(Bc)); d.ellipse([29,29,32,32],fill=rgb(Cc))
+    return im
+G='Bois mort'
+add(G,'arbre','Arbres sur pied',[arbre(s) for s in(3,8,21,34)])
+add(G,'arbre_brule','Arbres calcinés',[arbre(s,True) for s in(3,8,21,34)])
+def souche(v):
+    im=new(14); d=ImageDraw.Draw(im); random.seed(v)
+    for i in range(6): a=i+v; d.line([6,6,6+math.cos(a)*6,6+math.sin(a)*6],fill=rgb('bois0'),width=2)
+    d.ellipse([2,2,10,10],fill=rgb('bois1')); d.ellipse([3,3,9,9],fill=rgb('bois3')); d.ellipse([5,5,7,7],fill=rgb('bois2')); return im
+add(G,'souche','Souches',[souche(1),souche(2)])
+# ---- effets
+def blob(size, pts, ramp, seed, holes=0.):
+    random.seed(seed); im=new(size); p=im.load()
+    ph=[(random.random()*6,random.randint(3,7),random.uniform(.03,.1)) for _ in range(3)]
+    for y in range(size):
+        for x in range(size):
+            f=0
+            for cx,cy,r in pts:
+                dx,dy=x-cx,y-cy; a=math.atan2(dy,dx); rr=r*(1+sum(m*math.sin(k*a+o) for o,k,m in ph))
+                if rr>0: f=max(f,1-math.hypot(dx+rr*.18,dy+rr*.18)/rr)
+            if f>0 and f>holes*bay(x,y):
+                p[x,y]=rgb(ramp[max(0,min(len(ramp)-1,int(f*len(ramp)*1.15+(bay(x,y)-.5)*1.1)))])
+    return im
+def explosion():
+    out=[]; random.seed(5); pts0=[(i*.698+random.uniform(-.25,.25),random.uniform(.6,1),random.uniform(.38,.6)) for i in range(9)]
+    R=[('feu3','feu4','feu4'),('feu1','feu2','feu3','feu4'),('feu0','feu1','feu2','feu3'),('boue1','feu0','feu1','feu2'),
+       ('boue0','boue1','feu0','feu1'),('fum0','boue1','boue2','boue2'),('fum0','fum1','boue2'),('fum1','fum2')]
+    for f in range(8):
+        g=[7,13,18,21,23,24,25,25][f]
+        pts=[(32+math.cos(a)*g*d*.62,32+math.sin(a)*g*d*.62,g*s) for a,d,s in pts0]+[(32,32,g*.7)]
+        im=blob(64,pts,R[f],7,[0,0,0,.15,.3,.5,.75,.95][f]); d=ImageDraw.Draw(im); random.seed(9)
+        if 0<f<7:
+            for _ in range(26):
+                a=random.uniform(0,6.283); l=random.uniform(.6,1.25)*g; x,y=32+math.cos(a)*l,32+math.sin(a)*l
+                d.rectangle([x,y,x+random.randrange(2),y+random.randrange(2)],fill=rgb(random.choice(['boue1','boue2','boue3','feu2' if f<4 else 'boue0'])))
+        out.append(im)
+    return out
+G='Feu, obus, fumée'
+add(G,'explosion','Explosion d’obus',explosion(),12)
+def gerbe(f):
+    im=new(32); d=ImageDraw.Draw(im); random.seed(3); g=[4,8,12,14,15][f]
+    for _ in range([20,34,34,22,10][f]):
+        a=random.uniform(0,6.283); l=g*random.uniform(.55,1); x,y=16+math.cos(a)*l,16+math.sin(a)*l
+        d.rectangle([x,y,x+(f<3),y+(f<2)],fill=rgb(random.choice(['eau1','eau2','eau3','boue2'])))
+    return im
+add(G,'gerbe','Gerbe d’eau et de boue',[gerbe(f) for f in range(5)],10)
+def feu(f):
+    r=random.Random(f+11); pts=[(10+r.uniform(-4,4),12+r.uniform(-4,4),r.uniform(3,5.5)) for _ in range(4)]+[(10+r.uniform(-1,1),7+r.uniform(-2,2),3)]
+    return blob(20,pts,('feu0','feu1','feu2','feu3','feu4'),f)
+add(G,'feu','Flammes',[feu(f) for f in range(6)],9)
+add(G,'fumee','Fumée : du plus dense au plus clair',[blob(32,[(16,16,r)],('fum1','fum2','fum3'),i+2,h) for i,(r,h) in enumerate([(7,0),(10,.25),(12,.55),(13,.85)])],4)
+add(G,'vapeur','Fumée noire de bois',[blob(32,[(16,16,r)],('fum0','fum1','fum2'),i+6,h) for i,(r,h) in enumerate([(6,0),(9,.3),(12,.6),(13,.9)])],4)
+def star(f):
+    im=new(15); d=ImageDraw.Draw(im); n=[6,4,7][f]
+    d.line([7-n,7,7+n,7],fill=rgb('feu3')); d.line([7,7-n,7,7+n],fill=rgb('feu3')); d.ellipse([5,5,9,9],fill=rgb('feu3')); d.ellipse([6,6,8,8],fill=rgb('feu4')); return im
+add(G,'fusee','Fusée éclairante',[star(f) for f in range(3)],8)
+def impact(f):
+    im=new(9); d=ImageDraw.Draw(im); r=random.Random(f)
+    for _ in range(9-f*2): a=r.uniform(0,6.283); l=1+f*1.4; d.point([4+math.cos(a)*l,4+math.sin(a)*l],fill=rgb(r.choice(['boue3','toile2','boue2'])))
+    if f==0: d.rectangle([3,3,5,5],fill=rgb('toile2'))
+    return im
+add(G,'impact','Impact de balle',[impact(f) for f in range(3)],10)
+def rond(f):
+    im=new(9,7); ImageDraw.Draw(im).ellipse([4-f*2,3-f,4+f*2,3+f],outline=rgb('eau3' if f<2 else 'eau2')); return im
+add(G,'goutte','Goutte sur l’eau',[rond(f) for f in range(3)],7)
+# ---- no man's land
+def barb(v, down=False):
+    r=random.Random(v*7+down); im=new(20,16); d=ImageDraw.Draw(im)
+    if not down:
+        for x in(3,16): d.line([x-2,13,x+1,3],fill=rgb('bois0'),width=1); d.line([x+2,13,x-1,3],fill=rgb('bois2'),width=1)
+    prev=None
+    for k in range(3 if not down else 2):
+        o=r.random()*6; pts=[(x,8+(k-1)*2.6+math.sin(x*.75+o)*(3.1 if not down else 1.4)) for x in range(20)]
+        d.line(pts,fill=rgb(['fer1','fer2','fer1'][k]))
+        for x in range(1,20,4): X,Y=pts[x]; d.point([(X,Y-1),(X+1,Y+1)],fill=rgb('fer3' if not down else 'fer2'))
+    return im
+G='No man’s land'
+add(G,'barbele','Barbelés dressés',[barb(v) for v in range(4)])
+add(G,'barbele_bas','Barbelés écrasés ou coupés',[barb(v,True) for v in range(3)])
+def cheval():
+    return shapes(38,.3,[('l',-6,-3,-13,-9,1.1,'cuir0'),('l',-5,3,-14,5,1.1,'cuir0'),('l',5,-3,9,-11,1.1,'cuir0'),('l',5,4,11,9,1.1,'cuir0'),
+      ('e',-1,0,9,5,('bois0','bois1','bois2')),('l',7,0,13,-3,2.2,'bois1'),('e',14,-4,3.4,1.9,('bois0','bois1','bois2')),('l',6,-1.5,12,-4.5,.6,'ink'),('l',-9,0,-15,-1,.8,'ink')])
+def roue():
+    im=new(20); d=ImageDraw.Draw(im); d.ellipse([1,1,18,18],outline=rgb('bois0'),width=3); d.ellipse([2,2,17,17],outline=rgb('bois2'))
+    for i in range(6): a=i*math.pi/3+.2; d.line([9.5,9.5,9.5+math.cos(a)*7,9.5+math.sin(a)*7],fill=rgb('bois2'))
+    d.ellipse([7,7,12,12],fill=rgb('bois1')); return im
+def croix():
+    im=new(14,18); d=ImageDraw.Draw(im); d.rectangle([6,2,7,16],fill=rgb('bois2')); d.rectangle([2,6,11,7],fill=rgb('bois2')); d.line([6,2,6,16],fill=rgb('bois3')); d.line([2,6,11,6],fill=rgb('bois3')); return outline(im)
+def caisse():
+    im=new(16,13); d=ImageDraw.Draw(im); d.rectangle([1,1,14,11],fill=rgb('bois2')); [d.line([1,y,14,y],fill=rgb('bois1')) for y in(4,8)]; d.line([1,1,14,1],fill=rgb('bois3')); d.rectangle([3,1,4,11],fill=rgb('bois1')); d.rectangle([11,1,12,11],fill=rgb('bois1')); return outline(im)
+def casque(u):
+    return shapes(11,-.6,[('e',0,0,3.6,3.1,UNI[u]['helm']),('l',-2,0,2.4,0,.45,UNI[u]['crest'])])
+def fusil():
+    return shapes(20,.5,[('l',-7,0,3,0,.9,'bois2'),('l',2,0,8,0,.5,'fer2')],False)
+def echelle():
+    im=new(12,22); d=ImageDraw.Draw(im); [d.rectangle([x,1,x+1,20],fill=rgb('bois2')) for x in(2,8)]; [d.line([2,y,9,y],fill=rgb('bois3')) for y in range(3,20,4)]; return outline(im)
+def sacs(v):
+    im=new(34,13); d=ImageDraw.Draw(im)
+    for row in(0,1):
+        for i in range(4):
+            x=1+i*8+(row*3 if not v else (1-row)*3); y=1+row*5
+            if x>26: continue
+            d.rounded_rectangle([x,y,x+7,y+5],2,fill=rgb('toile1')); d.line([x+1,y+1,x+5,y+1],fill=rgb('toile2')); d.line([x+1,y+5,x+6,y+5],fill=rgb('toile0'))
+    return outline(im)
+for n,l,f in(('cheval','Cheval mort',[cheval()]),('roue','Roue de caisson',[roue()]),('croix','Croix de bois',[croix()]),('caisse','Caisse de munitions',[caisse()]),
+  ('casque','Casques perdus',[casque('fr'),casque('de')]),('fusil','Fusil',[fusil()]),('echelle','Échelle de tranchée',[echelle()]),('sacs','Sacs de terre',[sacs(0),sacs(1)])): add(G,n,l,f)
+
+# ---- décors lourds, abris, objets, avion
+def rect(im,box,c,hi=None,lo=None):
+    d=ImageDraw.Draw(im); d.rectangle(box,fill=rgb(c)); x0,y0,x1,y1=box
+    if hi: d.line([x0,y0,x1,y0],fill=rgb(hi)); d.line([x0,y0,x0,y1],fill=rgb(hi))
+    if lo: d.line([x0,y1,x1,y1],fill=rgb(lo)); d.line([x1,y0,x1,y1],fill=rgb(lo))
+def cagna(v):
+    im=new(46,34); d=ImageDraw.Draw(im); r=random.Random(5+v)
+    for i in range(6):
+        y=2+i*5
+        if v==2 and i in(1,2,4): continue
+        x0,x1=(2,43) if v<2 else (r.randint(2,14),r.randint(24,43))
+        rect(im,[x0,y,x1,y+4],'bois1','bois3','bois0')
+        for _ in range(4): x=r.randint(x0+1,x1-3); d.line([x,y+2,x+3,y+2],fill=rgb('bois2'))
+    for _ in range([70,46,24][v]):
+        x,y=r.randint(6,38),r.randint(5,27); d.rectangle([x,y,x+r.randint(1,3),y+1],fill=rgb(r.choice(['boue1','boue2','boue3','boue2'])))
+    if v<2:
+        for x in(1,38): rect(im,[x,1,x+6,6],'toile1','toile2','toile0'); rect(im,[x,27,x+6,32],'toile1','toile2','toile0')
+    if v==1: d.ellipse([24,9,34,18],fill=rgb('noir')); d.line([22,8,30,14],fill=rgb('bois3'))
+    return outline(im)
+def char():
+    im=new(34,46)
+    for x in(2,25):
+        rect(im,[x,2,x+6,43],'fer0','fer1','noir')
+        for y in range(4,43,4): ImageDraw.Draw(im).line([x+1,y,x+5,y],fill=rgb('fer1'))
+    rect(im,[9,7,24,38],'gris1','gris2','gris0'); rect(im,[11,32,22,37],'gris0','gris1'); d=ImageDraw.Draw(im)
+    d.ellipse([10,14,23,27],fill=rgb('gris0')); d.ellipse([11,14,22,25],fill=rgb('gris2')); d.ellipse([12,15,19,21],fill=rgb('gris3')); d.rectangle([16,3,17,14],fill=rgb('fer1')); d.point([(16,y) for y in range(3,14)],fill=rgb('fer2'))
+    for x,y in((12,30),(20,10),(21,29),(10,9)): d.rectangle([x,y,x+1,y+1],fill=rgb('feu0'))
+    return outline(im)
+def canon():
+    im=new(26,40); d=ImageDraw.Draw(im)
+    for x in(1,20): rect(im,[x,15,x+4,29],'bois1','bois3','bois0')
+    rect(im,[5,21,20,23],'fer1','fer2'); rect(im,[4,16,21,18],'bleu1','bleu2','bleu0'); rect(im,[11,2,14,25],'fer1','fer3','fer0'); d.line([11,24,7,38],fill=rgb('bleu0'),width=2); d.line([14,24,18,38],fill=rgb('bleu0'),width=2)
+    return outline(im)
+def charrette():
+    im=new(42,28)
+    for i in range(4): rect(im,[8,5+i*4,30,8+i*4],'bois2','bois3','bois1')
+    for y in(1,22): rect(im,[11,y,25,y+3],'bois1','bois2','bois0')
+    d=ImageDraw.Draw(im); d.line([31,8,40,9],fill=rgb('bois2')); d.line([31,18,40,16],fill=rgb('bois2')); d.rectangle([13,8,18,13],fill=rgb('noir'))
+    return outline(im)
+def puits():
+    im=new(22); d=ImageDraw.Draw(im); d.ellipse([1,1,20,20],fill=rgb('fum2')); d.ellipse([2,2,17,17],fill=rgb('fum3')); d.ellipse([5,5,16,16],fill=rgb('noir')); d.ellipse([7,8,14,15],fill=rgb('eau1')); d.rectangle([0,10,21,11],fill=rgb('bois2'))
+    for i in range(8): a=i*.785; d.point([10.5+math.cos(a)*8.5,10.5+math.sin(a)*8.5],fill=rgb('fum0'))
+    return outline(im)
+def poteau():
+    im=new(40,24); d=ImageDraw.Draw(im); d.line([4,20,34,8],fill=rgb('bois0'),width=3); d.line([4,19,34,7],fill=rgb('bois2')); d.line([24,2,33,18],fill=rgb('bois1'),width=2)
+    for x,y in((25,3),(28,8),(32,16)): d.rectangle([x,y,x+1,y+1],fill=rgb('eau3'))
+    d.line([33,17,38,22],fill=rgb('fer1')); return outline(im)
+def panneau():
+    im=new(24,18); d=ImageDraw.Draw(im); d.rectangle([11,9,12,16],fill=rgb('bois1')); rect(im,[2,2,20,9],'bois2','bois3','bois1'); d.line([4,5,15,5],fill=rgb('noir')); d.line([4,7,11,7],fill=rgb('noir')); d.polygon([(20,2),(23,5),(20,9)],fill=rgb('bois2')); return outline(im)
+def tonneau():
+    im=new(14); d=ImageDraw.Draw(im); d.ellipse([1,1,12,12],fill=rgb('bois1')); d.ellipse([2,2,10,10],fill=rgb('bois3')); d.ellipse([3,3,10,10],fill=rgb('bois2')); d.line([3,6,10,6],fill=rgb('bois1')); return outline(im)
+def meule(): return blob(30,[(15,15,12)],('toile0','toile1','toile2','toile3'),4)
+def buisson(v): return blob(22,[(8,9,6),(14,12,6),(10,15,5)],('bois0','boue1','gris0','gris1'),v,.3)
+def tombe():
+    im=new(12,20); d=ImageDraw.Draw(im); d.rectangle([2,7,9,18],fill=rgb('boue3')); d.rectangle([3,8,9,18],fill=rgb('boue2')); rect(im,[2,1,9,6],'fum2','fum3','fum1'); return outline(im)
+def obusvide(v):
+    im=new(16,12); d=ImageDraw.Draw(im); r=random.Random(v)
+    for i in range(5): x,y=r.randint(1,11),r.randint(1,8); d.rectangle([x,y,x+3,y+1],fill=rgb('feu2')); d.point([x,y],fill=rgb('feu3')); d.point([x+3,y+1],fill=rgb('feu0'))
+    return outline(im)
+def cloche():
+    im=new(22); d=ImageDraw.Draw(im); d.ellipse([1,3,18,20],fill=rgb('feu0')); d.ellipse([2,3,16,17],fill=rgb('cuir2')); d.ellipse([4,5,13,14],fill=rgb('toile2')); d.ellipse([7,8,11,12],fill=rgb('cuir1')); d.line([14,14,18,19],fill=rgb('noir')); return outline(im)
+G='Décors'
+add(G,'cagna','Abri de rondins : intact, touché, effondré',[cagna(v) for v in range(3)])
+for n,l,f in(('char','Char abandonné',[char()]),('canon','Canon de 75',[canon()]),('charrette','Charrette',[charrette()]),('puits','Puits',[puits()]),('cloche','Cloche tombée',[cloche()]),('poteau','Poteau télégraphique',[poteau()]),('panneau','Panneau',[panneau()]),
+ ('tonneau','Tonneau',[tonneau()]),('meule','Meule de foin',[meule()]),('buisson','Ronces',[buisson(1),buisson(6)]),('tombe','Tombe',[tombe()]),('douilles','Douilles',[obusvide(1),obusvide(5)])): add(G,n,l,f)
+def avion(a):
+    L=[('l',-22,0,14,0,2.6,'toile1'),('l',-21,-.6,12,-.6,.9,'toile2'),('l',-22,-8,-22,8,1.9,'toile1'),('l',-26,0,-21,0,1,'gris0')]
+    L+=[('l',6,-25,6,25,4.2,'gris1'),('l',4.6,-25,4.6,25,1,'gris2'),('l',9,-25,9,25,.6,'gris0')]
+    for y in(-18,18): L+=[('l',3,y,9,y,1.1,'blanc'),('l',6,y-3,6,y+3,1.1,'blanc')]
+    L+=[('e',0,0,2.6,2.2,('cuir0','cuir1','cuir2')),('l',11,0,16,0,2.8,'fer1'),('l',17,-7,17,7,.6,'bois3')]
+    return shapes(62,a,L)
+add('Événements','avion','Biplan, 8 directions',[avion(a) for a in D])
+def gaz(k): return blob(36,[(18,18,[11,14,15,16][k])],('gaz0','gaz1','gaz2'),k+20,[.35,.55,.75,.95][k])
+add('Événements','gaz','Nappe de gaz',[gaz(k) for k in range(4)],4)
+def o_pans(d): d.rectangle([2,4,13,12],fill=rgb('blanc')); d.line([2,12,13,12],fill=rgb('toile2')); d.rectangle([7,5,8,11],fill=rgb('feu1')); d.rectangle([5,7,10,8],fill=rgb('feu1'))
+def o_pin(d): d.rectangle([4,5,11,13],fill=rgb('bleu1')); d.rectangle([4,5,6,13],fill=rgb('bleu2')); d.rectangle([6,2,9,4],fill=rgb('bois2')); d.line([3,4,12,9],fill=rgb('cuir2'))
+def o_cis(d): d.line([3,2,9,9],fill=rgb('fer3'),width=2); d.line([12,2,6,9],fill=rgb('fer2'),width=2); d.line([6,9,3,14],fill=rgb('bois3'),width=2); d.line([9,9,12,14],fill=rgb('bois3'),width=2)
+def o_pla(d): d.polygon([(3,2),(12,2),(13,9),(8,14),(7,14),(2,9)],fill=rgb('fer2')); d.line([3,2,12,2],fill=rgb('fer3')); d.line([3,3,3,9],fill=rgb('fer3')); d.rectangle([6,5,9,6],fill=rgb('noir'))
+def o_mas(d): d.ellipse([3,2,12,11],fill=rgb('toile1')); d.ellipse([4,4,7,7],fill=rgb('eau3')); d.ellipse([8,4,11,7],fill=rgb('eau3')); d.rectangle([6,9,9,14],fill=rgb('fer1')); d.line([6,11,9,11],fill=rgb('fer2'))
+def o_fum(d): d.rectangle([5,6,10,14],fill=rgb('gris2')); d.line([5,6,5,14],fill=rgb('gris3')); d.rectangle([5,9,10,10],fill=rgb('blanc')); d.ellipse([4,1,8,5],fill=rgb('fum3')); d.ellipse([7,0,12,5],fill=rgb('fum2'))
+def o_let(d): d.rectangle([1,4,14,12],fill=rgb('toile3')); d.line([1,4,7,9],fill=rgb('toile1')); d.line([14,4,8,9],fill=rgb('toile1')); d.rectangle([11,5,13,7],fill=rgb('feu1'))
+def ob(fn): im=new(16); fn(ImageDraw.Draw(im)); return outline(im)
+for n,l,f in(('o_pansement','Pansement : un cœur',o_pans),('o_pinard','Bidon de pinard : course rapide',o_pin),('o_cisailles','Cisailles : barbelés coupés net',o_cis),('o_plaque','Plaque de blindage : encaisse un coup',o_pla),('o_masque','Masque à gaz',o_mas),('o_fumigene','Fumigène : part seul quand on te repère',o_fum),('o_lettre','Lettre à rapporter',o_let)): add('Objets',n,l,[ob(f)])
+# ---- fronts : végétation, béton, roche, ville
+def feuillu(v):
+    r=random.Random(40+v); im=new(58); d=ImageDraw.Draw(im); pts=[(27+math.cos(a)*r.uniform(8,13),27+math.sin(a)*r.uniform(8,13),r.uniform(7,11)) for a in [i*.9+r.random() for i in range(7)]]+[(27,27,12)]
+    for x,y,q in pts: d.ellipse([x-q+5,y-q+6,x+q+5,y+q+6],fill=(8,10,6,120))
+    for k,(x,y,q) in enumerate(pts): im.alpha_composite(blob(58,[(x,y,q)],('vert0','vert1','vert2','vert3'),v*9+k,.12))
+    d=ImageDraw.Draw(im)
+    for _ in range(46): a,l=r.uniform(0,6.283),r.uniform(0,17); x,y=27+math.cos(a)*l,27+math.sin(a)*l; d.point([x,y],fill=rgb(r.choice(['vert3','vert0','vert2'])))
+    return im
+def sapin(v,snow=False):
+    r=random.Random(70+v); im=new(44); d=ImageDraw.Draw(im); R=[17,14,16][v]
+    d.polygon([(21+5+math.cos(i*.3926)*(R if i%2 else R*.62),21+6+math.sin(i*.3926)*(R if i%2 else R*.62)) for i in range(16)],fill=(8,10,12,120))
+    for q,(l,c,h) in enumerate([(1,'sap0','sap1'),(.76,'sap1','sap2'),(.5,'sap1','sap2'),(.26,'sap2','vert2')]):
+        n=18-q*3; o=r.random()
+        for i in range(n):
+            a=o+i*6.283/n; e=R*l*r.uniform(.85,1.08); x,y=21+math.cos(a)*e,21+math.sin(a)*e
+            lit=math.cos(a)+math.sin(a)<-.1; col=(('nei3' if lit else 'nei1') if snow and r.random()<.72 else (h if lit else c))
+            d.line([21+math.cos(a)*e*.2,21+math.sin(a)*e*.2,x,y],fill=rgb(col),width=2 if q<3 else 1)
+    d.ellipse([20,20,22,22],fill=rgb('nei3' if snow else 'vert3')); return im
+def haie(v):
+    r=random.Random(90+v); return blob(34,[(5+i*4,17+r.uniform(-2,2),r.uniform(4,6.5)) for i in range(7)],('vert0','vert1','vert2','vert3'),v+90,.15).crop((0,7,34,27))
+def herbes(v,cols,n):
+    r=random.Random(v+120); im=new(14); d=ImageDraw.Draw(im)
+    for _ in range(9): x,y=r.randint(1,12),r.randint(4,12); d.line([x,y,x+r.randint(-1,1),y-r.randint(2,3)],fill=rgb(r.choice(['vert1','vert2','vert3'])))
+    for _ in range(n): x,y=r.randint(1,11),r.randint(1,9); d.rectangle([x,y,x+1,y+1],fill=rgb(cols[1])); d.point([x,y],fill=rgb(cols[2])); d.point([x+1,y+1],fill=rgb(cols[0]))
+    return im
+def rocher(v):
+    r=random.Random(v+7); pts=[(15,14,11),(9+v*3,17,8),(21-v*2,18,8)]; im=blob(32,pts,('bet0','bet1','bet2','bet3'),v+30); d=ImageDraw.Draw(im)
+    for _ in range(5): x,y=r.randint(8,22),r.randint(8,22); d.line([x,y,x+r.randint(2,5),y+r.randint(-3,3)],fill=rgb('bet0'))
+    return outline(im)
+def blockhaus(v):
+    im=new(50,38); r=random.Random(3+v); rect(im,[2,3,47,35],'bet1','bet3','bet0'); rect(im,[6,6,43,30],'bet2','bet3','bet1'); d=ImageDraw.Draw(im)
+    for y in(12,18,24): d.line([7,y,42,y],fill=rgb('bet1'))
+    d.rectangle([14,33,35,34],fill=rgb('noir'))
+    for _ in range(26): x,y=r.randint(7,42),r.randint(7,29); d.point([x,y],fill=rgb(r.choice(['bet0','bet3','boue2'])))
+    if v>=1:
+        d.ellipse([28,8,38,16],fill=rgb('bet0')); d.ellipse([30,9,36,14],fill=rgb('noir')); d.line([20,6,26,18],fill=rgb('noir')); d.line([26,18,22,30],fill=rgb('noir'))
+    if v==2:
+        for _ in range(9): x,y=r.randint(3,38),r.randint(4,28); d.polygon([(x,y),(x+r.randint(5,9),y+r.randint(-2,2)),(x+r.randint(3,8),y+r.randint(4,7))],fill=rgb(r.choice(['bet0','noir','bet3'])))
+        for x in(10,19,31,40): d.line([x,8,x+3,1],fill=rgb('fer1'))
+    return outline(im)
+def tourelle(v):
+    im=new(42); d=ImageDraw.Draw(im); d.ellipse([1,1,40,40],fill=rgb('bet0')); d.ellipse([2,2,38,38],fill=rgb('bet2')); d.ellipse([7,7,34,34],fill=rgb('fer0')); d.ellipse([7,7,33,33],fill=rgb('fer1')); d.ellipse([9,9,29,29],fill=rgb('fer2')); d.ellipse([12,12,22,21],fill=rgb('fer3'))
+    for i in range(12): a=i*.5236; d.point([20.5+math.cos(a)*16,20.5+math.sin(a)*16],fill=rgb('noir'))
+    for x in(16,23): d.rectangle([1,x,14,x+2],fill=rgb('fer0')); d.line([1,x,14,x],fill=rgb('fer2'))
+    if v: d.polygon([(8,12),(22,18),(33,10),(25,24),(32,33),(18,26),(9,31),(15,21)],fill=rgb('noir')); d.line([10,14,20,20],fill=rgb('feu0'))
+    return outline(im)
+def mortier(v):
+    im=new(32,34); d=ImageDraw.Draw(im); r=random.Random(v)
+    for i in range(8): a=i*.785; x,y=15+math.cos(a)*11,17+math.sin(a)*12; rect(im,[int(x)-3,int(y)-2,int(x)+3,int(y)+2],'toile1','toile2','toile0')
+    d.ellipse([7,9,23,26],fill=rgb('boue1'))
+    if not v: rect(im,[9,14,21,24],'gris0','gris1'); d.rectangle([12,6,17,20],fill=rgb('fer1')); d.line([12,6,12,20],fill=rgb('fer3')); d.ellipse([12,4,17,9],fill=rgb('noir'))
+    else:
+        for _ in range(26): x,y=r.randint(6,23),r.randint(8,25); d.rectangle([x,y,x+r.randint(1,3),y+1],fill=rgb(r.choice(['noir','fum0','fer1','feu0'])))
+    return outline(im)
+def tente():
+    im=new(48,36); d=ImageDraw.Draw(im); d.polygon([(3,4),(44,4),(44,17),(3,17)],fill=rgb('toile3')); d.polygon([(3,18),(44,18),(44,32),(3,32)],fill=rgb('toile1')); d.line([3,17,44,17],fill=rgb('blanc'))
+    for x in(13,34): d.line([x,4,x,32],fill=rgb('toile2'))
+    d.rectangle([18,6,29,15],fill=rgb('blanc')); d.rectangle([22,7,25,14],fill=rgb('rouge1')); d.rectangle([19,9,28,12],fill=rgb('rouge1')); return outline(im)
+def drapeau(f):
+    im=new(20,24); d=ImageDraw.Draw(im); d.line([4,2,4,22],fill=rgb('bois3'),width=2); w=[0,1,0,-1][f]
+    for i,c in enumerate(('bleu1','blanc','rouge1')): d.rectangle([6+i*4,3+(w if i else 0),9+i*4,11+(w if i else 0)],fill=rgb(c))
+    return outline(im)
+def peniche():
+    im=new(74,24); d=ImageDraw.Draw(im); d.polygon([(2,12),(10,3),(66,3),(72,8),(72,16),(66,21),(10,21)],fill=rgb('bois1')); d.polygon([(8,12),(13,6),(63,6),(68,9),(68,15),(63,18),(13,18)],fill=rgb('bois0')); d.line([10,3,66,3],fill=rgb('bois3')); rect(im,[48,7,60,17],'toile1','toile2','toile0')
+    for x in(20,29,38): d.line([x,6,x,18],fill=rgb('bois2'))
+    return outline(im)
+def debris(v):
+    im=new(18,14); d=ImageDraw.Draw(im); r=random.Random(v)
+    if v==0: d.line([2,10,15,4],fill=rgb('bois2'),width=2); d.line([3,4,12,11],fill=rgb('bois1'),width=2)
+    if v==1: rect(im,[2,3,14,10],'fer1','fer2','fer0'); [d.line([x,3,x,10],fill=rgb('fer2')) for x in(4,7,10,13)]
+    if v==2: d.ellipse([5,4,12,10],fill=rgb('fer2')); d.ellipse([6,5,11,9],fill=rgb('fer0'))
+    if v==3: d.rectangle([5,3,8,9],fill=rgb('cuir1')); d.rectangle([5,8,12,10],fill=rgb('cuir0')); d.line([5,3,5,8],fill=rgb('cuir2'))
+    if v==4: d.polygon([(3,4),(12,2),(14,9),(5,11)],fill=rgb('toile3')); [d.line([5,y,11,y-1],fill=rgb('toile1')) for y in(5,7,9)]
+    if v==5: d.line([2,11,11,4],fill=rgb('bois2')); d.ellipse([10,1,15,6],fill=rgb('fer1'))
+    if v==6: d.rounded_rectangle([3,3,13,10],2,fill=rgb('cuir1')); d.line([3,6,13,6],fill=rgb('cuir0')); d.rectangle([7,6,8,8],fill=rgb('fer3'))
+    if v==7:
+        for _ in range(7): x,y=r.randint(2,13),r.randint(2,10); d.rectangle([x,y,x+2,y+1],fill=rgb('rouge1')); d.point([x,y],fill=rgb('rouge2'))
+    return outline(im)
+def corbeau(f):
+    im=new(14); d=ImageDraw.Draw(im)
+    if f==0: d.ellipse([4,5,10,9],fill=rgb('noir')); d.ellipse([8,4,11,7],fill=rgb('ink')); d.point([12,6],fill=rgb('feu2')); d.point([6,6],fill=rgb('nuit1'))
+    if f==1: d.ellipse([4,5,10,9],fill=rgb('noir')); d.ellipse([9,7,12,10],fill=rgb('ink')); d.point([12,10],fill=rgb('feu2'))
+    if f==2: d.polygon([(0,4),(6,6),(13,3),(8,9),(6,9)],fill=rgb('noir')); d.point([7,10],fill=rgb('ink'))
+    if f==3: d.polygon([(2,10),(6,5),(12,10),(7,8)],fill=rgb('noir'))
+    return im
+def rat(f):
+    im=new(12,8); d=ImageDraw.Draw(im); d.ellipse([3,2,8,5],fill=rgb('cuir1')); d.ellipse([7,2,10,5],fill=rgb('cuir2')); d.line([0,3+f,3,4],fill=rgb('peau')); return outline(im)
+def ombre():
+    im=new(18,12); ImageDraw.Draw(im).ellipse([1,1,16,10],fill=(8,6,5,95)); return im
+def reverbere():
+    im=new(16,30); d=ImageDraw.Draw(im); d.line([7,8,9,28],fill=rgb('fer0'),width=2); d.ellipse([3,2,11,9],fill=rgb('fer1')); d.ellipse([5,3,9,7],fill=rgb('eau2')); return outline(im)
+G='Fronts'
+for n,l,f in(('feuillu','Arbres en feuilles, Ardennes',[feuillu(v) for v in range(3)]),('sapin','Sapins',[sapin(v) for v in range(3)]),('sapin_neige','Sapins sous la neige, Vosges',[sapin(v,True) for v in range(3)]),('haie','Haies',[haie(v) for v in range(3)]),
+ ('coquelicot','Coquelicots, Somme',[herbes(v,('rouge0','rouge1','rouge2'),5) for v in range(3)]),('touffe','Touffes d’herbe',[herbes(v+5,('vert1','vert2','vert3'),0) for v in range(3)]),('rocher','Rochers',[rocher(v) for v in range(3)]),
+ ('blockhaus','Blockhaus, Passchendaele : intact, touché, détruit',[blockhaus(v) for v in range(3)]),('tourelle','Tourelle de Douaumont : intacte, détruite',[tourelle(0),tourelle(1)]),('peniche','Péniche, canal d’Ypres',[peniche()]),('reverbere','Réverbère, Ypres',[reverbere()]),
+ ('debris','Débris du quotidien',[debris(v) for v in range(8)])): add(G,n,l,f)
+G='Missions'
+add(G,'mortier','Mortier à saboter : intact, détruit',[mortier(0),mortier(1)]); add(G,'tente','Poste de secours',[tente()]); add(G,'drapeau','Objectif',[drapeau(f) for f in range(4)],6)
+G='Vie du champ de bataille'
+add(G,'corbeau','Corbeau : posé, picore, vol',[corbeau(f) for f in range(4)],4); add(G,'rat','Rat',[rat(0),rat(1)],6); add(G,'ombre','Ombre portée',[ombre()])
+
+# ---- tower defense : défenses françaises et types d'ennemis
+G='Défenses'
+def poste(v):
+    im=new(44); d=ImageDraw.Draw(im); n=[7,10,14][v]
+    for i in sorted(range(n),key=lambda i:math.sin((i-(n-1)/2)*.46)):
+        a=(i-(n-1)/2)*.46; x,y=21+math.cos(a)*15,21+math.sin(a)*15; rect(im,[int(x)-3,int(y)-3,int(x)+3,int(y)+2],'toile1','toile2','toile0')
+    if v==2: rect(im,[4,12,9,30],'bois1','bois3','bois0')
+    return outline(im)
+def a_mitr(a): return shapes(34,a,[('l',-6,-4,0,0,.8,'fer0'),('l',-6,4,0,0,.8,'fer0'),('l',5,0,1,0,.8,'fer0'),('l',-4,0,3,0,1.7,'fer1'),('l',3,0,11,0,1.5,'fer2'),('l',10,0,14,0,.7,'fer3'),('l',0,2,0,6,1,'feu2')])
+def a_canon(a): return shapes(50,a,[('l',-19,-2,-2,-1,1,'bleu0'),('l',-19,2,-2,1,1,'bleu0'),('l',-4,-8,4,-8,2,'bois1'),('l',-3,-8.6,3,-8.6,.8,'bois3'),('l',-4,8,4,8,2,'bois1'),('l',-3,7.4,3,7.4,.8,'bois3'),('l',2,-6.5,2,6.5,1.4,'bleu1'),('l',-6,0,9,0,2,'fer1'),('l',2,-.6,19,-.6,1.2,'fer3'),('l',2,.6,19,.6,1.1,'fer1')])
+def a_crap(a): return shapes(30,a,[('e',-2,0,6,6,('bois0','bois1','bois2')),('l',-4,0,6,0,3,'fer0'),('l',-3,-.8,6,-.8,1.8,'fer2'),('e',6.5,0,1.8,2.2,('noir',)*3)])
+def a_proj(a): return shapes(30,a,[('e',-2,0,4,4,('fer0','fer1','fer1')),('l',-3,-5,-3,5,1,'fer0'),('l',-1,0,4,0,4.6,'fer1'),('l',5.5,-3.6,5.5,3.6,1.5,'feu3'),('l',5.8,-2,5.8,2,1,'feu4')])
+for n,l,f in(('a_mitrailleuse','Mitrailleuse Hotchkiss',a_mitr),('a_canon','Canon de 75',a_canon),('a_crapouillot','Crapouillot',a_crap),('a_projecteur','Projecteur',a_proj)): add(G,n,l+', 8 directions',[f(a) for a in D])
+add(G,'a_poste','Sacs de terre, trois niveaux',[poste(v) for v in range(3)])
+def fougasse():
+    im=new(18,14); d=ImageDraw.Draw(im); d.ellipse([2,3,15,12],fill=rgb('boue2')); d.ellipse([4,3,12,9],fill=rgb('boue3')); d.rectangle([7,2,10,6],fill=rgb('fer1')); d.point([8,2],fill=rgb('feu2')); return outline(im)
+add(G,'a_mine','Fougasse',[fougasse()])
+G='Assaillants'
+def allemand(t,a,p):
+    base=debout('de',a,p,None if t in('grenadier','flamme') else 'rifle'); L=[]
+    X={'sapeur':[('e',-3.4,0,2.4,3.4,('bois0','bois1','bois2')),('l',2,-4,7,-4.5,.7,'fer3'),('l',2,-4,6.6,-6,.6,'fer3')],
+       'grenadier':[('e',1,5,1.7,2,('toile0','toile1','toile2')),('e',1,-5,1.7,2,('toile0','toile1','toile2')),('l',2,4,6,5,.7,'toile3'),('e',6.5,5,1.2,1.2,('fer0','fer1','fer2'))],
+       'officier':[('e',.7,0,2.9,2.7,('gris1','gris2','gris3')),('l',-.6,-2.2,-.6,2.2,.6,'rouge1'),('l',2.8,-1.8,2.8,1.8,.6,'noir'),('l',2,-4.4,8,-5,.6,'fer3')],
+       'flamme':[('e',-3.6,-1.8,2.3,2,('rouge0','rouge1','rouge2')),('e',-3.6,1.8,2.3,2,('fer0','fer1','fer2')),('l',0,4,9,2.4,.8,'fer1'),('e',9,2.4,1,1,('feu2','feu3','feu4'))],
+       'mitrailleur':[('l',-1,4,10,3,1.3,'fer1'),('l',2,3.4,10,2.6,.6,'fer3'),('e',-3,-2,1.8,1.8,('toile0','toile1','toile2'))],
+       'cuirasse':[('e',1.6,0,2.4,5.2,('fer0','fer1','fer3')),('e',.9,0,3.1,2.9,('fer0','fer2','fer3')),('l',3,-2,3,2,.6,'noir')]}[t]
+    top=shapes(20,a,X); im=base.copy(); im.alpha_composite(top); return im
+for t,l in(('sapeur','Sapeur'),('grenadier','Grenadier'),('officier','Officier'),('flamme','Lance-flammes'),('mitrailleur','Mitrailleur'),('cuirasse','Cuirassé')): add(G,'e_'+t,l+', 8 directions',[allemand(t,a,p) for a in D for p in range(4)],6)
+def cavalier(a,p):
+    s=math.sin(p*math.pi/2)*3
+    return shapes(38,a,[('l',5,-2.5,9+s,-4,.9,'bois0'),('l',5,2.5,9-s,4,.9,'bois0'),('l',-7,-2.5,-11+s,-4,.9,'bois0'),('l',-7,2.5,-11-s,4,.9,'bois0'),('e',-1,0,9.5,3.8,('cuir0','cuir1','cuir2')),('l',7,0,12,0,1.9,'cuir1'),('e',13.5,0,2.9,1.6,('cuir0','cuir1','cuir2')),('l',6,0,11,0,.6,'ink'),('l',-10,0,-15,s*.3,.8,'ink'),
+      ('e',-1.5,0,2.6,4.6,UNI['de']['coat']),('e',-.8,0,2.8,2.6,UNI['de']['helm']),('l',-4,4.6,14,5,.5,'bois3'),('l',14,5,16.4,5,.7,'fer3')])
+add(G,'e_cavalier','Uhlan, 8 directions',[cavalier(a,p) for a in D for p in range(4)],8)
+def tank(a,p):
+    o=p*1.5; L=[('l',-17,-9,17,-9,3.4,'fer0'),('l',-17,9,17,9,3.4,'fer0')]
+    for y in(-11,11):
+        for k in range(-5,6): L.append(('l',k*3.2+o,y,k*3.2+o,y,.8,'fer2'))
+    L+=[('l',-13,0,13,0,8.6,'gris0'),('l',-12,-1.4,12,-1.4,6.6,'gris1'),('l',-8,-3,8,-3,3,'gris2'),('l',14,0,25,0,1.5,'fer1'),('l',14,-.6,25,-.6,.6,'fer3'),('e',0,0,5,4.4,('gris0','gris1','gris3')),('l',-10,3,-6,3,1.1,'blanc'),('l',-8,1.4,-8,4.6,1.1,'blanc'),('l',4,-8,9,-10,.8,'fer2'),('l',4,8,9,10,.8,'fer2')]
+    return shapes(62,a,L)
+add(G,'e_char','Char d’assaut, 8 directions',[tank(a,p) for a in D for p in range(2)],4)
+# ---- icônes 24 px
+def ico(fn):
+    im=new(24); fn(ImageDraw.Draw(im)); return outline(im)
+b,b1,b0,w,m,f2,f1=[rgb(x) for x in('bleu3','bleu2','bleu1','blanc','bois3','fer3','fer2')]
+def i_deb(d): d.ellipse([9,2,14,7],fill=b); d.rectangle([8,6,15,6],fill=b1); d.rectangle([9,8,14,15],fill=b1); d.rectangle([7,9,8,14],fill=b0); d.rectangle([15,9,16,14],fill=b0); d.rectangle([9,16,10,21],fill=b0); d.rectangle([13,16,14,21],fill=b0)
+def i_cou(d): d.ellipse([16,10,21,15],fill=b); d.rectangle([15,14,21,14],fill=b1); d.rectangle([7,13,15,17],fill=b1); d.rectangle([2,16,8,18],fill=b0); d.rectangle([14,17,19,18],fill=b0)
+def i_pel(d): d.line([19,3,10,12],fill=m,width=2); d.line([16,2,21,7],fill=m,width=2); d.polygon([(9,10),(13,14),(8,20),(3,20),(3,15)],fill=f2); d.line([4,19,10,13],fill=f1)
+def i_gre(d): d.ellipse([5,8,17,21],fill=f1); d.line([11,8,11,20],fill=rgb('fer1')); d.line([6,14,16,14],fill=rgb('fer1')); d.rectangle([9,5,13,8],fill=f2); d.line([13,5,18,9],fill=m,width=2); d.arc([14,1,20,7],0,360,fill=rgb('feu3'))
+def i_eng(d):
+    for i in range(8): a=i*math.pi/4; d.line([11.5,11.5,11.5+math.cos(a)*9,11.5+math.sin(a)*9],fill=w,width=4)
+    d.ellipse([5,5,18,18],fill=w); d.ellipse([9,9,14,14],fill=(0,0,0,0))
+def i_coeur(d): d.polygon([(4,9),(8,5),(12,9),(16,5),(20,9),(20,12),(12,20),(4,12)],fill=rgb('feu1')); d.rectangle([7,8,9,9],fill=rgb('feu3'))
+def i_vide(d): d.polygon([(4,9),(8,5),(12,9),(16,5),(20,9),(20,12),(12,20),(4,12)],fill=rgb('fum1'))
+def grenade(f): return shapes(11,f*math.pi/4,[('e',0,0,2.6,2,('fer0','fer1','fer3')),('l',2,0,4,0,.7,'toile3')],True)
+add('Feu, obus, fumée','grenade','Grenade lancée',[grenade(f) for f in range(4)],10)
+def o_car(d):
+    for x in(3,7,11): d.rectangle([x,5,x+1,13],fill=rgb('feu2')); d.line([x,5,x,13],fill=rgb('feu3')); d.point([x,4],fill=rgb('fer3')); d.point([x+1,4],fill=rgb('cuir1'))
+    d.rectangle([2,11,13,12],fill=rgb('cuir1'))
+def o_gre(d): d.ellipse([3,5,12,14],fill=rgb('fer1')); d.ellipse([4,6,8,10],fill=rgb('fer2')); d.line([7,6,7,13],fill=rgb('fer0')); d.line([4,10,11,10],fill=rgb('fer0')); d.rectangle([6,2,9,5],fill=rgb('fer3')); d.line([9,3,13,5],fill=rgb('toile3'))
+for n,l,f in(('o_cartouches','Cartouches de Lebel',o_car),('o_grenade','Grenades',o_gre)): add('Objets',n,l,[ob(f)])
+def i_tir(d): d.ellipse([4,4,19,19],outline=rgb('blanc'),width=2); [d.rectangle(q,fill=rgb('blanc')) for q in([11,1,12,7],[11,16,12,22],[1,11,7,12],[16,11,22,12])]; d.rectangle([10,10,13,13],fill=rgb('feu1'))
+G='Interface'
+def i_bar(d):
+    for x,y in((4,4),(13,2),(9,11),(17,12)): d.ellipse([x,y,x+5,y+7],fill=f2); d.polygon([(x,y+2),(x+2,y-2),(x+5,y+2)],fill=rgb('feu2'))
+def i_vag(d): d.polygon([(4,3),(4,20),(12,12)],fill=w); d.polygon([(12,3),(12,20),(20,12)],fill=w)
+for n,l,fn in(('i_debout','Debout',i_deb),('i_couche','À plat ventre',i_cou),('i_pelle','Pelle',i_pel),('i_tir','Tirer',i_tir),('i_grenade','Lancer une grenade',i_gre),('i_barrage','Tir d’artillerie',i_bar),('i_vague','Lancer la vague',i_vag),('i_reglages','Réglages',i_eng),('i_vie','Blessures',i_coeur),('i_vie0','Blessure reçue',i_vide)): add(G,n,l,[ico(fn)])
+def oeil(k):
+    im=new(15,9); d=ImageDraw.Draw(im); c=[rgb('fum3'),rgb('feu3'),rgb('feu2'),rgb('feu1')][k]
+    if k==0: d.line([2,4,5,6],fill=c); d.line([5,6,9,6],fill=c); d.line([9,6,12,4],fill=c)
+    else: d.ellipse([1,1,13,7],fill=c); d.ellipse([5,1,9,7],fill=rgb('noir')); d.point([6,3],fill=rgb('blanc'))
+    return outline(im)
+add(G,'oeil','Œil : caché, soupçonné, presque vu, repéré',[oeil(k) for k in range(4)])
+# ---- assemblage
+for n in('sacs','barbele','barbele_bas','haie','echelle','char','canon','mortier','peniche','cagna','blockhaus','tente','charrette'): frames[n]=[im.transpose(Image.TRANSPOSE) for im in frames[n]]
+W=512; flat=[(n,i,im) for n,l in frames.items() for i,im in enumerate(l)]
+order=sorted(flat,key=lambda t:-t[2].size[1]); x=y=rowh=0; pos={}
+for n,i,im in order:
+    w_,h_=im.size
+    if x+w_>W: x=0; y+=rowh; rowh=0
+    pos[n,i]=(x,y,w_,h_); x+=w_; rowh=max(rowh,h_)
+H=y+rowh; at=new(W,H)
+for n,i,im in flat: at.paste(im,pos[n,i][:2])
+buf=io.BytesIO(); at.save(buf,'PNG',optimize=True); open(OUT+'/atlas.png','wb').write(buf.getvalue())
+# matières de sol : rampe sombre -> clair, lue par le moteur de terrain
+MAT=[('Boue',['#17110d','#241b14','#33271c','#443426','#574432','#6d5741','#857052']),
+ ('Herbe morte',['#17160f','#232317','#323220','#42412a','#555236','#6a6545','#807a58']),
+ ('Pierre',['#1f1c1b','#35302d','#4d4641','#6a615a','#877c72','#a59a8d','#c2b8a8']),
+ ('Planches',['#1a130e','#2b2019','#3d2e23','#53402f','#6d5440','#876a50','#a38463']),
+ ('Gravats',['#1c1816','#302925','#463c35','#5e5148','#7a6a5d','#968574','#b09f8c']),
+ ('Terre brûlée',['#0c0a09','#141110','#1e1917','#2a2420','#39302a','#4a3f37','#5d5046']),
+ ('Écorce',['#120d0a','#211812','#33261d','#49372a','#604a39','#7a604a','#957a5f']),
+ ('Neige',['#3d4650','#5b6672','#7d8994','#a0abb3','#bfc8cc','#d9dfe0','#eef1f0'])]
+EAU=['#222a2b','#2c3738','#384648','#46575a','#627679','#93a6a6']
+# palettes de terrain propres à chaque front (boue, herbe), sinon celles du dessus
+FR={'somme':[['#2a231a','#433a2b','#5f5440','#7e7259','#9e9277','#c0b698','#e0d9c0'],['#20240f','#313817','#474f22','#5f682f','#7b833f','#989d56','#b6b674']],
+ 'verdun':[['#141210','#211e1b','#302c27','#423c35','#565045','#6d6659','#878072'],['#151610','#20221a','#2e3026','#3e4033','#505242','#666754','#7f7f6a']],
+ 'passchendaele':[['#130f0b','#1f1912','#2d251a','#3d3323','#50442f','#67593e','#827250'],['#14170f','#1f2418','#2d3322','#3d442d','#50573a','#676d4a','#81865e']],
+ 'ypres':[['#1a1311','#2a201c','#3d2f29','#523f36','#6a5246','#856a5b','#a18676'],['#171a12','#24291b','#353b27','#484e34','#5f6443','#7a7d57','#96976f']],
+ 'ardennes':[['#1c140c','#2d2114','#43321f','#5b452c','#755b3b','#92754f','#af9268'],['#141d0f','#1f2d16','#2f4220','#41592b','#577139','#728a4b','#90a563']],
+ 'vosges':[['#191a1c','#28292b','#3a3a3b','#4f4e4c','#676561','#827f78','#9f9b92'],['#141a18','#1f2825','#2e3933','#3f4b42','#535f52','#6c7665','#878f7d']]}
+json_={'fronts':FR,'frames':{n:[pos[n,i] for i in range(len(l))] for n,l in frames.items()},'groupes':groups,'matieres':MAT,'eau':EAU,'palette':C}
+open(OUT+'/atlas.js','w').write('// Généré par make_atlas.py : index des sprites [x,y,l,h], matières de sol, palette et image.\nwindow.ATLAS='+json.dumps(json_,ensure_ascii=False)+';\nATLAS.img="data:image/png;base64,'+base64.b64encode(buf.getvalue()).decode()+'";\n')
+at.resize((W*2,H*2),0).save('/tmp/atlas2.png'); print(W,H,len(flat),len(buf.getvalue()))

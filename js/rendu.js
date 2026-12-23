@@ -1,0 +1,119 @@
+'use strict';
+// Le dessin. Le monde est couché : écran X = HT-1-y (l'ennemi à droite), écran Y = x. cam est en pixels du monde affiché.
+const $=i=>document.getElementById(i),F=ATLAS.frames;
+const cv=$('c'),g=cv.getContext('2d'),img=new Image(),scene=$('scene');
+const TACTILE=matchMedia('(pointer:coarse)').matches;
+let vw=400,vh=200,ech=2,cam={x:0,y:0},debout_=false,zoom=null,sec=!matchMedia('(prefers-reduced-motion:reduce)').matches;
+const HAUTBAR=44,BASBAR=78;
+const PX=(x,y)=>Math.round(HT-1-y-cam.x),PY=(x,y)=>Math.round(x-cam.y);
+const enVue=(x,y,m=34)=>{const X=HT-1-y-cam.x,Y=x-cam.y;return X>-m&&X<vw+m&&Y>-m&&Y<vh+m};
+const dE=a=>(dir8(a)+2)%8;                       // angle du monde -> rangée de la planche, un quart de tour plus loin
+function spr(n,i,x,y,ox=0,oy=0){const q=F[n],f=q[i%q.length];g.drawImage(img,f[0],f[1],f[2],f[3],Math.round(HT-1-y-cam.x-f[2]/2+ox),Math.round(x-cam.y-f[3]/2+oy),f[2],f[3])}
+const poilu=s=>(fr().tenue||'fr')+'_'+s;
+function borner(){const mx=60/ech,a=-HAUTBAR/ech-4,b=W-vh+BASBAR/ech+4;cam.x=vw>HT?(HT-vw)/2:clamp(cam.x,-mx,HT-vw+mx);cam.y=a>b?(a+b)/2:clamp(cam.y,a,b)}
+let lc,lg,lim,ld,lb,lj,lw,lh;const ombre=document.createElement('canvas');lg=ombre.getContext('2d');
+function crans(){                                // échelles possibles : pixels d'écran entiers, du plus large au plus près
+  const iw=innerWidth,ih=innerHeight,h=debout_?iw:ih,w=debout_?ih:iw,dpr=devicePixelRatio||1,l=[];for(let k=1;k<=12;k++){const e=k/dpr;if(w/e<=HT*1.06&&h/e<=W*1.3&&h/e>=120)l.push(e)}return l.length?l:[Math.max(1/dpr,w/HT)]}
+function tailler(){
+  const iw=innerWidth,ih=innerHeight;debout_=TACTILE&&ih>iw;const w=debout_?ih:iw,h=debout_?iw:ih,cx=cam.x+vw/2,cy=cam.y+vh/2;
+  scene.style.width=w+'px';scene.style.height=h+'px';scene.style.transform=debout_?`translateX(${iw}px) rotate(90deg)`:'';scene.classList.toggle('debout',debout_);
+  const l=crans(),but=zoom||h/(TACTILE?305:360);ech=l.reduce((a,b)=>Math.abs(b-but)<Math.abs(a-but)?b:a);
+  vw=Math.ceil(w/ech);vh=Math.ceil(h/ech);cv.width=vw;cv.height=vh;cv.style.width=vw*ech+'px';cv.style.height=vh*ech+'px';g.imageSmoothingEnabled=false;
+  lw=(vw>>1)+2;lh=(vh>>1)+2;ombre.width=lw;ombre.height=lh;lim=lg.createImageData(lw,lh);ld=new Uint32Array(lim.data.buffer);lb=new Float32Array(lw*lh);lc=new Float32Array(lw*lh);lj=new Float32Array(lw*lh);cam.x=cx-vw/2;cam.y=cy-vh/2;borner()}
+function zoomer(s){const l=crans(),i=l.indexOf(ech),n=clamp((i<0?0:i)+s,0,l.length-1);if(l[n]!==ech){zoom=l[n];tailler()}}
+addEventListener('resize',tailler);
+function centrer(x=W/2,y=640){cam.x=HT-1-y-vw/2;cam.y=x-vh/2;borner()}
+/* ---------- lumière ---------- */
+function halo(buf,x,y,r,k,plat){const cx=(HT-1-y)/2-(cam.x>>1),cy=x/2-(cam.y>>1),q=r/2,x0=Math.max(0,cx-q|0),x1=Math.min(lw-1,cx+q|0),y0=Math.max(0,cy-q|0),y1=Math.min(lh-1,cy+q|0);
+  for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){const d=Math.hypot(i-cx,j-cy)/q;if(d<1){const v=k*(d<plat?1:(1-d)/(1-plat)),p=j*lw+i;if(v>buf[p])buf[p]=v}}}
+function faisceau(n){const ox=cam.x>>1,oy=cam.y>>1,hw=.2+n.niv*.08,port=porteeDe(n),a0=n.cible?n.a:-PI/2+Math.sin(T*.5+n.k)*.7,z=zDe(n.id,n.x,n.y);
+  for(let r=0;r<=90;r++){const u=r/90*2-1,a=a0+u*hw,ca=Math.cos(a),sa=Math.sin(a);let max=-99;
+    for(let d=11;d<port;d+=2.5){const x=n.x+ca*d,y=n.y+sa*d,xe=HT-1-y;if(x<0||x>=W||y<0||y>=HT)break;const h=H[(y|0)*W+(x|0)],p=(h-z)/d;
+      if((h+.34-z)/d>=max){const i=(xe>>1)-ox,j=(x>>1)-oy;if(i>=0&&j>=0&&i<lw-1&&j<lh-1){const v=(1-u*u*.4)*(1-d/port*.25),q=j*lw+i;if(v>lb[q])lb[q]=v;if(v>lb[q+1])lb[q+1]=v;if(v>lb[q+lw])lb[q+lw]=v}}
+      if(p>max)max=p}}}
+function eclairer(){
+  const nu=nuit(),bn=brume*.8+flocons*.15;if(nu<.04&&bn<.04&&!eclairs.length&&!feux.length&&!arbres.some(t=>t.feu))return;
+  lb.fill(0);lc.fill(0);lj.fill(0);if(obscur>.12)for(const d of defs)if(d.id==='projecteur')faisceau(d);lj.set(lb);
+  for(const d of defs)if(!DEFENSES[d.id].trait&&enVue(d.x,d.y,60))halo(lb,d.x,d.y,64,.6,.3);
+  for(const t of arbres)if(t.feu){halo(lb,t.x,t.y,56,.9,.2);halo(lc,t.x,t.y,46,1,.1)}for(const f of feux){halo(lb,f.x,f.y,34,.8,.2);halo(lc,f.x,f.y,28,.9,.1)}
+  for(const e of eclairs){halo(lb,e.x,e.y,e.r,Math.min(1,e.t/.3),.3);halo(lc,e.x,e.y,e.r*.7,Math.min(1,e.t/.3),.1)}
+  const ox=cam.x>>1,oy=cam.y>>1,cr=clamp(1-Math.abs(nu-.3)/.3,0,1),fond=((22+cr*10|0)<<16)|((14+cr*14|0)<<8)|(10+cr*62|0),pas=20*nu*(1-flash*.8),gris=nu>.5?(92<<16)|(84<<8)|78:(168<<16)|(166<<8)|160;
+  for(let j=0;j<lh;j++)for(let i=0;i<lw;i++){const p=j*lw+i,b=B4[((j+oy)&3)*4+((i+ox)&3)],n=clamp(Math.floor((1-lb[p])*5+b*.95+.5),0,5);let c=n?((n*pas|0)<<24)|fond:0;
+    if(lj[p]>.3)c=((lj[p]>.55+b*.3?58:32)<<24)|(120<<16)|(205<<8)|255;
+    if(n<4&&lc[p]>0){const q=Math.floor(lc[p]*3+b);if(q>0)c=((q*26)<<24)|(28<<16)|(110<<8)|230}
+    if(bn>.04&&lj[p]<.3&&bn*(1-lb[p]*.7)*.62>b+.5)c=(96<<24)|gris;
+    ld[p]=c}
+  lg.putImageData(lim,0,0);g.drawImage(ombre,-(cam.x&1),-(cam.y&1),lw*2,lh*2)}
+/* ---------- petites formes ---------- */
+const cercle=(X,Y,r,n,s,o=0)=>{for(let i=0;i<n;i++){const a=i/n*2*PI+o;g.fillRect(Math.round(X+Math.cos(a)*r),Math.round(Y+Math.sin(a)*r),s,s)}};
+const jauge=(X,Y,k,c,l=14)=>{g.fillStyle='#0c0a09';g.fillRect(X-(l>>1)-1,Y,l+2,3);g.fillStyle=c;g.fillRect(X-(l>>1),Y+1,Math.max(1,Math.round(l*k)),1)};
+const cadre4=(X,Y,r,c,l=5)=>{g.fillStyle=c;for(const[a,b,w,h]of[[-r,-r,l,1],[-r,-r,1,l],[r-l+1,-r,l,1],[r,-r,1,l],[-r,r,l,1],[-r,r-l+1,1,l],[r-l+1,r,l,1],[r,r-l+1,1,l]])g.fillRect(X+a,Y+b,w,h)};
+const pluie=Array.from({length:260},()=>({x:rnd(1000),y:rnd(440),v:rnd(270,380)})),neiges=Array.from({length:240},()=>({x:rnd(1000),y:rnd(440),v:rnd(18,42)}));
+function dessinerDef(d,fantome){
+  const c=DEFENSES[d.id],r=d.rec>0?-Math.cos(d.a)*2*d.rec:0,rs=d.rec>0?Math.sin(d.a)*2*d.rec:0;
+  if(d.id==='fougasse'){spr('a_mine',0,d.x,d.y);return}if(d.id==='barbeles'){spr('barbele',0,d.x,d.y);return}
+  if(d.id==='sapeurs')spr('cagna',!fantome&&d.pv<st(d).pv*.4?1:0,d.x,d.y);
+  if(c.camp)spr('a_poste',d.niv,d.x,d.y);
+  if(d.id==='canon'&&d.niv)spr('a_poste',d.niv,d.x,d.y);
+  if(d.id==='tirailleurs')for(const[i,a,b]of[[0,0,-3],[1,-7,3],[2,7,3]])spr(poilu('marche'),dE(d.a)*4+(d.rec>.3&&d.homme===i?1:0),d.x+a,d.y+b);
+  if(c.arme){if(d.id==='canon'||d.id==='mitrailleuse'){const q=d.id==='canon'?-15:-9,s=Math.cos(d.a)*q,t=Math.sin(d.a)*q;spr(poilu('marche'),dE(d.a)*4,d.x+s-Math.sin(d.a)*5,d.y+t+Math.cos(d.a)*5)}
+    spr(c.arme,dE(d.a),d.x+r,d.y,rs)}
+  if(fantome)return;const X=PX(d.x,d.y),Y=PY(d.x,d.y);for(let i=0;i<d.niv;i++){g.fillStyle='#0c0a09';g.fillRect(X-5+i*6,Y+17,5,5);g.fillStyle='#ffd979';g.fillRect(X-4+i*6,Y+18,3,3)}
+  if(d.pv<st(d).pv-.5)jauge(X,Y-20,d.pv/st(d).pv,d.pv<st(d).pv*.35?'#ff5a3c':'#a5bcd4',18);if(d.gaz>0&&d.niv<1){g.fillStyle='#c6cf3f';g.fillRect(X+12,Y-20,4,4)}}
+// champ de tir : les cases vraiment vues depuis ce point, murs, bosses et bois compris
+let champK='',champL=[];
+function champDeTir(id,x,y,niv){const k=[id,x|0,y|0,niv,fluxSale].join();if(k===champK)return champL;champK=k;champL=[];const c=DEFENSES[id],r=relever(statsDef(id,niv).r,x,y),z=zDe(id,x,y);
+  for(let j=Math.max(40,y-r)&~7;j<Math.min(YF,y+r);j+=8)for(let i=Math.max(0,x-r)&~7;i<Math.min(W,x+r);i+=8){const q=Math.hypot(i+4-x,j+4-y);if(q<r&&q>(c.min||0)&&(c.courbe||c.repare||vue(x,y,z,i+4,j+4,hAt(i+4,j+4)+1.5)))champL.push(i,j)}return champL}
+function dessinerPortee(id,x,y,niv,ok){const c=DEFENSES[id];if(!c.r)return;const l=champDeTir(id,x,y,niv),r=relever(statsDef(id,niv).r,x,y),X=PX(x,y),Y=PY(x,y);g.fillStyle=ok?'#a5d0ff':'#ff8a6a';
+  for(let i=0;i<l.length;i+=2){const a=PX(l[i],l[i+1]),b=PY(l[i],l[i+1]);if(a<-8||b<-8||a>vw+8||b>vh+8)continue;g.fillRect(a-1,b+1,2,2);g.fillRect(a-5,b+5,2,2)}cercle(X,Y,r,Math.max(24,r*.6|0),2);if(c.min)cercle(X,Y,c.min,30,1)}
+let routes=[],routesK='';
+function dessinerRoutes(){                       // par où passera la prochaine vague
+  if(phase!=='prep')return;const k=vague+','+fils.length+','+defs.length+','+fluxSale;if(k!==routesK&&!fluxSale){routesK=k;const vus=new Set();routes=[];for(const q of prochaine){const b=q.x*9|0,l=ENNEMIS[q.t].lourd?1:0;if(vus.has(b*2+l))continue;vus.add(b*2+l);routes.push([l,trajet(16+q.x*(W-32),40,l?fluxC:fluxP)])}}
+  const o=Math.floor(T*7);for(const[l,p]of routes)for(let i=0;i<p.length;i+=2){if((i/2-o%4+4)%4>1)continue;const X=PX(p[i],p[i+1]),Y=PY(p[i],p[i+1]);if(X<-4||X>vw+4)continue;g.fillStyle='#0c0a09';g.fillRect(X-2,Y-1,l?6:5,l?6:4);g.fillStyle=l?'#ffd979':'#ff7a45';g.fillRect(X-1,Y,l?4:3,l?4:2)}}
+/* ---------- la scène ---------- */
+let tGoutte=0;
+function rendre(dt){
+  const sx=sec&&secousse?Math.round((alea2()-.5)*2*secousse):0,sy=sec&&secousse?Math.round((alea2()-.5)*2*secousse):0,gc={x:cam.x,y:cam.y};cam.x=Math.round(cam.x)+sx;cam.y=Math.round(cam.y)+sy;
+  repeindre(90);g.fillStyle='#14110d';g.fillRect(0,0,vw,vh);g.drawImage(sol,-cam.x,-cam.y);
+  for(const d of decor)if(enVue(d.x,d.y,40))spr(d.n,d.anime?T*6|0:d.i,d.x,d.y);
+  for(const m of morts)if(enVue(m.x,m.y,14))spr(m.n,m.i,m.x,m.y);
+  if(etat==='jeu'&&!pause)dessinerRoutes();
+  for(let i=0;i<7;i++){const x=32+i*58;if(enVue(x,yTr(x)))spr(poilu('marche'),(T*.7+i*3|0)%7?0:1,x,yTr(x)-3)}
+  for(const f of fils)if(enVue(f.x,f.y,14))spr(f.pv<.5?'barbele_bas':'barbele',f.v,f.x,f.y);
+  for(const d of defs)if(enVue(d.x,d.y))dessinerDef(d);
+  for(const e of ennemis)if(enVue(e.x,e.y,34)){const c=ENNEMIS[e.t],i=dE(e.a);if(!c.r)spr('ombre',0,e.x,e.y,2,3);
+    if(e.c>0&&!c.r)spr('de_rampe',i*4+(e.k*4|0),e.x,e.y);else if(c.lourd)spr('e_char',i*2+(Math.floor(e.p)&1),e.x,e.y);else spr(c.sprite,i*4+(e.stop?0:Math.floor(e.p)&3),e.x,e.y)}
+  for(const t of arbres)if(enVue(t.x,t.y,40)){const pres=fr().epais&&(defs.some(d=>Math.abs(d.x-t.x)<26&&Math.abs(d.y-t.y)<26)||ennemis.some(e=>Math.abs(e.x-t.x)<18&&Math.abs(e.y-t.y)<18));if(pres)g.globalAlpha=.5;spr(t.brule?'arbre_brule':fr().arbre,t.v,t.x,t.y);g.globalAlpha=1}
+  tGoutte-=dt;if(tGoutte<0&&pluieF>.3&&!pause){tGoutte=.03;const x=cam.y+alea2()*vh,y=HT-cam.x-alea2()*vw;if(inb(x,y))fx.push(eauAt(x,y)>.05?{n:'goutte',x,y,t:0,v:8,k:3}:{n:'impact',x,y,t:2,v:14,k:3})}
+  for(const f of fx)if(f.n!=='explosion'&&enVue(f.x,f.y))spr(f.n,f.t|0,f.x,f.y);
+  for(const f of fumees)if(f.t>=0&&enVue(f.x,f.y))spr(f.n,Math.min(3,f.t/f.d*4|0),f.x,f.y);
+  eclairer();
+  g.globalAlpha=.8;for(const z of gazs)if(enVue(z.x,z.y))spr('gaz',(T*2+z.f|0)%4,z.x,z.y);g.globalAlpha=1;
+  for(const t of arbres)if(t.feu&&enVue(t.x,t.y))for(let i=0;i<4;i++)spr('feu',(T*9+i*2|0)%6,t.x,t.y,Math.cos(i*1.9+t.x)*i*4,Math.sin(i*1.9+t.x)*i*4-3);
+  for(const f of feux)if(enVue(f.x,f.y))spr('feu',(T*9+f.s|0)%6,f.x,f.y,0,-3);
+  for(const f of fx)if(f.n==='explosion'&&enVue(f.x,f.y))spr(f.n,f.t|0,f.x,f.y);
+  for(const e of ennemis){const X=PX(e.x,e.y),Y=PY(e.x,e.y),c=ENNEMIS[e.t],h=c.r?16:9;if(X<-20||X>vw+20)continue;
+    if(e.pv<c.pv)jauge(X,Y-h-2,e.pv/c.pv,'#ff7a45',c.lourd?26:8);else if(obscur>.4&&!(e.vu>0)){g.fillStyle='#0c0a09';g.fillRect(X-2,Y-h-1,4,4);g.fillStyle='#ff7a45';g.fillRect(X-1,Y-h,2,2)}if(e.elan){g.fillStyle='#ffd979';g.fillRect(X-1,Y+h-2,3,1)}}
+  for(const o of obus){const k=1-o.t/o.d;if(o.o){const x=o.o.x+(o.x-o.o.x)*k,y=o.o.y+(o.y-o.o.y)*k,X=PX(x,y),Y=PY(x,y)-(o.o.droit?0:Math.sin(k*PI)*34)|0;g.fillStyle='#0c0a09';g.fillRect(X-2,Y-2,4,4);g.fillStyle=o.ami?'#ffd979':'#ff7a45';g.fillRect(X-1,Y-1,2,2);continue}
+    if(k<0||!enVue(o.x,o.y,60))continue;const R=o.R*1.15|0,X=PX(o.x,o.y),Y=PY(o.x,o.y);g.fillStyle=o.ami?'#a5d0ff':'#ff5a3c';for(let y=-R;y<=R;y+=2)for(let x=-R+((y>>1)&1)*2;x<=R;x+=4)if(x*x+y*y<=R*R)g.fillRect(X+x,Y+y,1,1);cercle(X,Y,R*(1+(1-k)*1.4),26,2)}
+  for(const b of balles){g.fillStyle=b.e?'#ff9a6a':'#ffd979';const x0=PX(b.x0,b.y0),y0=PY(b.x0,b.y0),x1=PX(b.x,b.y),y1=PY(b.x,b.y),n=Math.max(4,Math.hypot(x1-x0,y1-y0)/9|0),o=alea2();for(let i=0;i<n;i++){const k=(i+o)/n;g.fillRect(Math.round(x0+(x1-x0)*k),Math.round(y0+(y1-y0)*k),2,1)}}
+  if(bombier){g.globalAlpha=.3;spr('ombre',0,bombier.x,bombier.y,26,34);g.globalAlpha=1;spr('avion',bombier.vx>0?2:6,bombier.x,bombier.y)}
+  dessinerOutil();
+  g.fillStyle=nuit()>.4?'rgba(150,172,180,.42)':'rgba(214,226,230,.42)';const np=Math.min(pluie.length,160*pluieF|0),ve=pluieF>1.3?.45:.22;for(let i=0;i<np;i++){const p=pluie[i];p.y+=p.v*dt;p.x-=p.v*ve*dt;if(p.y>vh||p.x<-4){p.y=-8;p.x=alea2()*vw*1.3}g.fillRect(p.x|0,p.y|0,1,4);g.fillRect((p.x|0)-1,(p.y|0)+4,1,3)}
+  if(flocons>.05){g.fillStyle='#eef1f0';for(let i=0;i<neiges.length*flocons;i++){const p=neiges[i];p.y+=p.v*dt;p.x+=Math.sin(T*1.3+i)*9*dt-5*dt;if(p.y>vh)p.y=-2;if(p.x<0)p.x=vw;if(p.x>vw)p.x=0;g.fillRect(p.x|0,p.y|0,i%4?1:2,i%4?1:2)}}
+  cam.x=gc.x;cam.y=gc.y}
+let gr2=1;const alea2=()=>(gr2=(gr2*16807)%2147483647)/2147483647;   // hasard du dessin, sans toucher à la graine du jeu
+function dessinerOutil(){
+  if(outil){const f=fantome;if(!f)return;const X=PX(f.x,f.y),Y=PY(f.x,f.y);
+    if(outil==='artillerie'){g.fillStyle='#a5d0ff';cercle(X,Y,ARTILLERIE.rayon,40,2,T);cadre4(X,Y,9,'#a5d0ff',5);return}
+    const ok=!f.non;dessinerPortee(outil,f.x,f.y,0,ok);g.globalAlpha=ok?.95:.5;dessinerDef({id:outil,niv:0,x:f.x,y:f.y,a:-PI/2,rec:0},1);g.globalAlpha=1;cadre4(X,Y,Math.max(10,DEFENSES[outil].ecart+2),ok?'#a5d0ff':'#ff5a3c',6)}
+  else if(choisie){dessinerPortee(choisie.id,choisie.x,choisie.y,choisie.niv,true);cadre4(PX(choisie.x,choisie.y),PY(choisie.x,choisie.y),DEFENSES[choisie.id].ecart+4,'#ffd979',6)}
+  if(mode==='manette'&&etat==='jeu'&&!pause&&!outil){const X=PX(curseur.x,curseur.y),Y=PY(curseur.x,curseur.y);g.fillStyle='#0c0a09';g.fillRect(X-8,Y-1,17,3);g.fillRect(X-1,Y-8,3,17);g.fillStyle='#ffd979';g.fillRect(X-7,Y,15,1);g.fillRect(X,Y-7,1,15)}}
+// petite vue d'un front pour l'écran de choix
+function vignette(c,id){
+  const w=c.width,h=c.height,x=c.getContext('2d'),im=x.createImageData(w,h),d=new Uint32Array(im.data.buffer),f=FRONTS[id],p=ATLAS.fronts[id].map(r=>r.map(hex)),R=ATLAS.matieres[7][1].map(hex);
+  let s=id.length*97+id.charCodeAt(0);const al=()=>(s=(s*16807)%2147483647)/2147483647,tr=Array.from({length:id==='ardennes'?2:id==='verdun'?26:id==='ypres'?7:11},()=>[al()*w,al()*h,4+al()*8]);
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const n=Math.sin(i*.21+s%7)*Math.cos(j*.27)+Math.sin(i*.07+j*.11);let v=3.6+n*.5+B4[(j&3)*4+(i&3)]*1.2,e=0;for(const[a,b,q]of tr){const l=Math.hypot(i-a,j-b)/q;if(l<1){v+=((i-a)+(j-b))/q*1.6-1;if(l<.6&&(id==='passchendaele'||id==='ypres'))e=1}else if(l<1.3)v+=.9}d[j*w+i]=e?EAU[clamp(Math.floor(v),0,5)]:(f.froid?R:n>f.herbe*1.6?p[1]:p[0])[clamp(Math.floor(v+(f.froid?1.4:0)),0,6)]}
+  x.putImageData(im,0,0);x.imageSmoothingEnabled=false;const spr_=(n,i,X,Y)=>{const q=F[n][i%F[n].length];x.drawImage(img,q[0],q[1],q[2],q[3],X-q[2]/2|0,Y-q[3]/2|0,q[2],q[3])};
+  f.vignette.forEach((n,i)=>{const X=46+(i*(w-46)/6+al()*10)|0,Y=h*(.2+al()*.6)|0;if(n==='mur'){x.fillStyle='#4d4641';x.fillRect(X-4,Y-14,30,30);x.fillStyle='#a59a8d';x.fillRect(X-4,Y-14,30,3);x.fillRect(X-4,Y-14,3,30);x.fillStyle='#302925';x.fillRect(X-1,Y-11,25,27);return}spr_(n,i,X,Y)});
+  spr_('a_poste',1,26,h/2);spr_('a_mitrailleuse',0,26,h/2);for(const[a,b]of[[.62,.3],[.76,.62],[.88,.4]])spr_('de_marche',16+(a*10&3),a*w,b*h)}

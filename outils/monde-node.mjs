@@ -1,0 +1,12 @@
+// Fait tourner la simulation du jeu dans Node, sans écran : tests et mesures d'équilibrage.
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+const FICHIERS = ['js/atlas.js', 'js/terrain.js', 'js/son.js', 'data/defenses.js', 'data/ennemis.js', 'data/fronts.js', 'js/regles.js', 'js/chemins.js', 'js/relief.js', 'js/jeu.js'];
+export function creerMonde() {
+  const ctx = new Proxy({}, { get: () => () => ({}) });
+  const w = {}; w.window = w;
+  Object.assign(w, { console, Math, Date, document: { createElement: () => ({ getContext: () => ctx }), hidden: false }, setTimeout: () => 0, performance });
+  const c = vm.createContext(w);
+  for (const f of FICHIERS) vm.runInContext(readFileSync(f, 'utf8').replace("'use strict';", ''), c, { filename: f });
+  return { faire: code => vm.runInContext(code, c), c };
+}
