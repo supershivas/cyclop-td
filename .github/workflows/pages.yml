@@ -19,12 +19,12 @@ concurrency:
   group: pages
   cancel-in-progress: true
 
+# Deux travaux séparés : enchaînés dans le même, la mise en ligne cherchait le
+# paquet une demi-seconde après son envoi et GitHub ne le listait pas encore
+# (« No artifacts named "github-pages" », deux échecs le 2026-12-23).
 jobs:
-  deploy:
+  preparer:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -36,5 +36,14 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: .
+  deploy:
+    needs: preparer
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Laisser GitHub enregistrer le paquet
+        run: sleep 10
       - id: deployment
         uses: actions/deploy-pages@v5
