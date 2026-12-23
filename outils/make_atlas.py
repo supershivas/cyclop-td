@@ -506,8 +506,10 @@ def i_convoi(d): d.rectangle([2,7,13,16],fill=w); d.polygon([(14,10),(18,10),(21
 def etoile_(d,c): d.polygon([(11.5+(9.5 if i%2==0 else 4)*math.sin(i*math.pi/5),12-(9.5 if i%2==0 else 4)*math.cos(i*math.pi/5)) for i in range(10)],fill=c)
 def i_etoile(d): etoile_(d,rgb('feu4'))
 def i_etoile0(d): etoile_(d,rgb('fer1'))
+def i_plein(d):
+    for x,y,a,b in((3,3,1,1),(20,3,-1,1),(3,20,1,-1),(20,20,-1,-1)): d.line([(x+6*a,y),(x,y),(x,y+6*b)],fill=w,width=3)
 def i_vag(d): d.polygon([(4,3),(4,20),(12,12)],fill=w); d.polygon([(12,3),(12,20),(20,12)],fill=w)
-for n,l,fn in(('i_debout','Debout',i_deb),('i_couche','À plat ventre',i_cou),('i_pelle','Pelle',i_pel),('i_tir','Tirer',i_tir),('i_grenade','Lancer une grenade',i_gre),('i_barrage','Tir d’artillerie',i_bar),('i_vague','Lancer la vague',i_vag),('i_ligne','Tenir la tranchée',i_ligne),('i_fort','Forteresse',i_fort),('i_pont','Ponts',i_pont),('i_convoi','Convoi',i_convoi),('i_etoile','Étoile',i_etoile),('i_etoile0','Étoile à gagner',i_etoile0),('i_reglages','Réglages',i_eng),('i_vie','Blessures',i_coeur),('i_vie0','Blessure reçue',i_vide)): add(G,n,l,[ico(fn)])
+for n,l,fn in(('i_debout','Debout',i_deb),('i_couche','À plat ventre',i_cou),('i_pelle','Pelle',i_pel),('i_tir','Tirer',i_tir),('i_grenade','Lancer une grenade',i_gre),('i_barrage','Tir d’artillerie',i_bar),('i_vague','Lancer la vague',i_vag),('i_plein','Plein écran',i_plein),('i_ligne','Tenir la tranchée',i_ligne),('i_fort','Forteresse',i_fort),('i_pont','Ponts',i_pont),('i_convoi','Convoi',i_convoi),('i_etoile','Étoile',i_etoile),('i_etoile0','Étoile à gagner',i_etoile0),('i_reglages','Réglages',i_eng),('i_vie','Blessures',i_coeur),('i_vie0','Blessure reçue',i_vide)): add(G,n,l,[ico(fn)])
 def oeil(k):
     im=new(15,9); d=ImageDraw.Draw(im); c=[rgb('fum3'),rgb('feu3'),rgb('feu2'),rgb('feu1')][k]
     if k==0: d.line([2,4,5,6],fill=c); d.line([5,6,9,6],fill=c); d.line([9,6,12,4],fill=c)

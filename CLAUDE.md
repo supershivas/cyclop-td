@@ -26,6 +26,7 @@
 | Artillerie | B | bouton, puis Feu | croix bas, puis A |
 | Vitesse | V | bouton x1 | croix haut |
 | Carte, zoom | flèches ou ZQSD, molette | un doigt, deux doigts | stick droit, L2 et R2 |
+| Plein écran | F | bouton du titre ou de la pause | bouton de la pause |
 | Pause | Échap, P | roue dentée | Menu |
 
 ## Stack
@@ -66,6 +67,7 @@ node outils/stamp-version.mjs     # après chaque changement de version.json
 - `ENDURCI` rend les hommes plus solides à chaque vague sans augmenter la prime : augmenter seulement `k` donnait plus d'ennemis, donc plus de matériel, et la fin devenait plus facile que le début.
 - Les compétences agissent par `MODS`, fixé au départ d'une mission et sauvé avec elle : en changer sur la carte ne touche pas la bataille en cours.
 - Où va l'ennemi : `buts()` et `arrive()` dans `chemins.js`, selon `mission.type`. Un nouveau type de mission commence là.
+- Plein écran : l'API est refusée aux pages sur iPhone, `aidePlein()` y explique l'installation ; les boutons se cachent quand le jeu est installé. Le stockage du jeu installé est distinct de celui de Safari, d'où l'export et l'import.
 - Un bouton de jeu passe par `appui()` : après un glissement, le navigateur avale le premier clic.
 
 ## Exceptions aux conventions

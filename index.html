@@ -16,7 +16,7 @@
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=0.2.0">
+<link rel="stylesheet" href="css/style.css?v=0.3.0">
 </head>
 <body>
 <div id="scene" class="scene">
@@ -26,7 +26,7 @@
 <div id="evt" role="status"><div id="evtT"></div><p id="evtP"></p></div>
 <div id="astuce" role="status"></div>
 <div id="bas"><div id="cartes"></div><div id="panneau" hidden></div><button class="outil" id="barrage" aria-label="Tir d’artillerie"><span id="barrageT"></span></button><button class="outil" id="vague" aria-label="Lancer la vague"><span id="vagueT"></span></button></div>
-<section class="ecran" id="titre"><button id="gear2" aria-label="Réglages"></button><div class="duo"><h1>Tenir la ligne</h1><div><button class="gros" id="continuer" hidden>Continuer</button><button class="gros" id="nouvelle">Nouvelle campagne</button></div></div></section>
+<section class="ecran" id="titre"><button id="plein" aria-label="Plein écran"></button><button id="gear2" aria-label="Réglages"></button><div class="duo"><h1>Tenir la ligne</h1><div><button class="gros" id="continuer" hidden>Continuer</button><button class="gros" id="nouvelle">Nouvelle campagne</button></div></div></section>
 <section class="ecran" id="carte"><div class="plein"><div class="tete"><h2>Campagne</h2><span id="icE"><b id="nbE"></b></span><button class="sec" id="versArbre"></button><button class="sec" id="retTitre">Retour</button></div>
 <div id="plan"><canvas id="fondcarte" width="420" height="110"></canvas><div id="noeuds"></div></div>
 <div id="fiche"><canvas id="cVue" width="150" height="58"></canvas><div class="mot"><b id="cNom"></b><i id="cType"></i><span id="cTxt"></span></div><button class="gros" id="partir">Partir</button></div></div></section>
@@ -34,28 +34,29 @@
 <div id="ficheA"><div class="mot"><b id="aNom"></b><span id="aTxt"></span></div><span id="aNon"></span><button class="gros" id="aOk"></button></div></div></section>
 <section class="ecran" id="conf"><div class="duo"><h2 id="confT"></h2><div><button class="gros" id="confO">Commencer</button><button class="sec" id="confN">Annuler</button></div></div></section>
 <section class="ecran" id="fin"><div class="duo"><div><div id="fetoiles"></div><h2 id="fnom"></h2><p id="ftxt"></p><dl id="fdl"></dl></div><div><button class="gros" id="encore">Recommencer</button><button class="sec" id="autre">Retour à la campagne</button></div></div></section>
+<section class="ecran" id="aide"><div class="duo"><div><h2>Plein écran</h2><p id="aideT"></p><ol id="aideL"><li>Ouvre <b>supershivas.github.io/cyclop-td</b> dans Safari.</li><li>Touche Partager, puis « Sur l’écran d’accueil ».</li><li>Lance le jeu depuis sa nouvelle icône.</li></ol><p id="aideP">Ta campagne ne suit pas toute seule : exporte-la ici depuis les réglages, puis importe-la dans le jeu installé.</p></div><div><button class="gros" id="aideF">Compris</button></div></div></section>
 <section class="ecran" id="regl"><div class="duo" style="align-items:start"><div><h2 id="rtitre">Pause</h2><p id="rbut"></p>
 <label class="cur">Effets <input type="range" id="volE" min="0" max="100" step="10"></label><label class="cur">Ambiance <input type="range" id="volA" min="0" max="100" step="10"></label>
-<p id="rman"></p><details><summary>Commandes</summary><p>Doigt : choisis une défense, fais-la glisser, puis Poser. Un doigt déplace la carte, deux doigts zooment. Touche une défense pour l’améliorer, un pont pour le faire sauter.</p><p>Souris et clavier : clic pour poser, clic droit pour annuler, molette pour zoomer. Chiffres : défenses. Espace : vague. B : artillerie. E : améliorer (ou première spécialité), R : seconde spécialité. X : démonter. V : vitesse. Flèches ou ZQSD : carte.</p><p>Manette : stick gauche pour viser, stick droit pour la carte, L1 et R1 pour choisir, A pour poser, B pour annuler, X pour améliorer, croix droite pour la seconde spécialité, croix gauche pour démonter, Y pour la vague, croix bas pour l’artillerie, croix haut pour la vitesse, L2 et R2 pour le zoom.</p></details>
+<p id="rman"></p><details><summary>Commandes</summary><p>Doigt : choisis une défense, fais-la glisser, puis Poser. Un doigt déplace la carte, deux doigts zooment. Touche une défense pour l’améliorer, un pont pour le faire sauter.</p><p>Souris et clavier : clic pour poser, clic droit pour annuler, molette pour zoomer. Chiffres : défenses. Espace : vague. B : artillerie. E : améliorer (ou première spécialité), R : seconde spécialité. X : démonter. V : vitesse. F : plein écran. Flèches ou ZQSD : carte.</p><p>Manette : stick gauche pour viser, stick droit pour la carte, L1 et R1 pour choisir, A pour poser, B pour annuler, X pour améliorer, croix droite pour la seconde spécialité, croix gauche pour démonter, Y pour la vague, croix bas pour l’artillerie, croix haut pour la vitesse, L2 et R2 pour le zoom.</p></details>
 <p id="version"></p><details id="histo" hidden><summary>Dernières versions</summary><div id="journal"></div></details></div>
-<div><button class="gros" id="rfer">Reprendre</button><button class="sec" id="rquit">Retour à la campagne</button><button class="sec" id="rsec"></button><button class="sec" id="exp">Exporter la sauvegarde</button><button class="sec" id="imp">Importer une sauvegarde</button><p id="rmsg" role="status"></p><input type="file" id="fic" accept=".json,application/json" hidden></div></div></section>
+<div><button class="gros" id="rfer">Reprendre</button><button class="sec" id="rquit">Retour à la campagne</button><button class="sec" id="rplein">Plein écran</button><button class="sec" id="rsec"></button><button class="sec" id="exp">Exporter la sauvegarde</button><button class="sec" id="imp">Importer une sauvegarde</button><p id="rmsg" role="status"></p><input type="file" id="fic" accept=".json,application/json" hidden></div></div></section>
 <div id="attente">Préparation du terrain</div>
 <div id="chargement" class="vu" role="status">Chargement</div>
 </div>
-<script src="js/atlas.js?v=0.2.0"></script>
-<script src="js/terrain.js?v=0.2.0"></script>
-<script src="js/son.js?v=0.2.0"></script>
-<script src="data/defenses.js?v=0.2.0"></script>
-<script src="data/ennemis.js?v=0.2.0"></script>
-<script src="data/fronts.js?v=0.2.0"></script>
-<script src="data/competences.js?v=0.2.0"></script>
-<script src="data/campagne.js?v=0.2.0"></script>
-<script src="js/regles.js?v=0.2.0"></script>
-<script src="js/chemins.js?v=0.2.0"></script>
-<script src="js/relief.js?v=0.2.0"></script>
-<script src="js/jeu.js?v=0.2.0"></script>
-<script src="js/rendu.js?v=0.2.0"></script>
-<script src="js/interface.js?v=0.2.0"></script>
-<script type="module" src="js/maj.js?v=0.2.0"></script>
+<script src="js/atlas.js?v=0.3.0"></script>
+<script src="js/terrain.js?v=0.3.0"></script>
+<script src="js/son.js?v=0.3.0"></script>
+<script src="data/defenses.js?v=0.3.0"></script>
+<script src="data/ennemis.js?v=0.3.0"></script>
+<script src="data/fronts.js?v=0.3.0"></script>
+<script src="data/competences.js?v=0.3.0"></script>
+<script src="data/campagne.js?v=0.3.0"></script>
+<script src="js/regles.js?v=0.3.0"></script>
+<script src="js/chemins.js?v=0.3.0"></script>
+<script src="js/relief.js?v=0.3.0"></script>
+<script src="js/jeu.js?v=0.3.0"></script>
+<script src="js/rendu.js?v=0.3.0"></script>
+<script src="js/interface.js?v=0.3.0"></script>
+<script type="module" src="js/maj.js?v=0.3.0"></script>
 </body>
 </html>

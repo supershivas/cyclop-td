@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0 — 2026-12-23
+- Plein écran : bouton sur l’écran titre et dans la pause, touche F
+- Sur iPhone, où Safari le refuse, le jeu explique comment l’installer sur l’écran d’accueil
+
 ## 0.2.0 — 2026-12-23
 - Campagne de quinze missions, d’août 1914 à novembre 1917, sur une carte à embranchements
 - Trois nouveaux types de missions : forteresse, chemins et ponts, convoi

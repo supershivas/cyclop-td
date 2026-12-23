@@ -80,7 +80,7 @@ cv.addEventListener('wheel',e=>{e.preventDefault();if(etat==='jeu'){const p=vers
 document.addEventListener('contextmenu',e=>e.preventDefault());
 /* ---------- clavier ---------- */
 const K={};
-addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;K[e.code]=1;if(e.repeat)return;S.init();if(e.code==='Escape'){if(outil||choisie)lacher();else basculerPause();return}
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;K[e.code]=1;if(e.repeat)return;S.init();if(e.code==='KeyF'){pleinEcran();return}if(e.code==='Escape'){if(outil||choisie)lacher();else basculerPause();return}
   if(etat!=='jeu'||pause)return;if(/^(Arrow|Space)/.test(e.code)){e.preventDefault()}
   if(/^(Digit|Numpad)[1-9]$/.test(e.code)){changerMode('clavier');const id=fr().dispo[+e.code.slice(-1)-1];if(id)prendre(id)}
   else if(e.code==='Space')vagueSuivante();else if(e.code==='KeyE'&&choisie)monter(choisie,0);else if(e.code==='KeyR'&&choisie)monter(choisie,1);else if(e.code==='KeyE'&&pontChoisi){if(dit(minerPont(pontChoisi)))lacher()}else if(e.code==='KeyX'&&choisie){demonter(choisie);lacher()}else if(e.code==='KeyB')prendre('artillerie');else if(e.code==='KeyV')changerVitesse();else if(e.code==='KeyP')basculerPause();else if(e.code==='Equal'||e.code==='NumpadAdd')zoomer(1);else if(e.code==='Minus'||e.code==='NumpadSubtract')zoomer(-1)});
@@ -98,7 +98,7 @@ function manette(dt){
   if(vient(9)||vient(8)){basculerPause();avantB=B;return}
   const menu=document.querySelector('.ecran.vu');
   if(menu){const x=(B[15]?1:0)-(B[14]?1:0)||(Math.abs(ax(0))>.55?Math.sign(ax(0)):0),y=(B[13]?1:0)-(B[12]?1:0)||(Math.abs(ax(1))>.55?Math.sign(ax(1)):0);if(!x&&!y)navT=0;else if(horl()>navT){navT=horl()+(navT?170:330);naviguer(x,y)}
-    if(vient(0)){S.init();const f=document.activeElement;if(f&&menu.contains(f))f.click();else viserMenu()}if(vient(1)){if(menu.id==='regl')fermerReglages();else if(menu.id==='carte')titre();else if(menu.id==='arbre')ecranCarte();else if(menu.id==='conf')$('confN').click()}avantB=B;return}
+    if(vient(0)){S.init();const f=document.activeElement;if(f&&menu.contains(f))f.click();else viserMenu()}if(vient(1)){if(menu.id==='regl')fermerReglages();else if(menu.id==='carte')titre();else if(menu.id==='arbre')ecranCarte();else if(menu.id==='aide')$('aideF').click();else if(menu.id==='conf')$('confN').click()}avantB=B;return}
   if(etat==='jeu'&&!pause){
     const sx=ax(0),sy=ax(1),l=Math.hypot(sx,sy);if(l>.18){const v=(l-.18)/.82*(B[10]?420:230)*dt;curseur.y=clamp(curseur.y-sx/l*v,40,HT-6);curseur.x=clamp(curseur.x+sy/l*v,4,W-4)}
     const rx=ax(2),ry=ax(3);if(Math.hypot(rx,ry)>.2){cam.x+=rx*330*dt;cam.y+=ry*330*dt;borner();curseur.x=clamp(curseur.x,cam.y+HAUTBAR/ech+8,cam.y+vh-BASBAR/ech-8);curseur.y=clamp(curseur.y,HT-cam.x-vw+16,HT-cam.x-16)}
@@ -148,11 +148,22 @@ ui.fin=ok=>{enCours=false;oublier();const id=mission.id,e=ok?etoiles(moral,moral
   $('fdl').replaceChildren(...[['Moral restant',moral+' sur '+moralMax],['Assaillants arrêtés',stats.tues],['Passés',stats.passes],...(mission.type==='convoi'?[['Camions passés',stats.camions||0]]:[]),['Positions perdues',stats.perdues]].flatMap(([a,b])=>[elem('dt','',a),elem('dd','',b)]));$('autre').className=ok?'gros':'sec';$('encore').className=ok?'sec':'gros';setTimeout(()=>montrer('fin'),1100)};
 function reglages(){if($('regl').classList.contains('vu'))return;avant=document.querySelector('.ecran.vu')?.id||'';pause=true;texte('rman',etatManette());$('rtitre').textContent=avant?'Réglages':'Pause';$('rquit').hidden=!!avant;texte('rbut',avant?'':mission.nom+'. '+(TYPES[mission.type]||{}).but);$('volE').value=volumes.effets*100;$('volA').value=volumes.ambiance*100;texte('rsec','Secousses : '+(sec?'oui':'non'));montrer('regl')}
 function fermerReglages(){pause=!!avant;dernier=0;montrer(avant)}
-const basculerPause=()=>{if($('regl').classList.contains('vu'))fermerReglages();else if(etat==='jeu'&&!document.querySelector('.ecran.vu'))reglages()};
+const basculerPause=()=>{if($('aide').classList.contains('vu'))montrer(avantAide);else if($('regl').classList.contains('vu'))fermerReglages();else if(etat==='jeu'&&!document.querySelector('.ecran.vu'))reglages()};
 $('gear').onclick=$('gear2').onclick=()=>{S.init();reglages()};$('rfer').onclick=fermerReglages;$('rquit').onclick=()=>{avant='';ecranCarte()};
 $('rsec').onclick=()=>{sec=!sec;texte('rsec','Secousses : '+(sec?'oui':'non'));pref()};for(const[i,k]of[['volE','effets'],['volA','ambiance']])$(i).addEventListener('input',e=>{S.init();volumes[k]=e.target.value/100;S.vol();if(k==='effets')S.prend();pref()});
 $('continuer').onclick=()=>{S.init();if(enCours&&etat==='jeu')entrer();else ecranCarte()};const effacer=()=>{campagne={etoiles:{},comps:[]};enCours=false;etat='titre';missionSel=PREMIERE;oublier();pref();ecranCarte()};$('nouvelle').onclick=()=>{S.init();if(commencee())demander('La campagne et ses étoiles seront effacées. Recommencer ?','Tout recommencer',effacer,titre);else ecranCarte()};$('encore').onclick=()=>commencer(mission.id);$('autre').onclick=ecranCarte;
 appui($('vague'),vagueSuivante);appui($('barrage'),()=>prendre('artillerie'));appui($('vit'),changerVitesse);
+/* ---------- plein écran ---------- */
+// Safari sur iPhone le refuse aux pages (vérifié le 2026-12-23) : là, on explique l'installation sur l'écran d'accueil
+const racine=document.documentElement,entrerPlein=racine.requestFullscreen||racine.webkitRequestFullscreen,sortirPlein=document.exitFullscreen||document.webkitExitFullscreen,enPlein=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+const installe=()=>navigator.standalone===true||matchMedia('(display-mode:standalone)').matches||matchMedia('(display-mode:fullscreen)').matches&&!enPlein(),pleinPermis=()=>!!entrerPlein&&(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+let avantAide='';
+function aidePlein(){const i=/iPhone|iPod/.test(navigator.userAgent);avantAide=document.querySelector('.ecran.vu')?.id||'';if(!avantAide)return ui.dire('Ouvre les réglages pour le plein écran.');texte('aideT',i?'Safari ne l’accorde pas aux jeux web sur iPhone. Installé sur l’écran d’accueil, le jeu prend tout l’écran.':'Ce navigateur le refuse ici. Ouvre le jeu directement, à l’adresse supershivas.github.io/cyclop-td.');$('aideL').hidden=$('aideP').hidden=!i;montrer('aide')}
+async function pleinEcran(){S.init();if(enPlein()){try{await sortirPlein.call(document)}catch(e){}return}if(!pleinPermis())return aidePlein();
+  try{await entrerPlein.call(racine,{navigationUI:'hide'});if(TACTILE)try{await screen.orientation.lock('landscape')}catch(e){}}catch(e){aidePlein()}}
+function majPlein(){$('plein').hidden=$('rplein').hidden=installe();texte('rplein',enPlein()?'Quitter le plein écran':'Plein écran');$('plein').setAttribute('aria-label',enPlein()?'Quitter le plein écran':'Plein écran');tailler()}
+for(const v of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(v,majPlein);
+$('plein').onclick=$('rplein').onclick=pleinEcran;$('aideF').onclick=()=>montrer(avantAide);
 /* ---------- sauvegarde ---------- */
 // 0.1.x gardait un record par front : ses étoiles passent à la mission « tranchée » de ce front
 function migrer(p){if(p.campagne)return{etoiles:p.campagne.etoiles||{},comps:(p.campagne.comps||[]).filter(c=>COMPETENCES[c])};const e={};for(const f in p.records||{}){const m=Object.keys(MISSIONS).find(m=>MISSIONS[m].front===f&&MISSIONS[m].type==='ligne');if(m&&p.records[f].e)e[m]={e:p.records[f].e,v:MISSIONS[m].vagues}}return{etoiles:e,comps:[]}}
@@ -175,7 +186,7 @@ function avancer(dt){manette(dt);
   if(H)rendre(dt);hud()}
 function cadre(t){if(window.TEST){setTimeout(()=>requestAnimationFrame(cadre),200);return}const dt=dernier?Math.min(.05,(t-dernier)/1000):.016;dernier=t;avancer(dt);requestAnimationFrame(cadre)}
 img.onload=async()=>{
-  $('barrage').prepend(icone('i_barrage',1.4));$('vague').prepend(icone('i_vague',1.4));$('gear').append(icone('i_reglages',1.2));$('gear2').append(icone('i_reglages',1.4));$('icE').append(icone('i_etoile',1));$('icA').append(icone('caisse',1.3));$('icM').append(icone('i_vie',1));
+  $('barrage').prepend(icone('i_barrage',1.4));$('vague').prepend(icone('i_vague',1.4));$('gear').append(icone('i_reglages',1.2));$('plein').append(icone('i_plein',1.4));majPlein();$('gear2').append(icone('i_reglages',1.4));$('icE').append(icone('i_etoile',1));$('icA').append(icone('caisse',1.3));$('icM').append(icone('i_vie',1));
   scene.dataset.mode=mode;tailler();const p=await lirePartie();let ok=false;try{ok=p&&restaurer(p)}catch(e){}
   if(!ok){nouvellePartie('somme',1914);etat='titre'}else enCours=true;if(enCours&&MISSIONS[mission.id])missionSel=mission.id;else missionSel=Object.keys(MISSIONS).filter(m=>ouverte(m,campagne.etoiles)&&!campagne.etoiles[m]?.e)[0]||PREMIERE;peindre(0,0,W,HT);centrer(W/2,560);pause=true;titre();$('chargement').classList.remove('vu');window.pret=1;requestAnimationFrame(cadre)};
 if(new URLSearchParams(location.search).get('debug'))window.__jeu={etat:()=>({etat,phase,vague,argent,moral,ennemis:ennemis.length,defs:defs.length}),poser,lancerVague,tick,donner:n=>{argent+=n;majNec=true}};

@@ -33,7 +33,8 @@ canvas.ic{image-rendering:pixelated;display:block;flex:none}
 .ecran{position:absolute;inset:0;z-index:4;display:none;overflow-y:auto;touch-action:pan-y;padding:22px calc(26px + var(--d)) calc(18px + var(--b)) calc(26px + var(--g))}
 .ecran.vu{display:grid;align-content:end}.ecran>div{width:100%;max-width:1040px;margin:0 auto}
 .duo{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(230px,1fr);gap:28px;align-items:end}.duo button,.pile button{width:100%;margin-top:8px}
-#titre{background:linear-gradient(90deg,#0c0a09e0,#0c0a0940)}#fin{background:linear-gradient(#0c0a0930,#0c0a09f2 70%)}#conf,#regl,#carte,#arbre{background:#0c0a09f4;align-content:start}#conf{align-content:center}
+#titre{background:linear-gradient(90deg,#0c0a09e0,#0c0a0940)}#fin{background:linear-gradient(#0c0a0930,#0c0a09f2 70%)}#conf,#aide,#regl,#carte,#arbre{background:#0c0a09f4;align-content:start}#conf,#aide{align-content:center}
+#plein{position:absolute;top:10px;right:calc(68px + var(--d));width:48px;height:48px;display:grid;place-items:center}ol{margin:0 0 10px;padding-left:24px}
 #gear2{position:absolute;top:10px;right:calc(12px + var(--d));width:48px;height:48px;display:grid;place-items:center}
 h1{font-size:clamp(40px,8.4vmax,76px);line-height:.95;margin:0;font-weight:700;color:var(--bleu);text-wrap:balance}h2{font-size:27px;line-height:1.1;margin:0 0 8px}p{margin:0 0 10px;max-width:62ch}
 dl{display:grid;grid-template-columns:auto 1fr;gap:1px 14px;margin:0}dd{margin:0;color:var(--bleu);font-weight:700}
