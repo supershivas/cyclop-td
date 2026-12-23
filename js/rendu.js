@@ -4,7 +4,7 @@ const $=i=>document.getElementById(i),F=ATLAS.frames;
 const cv=$('c'),g=cv.getContext('2d'),img=new Image(),scene=$('scene');
 const TACTILE=matchMedia('(pointer:coarse)').matches;
 let vw=400,vh=200,ech=2,cam={x:0,y:0},debout_=false,zoom=null,sec=!matchMedia('(prefers-reduced-motion:reduce)').matches;
-const HAUTBAR=44,BASBAR=78;
+const HAUTBAR=62,BASBAR=92;                      // marges où la carte peut glisser sous les boutons
 const PX=(x,y)=>Math.round(HT-1-y-cam.x),PY=(x,y)=>Math.round(x-cam.y);
 const enVue=(x,y,m=34)=>{const X=HT-1-y-cam.x,Y=x-cam.y;return X>-m&&X<vw+m&&Y>-m&&Y<vh+m};
 const dE=a=>(dir8(a)+2)%8;                       // angle du monde -> rangée de la planche, un quart de tour plus loin
@@ -59,7 +59,7 @@ function dessinerDef(d,fantome){
   if(c.arme){if(d.id==='canon'||d.id==='mitrailleuse'){const q=d.id==='canon'?-15:-9,s=Math.cos(d.a)*q,t=Math.sin(d.a)*q;spr(poilu('marche'),dE(d.a)*4,d.x+s-Math.sin(d.a)*5,d.y+t+Math.cos(d.a)*5)}
     spr(c.arme,dE(d.a),d.x+r,d.y,rs)}
   if(fantome)return;const X=PX(d.x,d.y),Y=PY(d.x,d.y);
-  if(etat==='jeu'&&!c.trait&&d!==choisie){const q=prixNiveau(d.id,d.niv);if(q&&argent>=q){const y=Y+14-(Math.sin(T*4+d.k)>0?1:0);for(const[e,k]of[[1,'#0c0a09'],[0,'#8fe07a']]){g.fillStyle=k;for(let i=0;i<4+e;i++)g.fillRect(X+15-i-e,y+i-e*2,1+i*2+e*2,1+e);g.fillRect(X+14-e,y+4-e,3+e*2,3+e*2)}}}
+  if(etat==='jeu'&&!c.trait&&d!==choisie){const q=suite(d);if(q&&argent>=q){const y=Y+14-(Math.sin(T*4+d.k)>0?1:0);for(const[e,k]of[[1,'#0c0a09'],[0,'#8fe07a']]){g.fillStyle=k;for(let i=0;i<4+e;i++)g.fillRect(X+15-i-e,y+i-e*2,1+i*2+e*2,1+e);g.fillRect(X+14-e,y+4-e,3+e*2,3+e*2)}}}
 for(let i=0;i<d.niv;i++){g.fillStyle='#0c0a09';g.fillRect(X-5+i*6,Y+17,5,5);g.fillStyle='#ffd979';g.fillRect(X-4+i*6,Y+18,3,3)}
   if(d.pv<st(d).pv-.5)jauge(X,Y-20,d.pv/st(d).pv,d.pv<st(d).pv*.35?'#ff5a3c':'#a5bcd4',18);if(d.gaz>0&&d.niv<1){g.fillStyle='#c6cf3f';g.fillRect(X+12,Y-20,4,4)}}
 // champ de tir : les cases vraiment vues depuis ce point, murs, bosses et bois compris
@@ -71,7 +71,7 @@ function dessinerPortee(id,x,y,niv,ok,spe=-1){const c=DEFENSES[id];if(!c.r)retur
 let routes=[],routesK='';
 function dessinerRoutes(){                       // par où passera la prochaine vague
   if(phase!=='prep')return;const k=vague+','+fils.length+','+defs.length+','+fluxSale;if(k!==routesK&&!fluxSale){routesK=k;const vus=new Set();routes=[];for(const q of prochaine){const b=(q.x*9|0)+(q.c||0)*20,l=ENNEMIS[q.t].lourd?1:0;if(vus.has(b*2+l))continue;vus.add(b*2+l);routes.push([l,(({x,y})=>trajet(x,y,l?fluxC:fluxP))(depart(q))])}}
-  const o=Math.floor(T*7);for(const[l,p]of routes)for(let i=0;i<p.length;i+=2){if((i/2-o%4+4)%4>1)continue;const X=PX(p[i],p[i+1]),Y=PY(p[i],p[i+1]);if(X<-4||X>vw+4)continue;g.fillStyle='#0c0a09';g.fillRect(X-2,Y-1,l?6:5,l?6:4);g.fillStyle=l?'#ffd979':'#ff7a45';g.fillRect(X-1,Y,l?4:3,l?4:2)}}
+  const o=Math.floor(T*7);for(const[l,p]of routes)for(let i=0;i<p.length;i+=2){if((i/2-o%4+4)%4>1)continue;const X=PX(p[i],p[i+1]),Y=PY(p[i],p[i+1]);if(X<-4||X>vw+4)continue;g.fillStyle='#0c0a09';g.fillRect(X-3,Y-2,l?8:7,l?7:5);g.fillStyle=l?'#ffd979':'#ff7a45';g.fillRect(X-2,Y-1,l?6:5,l?5:3)}}
 /* ---------- la scène ---------- */
 let tGoutte=0;
 function rendre(dt){
@@ -112,7 +112,7 @@ function dessinerOutil(){
     if(outil==='artillerie'){g.fillStyle='#a5d0ff';cercle(X,Y,ARTILLERIE.rayon,40,2,T);cadre4(X,Y,9,'#a5d0ff',5);return}
     const ok=!f.non;dessinerPortee(outil,f.x,f.y,0,ok);g.globalAlpha=ok?.95:.5;dessinerDef({id:outil,niv:0,x:f.x,y:f.y,a:-PI/2,rec:0},1);g.globalAlpha=1;cadre4(X,Y,Math.max(10,DEFENSES[outil].ecart+2),ok?'#a5d0ff':'#ff5a3c',6)}
   else if(choisie){dessinerPortee(choisie.id,choisie.x,choisie.y,choisie.niv,true,choisie.spe);cadre4(PX(choisie.x,choisie.y),PY(choisie.x,choisie.y),DEFENSES[choisie.id].ecart+4,'#ffd979',6)}
-  if(mode==='manette'&&etat==='jeu'&&!pause&&!outil){const X=PX(curseur.x,curseur.y),Y=PY(curseur.x,curseur.y);g.fillStyle='#0c0a09';g.fillRect(X-8,Y-1,17,3);g.fillRect(X-1,Y-8,3,17);g.fillStyle='#ffd979';g.fillRect(X-7,Y,15,1);g.fillRect(X,Y-7,1,15)}}
+  if(mode==='manette'&&etat==='jeu'&&!pause&&!outil&&!pointRoue&&!choisie&&!pontChoisi){const X=PX(curseur.x,curseur.y),Y=PY(curseur.x,curseur.y);g.fillStyle='#0c0a09';g.fillRect(X-8,Y-1,17,3);g.fillRect(X-1,Y-8,3,17);g.fillStyle='#ffd979';g.fillRect(X-7,Y,15,1);g.fillRect(X,Y-7,1,15)}}
 // petite vue d'un front pour l'écran de choix
 function vignette(c,id){
   const w=c.width,h=c.height,x=c.getContext('2d'),im=x.createImageData(w,h),d=new Uint32Array(im.data.buffer),f=FRONTS[id],p=ATLAS.fronts[id].map(r=>r.map(hex)),R=ATLAS.matieres[7][1].map(hex);

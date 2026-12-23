@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0 — 2026-12-23
+- Les défenses arrivent une par une au fil de la campagne, chacune présentée sur une carte
+- Tuto de trois gestes à la première mission, qu’on peut passer
+- La roue remplace la barre du bas : touche le sol pour construire, une défense pour l’améliorer
+- Nouvel habillage en plaques émaillées, sur tous les écrans
+- Premières missions rééquilibrées pour un arsenal réduit
+
 ## 0.4.0 — 2026-12-23
 - Sons entièrement refaits : le grésillement permanent a disparu
 - La pluie ne s’entend que quand il pleut ; au repos, une canonnade lointaine et discrète

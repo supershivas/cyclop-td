@@ -19,6 +19,9 @@ const avance=reste=>Math.max(0,Math.floor(reste));    // prime pour une vague la
 const etoiles=(m,max=MORAL)=>m<=0?0:m>=max*.85?3:m>=max*.45?2:1;
 const visibiliteDe=(nuit,brume,flocons)=>Math.max(0,Math.min(1,nuit*.85+brume*.6+flocons*.2));   // 0 : on voit tout, 1 : on ne voit rien
 const porteeVue=(r,obs,eclaire)=>eclaire?r:r*(1-.45*obs);
+// Déblocages : g missions gagnées, f vagues repoussées dans la mission en cours
+const debloque=(id,g,f=0)=>{const d=DEBLOCAGES.find(q=>q.id===id);return !d||g>d.m||g===d.m&&f>=(d.v?d.v-1:0)};
+const gagneesDe=res=>Object.keys(MISSIONS).filter(m=>res[m]&&res[m].e).length;
 // Campagne : etoilesGagnees = {mission: {e, v}}, comps = compétences apprises
 const totalEtoiles=res=>Object.keys(MISSIONS).reduce((a,m)=>a+(res[m]&&res[m].e||0),0);
 const depensees=comps=>comps.reduce((a,c)=>a+(COMPETENCES[c]?COMPETENCES[c].prix:0),0);

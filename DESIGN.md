@@ -30,6 +30,12 @@ Commander une position, pas un soldat. On lit un terrain, on devine par où l'en
 - Missions : forteresse, chemins et ponts, convoi, en plus de la tranchée.
 - Améliorer les unités pendant la bataille.
 
+## Choix de Jérôme (v0.5.0)
+
+- Référence d'ergonomie : Kingdom Rush Frontiers TD+. La première mission sert de tuto, une nouveauté à la fois.
+- Roue autour du doigt à la place d'une barre de construction.
+- Style A « plaque émaillée » choisi parmi trois (écartés : ordre de mission en papier, verre).
+
 ## Ce que le jeu refuse
 
 - Un chemin tracé d'avance : c'est le relief qui le trace.

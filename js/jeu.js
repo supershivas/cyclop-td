@@ -3,10 +3,10 @@
 const PI=Math.PI,NORD=172;                       // NORD : on ne construit pas plus près de la ligne adverse
 let T=0,etat='titre',argent=0,moral=0,vague=0,phase='prep',compte=-1,file=[],prochaine=[],tVague=0,evVague=null,tirsPrets=0;
 let ennemis=[],defs=[],obus=[],feux=[],fumees=[],fx=[],balles=[],eclairs=[],gazs=[],bombier=null,barrage=0,morts=[],secousse=0,stats={tues:0,passes:0,perdues:0};
-let heure=7,meteo='accalmie',tMeteo=0,pluieF=0,brume=0,flocons=0,eclairT=9,flash=0,neigeVue=-1,obscur=0,idDef=1,tFlux=0,camions=[],fileC=[],moralMax=MORAL,comps=[],pontsMine=[];
+let heure=7,meteo='accalmie',tMeteo=0,pluieF=0,brume=0,flocons=0,eclairT=9,flash=0,neigeVue=-1,obscur=0,idDef=1,tFlux=0,camions=[],fileC=[],moralMax=MORAL,comps=[],pontsMine=[],gagnees=99;
 const METEOS={pluie:{l:'pluie',p:1},orage:{l:'orage',p:1.7},brouillard:{l:'brouillard',b:1},neige:{l:'neige',f:1},accalmie:{l:'ciel couvert'}};
 // Ce que l'interface écoute (remplacé par interface.js ; muet dans les tests)
-const ui={dire(){},bandeau(){},maj(){},fin(){},sauver(){}};
+const ui={dire(){},bandeau(){},maj(){},fin(){},sauver(){},neuf(){}};
 const dst=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),dir8=a=>((Math.round(a/(PI/4))%8)+8)%8;
 const nuit=()=>clamp((Math.cos((heure-1)/24*2*PI)+.3)/.95,0,1);
 const st=d=>statsDef(d.id,d.niv,d.spe);
@@ -15,14 +15,19 @@ function composerVague(n){const l=composer({...fr(),dur:fr().dur*mission.k},rang
 // Point de départ d'un groupe : le nord, ou un flanc pour les forts
 const depart=(g,d=0)=>g.c?{x:g.c===1?8:W-8,y:clamp(400+g.x*300+d,380,720)}:{x:clamp(16+g.x*(W-32)+d,8,W-8),y:40};
 
-function nouvellePartie(id,g,apprises=[]){
-  mission={...(MISSIONS[id]||missionLibre(id)),id};id=mission.front;comps=apprises.slice();MODS=modsDe(comps);camions=[];fileC=[];pontsMine=[];
+// L'arsenal ouvert à cet instant. 99 victoires : tout (essais, tests, parties d'avant la 0.5)
+const faites=()=>phase==='prep'?vague:vague-1,acces=id=>debloque(id,gagnees,faites()),arsenal=()=>Object.keys(DEFENSES).filter(acces);
+const suite=d=>prixNiveau(d.id,d.niv)&&acces('niveau'+(d.niv+2))?prixNiveau(d.id,d.niv):0;   // prix du niveau suivant, 0 s'il n'y en a pas
+function nouvellePartie(id,g,apprises=[],victoires=99){
+  gagnees=victoires;  mission={...(MISSIONS[id]||missionLibre(id)),id};id=mission.front;comps=apprises.slice();MODS=modsDe(comps);camions=[];fileC=[];pontsMine=[];
   graine=(g===undefined?Date.now():g)>>>0;palette(id);T=0;ennemis=[];defs=[];obus=[];feux=[];fumees=[];fx=[];balles=[];eclairs=[];gazs=[];bombier=null;barrage=0;morts=[];file=[];stats={tues:0,passes:0,perdues:0};idDef=1;secousse=0;flash=0;tEau=tFeu=tLum=tFlux=quart=0;eclairT=9;officiers=[];foule.fill(0);evVague=null;tVague=0;
   fondation(id);garnir();sales.clear();neigeVue=neige;moyennes(0,0,W-1,HT-1);argent=mission.argent+MODS.argent;moralMax=MORAL+MODS.moral;moral=moralMax;vague=0;phase='prep';compte=-1;tirsPrets=0;prochaine=composerVague(1);chemins();etat='jeu';
 }
 /* ---------- construire ---------- */
 function refus(id,x,y){                          // '' si on peut poser, sinon la raison, dite à voix haute
-  const d=DEFENSES[id];if(argent<d.prix)return 'Il manque '+(d.prix-argent)+' de matériel.';
+  const p=DEFENSES[id].prix;return argent<p?'Il manque '+(p-argent)+' de matériel.':refusLieu(id,x,y)}
+function refusLieu(id,x,y){
+  const d=DEFENSES[id];if(!acces(id))return 'Cette défense arrive plus tard.';
   if(x<9||x>W-9||y>HT-14)return 'Hors du champ de bataille.';if(y<NORD)return 'Trop près de la ligne ennemie.';
   if(y>YF-10&&y<YF+26)return 'La tranchée doit rester libre.';
   if(mission.type==='fort'){if(Math.hypot(x-FX,y-FY)<24)return 'Laisse la place au drapeau.';if(x<46||x>W-46)return 'Trop près du bord, l’ennemi arrive par là.'}
@@ -43,7 +48,7 @@ function poser(id,x,y){
     let h=0,n=0;for(let j=-6;j<=6;j+=3)for(let i=-6;i<=6;i+=3){h+=hAt(x+i,y+j);n++}h/=n;const q=id==='sapeurs'?13:10;for(let j=-q;j<=q;j++)for(let i=-q;i<=q;i++)if(inb(x+i|0,y+j|0)&&i*i+j*j<q*q){const k=(y+j|0)*W+(x+i|0);H[k]=h+N[k]*.06;M[k]=id==='sapeurs'?BOIS:BOUE}
     touche(x-q,y-q,x+q,y+q)}
   const o={k:idDef++,id,x,y,niv:MODS.niv[id]||0,base:MODS.niv[id]||0,spe:-1,a:-PI/2,cd:.4,tc:0,gaz:0,pv:0,mal:0,rec:0,cible:null};o.pv=st(o).pv;defs.push(o);S.pelle();ui.maj();return ''}
-function ameliorer(d,spe=0){const p=prixNiveau(d.id,d.niv);if(!p)return 'Déjà au plus haut niveau.';if(argent<p)return 'Il manque '+(p-argent)+' de matériel.';const k=d.pv/st(d).pv;argent-=p;d.niv++;if(d.niv>1)d.spe=spe;d.pv=st(d).pv*Math.max(k,.6);S.prend();ui.maj();return ''}
+function ameliorer(d,spe=0){const p=suite(d);if(!p)return prixNiveau(d.id,d.niv)?'Ce niveau arrive plus tard.':'Déjà au plus haut niveau.';if(argent<p)return 'Il manque '+(p-argent)+' de matériel.';const k=d.pv/st(d).pv;argent-=p;d.niv++;if(d.niv>1)d.spe=spe;d.pv=st(d).pv*Math.max(k,.6);S.prend();ui.maj();return ''}
 function demonter(d){argent+=valeurReprise(d.id,d.niv,d.pv/st(d).pv,d.base||0);defs.splice(defs.indexOf(d),1);fluxSale=true;S.pelle();ui.maj()}
 const zDe=(id,x,y)=>hAt(x,y)+DEFENSES[id].z;
 const relever=(r,x,y)=>r*(1+clamp(hAt(x,y),-.6,1.6)*.12);   // une hauteur porte plus loin
@@ -59,7 +64,7 @@ function naitre(q){const c=ENNEMIS[q.t];ennemis.push({t:q.t,x:q.x,y:q.c?q.y:rnd(
 function finVague(){
   phase='prep';const s=solde(rang(vague));argent+=s;peur.forEach((v,i)=>peur[i]=v*.5);
   if(vague>=mission.vagues){etat='fini';ui.fin(true);return}
-  prochaine=composerVague(vague+1);compte=26;ui.bandeau('Vague '+vague+' repoussée','+'+s+' de matériel. Les hommes réparent.');fluxSale=true;ui.sauver();ui.maj()}
+  prochaine=composerVague(vague+1);compte=26;ui.bandeau('Vague '+vague+' repoussée','+'+s+' de matériel. Les hommes réparent.');fluxSale=true;const n=DEBLOCAGES.filter(d=>d.m===gagnees&&d.v===vague+1);if(n.length)ui.neuf(n);ui.sauver();ui.maj()}
 /* ---------- ponts et camions ---------- */
 function refusPont(p){if(!p.vif)return 'Ce pont est déjà tombé.';if(p.mine)return 'La charge est déjà posée.';if(ponts.filter(q=>q.vif&&!q.mine).length<2)return 'Garde au moins un pont pour la contre-offensive.';const c=PONT.prix*MODS.pont;return argent<c?'Il manque '+(c-argent)+' de matériel.':''}
 function minerPont(p){const r=refusPont(p);if(r)return r;argent-=PONT.prix*MODS.pont;p.mine=1.4;S.pelle();ui.maj();return ''}
@@ -134,7 +139,7 @@ const EVS={
   gaz(){for(let i=0;i<30;i++)gazs.push({x:rnd(W),y:rnd(330,460),vy:rnd(13,20),t:rnd(24,34),f:rnd(4)});ui.bandeau('Gaz !','Les défenses sans masque tirent au ralenti. Le niveau 2 protège.')},
   avion(){const y=defs.length?pris(defs).y:rnd(400,700),g=rnd()<.5;bombier={x:g?-50:W+50,y,vx:g?105:-105,vy:rnd(-6,6),b:.4};S.avion();ui.bandeau('Avion !','Il bombarde une ligne entière.')}};
 /* ---------- artillerie du joueur ---------- */
-function artillerie(x,y){if(tirsPrets>0)return 'L’artillerie recharge : '+Math.ceil(tirsPrets)+' s.';tirsPrets=ARTILLERIE.attente*MODS.attente;for(let i=0;i<ARTILLERIE.obus+MODS.obus;i++){const a=rnd(6.3),d=Math.sqrt(rnd())*ARTILLERIE.rayon;tirer(clamp(x+Math.cos(a)*d,4,W-4),clamp(y+Math.sin(a)*d,40,YF-20),ARTILLERIE.R,ARTILLERIE.deg,true,1.3+i*.22)}ui.maj();return ''}
+function artillerie(x,y){if(!acces('artillerie'))return 'L’artillerie arrive plus tard.';if(tirsPrets>0)return 'L’artillerie recharge : '+Math.ceil(tirsPrets)+' s.';tirsPrets=ARTILLERIE.attente*MODS.attente;for(let i=0;i<ARTILLERIE.obus+MODS.obus;i++){const a=rnd(6.3),d=Math.sqrt(rnd())*ARTILLERIE.rayon;tirer(clamp(x+Math.cos(a)*d,4,W-4),clamp(y+Math.sin(a)*d,40,YF-20),ARTILLERIE.R,ARTILLERIE.deg,true,1.3+i*.22)}ui.maj();return ''}
 /* ---------- un pas ---------- */
 let tEau=0,tFeu=0,tLum=0;
 function tick(dt){
@@ -167,9 +172,9 @@ function tick(dt){
   secousse=Math.max(0,secousse-dt*14)}
 ui.passe=()=>{};
 /* ---------- sauvegarde (au repos seulement : entre deux vagues) ---------- */
-const etatPartie=()=>({v:2,mission:mission.id,comps,ponts,ph:plan.ph,moralMax,front,graine,argent,moral,vague,compte,prochaine,tirsPrets,heure,meteo,neige,nappe,pluieF,brume,flocons,arbres,fils,decor,defs:defs.map(({cible,...d})=>d),morts,stats,idDef,H,M,N,wat,mud});
+const etatPartie=()=>({v:2,gagnees,mission:mission.id,comps,ponts,ph:plan.ph,moralMax,front,graine,argent,moral,vague,compte,prochaine,tirsPrets,heure,meteo,neige,nappe,pluieF,brume,flocons,arbres,fils,decor,defs:defs.map(({cible,...d})=>d),morts,stats,idDef,H,M,N,wat,mud});
 function restaurer(p){
   if(!p||!FRONTS[p.front]||!p.H||p.H.length!==H.length||p.v>2)return false;
   if(p.v===1)p={...p,mission:p.front,comps:[],ponts:[],ph:0,moralMax:MORAL};   // 0.1.x : une bataille libre, qu'on peut finir
-  mission={...(MISSIONS[p.mission]||missionLibre(p.front)),id:p.mission};comps=p.comps;MODS=modsDe(comps);ponts=p.ponts;plan={ph:p.ph,murs:[],ponts:[]};moralMax=p.moralMax;camions=[];fileC=[];palette(p.front);({graine,argent,moral,vague,compte,prochaine,tirsPrets,heure,meteo,neige,nappe,pluieF,brume,flocons,arbres,fils,decor,morts,stats,idDef}=p);
+  mission={...(MISSIONS[p.mission]||missionLibre(p.front)),id:p.mission};comps=p.comps;gagnees=p.gagnees??99;MODS=modsDe(comps);ponts=p.ponts;plan={ph:p.ph,murs:[],ponts:[]};moralMax=p.moralMax;camions=[];fileC=[];palette(p.front);({graine,argent,moral,vague,compte,prochaine,tirsPrets,heure,meteo,neige,nappe,pluieF,brume,flocons,arbres,fils,decor,morts,stats,idDef}=p);
   nappeMax=fr().eau[1];H.set(p.H);M.set(p.M);N.set(p.N);wat.set(p.wat);mud.set(p.mud);defs=p.defs.map(d=>({...d,cible:null}));ennemis=[];obus=[];feux=[];fumees=[];fx=[];balles=[];eclairs=[];gazs=[];bombier=null;barrage=0;file=[];evVague=null;phase='prep';if(vague>0&&!(compte>4))compte=26;gel=neige>.42;neigeVue=neige;tMeteo=50;vu.fill(-9);peur.fill(0);moyennes(0,0,W-1,HT-1);sales.clear();feuillage();chemins();etat='jeu';return true}

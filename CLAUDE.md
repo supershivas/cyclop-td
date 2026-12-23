@@ -15,15 +15,13 @@
 
 | Action | Clavier et souris | Doigt | Manette |
 |---|---|---|---|
-| Choisir une défense | 1 à 8, clic | toucher la carte | L1, R1 |
-| Poser | clic | glisser, puis Poser | A |
+| Construire | clic sur le sol (roue), ou 1 à 8 puis clic | toucher le sol, choisir, valider | A (roue, stick pour choisir), ou L1, R1 puis A |
 | Barbelés, fougasses | glisser | glisser | A maintenu |
-| Annuler | clic droit, Échap | Annuler | B |
-| Améliorer, démonter | E, X | toucher la défense | X, croix gauche |
-| Spécialité 1 ou 2 (niveau 3) | E, R | deux boutons | X, croix droite |
-| Faire sauter un pont | clic, E | toucher le pont | A dessus, X |
-| Lancer la vague | Espace | bouton | Y |
-| Artillerie | B | bouton, puis Feu | croix bas, puis A |
+| Annuler | clic droit, Échap | toucher ailleurs | B |
+| Améliorer, spécialité, démonter | clic sur la défense ; E, R, X | toucher la défense | A sur la défense ; X améliore |
+| Faire sauter un pont | clic, E | toucher le pont | A dessus |
+| Lancer la vague | Espace | bouton rouge | Y |
+| Artillerie | B puis clic | bouton rouge, puis la zone | croix bas, puis A |
 | Vitesse | V | bouton x1 | croix haut |
 | Carte, zoom | flèches ou ZQSD, molette | un doigt, deux doigts | stick droit, L2 et R2 |
 | Plein écran | F | bouton du titre ou de la pause | bouton de la pause |
@@ -32,13 +30,13 @@
 ## Stack
 
 - Vanilla JS sans build ni dépendance, GitHub Pages par `.github/workflows/pages.yml` (tests d'abord).
-- Police Atkinson Hyperlegible dans `assets/polices/` (licence OFL jointe), jamais chargée d'un CDN.
+- Polices dans `assets/polices/` (licences OFL jointes), jamais d'un CDN : Barlow Condensed pour l'interface, Atkinson Hyperlegible pour les textes longs.
 - Partie en cours : IndexedDB `cyclop-td` (le relief pèse trop pour localStorage). Réglages et records : `cyclop-td:prefs`.
 
 ## Structure
 
 - `data/` : tout le réglage. `defenses.js` (prix, portée, cadence, niveaux), `ennemis.js`, `fronts.js` (terrain, troupes, événements, budget des vagues).
-- `data/campagne.js` : les quinze missions, les quatre types, camions et ponts. `data/competences.js` : les trois arbres.
+- `data/campagne.js` : les quinze missions, les quatre types, camions et ponts. `data/competences.js` : les trois arbres. `data/deblocages.js` : ce que chaque victoire donne.
 - `js/terrain.js` : relief au pixel (`H`), matières, eau, cratères, ligne de vue (`vue`).
 - `js/relief.js` : fabrique les six champs de bataille, puis `ouvrages()` ajoute ce que la mission demande (fort, rivière et ponts, route).
 - `js/chemins.js` : champ de distances vers la tranchée, cases de 8 px.
@@ -58,7 +56,7 @@ node outils/ecouter.mjs s.wav 40  # enregistre le son d'une vraie bataille, pour
 node outils/stamp-version.mjs     # après chaque changement de version.json
 ```
 
-**Équilibrage** : le robot soigneux doit gagner environ 8 à 9 parties sur 10, celui qui pose au hasard rarement. Le robot reçoit deux étoiles de compétences par mission déjà franchie. Mesure 0.2.0, 4 parties par mission : soigneux 54 sur 60, hasard 11 sur 60 (la Meuse, la route de Verdun et la dernière crête ont été retouchées légèrement après cette mesure).
+**Équilibrage** : le robot soigneux doit gagner environ 8 à 9 parties sur 10, celui qui pose au hasard rarement après les premières missions. Le robot reçoit l'arsenal et deux étoiles par mission déjà franchie. Mesure 0.5.0, 4 parties par mission : soigneux 55 sur 60, hasard 16 sur 56 (dont 11 sur les trois premières missions ; lisière et Meuse adoucies ensuite).
 
 ## Règles
 
@@ -71,6 +69,9 @@ node outils/stamp-version.mjs     # après chaque changement de version.json
 - Où va l'ennemi : `buts()` et `arrive()` dans `chemins.js`, selon `mission.type`. Un nouveau type de mission commence là.
 - Plein écran : l'API est refusée aux pages sur iPhone, `aidePlein()` y explique l'installation ; les boutons se cachent quand le jeu est installé. Le stockage du jeu installé est distinct de celui de Safari, d'où l'export et l'import.
 - Son : pas de bruit blanc brut ni de boucle qui tourne à volume fixe. En 0.3, la pluie partait à son plein volume dès le premier toucher et ne se coupait jamais par temps sec : un souffle à 4 kHz que Jérôme a trouvé très désagréable. Au repos, rester sous -45 dB dans les médiums.
+- Arsenal : `acces(id)` dit si une défense, `artillerie`, `niveau2` ou `niveau3` est ouvert. `gagnees` se fixe au départ de la mission et se sauve avec elle ; 99 ouvre tout (essais, parties d'avant la 0.5).
+- La roue se redessine d'après l'état (`outil`, `choisie`, `pontChoisi`, `pointRoue`) par `choix()` puis `panneau()` ; on change l'état, jamais le DOM. L'étape du tuto se déduit de la même façon (`tuto()`).
+- Style : trois recettes seulement dans `css/style.css`, `.email` et `.sec` (bleu), `.gros` et `.rond` (rouge : l'action principale), `.pose` (disque crème de la roue). Les sprites se lisent sur crème, pas sur bleu.
 - Un bouton de jeu passe par `appui()` : après un glissement, le navigateur avale le premier clic.
 
 ## Exceptions aux conventions
