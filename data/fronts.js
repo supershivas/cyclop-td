@@ -21,7 +21,7 @@ const FRONTS={
   eau:[-1.1,-.6],herbe:.5,relief:.42,glu:.3,arbre:'arbre',argent:330,dur:1.16,dispo:['tirailleurs','mitrailleuse','crapouillot','canon','projecteur','sapeurs','barbeles','fougasse'],
   troupe:[['fantassin',1,9],['sapeur',2,2],['grenadier',2,3.4],['officier',4,1.4],['mitrailleur',4,2],['flamme',5,2.2],['cuirasse',7,1.6]],ev:[[3,'barrage'],[5,'barrage'],[7,'gaz'],[8,'barrage'],[10,'barrage'],[12,'barrage']],
   lourds:{canon:1,rocher:2},petits:{souche:14,croix:9,debris:34,douilles:6},vignette:['souche','tourelle','croix','debris','souche','croix']},
- passchendaele:{nom:'Passchendaele',date:'Automne 1917',txt:'La boue ralentit tout le monde, sauf les chars. Les caillebotis canalisent les vagues.',heure:18,meteos:['pluie','orage','pluie','brouillard'],
+ passchendaele:{nom:'Passchendaele',date:'Fin 1917',txt:'La boue ralentit tout le monde, sauf les chars. Les caillebotis canalisent les vagues.',heure:18,meteos:['pluie','orage','pluie','brouillard'],
   eau:[-.66,-.42],herbe:.42,relief:.3,glu:.42,arbre:'arbre',argent:350,dur:1.24,dispo:['tirailleurs','mitrailleuse','crapouillot','canon','projecteur','sapeurs','barbeles','fougasse'],pf:-.52,
   troupe:[['fantassin',1,9],['sapeur',2,2],['grenadier',2,3.4],['officier',3,1.5],['mitrailleur',4,2],['flamme',5,2.2],['cuirasse',5,2.4]],chars:[7,10,12],ev:[[4,'barrage'],[6,'gaz'],[8,'avion'],[9,'barrage'],[11,'gaz'],[12,'barrage']],
   lourds:{char:1,charrette:1},petits:{souche:12,debris:26,croix:5,touffe:16,tonneau:3},vignette:['souche','blockhaus','char','debris','souche','touffe']}
