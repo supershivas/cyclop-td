@@ -1,12 +1,28 @@
 'use strict';
-// Règles pures : aucun état, aucun hasard, aucun écran. Testées par test/regles.test.mjs.
-const statsDef=(id,niv)=>{const d=DEFENSES[id],n=NIVEAUX[niv];return{r:Math.round((d.r||0)*n.r),deg:(d.deg||0)*n.deg,pv:Math.round((d.pv||1)*n.pv),repare:(d.repare||0)*n.deg}};
-const prixNiveau=(id,niv)=>niv+1<NIVEAUX.length&&!DEFENSES[id].trait?Math.round(DEFENSES[id].prix*NIVEAUX[niv+1].prix/5)*5:0;
-const investi=(id,niv)=>{let s=DEFENSES[id].prix;for(let i=0;i<niv;i++)s+=prixNiveau(id,i);return s};
-const valeurReprise=(id,niv,etat)=>Math.floor(investi(id,niv)*REPRISE*(.4+.6*etat));
+// Règles pures : aucun hasard, aucun écran. Seule entrée partagée : MODS, les effets des compétences choisies pour la mission.
+function modsDe(liste){                               // additionne les effets des compétences apprises
+  const m={deg:{},r:{},cad:{},niv:{},pv:1,cloue:1,masque:0,moral:0,attente:1,obus:0,perce:0,contre:1,argent:0,fil:1,pont:1,reprise:0,solde:1,ameli:1};
+  for(const id of liste)for(const[k,v]of Object.entries(COMPETENCES[id]?COMPETENCES[id].mod:{}))if(typeof v==='object')for(const q in v)m[k][q]=(m[k][q]||(k==='niv'?0:1))*(k==='niv'?0:v[q])+(k==='niv'?v[q]:0);else m[k]=v;
+  return m}
+let MODS=modsDe([]);
+const speDe=(id,niv,spe)=>niv>1&&SPECIALITES[id]&&SPECIALITES[id][spe]||{};
+const statsDef=(id,niv,spe=-1)=>{const d=DEFENSES[id],n=NIVEAUX[niv],q=speDe(id,niv,spe);return{r:Math.round((d.r||0)*n.r*(MODS.r[id]||1)*(q.r||1)),deg:(d.deg||0)*n.deg*(MODS.deg[id]||1)*(q.deg||1),pv:Math.round((d.pv||1)*n.pv*MODS.pv),repare:(d.repare||0)*n.deg*(q.repare||1),cad:(d.cad||0)*(MODS.cad[id]||1)*(q.cad||1),R:(d.R||0)*(q.R||1),cloue:(d.cloue||0)*(id==='mitrailleuse'?MODS.cloue:1)*(q.cloue||1),perce:id==='canon'&&(MODS.perce||q.perce)?1:0,marque:q.marque||0,large:(.24+niv*.08)*(q.large||1)}};
+const prixBrut=(id,niv)=>niv+1<NIVEAUX.length&&!DEFENSES[id].trait?Math.round(DEFENSES[id].prix*NIVEAUX[niv+1].prix/5)*5:0;
+const prixNiveau=(id,niv)=>Math.round(prixBrut(id,niv)*MODS.ameli/5)*5;
+const investi=(id,niv,base=0)=>{let s=DEFENSES[id].prix;for(let i=base;i<niv;i++)s+=prixNiveau(id,i);return s};
+const valeurReprise=(id,niv,etat,base=0)=>Math.floor(investi(id,niv,base)*(MODS.reprise||REPRISE)*(.4+.6*etat));
+// Les hommes s'endurcissent au fil des vagues, sans rapporter plus : sinon l'avance du joueur se creuse toute seule
+const pvEnnemi=(t,rang)=>ENNEMIS[t].pv*(1+ENDURCI*Math.max(0,rang-1));
 const degatsRecus=(deg,armure)=>Math.max(deg*.25,deg-(armure||0));
-const solde=n=>30+n*6;                                // versé quand une vague est repoussée
+const solde=n=>Math.round((30+n*6)*MODS.solde);       // versé quand une vague est repoussée
 const avance=reste=>Math.max(0,Math.floor(reste));    // prime pour une vague lancée en avance
-const etoiles=m=>m<=0?0:m>=MORAL*.85?3:m>=MORAL*.45?2:1;
+const etoiles=(m,max=MORAL)=>m<=0?0:m>=max*.85?3:m>=max*.45?2:1;
 const visibiliteDe=(nuit,brume,flocons)=>Math.max(0,Math.min(1,nuit*.85+brume*.6+flocons*.2));   // 0 : on voit tout, 1 : on ne voit rien
 const porteeVue=(r,obs,eclaire)=>eclaire?r:r*(1-.45*obs);
+// Campagne : etoilesGagnees = {mission: {e, v}}, comps = compétences apprises
+const totalEtoiles=res=>Object.keys(MISSIONS).reduce((a,m)=>a+(res[m]&&res[m].e||0),0);
+const depensees=comps=>comps.reduce((a,c)=>a+(COMPETENCES[c]?COMPETENCES[c].prix:0),0);
+const ouverte=(m,res)=>m===PREMIERE||!!(res[m]&&res[m].e)||Object.keys(MISSIONS).some(p=>res[p]&&res[p].e&&MISSIONS[p].suites.includes(m));
+function refusComp(id,comps,res){const c=COMPETENCES[id];if(comps.includes(id))return 'Déjà apprise.';if(c.apres&&!c.apres.some(a=>comps.includes(a)))return 'Apprends d’abord '+c.apres.map(a=>COMPETENCES[a].nom).join(' ou ')+'.';const l=totalEtoiles(res)-depensees(comps);return l<c.prix?(c.prix-l>1?'Il manque '+(c.prix-l)+' étoiles.':'Il manque une étoile.'):''}
+// Rendre une compétence n'est possible que si rien n'en dépend
+const rendable=(id,comps)=>{if(!comps.includes(id))return false;const r=comps.filter(c=>c!==id);return r.every(c=>!COMPETENCES[c].apres||COMPETENCES[c].apres.some(a=>r.includes(a)))};

@@ -6,7 +6,7 @@
 
 - **Production** : https://supershivas.github.io/cyclop-td/
 - **Aperçu** : https://supershivas.github.io/cyclop-td/apercu.html
-- **Genre** : tower defense à placement libre, six batailles de douze vagues (environ 10 min chacune).
+- **Genre** : tower defense à placement libre, campagne de quinze missions (4 à 11 min chacune) sur six fronts, trois arbres de compétences.
 - **Vue et rendu** : de dessus, pixel 2D canvas, monde couché (l'ennemi arrive de la droite).
 - **Cible** : téléphone en paysage d'abord (tenu droit, la scène pivote), puis bureau. Manette Backbone.
 - Jeu à part de « Cyclopéen : la traversée » : même moteur de terrain, mêmes sprites, aucun code partagé à l'exécution.
@@ -20,6 +20,8 @@
 | Barbelés, fougasses | glisser | glisser | A maintenu |
 | Annuler | clic droit, Échap | Annuler | B |
 | Améliorer, démonter | E, X | toucher la défense | X, croix gauche |
+| Spécialité 1 ou 2 (niveau 3) | E, R | deux boutons | X, croix droite |
+| Faire sauter un pont | clic, E | toucher le pont | A dessus, X |
 | Lancer la vague | Espace | bouton | Y |
 | Artillerie | B | bouton, puis Feu | croix bas, puis A |
 | Vitesse | V | bouton x1 | croix haut |
@@ -35,8 +37,9 @@
 ## Structure
 
 - `data/` : tout le réglage. `defenses.js` (prix, portée, cadence, niveaux), `ennemis.js`, `fronts.js` (terrain, troupes, événements, budget des vagues).
+- `data/campagne.js` : les quinze missions, les quatre types, camions et ponts. `data/competences.js` : les trois arbres.
 - `js/terrain.js` : relief au pixel (`H`), matières, eau, cratères, ligne de vue (`vue`).
-- `js/relief.js` : fabrique les six champs de bataille.
+- `js/relief.js` : fabrique les six champs de bataille, puis `ouvrages()` ajoute ce que la mission demande (fort, rivière et ponts, route).
 - `js/chemins.js` : champ de distances vers la tranchée, cases de 8 px.
 - `js/regles.js` : règles pures. `js/jeu.js` : simulation à pas fixe, sans écran.
 - `js/rendu.js` : dessin, ne modifie jamais l'état. `js/interface.js` : entrées, menus, sauvegarde. `js/maj.js` : version et mise à jour.
@@ -52,7 +55,7 @@ node outils/audit-ecran.mjs
 node outils/stamp-version.mjs     # après chaque changement de version.json
 ```
 
-**Équilibrage** : le robot soigneux doit gagner environ 8 parties sur 10, celui qui pose au hasard presque jamais (sauf aux Ardennes, front d'entrée). Mesure 0.1.0, 4 parties par front : soigneux 21 sur 24, hasard 3 sur 24.
+**Équilibrage** : le robot soigneux doit gagner environ 8 à 9 parties sur 10, celui qui pose au hasard rarement. Le robot reçoit deux étoiles de compétences par mission déjà franchie. Mesure 0.2.0, 4 parties par mission : soigneux 54 sur 60, hasard 11 sur 60 (la Meuse, la route de Verdun et la dernière crête ont été retouchées légèrement après cette mesure).
 
 ## Règles
 
@@ -60,6 +63,9 @@ node outils/stamp-version.mjs     # après chaque changement de version.json
 - Le hasard du jeu passe par `alea` et `rnd` (graine) ; le dessin utilise `alea2`, le son `Math.random`. Mélanger les trois casse « même graine, même bataille ».
 - Rien n'est infranchissable dans `chemins.js`, tout a un coût : un joueur ne peut pas bloquer la carte.
 - `fluxSale` se lève dès que le relief, les fils ou les défenses changent ; le recalcul (5 ms) est limité à deux par seconde.
+- `ENDURCI` rend les hommes plus solides à chaque vague sans augmenter la prime : augmenter seulement `k` donnait plus d'ennemis, donc plus de matériel, et la fin devenait plus facile que le début.
+- Les compétences agissent par `MODS`, fixé au départ d'une mission et sauvé avec elle : en changer sur la carte ne touche pas la bataille en cours.
+- Où va l'ennemi : `buts()` et `arrive()` dans `chemins.js`, selon `mission.type`. Un nouveau type de mission commence là.
 - Un bouton de jeu passe par `appui()` : après un glissement, le navigateur avale le premier clic.
 
 ## Exceptions aux conventions

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0 — 2026-12-23
+- Campagne de quinze missions, d’août 1914 à novembre 1917, sur une carte à embranchements
+- Trois nouveaux types de missions : forteresse, chemins et ponts, convoi
+- Trois arbres de compétences à remplir avec les étoiles, redistribuables à tout moment
+- Améliorer en pleine bataille : une flèche verte signale les défenses, et le niveau 3 offre deux spécialités
+- Les étoiles gagnées en 0.1 sont reprises dans la campagne
+
 ## 0.1.1 — 2026-12-23
 - Écran des fronts : le nom et la date de Passchendaele ne se touchent plus
 

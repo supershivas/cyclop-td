@@ -10,4 +10,4 @@
 
 - Mode sans fin après la douzième vague.
 - Une défense propre à chaque front.
-- Une grande carte qui enchaîne les six fronts avec le même régiment.
+- Mission de contre-attaque : avancer sa ligne et détruire les batteries (proposée en 0.2.0, pas retenue pour l'instant).

@@ -15,3 +15,12 @@ const DEFENSES={
 const NIVEAUX=[{deg:1,r:1,pv:1},{deg:1.55,r:1.1,pv:1.5,prix:.8,plus:'Masques à gaz, plus de feu'},{deg:2.4,r:1.22,pv:2.2,prix:1.35,plus:'Tire plus loin, plus fort'}];
 const REPRISE=.7;                       // part rendue quand on démonte
 const ARTILLERIE={attente:42,obus:8,R:12,deg:26,rayon:46};
+// Au niveau 3, chaque défense prend une spécialité parmi deux. Facteurs appliqués en plus du niveau.
+const SPECIALITES={
+ tirailleurs:[{nom:'Tireurs',txt:'visent loin et juste',r:1.3,deg:1.5},{nom:'Fusil-mitr.',txt:'tirent deux fois plus vite',cad:.48}],
+ mitrailleuse:[{nom:'Jumelée',txt:'tire bien plus vite',cad:.65},{nom:'Barrage',txt:'plaque presque tout le monde au sol',cloue:2.6,r:1.1}],
+ crapouillot:[{nom:'Gros calibre',txt:'grosses explosions',R:1.5,deg:1.55,cad:1.2},{nom:'Cadence',txt:'tire deux fois plus vite',cad:.52}],
+ canon:[{nom:'Perforant',txt:'ignore les blindages',perce:1,deg:1.3},{nom:'Shrapnel',txt:'arrose une large zone',R:1.7,cad:.85}],
+ projecteur:[{nom:'Phare',txt:'éclaire plus loin et plus large',r:1.3,large:1.9},{nom:'Repérage',txt:'les ennemis éclairés prennent 25 % de dégâts en plus',marque:1}],
+ sapeurs:[{nom:'Atelier',txt:'répare deux fois plus vite',repare:2},{nom:'Équipe',txt:'travaille bien plus loin',r:1.6}]
+};

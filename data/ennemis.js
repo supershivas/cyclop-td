@@ -1,5 +1,6 @@
 'use strict';
 // Les assaillants. cout : poids dans une vague ; prime : matériel gagné ; armure : retirée à chaque balle ; moral : ce que coûte un passage.
+const ENDURCI=.075;                      // solidité gagnée à chaque vague
 const ENNEMIS={
  fantassin:{nom:'Fantassin',sprite:'de_marche',pv:11,v:23,cout:1,prime:3,tir:60,deg:1.1},
  cavalier:{nom:'Uhlan',sprite:'e_cavalier',pv:19,v:50,cout:2.2,prime:6,r:7},

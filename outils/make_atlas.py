@@ -471,6 +471,8 @@ def tank(a,p):
     L+=[('l',-13,0,13,0,8.6,'gris0'),('l',-12,-1.4,12,-1.4,6.6,'gris1'),('l',-8,-3,8,-3,3,'gris2'),('l',14,0,25,0,1.5,'fer1'),('l',14,-.6,25,-.6,.6,'fer3'),('e',0,0,5,4.4,('gris0','gris1','gris3')),('l',-10,3,-6,3,1.1,'blanc'),('l',-8,1.4,-8,4.6,1.1,'blanc'),('l',4,-8,9,-10,.8,'fer2'),('l',4,8,9,10,.8,'fer2')]
     return shapes(62,a,L)
 add(G,'e_char','Char d’assaut, 8 directions',[tank(a,p) for a in D for p in range(2)],4)
+def camion(a): return shapes(44,a,[('l',-9,-6,-6,-6,1.6,'fer0'),('l',-9,6,-6,6,1.6,'fer0'),('l',8,-6,11,-6,1.6,'fer0'),('l',8,6,11,6,1.6,'fer0'),('l',-11,0,3,0,6.4,'toile0'),('l',-10,-1,2,-1,5.2,'toile1'),('l',-10,-2.6,2,-2.6,2.2,'toile2'),('l',-8,-5,-8,5,.6,'toile0'),('l',-3,-5,-3,5,.6,'toile0'),('l',6,0,9,0,5,'bleu0'),('l',6,-.8,9,-.8,4,'bleu1'),('l',10,-3.6,10,3.6,.8,'bleu3'),('l',12,0,14.5,0,3,'bleu0'),('l',15,-2.4,15.6,-2.4,1,'feu4'),('l',15,2.4,15.6,2.4,1,'feu4')])
+add('Défenses','camion','Camion, 8 directions',[camion(a) for a in D])
 # ---- icônes 24 px
 def ico(fn):
     im=new(24); fn(ImageDraw.Draw(im)); return outline(im)
@@ -495,8 +497,17 @@ def i_tir(d): d.ellipse([4,4,19,19],outline=rgb('blanc'),width=2); [d.rectangle(
 G='Interface'
 def i_bar(d):
     for x,y in((4,4),(13,2),(9,11),(17,12)): d.ellipse([x,y,x+5,y+7],fill=f2); d.polygon([(x,y+2),(x+2,y-2),(x+5,y+2)],fill=rgb('feu2'))
+def i_ligne(d): d.line([(3,16),(7,16),(7,9),(13,9),(13,16),(20,16)],fill=w,width=3); d.line([(4,5),(4,8)],fill=f2,width=2); d.line([(18,8),(18,11)],fill=f2,width=2)
+def i_fort(d):
+    d.rectangle([4,9,19,20],fill=w); d.rectangle([10,14,13,20],fill=rgb('ink'))
+    for x in(4,10,16): d.rectangle([x,5,x+3,9],fill=w)
+def i_pont(d): d.rectangle([2,8,21,11],fill=w); d.arc([4,10,19,28],180,360,fill=w,width=3); d.rectangle([2,11,4,18],fill=w); d.rectangle([19,11,21,18],fill=w); d.rectangle([2,20,21,21],fill=rgb('bleu3'))
+def i_convoi(d): d.rectangle([2,7,13,16],fill=w); d.polygon([(14,10),(18,10),(21,13),(21,16),(14,16)],fill=f2); d.ellipse([4,14,9,19],fill=w,outline=rgb('ink')); d.ellipse([14,14,19,19],fill=w,outline=rgb('ink'))
+def etoile_(d,c): d.polygon([(11.5+(9.5 if i%2==0 else 4)*math.sin(i*math.pi/5),12-(9.5 if i%2==0 else 4)*math.cos(i*math.pi/5)) for i in range(10)],fill=c)
+def i_etoile(d): etoile_(d,rgb('feu4'))
+def i_etoile0(d): etoile_(d,rgb('fer1'))
 def i_vag(d): d.polygon([(4,3),(4,20),(12,12)],fill=w); d.polygon([(12,3),(12,20),(20,12)],fill=w)
-for n,l,fn in(('i_debout','Debout',i_deb),('i_couche','À plat ventre',i_cou),('i_pelle','Pelle',i_pel),('i_tir','Tirer',i_tir),('i_grenade','Lancer une grenade',i_gre),('i_barrage','Tir d’artillerie',i_bar),('i_vague','Lancer la vague',i_vag),('i_reglages','Réglages',i_eng),('i_vie','Blessures',i_coeur),('i_vie0','Blessure reçue',i_vide)): add(G,n,l,[ico(fn)])
+for n,l,fn in(('i_debout','Debout',i_deb),('i_couche','À plat ventre',i_cou),('i_pelle','Pelle',i_pel),('i_tir','Tirer',i_tir),('i_grenade','Lancer une grenade',i_gre),('i_barrage','Tir d’artillerie',i_bar),('i_vague','Lancer la vague',i_vag),('i_ligne','Tenir la tranchée',i_ligne),('i_fort','Forteresse',i_fort),('i_pont','Ponts',i_pont),('i_convoi','Convoi',i_convoi),('i_etoile','Étoile',i_etoile),('i_etoile0','Étoile à gagner',i_etoile0),('i_reglages','Réglages',i_eng),('i_vie','Blessures',i_coeur),('i_vie0','Blessure reçue',i_vide)): add(G,n,l,[ico(fn)])
 def oeil(k):
     im=new(15,9); d=ImageDraw.Draw(im); c=[rgb('fum3'),rgb('feu3'),rgb('feu2'),rgb('feu1')][k]
     if k==0: d.line([2,4,5,6],fill=c); d.line([5,6,9,6],fill=c); d.line([9,6,12,4],fill=c)

@@ -14,14 +14,21 @@ Commander une position, pas un soldat. On lit un terrain, on devine par où l'en
 
 - **Seconde** : regarder où la vague plie ou perce, pilonner un groupe.
 - **Minute** : dépenser entre deux vagues, ou lancer en avance contre du matériel.
-- **Partie** : douze vagues, une seule ligne à tenir, vingt points de moral.
-- **Entre deux parties** : six fronts, trois étoiles chacun.
+- **Partie** : 5 à 12 vagues, un but selon la mission (tranchée, fort, ponts, route), vingt points de moral.
+- **Entre deux parties** : la carte de campagne, et les étoiles à placer dans les arbres.
 
 ## Choix de Jérôme (v0.1.0)
 
 - Placement libre sur le terrain.
 - Pas de héros, tout se commande d'en haut.
 - Jeu à part : La traversée reste telle quelle.
+
+## Choix de Jérôme (v0.2.0)
+
+- Campagne à embranchements ; la bataille libre par front disparaît.
+- Étoiles à placer dans trois arbres, redistribuables à tout moment.
+- Missions : forteresse, chemins et ponts, convoi, en plus de la tranchée.
+- Améliorer les unités pendant la bataille.
 
 ## Ce que le jeu refuse
 
