@@ -70,7 +70,7 @@ function placer(){                               // suit la caméra, et garde la
   const p=$('plaque');if(p.classList.contains('bas')){p.style.left=p.style.top=''}else if(!p.hidden){const l=p.offsetWidth,droite=x+m+l+14<w-8?x+m+(choisie?-14:14):x-m-l+(choisie?14:-14);p.style.left=clamp(droite,8,w-l-8)+'px';p.style.top=clamp(choisie?y+30:y-p.offsetHeight/2,60,h-p.offsetHeight-8)+'px'}}
 function monter(d,k){if(!d||!defs.includes(d))return;if(dit(ameliorer(d,k)))vus.monter=1;panneau()}
 /* ---------- affichage ---------- */
-const nomVague=()=>phase==='prep'?(enTuto()?'Vague '+(vague+1)+' sur '+mission.vagues:vague===0?'Prends ton temps':compte>0?'Vague '+(vague+1)+' dans '+Math.ceil(compte)+' s':'Vague '+(vague+1)+' sur '+mission.vagues):'Vague '+vague+' sur '+mission.vagues+(departs.length>1?', assaut '+assaut()+' sur '+departs.length:'');
+const nomVague=()=>phase==='prep'?(enTuto()?'Vague '+(vague+1)+' sur '+mission.vagues:vague===0?'Prends ton temps':compte>0?'Vague '+(vague+1)+' dans '+Math.ceil(compte)+' s':'Vague '+(vague+1)+' sur '+mission.vagues):departs[assaut()]-tVague<=ALERTE?'Assaut '+(assaut()+1)+' '+secteur(deLAssaut(assaut()))+' dans '+Math.ceil(departs[assaut()]-tVague)+' s':'Vague '+vague+' sur '+mission.vagues+(departs.length>1?', assaut '+assaut()+' sur '+departs.length:'');
 function hud(){
   if(etat!=='jeu'&&etat!=='fini')return;texte('argent',''+argent);texte('moral',''+moral);texte('vag',nomVague());
   const prep=phase==='prep';$('vague').hidden=!prep;const b=$('barrage'),k=tirsPrets/(ARTILLERIE.attente*MODS.attente);b.classList.toggle('non',tirsPrets>0);b.classList.toggle('actif',outil==='artillerie');b.style.setProperty('--reste',Math.round(k*100)+'%');texte('barrageT',tirsPrets>0?''+Math.ceil(tirsPrets):'');texte('vit','x'+vitesse);
@@ -81,7 +81,7 @@ function hud(){
     const k=[...new Set(prochaine.map(g=>g.s||0))],rang_=([t,q])=>{const c=ENNEMIS[t],l=elem('div','rang'),m=elem('div','mot');m.append(elem('b','',q+' '+c.nom.toLowerCase()+(q>1&&!/[sx]$/.test(c.nom)?'s':'')),elem('span','',c.txt));l.append(vignetteEnnemi(t,52),m);return l};
     $('detail').classList.toggle('bas_',tailleScene()[1]<600);
     $('detail').replaceChildren(elem('b','surtitre','Vague '+(vague+1)+(vague+1===mission.vagues?', la dernière':'')+(k.length>1?' : '+k.length+' assauts':'')),...Object.entries(n).map(rang_),
-      ...(k.length>1?[elem('p','ordre',k.map(q=>['D’abord ','Puis ','Enfin '][q===k.length-1&&q?2:q?1:0]+Object.entries(compter(prochaine.filter(g=>(g.s||0)===q))).map(([t,c])=>c+' '+ENNEMIS[t].nom.toLowerCase()+(c>1&&!/[sx]$/.test(ENNEMIS[t].nom)?'s':'')).join(', ')+'.').join(' '))]:[]))}
+      ...(k.length>1?k.map(q=>{const l=deLAssaut(q),p=elem('p','ordre'),r=k.length===3?q:q?2:0;p.append(elem('b','num',''+(q+1)),elem('span','',secteur(l)[0].toUpperCase()+secteur(l).slice(1)+', '+ASSAUTS[r].nom+' : '+Object.entries(compter(l)).map(([t,c])=>c+' '+ENNEMIS[t].nom.toLowerCase()+(c>1&&!/[sx]$/.test(ENNEMIS[t].nom)?'s':'')).join(', ')+'.'));return p}):[]))}
   panneau()}
 /* ---------- les ennemis : prévision, fiche de première rencontre, barre du géant ---------- */
 let annonceCle='';

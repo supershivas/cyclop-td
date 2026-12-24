@@ -2,11 +2,11 @@
 // Les défenses. Tout le réglage est ici : prix en matériel, portée en pixels du monde, cadence en secondes, dégâts par coup.
 // z : hauteur de tir au-dessus du sol ; courbe : tir en cloche, qui passe par-dessus le relief ; min : portée minimale.
 const DEFENSES={
- tirailleurs:{nom:'Tirailleurs',txt:'Trois hommes dans un trou. Peu chers, solides, tir précis.',prix:45,r:125,cad:.62,deg:4.6,z:1.6,pv:60,ecart:15,camp:'poste'},
- mitrailleuse:{nom:'Mitrailleuse',txt:'Fauche les groupes et les plaque au sol. Il lui faut une vue dégagée.',prix:115,r:165,cad:.13,deg:2.3,z:1.8,pv:80,ecart:17,cloue:.16,arme:'a_mitrailleuse',camp:'poste'},
- crapouillot:{nom:'Crapouillot',txt:'Tire en cloche par-dessus les murs et les bosses. Creuse des cratères.',prix:130,r:215,min:55,cad:3.1,deg:17,R:11,z:3,pv:70,ecart:17,courbe:1,arme:'a_crapouillot',camp:'poste'},
- canon:{nom:'Canon de 75',txt:'Longue portée, perce les blindages. Tir tendu : dégage-lui la vue.',prix:185,r:310,min:40,cad:2.3,deg:30,R:9,z:1.9,pv:110,ecart:21,arme:'a_canon'},
- projecteur:{nom:'Projecteur',txt:'De nuit ou dans la brume, éclaire l’ennemi pour toutes les autres défenses.',prix:60,r:260,z:2.6,pv:50,ecart:15,lampe:1,arme:'a_projecteur'},
+ tirailleurs:{nom:'Tirailleurs',txt:'Trois hommes dans un trou. Peu chers, solides, tir précis.',prix:45,r:115,cad:.62,deg:4.6,z:1.6,pv:60,ecart:15,camp:'poste'},
+ mitrailleuse:{nom:'Mitrailleuse',txt:'Fauche les groupes et les plaque au sol. Il lui faut une vue dégagée.',prix:115,r:138,cad:.13,deg:2.3,z:1.8,pv:80,ecart:17,cloue:.16,arme:'a_mitrailleuse',camp:'poste'},
+ crapouillot:{nom:'Crapouillot',txt:'Tire en cloche par-dessus les murs et les bosses. Creuse des cratères.',prix:130,r:185,min:55,cad:3.1,deg:17,R:11,z:3,pv:70,ecart:17,courbe:1,arme:'a_crapouillot',camp:'poste'},
+ canon:{nom:'Canon de 75',txt:'Longue portée, perce les blindages. Tir tendu : dégage-lui la vue.',prix:185,r:235,min:40,cad:2.3,deg:30,R:9,z:1.9,pv:110,ecart:21,arme:'a_canon'},
+ projecteur:{nom:'Projecteur',txt:'De nuit ou dans la brume, éclaire l’ennemi pour toutes les autres défenses.',prix:60,r:225,z:2.6,pv:50,ecart:15,lampe:1,arme:'a_projecteur'},
  sapeurs:{nom:'Abri des sapeurs',txt:'Répare les défenses et les barbelés autour de lui.',prix:90,r:95,z:1.5,pv:140,ecart:22,repare:4},
  barbeles:{nom:'Barbelés',txt:'Ralentissent et détournent les vagues. Glisse le doigt pour en dérouler.',prix:8,ecart:9,trait:1,icone:'barbele'},
  fougasse:{nom:'Fougasse',txt:'Explose sous le premier qui passe. Bonne contre les blindés.',prix:30,ecart:9,trait:1,deg:70,R:13,icone:'a_mine'},

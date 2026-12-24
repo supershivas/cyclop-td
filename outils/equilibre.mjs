@@ -1,10 +1,11 @@
-// Mesure l'équilibrage : deux robots jouent chaque mission. node outils/equilibre.mjs [parties] [mission,mission… ou tout] [facile|normal|dur] [soin]
+// Mesure l'équilibrage : deux robots jouent chaque mission. node outils/equilibre.mjs [parties] [mission,mission… ou tout] [facile|normal|dur] [soin|borne]
+//   borne : aussi soigneux, mais concentre tout au centre pendant toute la partie. Il doit perdre nettement plus souvent, sinon les assauts ne demandent aucune stratégie.
 //   La suite de nombres : les cœurs restants à chaque préparation. Une bonne courbe descend jusqu'au bout, pas seulement au début.
 //   Les compétences supposées : deux étoiles par mission déjà franchie sur le chemin le plus court.
 //   soigneux : place là où l'on voit les chemins, varie, améliore ; hasard : pose n'importe quoi n'importe où.
 // Cible : le soigneux gagne environ 8 fois sur 10, le hasard rarement.
 import { creerMonde } from './monde-node.mjs';
-const n = +(process.argv[2] || 6), seul = process.argv[3] === 'tout' ? '' : process.argv[3], dif = process.argv[4] || 'normal', soins = process.argv[5] ? [1] : [1, 0];
+const n = +(process.argv[2] || 6), seul = process.argv[3] === 'tout' ? '' : process.argv[3], dif = process.argv[4] || 'normal', borne = process.argv[5] === 'borne', soins = process.argv[5] ? [1] : [1, 0];
 const m = creerMonde();
 m.faire(`
 const ORDRE=['tireurs','depot','bandes','reglage','beton','explosifs','masques','croises','observateurs','perforants','veterans','tenir'];
@@ -19,8 +20,9 @@ const ORDRE=['tireurs','depot','bandes','reglage','beton','explosifs','masques',
   const depenser=()=>{let garde=30;while(garde--){
       if(soin&&vague>2&&defs.length>5&&al()<.55){const l=defs.filter(d=>suite(d)&&suite(d)<=argent&&d.id!=='projecteur');if(l.length){{const d=pris2(l);ameliorer(d,al()*2|0)};continue}}
       const id=quoi();if(argent<DEFENSES[id].prix)break;
-      let best=null,q=-1;const pts=[];for(const q of prochaine.length?prochaine:[{x:.5}]){const o=depart(q);pts.push(...trajet(o.x,o.y,fluxP))}if(soin&&mission.type==='fort'&&vague<3)for(const c of[1,2])for(const x of[.3,.7]){const o=depart({c,x});pts.push(...trajet(o.x,o.y,fluxP))}
-      for(let k=0;k<(soin?34:1);k++){let x=X0+12+al()*392,y=190+al()*640;if(soin){const l=pts.length/2,q=(al()*l|0)*2,but=mission.type==='fort'?FY:mission.type==='convoi'?700:YF;x=clamp(pts[q]+(al()-.5)*90,X0+12,X1-12);y=clamp(pts[q+1]+(al()-.5)*90,NORD,YF-14);if(mission.type==='fort'?Math.hypot(x-FX,y-FY)>130:y<but-300||y>but)continue}if(refus(id,x,y))continue;let v=0;if(soin){const r=relever(statsDef(id,0).r,x,y),z=zDe(id,x,y);for(let i=0;i<pts.length;i+=6){const d=Math.hypot(pts[i]-x,pts[i+1]-y);if(d<r&&d>(DEFENSES[id].min||0)&&(DEFENSES[id].courbe||id==='sapeurs'||vue(x,y,z,pts[i],pts[i+1],hAt(pts[i],pts[i+1])+1.5)))v++}for(const d of defs)if(Math.hypot(d.x-x,d.y-y)<34)v*=.8}if(v>q){q=v;best=[x,y]}}
+      let best=null,q=-1;const pts=[];for(const q of prochaine.length?(${borne}?[{x:.5,c:0}]:prochaine):[{x:.5}]){const o=depart(q);pts.push(...trajet(o.x,o.y,fluxP))}if(!${borne}&&soin&&mission.type==='fort'&&vague<3)for(const c of[1,2])for(const x of[.3,.7]){const o=depart({c,x});pts.push(...trajet(o.x,o.y,fluxP))}
+      const couv=[];if(soin)for(let i=0;i<pts.length;i+=6){let c=0;for(const d of defs)if(Math.hypot(pts[i]-d.x,pts[i+1]-d.y)<porteeDe(d))c+=DEFENSES[d.id].prix/80;couv.push(1/(1+c))}   // il comble d'abord les chemins mal couverts
+      for(let k=0;k<(soin?34:1);k++){let x=X0+12+al()*392,y=190+al()*640;if(soin){const l=pts.length/2,q=(al()*l|0)*2,but=mission.type==='fort'?FY:mission.type==='convoi'?700:YF;x=clamp(pts[q]+(al()-.5)*90,X0+12,X1-12);y=clamp(pts[q+1]+(al()-.5)*90,NORD,YF-14);if(mission.type==='fort'?Math.hypot(x-FX,y-FY)>130:y<but-300||y>but)continue}if(refus(id,x,y))continue;let v=0;if(soin){const r=relever(statsDef(id,0).r,x,y),z=zDe(id,x,y);for(let i=0;i<pts.length;i+=6){const d=Math.hypot(pts[i]-x,pts[i+1]-y);if(d<r&&d>(DEFENSES[id].min||0)&&(DEFENSES[id].courbe||id==='sapeurs'||vue(x,y,z,pts[i],pts[i+1],hAt(pts[i],pts[i+1])+1.5)))v+=couv[i/6]}for(const d of defs)if(Math.hypot(d.x-x,d.y-y)<34)v*=.8}if(v>q){q=v;best=[x,y]}}
       if(best)poser(id,...best)}};
   let t=0;while(etat==='jeu'&&t<60*2400){if(phase==='prep'){coeurs.push(moral);depenser();lancerVague()}tick(1/60);t++;if(soin&&t%60===0&&tirsPrets<=0&&ennemis.length>6){let b=null,q=0;for(const e of ennemis){if(e.y<200)continue;const v=ennemis.filter(o=>Math.hypot(o.x-e.x,o.y-e.y)<46).length;if(v>q){q=v;b=e}}if(q>4)artillerie(b.x,b.y+30)}if(!soin&&t%600===0)depenser();if(t%600===0&&soin&&phase==='vague')depenser()}
   coeurs.push(moral);return{coeurs,vague,moral,tues:stats.tues,perdues:stats.perdues,argent,min:t/3600,defs:defs.length}}

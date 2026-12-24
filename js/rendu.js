@@ -123,11 +123,19 @@ function dessinerPortee(id,x,y,niv,ok,spe=-1){
     g.globalAlpha=ok?.17:.2;g.imageSmoothingEnabled=true;g.drawImage(voileC,HT-B-8-cam.x-8,a-cam.y-8,w*8,h*8);g.imageSmoothingEnabled=false}
   g.globalAlpha=.45;g.fillStyle=ok?'#cfe4ff':'#ff8a6a';cercle(X,Y,r,Math.max(24,r*.5|0),1);if(c.min)cercle(X,Y,c.min,20,1);g.globalAlpha=1}
 let routes=[],routesK='';
-function dessinerRoutes(){                       // par où passera la prochaine vague
-  if(phase!=='prep')return;const k=vague+','+fils.length+','+defs.length+','+fluxSale;if(k!==routesK&&!fluxSale){routesK=k;const vus=new Set();routes=[];for(const q of prochaine){const b=(q.x*9|0)+(q.c||0)*20,l=ENNEMIS[q.t].lourd?1:0;if(vus.has(b*2+l))continue;vus.add(b*2+l);routes.push([l,(({x,y})=>trajet(x,y,l?fluxC:fluxP))(depart(q))])}}
+function dessinerRoutes(){                       // par où passeront les assauts : tous pendant la préparation, puis seulement le prochain, juste avant qu'il parte
+  const a=assaut(),bientot=phase==='vague'&&departs[a]!==undefined&&departs[a]-tVague<ALERTE+.1;if(phase!=='prep'&&!bientot)return;
+  const k=[vague,phase,a,fils.length,defs.length,ponts.filter(p=>p.vif).length,fluxSale].join();
+  if(k!==routesK&&!fluxSale){routesK=k;const vus=new Set();routes=[];for(const q of prochaine){const s=q.s||0;if(bientot&&s!==a)continue;const l=ENNEMIS[q.t].lourd?1:0,b=[(q.x*9|0),q.c||0,l,s].join();if(vus.has(b))continue;vus.add(b);routes.push([l,(({x,y})=>trajet(x,y,l?fluxC:fluxP))(depart(q)),s])}routes.sort((a,b)=>a[2]-b[2])}
   // de grandes flèches posées au sol : elles ne bougent pas, sinon on dirait des balles. Une lueur les parcourt dans le sens de la marche.
-  const mis=[];for(const[l,p]of routes)for(let i=8,n=0;i<p.length-4;i+=8,n++){const X=PX(p[i],p[i+1]),Y=PY(p[i],p[i+1]);if(X<-9||X>vw+9||Y<-9||Y>vh+9)continue;
-    const a=Math.atan2(PY(p[i+4],0)-PY(p[i-4],0),PX(0,p[i+5])-PX(0,p[i-3])),k=(n-T*2.2)%7,vif=(k+7)%7<1;if(mis.some(q=>q[2]===l&&Math.abs(q[0]-X)<24&&Math.abs(q[1]-Y)<24))continue;mis.push([X,Y,l]);chevron(X,Y,a,l?10:9,vif?1:.6,l?'#ffd979':'#e8392c')}}
+  const mis=[],num=[],plusieurs=prochaine.some(q=>q.s);
+  for(const[l,p,s]of routes)for(let i=8,n=0;i<p.length-4;i+=8,n++){const X=PX(p[i],p[i+1]),Y=PY(p[i],p[i+1]);if(X<-9||X>vw+9||Y<-9||Y>vh+9)continue;
+    if(plusieurs&&n%5===2&&!num.some(q=>q[2]===s&&Math.hypot(q[0]-X,q[1]-Y)<70)&&!num.some(q=>Math.hypot(q[0]-X,q[1]-Y)<17)){num.push([X,Y,s]);continue}
+    const a=Math.atan2(PY(p[i+4],0)-PY(p[i-4],0),PX(0,p[i+5])-PX(0,p[i-3])),k=(n-T*2.2)%7,vif=(k+7)%7<1;if(mis.some(q=>q[2]===l&&Math.abs(q[0]-X)<24&&Math.abs(q[1]-Y)<24))continue;mis.push([X,Y,l]);chevron(X,Y,a,l?10:9,vif?1:.6,l?'#ffd979':'#e8392c')}
+  for(const[X,Y,s]of num)pastille(X,Y,s+1)}
+// Le numéro d'un assaut, en gros pixels
+const CHIFFRES={1:'010110010010111',2:'111001111100111',3:'111001111001111'};
+function pastille(X,Y,n){g.fillStyle='#1a0d0a';for(let y=-10;y<=10;y++){const w=Math.sqrt(110-y*y)|0;g.fillRect(X-w,Y+y,w*2+1,1)}g.fillStyle='#e8392c';for(let y=-9;y<=9;y++){const w=Math.sqrt(86-y*y)|0;g.fillRect(X-w,Y+y,w*2+1,1)}g.fillStyle='#fbf4e2';[...CHIFFRES[n]].forEach((c,i)=>{if(c==='1')g.fillRect(X-3+i%3*2,Y-5+(i/3|0)*2,2,2)})}
 function chevron(X,Y,a,r,o,c){const ca=Math.cos(a),sa=Math.sin(a);g.globalAlpha=o;for(const[e,k]of[[3,'#1a0d0a'],[0,c]]){g.fillStyle=k;for(let i=0;i<=r;i++)for(const s of[-1,1]){const u=r*.5-i,v=s*i;g.fillRect(Math.round(X+u*ca-v*sa)-(e?2:1),Math.round(Y+u*sa+v*ca)-(e?2:1),e?5:3,e?5:3)}}g.globalAlpha=1}
 // Le terrain se prolonge en miroir au-delà de ses bords : jamais de vide à l'écran, à aucun zoom
 const BORD=150;

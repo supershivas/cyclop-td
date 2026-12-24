@@ -26,3 +26,6 @@ const DIFFICULTES={
 };
 // Ceux dont l'épave a son propre dessin (ep_…)
 const EPAVES={beute:1,kwagen:1,colosse:1};
+// Le rôle de chacun dans une vague : 0 ouvre la voie, 1 harcèle les positions de loin, 2 perce. Les fantassins se partagent entre les trois.
+const ROLES={cavalier:0,sapeur:0,mitrailleur:1,grenadier:1,officier:2,flamme:2,cuirasse:2,char:2,beute:2,kwagen:2,colosse:2};
+const ASSAUTS=[{nom:'ouvre la voie',part:.27},{nom:'harcèle tes positions',part:.28},{nom:'perce',part:.45}];

@@ -58,7 +58,7 @@ node outils/ecouter.mjs s.wav 40  # enregistre le son d'une vraie bataille, pour
 node outils/stamp-version.mjs     # après chaque changement de version.json
 ```
 
-**Équilibrage** : le robot soigneux doit gagner environ 8 à 9 parties sur 10, celui qui pose au hasard rarement après les premières missions. Le robot reçoit l'arsenal et deux étoiles par mission déjà franchie. Mesure 0.8.1, robot soigneux, 4 parties par mission : normal, environ 8 victoires sur 10 (six missions). En 0.8.0, facile 12 sur 12 et dur 4 sur 12 (trois missions), pas remesurés depuis. Le robot tient à 20 cœurs ou s'effondre d'un coup : les défaites sont brutales. Sans crapouillot dans les ruines d'Ypres, le saillant devient injouable : ne pas le débloquer après la deuxième victoire.
+**Équilibrage** : le robot soigneux doit gagner environ 8 à 9 parties sur 10, celui qui pose au hasard rarement après les premières missions. Le robot reçoit l'arsenal et deux étoiles par mission déjà franchie. Mesure 0.9.0, robot soigneux : normal 19 sur 24 (quatre missions, 6 parties), facile 12 sur 12 et dur 6 sur 12 (trois missions, 4 parties). Le témoin « borne » : 11 sur 24, l'écart étant net aux ponts (3 sur 12 contre 11 sur 12) et nul en terrain ouvert (8 sur 12 des deux côtés). Le robot tient à 20 cœurs ou s'effondre d'un coup : les défaites sont brutales. Sans crapouillot dans les ruines d'Ypres, le saillant devient injouable : ne pas le débloquer après la deuxième victoire.
 
 ## Règles
 
@@ -88,7 +88,7 @@ node outils/stamp-version.mjs     # après chaque changement de version.json
 - Difficulté : `dif` se fixe au départ de la mission (`DIFFICULTES`). Le levier est `mission.dure` : à partir de la deuxième vague, les hommes durcissent sans rapporter plus. Ajouter des ennemis enrichit le joueur et la partie s'emballe, d'un côté ou de l'autre. Pour régler : `node outils/regler.mjs mission`.
 - Ennemis : `teinte`, `txt` et `conseil` sont obligatoires, un test le vérifie. `geant:1` : rien ne l'arrête, il écrase les défenses ; `mission.boss` le place dans la dernière vague.
 
-- Assauts : `assauts()` découpe une vague en un à trois assauts (`g.s`) séparés par `REPIT` ; le géant mène le dernier. Allonger le répit rend le jeu nettement plus facile : remesurer.
+- Assauts : `assauts()` donne à chacun un secteur différent (haut, centre, bas ; ou un côté du fort) et un rôle (`ROLES`). Demande de Jérôme : ils doivent obliger à une meilleure stratégie, pas faciliter. Preuve à refaire après tout changement de portée ou de secteur : `equilibre.mjs 6 meuse,canal normal soin` doit battre nettement `… borne`, le robot qui entasse tout au centre. En 0.8.1 il gagnait autant, car les portées couvraient tout le champ.
 - Ponts : seulement dans les missions « ponts ». Charge du joueur (`minerPont`) ou gros obus (`userPont`, R de 11 et plus) ; le dernier pont tient toujours.
 
 ## Exceptions aux conventions

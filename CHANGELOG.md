@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0 — 2026-12-24
+- Chaque assaut d’une vague attaque un autre secteur, avec un autre rôle : ouvrir la voie, harceler, percer
+- Le plan de l’ennemi se lit avant la bataille : flèches numérotées sur le terrain, secteurs et effectifs dans la prévision
+- Sept secondes avant chaque nouvel assaut, un message dit où il frappe, pour déplacer tes réserves
+- Les portées sont plus courtes : une seule bonne position ne couvre plus tout le front
+- Les quinze missions sont réglées à nouveau
+
 ## 0.8.1 — 2026-12-24
 - Chaque vague frappe en un, deux ou trois assauts séparés par un répit, annoncés et détaillés dans la prévision
 - Les ponts tombent aussi sous l’artillerie et les fougasses ; une petite charge signale ceux qu’on peut faire sauter

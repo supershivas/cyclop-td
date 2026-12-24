@@ -15,10 +15,24 @@ const lecon=()=>mission.id===PREMIERE&&gagnees===0;
 let dif='normal';const difD=()=>DIFFICULTES[dif]||DIFFICULTES.normal;   // la difficulté de la bataille, sauvée avec elle
 function composerVague(n){if(lecon()&&LECON[n-1])return LECON[n-1].map(q=>({...q,n:Math.round(q.n*(1+(difD().lecon-1)*Math.min(1,(n-1)/2)))}));
   const fin=n===mission.vagues&&mission.boss,l=composer({...fr(),chars:fin?null:fr().chars,dur:fr().dur*mission.k*difD().k*(1+(n-1)*difD().pente)*(fin?.6:1)},rang(n),alea);if(fin)l.push({t:mission.boss,n:1,x:.5,d:5});l.sort((a,b)=>a.d-b.d);if(mission.type==='fort')for(const g of l)g.c=ENNEMIS[g.t].lourd||n<2?0:pris(n<4?[0,0,1+n%2]:[0,0,1,2]);return assauts(l,n)}
-// Une vague frappe en plusieurs assauts, séparés par un répit : un d'abord, deux dès la deuxième vague, trois à partir de la cinquième. Le géant mène le dernier.
+// Une vague frappe en plusieurs assauts : un d'abord, deux dès la deuxième vague, trois à partir de la cinquième.
+// Chacun vise un autre secteur avec un autre rôle : une seule bonne position ne suffit plus, il faut couvrir large ou garder une réserve mobile.
 const nbAssauts=n=>n<2?1:n<5?2:3;
-function assauts(l,n){const k=nbAssauts(n),fin=Math.max(1,...l.map(g=>g.d))+.01;for(const g of l){g.s=ENNEMIS[g.t].geant?k-1:Math.floor(g.d/fin*k);g.d=ENNEMIS[g.t].geant?fin*(k-1)/k+(k-1)*REPIT+2:g.d+g.s*REPIT}
-  const m=[...new Set(l.map(g=>g.s))].sort();for(const g of l)g.s=m.indexOf(g.s);return l.sort((a,b)=>a.d-b.d)}
+function assauts(l,n){
+  const k=nbAssauts(n);if(k<2){for(const g of l)g.s=0;return l}
+  const role=g=>k===3?ROLES[g.t]:ROLES[g.t]===undefined?undefined:ROLES[g.t]?1:0,part=k===3?ASSAUTS.map(a=>a.part):[.42,.58],poids=Array(k).fill(0),cout=g=>g.n*ENNEMIS[g.t].cout;
+  for(const g of l){g.s=role(g);if(g.s!==undefined)poids[g.s]+=cout(g)}
+  const tot=l.reduce((a,g)=>a+cout(g),0);for(const g of l)if(g.s===undefined){let b=0,q=-1e9;part.forEach((p,i)=>{const m=p*tot-poids[i];if(m>q){q=m;b=i}});g.s=b;poids[b]+=cout(g)}
+  // les secteurs, tous différents ; les blindés d'un fort n'arrivent que de face
+  const v=[0,1,2];for(let i=2;i>0;i--){const j=alea()*(i+1)|0;[v[i],v[j]]=[v[j],v[i]]}
+  if(mission.type==='fort'&&l.some(g=>ENNEMIS[g.t].lourd)){const j=v.indexOf(0);[v[k-1],v[j]]=[v[j],v[k-1]]}
+  const vifs=[...new Set(l.map(g=>g.s))].sort(),duree=(10+n*1.3)/k;
+  for(const g of l){g.s=vifs.indexOf(g.s);const q=v[k-1-(vifs.length-1-g.s)],geant=ENNEMIS[g.t].geant;if(mission.type==='fort'){g.c=q;g.x=.5+(alea()-.5)*.5}else g.x=clamp([.08,.5,.92][q]+(geant?0:(alea()-.5)*.12),.02,.98);g.d=g.s*(duree+REPIT)+(geant?1:alea()*duree)}
+  return l.sort((a,b)=>a.d-b.d)}
+// Où frappe un assaut, tel qu'on le voit à l'écran
+const secteur=l=>{const g=l[0];if(!g)return '';if(g.c)return g.c===1?'par le haut':'par le bas';if(mission.type==='fort')return 'de face';const x=l.reduce((a,q)=>a+q.x*q.n,0)/l.reduce((a,q)=>a+q.n,0);return x<.36?'en haut':x>.64?'en bas':'au centre'};
+const deLAssaut=s=>prochaine.filter(g=>(g.s||0)===s);
+const ALERTE=7;                                  // secondes d'avance sur chaque assaut, pour déplacer ses réserves
 let departs=[];                                  // l'heure de chaque assaut de la vague en cours
 const assaut=()=>departs.filter(d=>d<=tVague).length||1;
 // Point de départ d'un groupe : le nord, ou un flanc pour les forts
@@ -100,7 +114,7 @@ function lancerVague(){
   for(const g of prochaine)for(let i=0;i<g.n;i++)file.push({t:g.t,c:g.c||0,...depart(g,rnd(-16,16)-(i%3-1)*6),d:g.d+i*.42+rnd(.3)});
   if(mission.type==='convoi')for(let i=0,s=vague%2;i<nbCamions(vague);i++)fileC.push({s,d:7+i*5});
   departs=[];for(const g of prochaine){const k=g.s||0;departs[k]=Math.min(departs[k]??1e9,g.d)}departs=departs.filter(d=>d!==undefined);departs[0]=0;
-  file.sort((a,b)=>b.d-a.d);const e=f.ev.find(e=>e[0]===rang(vague));evVague=e?{n:e[1],t:rnd(6,9)}:null;S.sifflet();ui.maj();return true}
+  file.sort((a,b)=>b.d-a.d);const e=f.ev.find(e=>e[0]===rang(vague));evVague=e?{n:e[1],t:(departs[1]!==undefined?departs[1]-3:0)+rnd(6,9)}   /* après le départ du deuxième assaut, pour ne pas couvrir son annonce */:null;S.sifflet();ui.maj();return true}
 // La première vague ne change pas ; ensuite chaque vague est plus coriace de « dure », réglé par mission. Les blindés, déjà épais, n'en profitent pas.
 const pvVague=t=>pvEnnemi(t,ENNEMIS[t].geant?1:rang(vague))*difD().pv*(ENNEMIS[t].lourd?1:1+(mission.dure||0)*difD().dure*(vague-1));
 function naitre(q){const c=ENNEMIS[q.t];ennemis.push({t:q.t,x:q.x,y:q.c?q.y:rnd(14,34),a:q.c===1?0:q.c===2?PI:PI/2,p:rnd(4),pv:pvVague(q.t),max:pvVague(q.t),c:0,k:rnd(),cd:rnd(1,2),nf:rnd(.12),vu:0,f:null,ne:T})}
@@ -204,7 +218,7 @@ function tick(dt){
   obscur=visibiliteDe(nuit(),brume,flocons);tirsPrets=Math.max(0,tirsPrets-dt);
   if(etat==='jeu'){
     if(phase==='prep'){for(const p of ponts)if(p.mine>0&&(p.mine-=dt)<=0)sauterPont(p);if(compte>0){compte-=dt;if(compte<=0){compte=0;lancerVague()}}}
-    else{const av=assaut();tVague+=dt;if(assaut()>av){S.sifflet();ui.bandeau(assaut()===departs.length?'Dernier assaut':'Deuxième assaut','')}while(file.length&&file[file.length-1].d<=tVague)naitre(file.pop());if(evVague&&(evVague.t-=dt)<0){EVS[evVague.n]();evVague=null}while(fileC.length&&fileC[0].d<=tVague){const c=fileC.shift(),s=c.s?1:-1,x=s>0?X0-90:X1+90;camions.push({camion:1,x,y:routeC(x),s,a:0,pv:CAMION.pv,mal:0})}for(const c of camions)camionTick(c,dt);camions=camions.filter(c=>!c.fini);for(const p of ponts)if(p.mine>0&&(p.mine-=dt)<=0)sauterPont(p);
+    else{const av=assaut(),pr=departs[av],loin=pr-tVague;tVague+=dt;if(assaut()>av)S.sifflet();else if(loin>ALERTE&&pr-tVague<=ALERTE){S.prend();ui.bandeau((av+1===departs.length?'Dernier assaut ':'Assaut '+(av+1)+' ')+secteur(deLAssaut(av)),'Dans '+ALERTE+' secondes. Déplace tes réserves.')}while(file.length&&file[file.length-1].d<=tVague)naitre(file.pop());if(evVague&&(evVague.t-=dt)<0){EVS[evVague.n]();evVague=null}while(fileC.length&&fileC[0].d<=tVague){const c=fileC.shift(),s=c.s?1:-1,x=s>0?X0-90:X1+90;camions.push({camion:1,x,y:routeC(x),s,a:0,pv:CAMION.pv,mal:0})}for(const c of camions)camionTick(c,dt);camions=camions.filter(c=>!c.fini);for(const p of ponts)if(p.mine>0&&(p.mine-=dt)<=0)sauterPont(p);
     if(etat==='jeu'&&!file.length&&!fileC.length&&!camions.length&&!ennemis.length&&!obus.some(o=>!o.ami))finVague()}}
   tFlux-=dt;if(fluxSale&&tFlux<0){tFlux=.5;chemins()}
   // qui est éclairé ?

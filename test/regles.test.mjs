@@ -108,11 +108,15 @@ test('la difficulté se sauve avec la bataille', () => { f("nouvellePartie('fort
 test('on ne construit pas hors du champ de bataille', () => { f("nouvellePartie('somme',4);argent=9999"); vrai(f("refus('tirailleurs',X0-20,700)").length > 0); vrai(f("refus('tirailleurs',X1+20,700)").length > 0); });
 
 group('assauts et ponts');
-test('une vague frappe en assauts séparés par un répit, le géant dans le dernier', () => {
+test('chaque assaut vise un autre secteur, le géant mène le dernier', () => {
   f("nouvellePartie('crete',5)"); egal(f('new Set(composerVague(1).map(g=>g.s)).size'), 1);
-  for (let g = 1; g < 6; g++) { f(`nouvellePartie('crete',${g});var l_=composerVague(mission.vagues)`); const l = json('l_'), k = Math.max(...l.map(q => q.s)); vrai(k >= 1); egal(l.find(q => q.t === 'colosse').s, k);
-    for (let s = 1; s <= k; s++) vrai(Math.min(...l.filter(q => q.s === s).map(q => q.d)) - Math.max(...l.filter(q => q.s === s - 1 && q.t !== 'colosse').map(q => q.d)) >= f('REPIT') - .01, 'répit ' + s); }
+  for (const id of ['meuse', 'oise', 'coquelicots', 'fort', 'crete', 'voie']) for (let g = 1; g < 5; g++) for (const n of [2, 5, 'mission.vagues']) {
+    f(`nouvellePartie('${id}',${g});prochaine=composerVague(${n})`); const l = json('prochaine'), k = Math.max(...l.map(q => q.s)); vrai(k >= 1, id + n);
+    const lieux = [...Array(k + 1).keys()].map(s => f(`secteur(deLAssaut(${s}))`)); egal(new Set(lieux).size, k + 1, id + ' ' + n + ' ' + lieux);
+    for (let s = 1; s <= k; s++) vrai(Math.min(...l.filter(q => q.s === s).map(q => q.d)) > Math.max(...l.filter(q => q.s === s - 1).map(q => q.d)));
+    const b = l.find(q => ['beute', 'kwagen', 'colosse'].includes(q.t)); if (b) egal(b.s, k); }
 });
+test('les rôles se succèdent : ouvrir, harceler, percer', () => { f("nouvellePartie('casemates',2);prochaine=composerVague(8)"); const l = json('prochaine'); for (const q of l) { const r = f(`ROLES['${q.t}']`); if (r !== undefined && r !== null) egal(q.s, r, q.t); } });
 test('les obus font tomber un pont, jamais le dernier', () => {
   f("nouvellePartie('meuse',5);phase='prep';for(const p of ponts)for(let i=0;i<40;i++)userPont(p.x,p.y,13,60);for(let i=0;i<5;i++)tick(1/60)");
   egal(f('ponts.filter(p=>p.vif).length'), 1); f('for(let i=0;i<99;i++)userPont(ponts.find(p=>p.vif).x,ponts.find(p=>p.vif).y,13,60);for(let i=0;i<5;i++)tick(1/60)'); egal(f('ponts.filter(p=>p.vif).length'), 1);

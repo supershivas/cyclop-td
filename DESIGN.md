@@ -57,6 +57,12 @@ Commander une position, pas un soldat. On lit un terrain, on devine par où l'en
 - Normal tendu après la première vague, facile et dur au choix.
 - Portée discrète, visible dès le survol. Pas de bord coupé sur grand écran.
 
+## Assauts (v0.9.0)
+
+- « Les sous-vagues ne doivent pas faciliter mais obliger une meilleure stratégie. »
+- Trois questions à chaque préparation : où couvrir, quoi garder en réserve, quand tirer l'artillerie. Tout ce qu'il faut pour y répondre est affiché avant de lancer.
+- Pas de surprise cachée : l'ennemi change de secteur, mais son plan est toujours annoncé.
+
 ## Ce que le jeu refuse
 
 - Un chemin tracé d'avance : c'est le relief qui le trace.
