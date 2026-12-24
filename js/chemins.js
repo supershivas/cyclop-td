@@ -10,6 +10,7 @@ function couts(){
     const boue_=m===BOIS?0:mud[c]*fr().glu*3.2;
     coutP[j*GW+i]=1+p*1.3+(h>.6?h*.8:0)+(e>.6?7:e>.15?2:0)+boue_+(mur_?22:0)+Math.min(6,peur[j*GW+i]);
     coutC[j*GW+i]=1+p*.5+(e>.6?16:e>.15?1:0)+(mur_?3:0)}
+  for(let j=0;j<GH;j++)for(let i=0;i<GW;i++)if(i*8+4<X0||i*8+4>X1){coutP[j*GW+i]+=9;coutC[j*GW+i]+=9}   // hors du champ de bataille : on n'y fait que passer
   for(const f of fils){const k=gAt(f.x,f.y);coutP[k]+=6}
   for(const t of arbres){const k=gAt(t.x,t.y);coutP[k]+=.8;coutC[k]+=2}
   for(const p of ponts)if(p.vif)for(let j=-p.demi;j<=p.demi;j+=6)for(let i=-8;i<=8;i+=8){const k=gAt(p.x+i,p.y+j);coutP[k]=Math.min(coutP[k],1.1);coutC[k]=Math.min(coutC[k],1.1)}
@@ -19,7 +20,7 @@ function couts(){
 const routeC=x=>712+Math.sin(x/70+(plan.ph||0))*13;
 const FX=W/2,FY=580,FL=66,FH=62;                 // le fort : centre, demi-largeur (x), demi-longueur (y)
 function arrive(x,y,m=0){return mission.type==='fort'?Math.hypot(x-FX,y-FY)<15+m:mission.type==='convoi'?y>=routeC(x)-5-m:y>=YF-4-m}
-function buts(){const l=[];if(mission.type==='fort')l.push(gAt(FX,FY));else for(let i=0;i<GW;i++)l.push((Math.floor(mission.type==='convoi'?routeC(i*8+4):YF)>>3)*GW+i);return l}
+function buts(){const l=[];if(mission.type==='fort')l.push(gAt(FX,FY));else for(let i=X0>>3;i<X1>>3;i++)l.push((Math.floor(mission.type==='convoi'?routeC(i*8+4):YF)>>3)*GW+i);return l}
 const tasK=new Int32Array(GW*GH*8),tasV=new Float32Array(GW*GH*8);
 function etendre(cout,flux,vers=buts()){  // Dijkstra depuis la tranchée française, ou depuis le point d'un ordre
   let n=0;const met=(k,v)=>{let i=n++;while(i){const p=i-1>>1;if(tasV[p]<=v)break;tasV[i]=tasV[p];tasK[i]=tasK[p];i=p}tasV[i]=v;tasK[i]=k};

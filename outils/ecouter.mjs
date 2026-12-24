@@ -10,7 +10,7 @@ await p.addInitScript(d => { window.AudioContext = function () { const o = new O
 await p.goto(`http://localhost:${sv.address().port}/`); await p.waitForFunction('window.pret'); await p.waitForTimeout(1500);
 const s = await p.evaluate(async ([d, m, w]) => {
   window.TEST = 1; await new Promise(r => setTimeout(r, 300)); nouvellePartie(m, 7, []); peindre(0, 0, W, HT); entrer(); centrer(W / 2, 640); if (w) { meteo = w; tMeteo = 999; pluieF = METEOS[w].p || 0; } S.init();
-  argent = 1500; for (let i = 0; i < 90 && defs.length < 9; i++) poser(['tirailleurs', 'mitrailleuse', 'canon', 'crapouillot'][i % 4], 60 + (i * 53) % 300, 640 + (i * 37) % 150); vague = 5; prochaine = composerVague(6);
+  argent = 1500; for (let i = 0; i < 90 && defs.length < 9; i++) poser(['tirailleurs', 'mitrailleuse', 'canon', 'crapouillot'][i % 4], 204 + (i * 53) % 300, 640 + (i * 37) % 150); vague = 5; prochaine = composerVague(6);
   const o = HORS, pas = 128 * 14 / 44100; let lance = 0;
   for (let t = pas; t < d - .1; t += pas) { const q = t; o.suspend(q).then(() => { if (q > 5 && !lance) { lance = 1; lancerVague(); } if (q > 24 && lance === 1) { lance = 2; tirsPrets = 0; if (ennemis[0]) artillerie(ennemis[0].x, ennemis[0].y); } for (let k = pas; k > 0; k -= 1 / 60) tick(Math.min(k, 1 / 60)); o.resume(); }); }
   const r = await o.startRendering(), g = r.getChannelData(0), h = r.getChannelData(1), u = new Int16Array(g.length * 2); let max = 0; for (let i = 0; i < g.length; i++) { max = Math.max(max, Math.abs(g[i]), Math.abs(h[i])); u[2 * i] = Math.max(-1, Math.min(1, g[i])) * 32767; u[2 * i + 1] = Math.max(-1, Math.min(1, h[i])) * 32767; }

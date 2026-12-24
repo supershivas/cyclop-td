@@ -1,0 +1,23 @@
+// Règle « dure » (et k si la mission s'effondre dès les premières vagues) pour que le robot soigneux finisse avec une dizaine de cœurs en moyenne.
+//   node outils/regler.mjs mission,mission… [parties]     écrit une ligne par essai, et la valeur retenue à la fin. Rien n'est modifié : reporter dans data/campagne.js.
+import fs from 'node:fs';
+const src = fs.readFileSync('outils/equilibre.mjs', 'utf8');
+const corps = src.slice(src.indexOf('m.faire(`') + 9, src.indexOf('`);\nconst ids')).replaceAll('${dif}', 'normal');
+const { creerMonde } = await import('./monde-node.mjs');
+const m = creerMonde(); m.faire(corps);
+const n = +(process.argv[3] || 5);
+for (const id of process.argv[2].split(',')) {
+  const but = id === 'lisiere' ? 14 : 10; let bas = 0, haut = .5, k = +m.faire(`MISSIONS.${id}.k`), mieux = null;
+  for (let e = 0, d = .12; e < 6; e++) {
+    m.faire(`MISSIONS.${id}.dure=${d};MISSIONS.${id}.k=${k}`);
+    const r = []; for (let i = 1; i <= n; i++) r.push(m.faire(`robot('${id}',${i * 137 + 9},1)`));
+    const moy = r.reduce((a, x) => a + x.moral, 0) / n, tot = r.filter(x => !x.moral && x.vague <= 3).length;
+    console.log(id, 'k', k.toFixed(2), 'dure', d.toFixed(3), 'moyenne', moy.toFixed(1), 'gagne', r.filter(x => x.moral).length + '/' + n, r.map(x => x.vague + ':' + x.coeurs.join(' ')).join(' | '));
+    if (!mieux || Math.abs(moy - but) < Math.abs(mieux.moy - but)) mieux = { k, d, moy };
+    if (tot >= 2) { k *= .9; continue }
+    if (Math.abs(moy - but) < 1.6) break;
+    if (moy > but) bas = d; else haut = d;
+    d = (bas + haut) / 2;
+  }
+  console.log('RETENU', id, mieux.k.toFixed(2), mieux.d.toFixed(3), 'moyenne', mieux.moy.toFixed(1));
+}

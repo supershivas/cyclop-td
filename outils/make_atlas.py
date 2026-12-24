@@ -12,7 +12,7 @@ C = dict(
  feu0='#6e2413', feu1='#c2481a', feu2='#f0912b', feu3='#ffd979', feu4='#fff6d6',
  fum0='#25211f', fum1='#3d3733', fum2='#5c544d', fum3='#837a70',
  boue0='#1d1712', boue1='#33281e', boue2='#4d3d2d', boue3='#6b563f',
- eau1='#4a5a60', eau2='#7d9094', eau3='#b4c3c2', gaz0='#5f6428',gaz1='#8c8f3c',gaz2='#b9b45a',rouge0='#5a1c1a',rouge1='#96302a',rouge2='#c4503f',nuit0='#1d2433',nuit1='#2e3a52',nuit2='#4a5a78',vert0='#1f2a1c',vert1='#33422a',vert2='#4d5e38',vert3='#6f7f4a',sap0='#16211f',sap1='#243530',sap2='#385046',nei1='#a9b6bf',nei2='#d5dde0',nei3='#f1f4f3',bet0='#3e3c39',bet1='#5f5c57',bet2='#827e76',bet3='#a8a398',blanc='#ece6d8', noir='#0c0a09', sang='#5b2420')
+ eau1='#4a5a60', eau2='#7d9094', eau3='#b4c3c2', gaz0='#5f6428',gaz1='#8c8f3c',gaz2='#b9b45a',rouge0='#5a1c1a',rouge1='#96302a',rouge2='#c4503f',nuit0='#1d2433',nuit1='#2e3a52',nuit2='#4a5a78',vert0='#1f2a1c',vert1='#33422a',vert2='#4d5e38',vert3='#6f7f4a',sap0='#16211f',sap1='#243530',sap2='#385046',nei1='#a9b6bf',nei2='#d5dde0',nei3='#f1f4f3',bet0='#3e3c39',bet1='#5f5c57',bet2='#827e76',bet3='#a8a398',vio0='#33204a',vio1='#6b43a0',vio2='#a27fd6',jau0='#6a4a0c',jau1='#c8931c',jau2='#f3cf5a',cya0='#0e4648',cya1='#1f8f8c',cya2='#6bd3c6',ver0='#6d0f12',ver1='#c8272a',ver2='#f2695a',cre0='#8d7f60',cre1='#d9cca6',cre2='#f8f1d8',azu0='#1b2f66',azu1='#3a62c4',azu2='#86a8f2',kak0='#3a3420',kak1='#6b6038',kak2='#978a58',blanc='#ece6d8', noir='#0c0a09', sang='#5b2420')
 def rgb(n, a=255):
     h = C[n]; return (int(h[1:3],16), int(h[3:5],16), int(h[5:7],16), a)
 B4 = [[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]]
@@ -449,20 +449,27 @@ def fougasse():
     im=new(18,14); d=ImageDraw.Draw(im); d.ellipse([2,3,15,12],fill=rgb('boue2')); d.ellipse([4,3,12,9],fill=rgb('boue3')); d.rectangle([7,2,10,6],fill=rgb('fer1')); d.point([8,2],fill=rgb('feu2')); return outline(im)
 add(G,'a_mine','Fougasse',[fougasse()])
 G='Assaillants'
-def allemand(t,a,p):
-    base=debout('de',a,p,None if t in('grenadier','flamme') else 'rifle'); L=[]
-    X={'sapeur':[('e',-3.4,0,2.4,3.4,('bois0','bois1','bois2')),('l',2,-4,7,-4.5,.7,'fer3'),('l',2,-4,6.6,-6,.6,'fer3')],
-       'grenadier':[('e',1,5,1.7,2,('toile0','toile1','toile2')),('e',1,-5,1.7,2,('toile0','toile1','toile2')),('l',2,4,6,5,.7,'toile3'),('e',6.5,5,1.2,1.2,('fer0','fer1','fer2'))],
-       'officier':[('e',.7,0,2.9,2.7,('gris1','gris2','gris3')),('l',-.6,-2.2,-.6,2.2,.6,'rouge1'),('l',2.8,-1.8,2.8,1.8,.6,'noir'),('l',2,-4.4,8,-5,.6,'fer3')],
-       'flamme':[('e',-3.6,-1.8,2.3,2,('rouge0','rouge1','rouge2')),('e',-3.6,1.8,2.3,2,('fer0','fer1','fer2')),('l',0,4,9,2.4,.8,'fer1'),('e',9,2.4,1,1,('feu2','feu3','feu4'))],
-       'mitrailleur':[('l',-1,4,10,3,1.3,'fer1'),('l',2,3.4,10,2.6,.6,'fer3'),('e',-3,-2,1.8,1.8,('toile0','toile1','toile2'))],
-       'cuirasse':[('e',1.6,0,2.4,5.2,('fer0','fer1','fer3')),('e',.9,0,3.1,2.9,('fer0','fer2','fer3')),('l',3,-2,3,2,.6,'noir')]}[t]
-    top=shapes(20,a,X); im=base.copy(); im.alpha_composite(top); return im
-for t,l in(('sapeur','Sapeur'),('grenadier','Grenadier'),('officier','Officier'),('flamme','Lance-flammes'),('mitrailleur','Mitrailleur'),('cuirasse','Cuirassé')): add(G,'e_'+t,l+', 8 directions',[allemand(t,a,p) for a in D for p in range(4)],6)
+# Chaque type a sa silhouette, son outil et sa teinte : on doit le nommer d'un coup d'œil.
+def troupe(t,a,p,lance=0):
+    q=math.sin(p*math.pi/2)*2.2
+    T={'sapeur':('jau',1),'grenadier':('vio',1.08),'officier':('cre',1),'flamme':('ver',1.12),'mitrailleur':('cya',1.05),'cuirasse':('fer',1.42)}
+    n,k=T[t]; R=tuple(n+str(i) for i in((1,2,3) if n=='fer' else (0,1,2))); H=('gris1','gris2','gris3')
+    def e(x,y,rx,ry,r): return ('e',x*k,y*k,rx*k,ry*k,r)
+    def l(x,y,X,Y,w,c): return ('l',x*k,y*k,X*k,Y*k,w*k,c)
+    L=[e(q,-1.9,2.3,1.5,('ink','cuir0','cuir1')),e(-q,1.9,2.3,1.5,('ink','cuir0','cuir1'))]
+    if t=='officier': L+=[e(-3.6,0,3.6,4.8,('ver0','ver1','ver1')),e(0,0,2.5,4.5,R),l(1,-4,8.6,-5.4,.55,'blanc'),l(1,4,4.6,3.4,.9,R[1]),e(1,0,3,2.7,('noir','gris0','gris2')),l(3.2,-2,3.2,2,.7,'jau2'),l(-.8,-2.3,-.8,2.3,.7,'ver1')]
+    if t=='sapeur': L+=[e(-3.4,0,2.6,3.8,('bois0','bois2','bois3')),e(0,0,2.8,5,R),l(1,4,5.4,1.6,1,R[1]),l(1,-4,5.4,-1.6,1,R[1]),l(4.6,-.9,9.4,2.8,.7,'fer3'),l(4.6,.9,9.4,-2.8,.7,'fer3'),e(4.8,0,1.3,1.3,('fer0','fer1','fer3')),e(.7,0,2.9,2.7,H)]
+    if t=='grenadier': L+=[e(-2.8,0,2.2,3.2,('cuir0','cuir1','cuir2')),e(0,0,2.8,4.9,R),e(.6,5.4,2.4,2.2,('toile0','toile2','toile3')),e(.6,-5.4,2.4,2.2,('toile0','toile2','toile3'))]+([l(1,3.4,7.4,3.2,1,R[1])] if lance else [l(1,3.4,5.4,4.6,1,R[1]),l(5,4.6,8.8,5.4,.6,'bois3'),e(9.4,5.6,1.5,1.4,('fer0','fer2','fer3'))])+[e(.7,0,2.9,2.7,R),l(-1.2,0,2.6,0,.6,'blanc')]
+    if t=='flamme': L+=[e(-4,-2.2,3,2.4,('fer0','fer2','fer3')),e(-4,2.2,3,2.4,('fer0','fer2','fer3')),l(-5,-2,-5,2,.6,'jau2'),e(0,0,2.8,4.8,R),l(-1,4,10,2.2,.9,'fer1'),l(1,-3.4,5.6,.6,1,R[1]),e(10.4,2.2,1.6,1.4,('feu2','feu3','feu4')),e(.8,0,3,2.8,('noir','cuir0','cuir1')),l(2.6,-1.2,2.6,-1,.7,'blanc'),l(2.6,1,2.6,1.2,.7,'blanc')]
+    if t=='mitrailleur': L+=[e(-3.2,0,2.4,3.6,('toile0','toile1','toile2')),e(0,0,2.8,4.9,R),l(-2,3,7,3,1.9,'fer0'),l(-1,2.6,11.4,2.6,.8,'fer3'),l(6,3,9,6,.6,'fer1'),l(6,3,9,0,.6,'fer1'),e(1,5.6,1.8,1.4,('jau0','jau1','jau2')),l(1,-3.4,4.4,1.2,1,R[1]),e(.6,-.4,2.9,2.7,R)]
+    if t=='cuirasse': L+=[e(-.4,0,3,5,('gris0','gris1','gris2')),e(2.4,0,1.9,5.9,('fer0','fer2','fer3')),l(3,-4,3,4,.6,'blanc'),l(1,5,8,4,.7,'fer1'),e(.2,0,3.2,3.1,('fer0','fer1','fer3')),l(2.4,-1.8,2.4,1.8,.7,'noir')]
+    return shapes(34 if k>1.3 else 28,a,L)
+for t,l in(('sapeur','Sapeur'),('grenadier','Grenadier'),('officier','Officier'),('flamme','Lance-flammes'),('mitrailleur','Mitrailleur'),('cuirasse','Cuirassé')): add(G,'e_'+t,l+', 8 directions',[troupe(t,a,p) for a in D for p in range(4)],6)
+add(G,'e_grenadier_lance','Grenadier : lancer',[troupe('grenadier',a,0,1) for a in D])
 def cavalier(a,p):
     s=math.sin(p*math.pi/2)*3
-    return shapes(38,a,[('l',5,-2.5,9+s,-4,.9,'bois0'),('l',5,2.5,9-s,4,.9,'bois0'),('l',-7,-2.5,-11+s,-4,.9,'bois0'),('l',-7,2.5,-11-s,4,.9,'bois0'),('e',-1,0,9.5,3.8,('cuir0','cuir1','cuir2')),('l',7,0,12,0,1.9,'cuir1'),('e',13.5,0,2.9,1.6,('cuir0','cuir1','cuir2')),('l',6,0,11,0,.6,'ink'),('l',-10,0,-15,s*.3,.8,'ink'),
-      ('e',-1.5,0,2.6,4.6,UNI['de']['coat']),('e',-.8,0,2.8,2.6,UNI['de']['helm']),('l',-4,4.6,14,5,.5,'bois3'),('l',14,5,16.4,5,.7,'fer3')])
+    return shapes(38,a,[('l',5,-2.5,9+s,-4,.9,'bois0'),('l',5,2.5,9-s,4,.9,'bois0'),('l',-7,-2.5,-11+s,-4,.9,'bois0'),('l',-7,2.5,-11-s,4,.9,'bois0'),('e',-1,0,9.8,4,('bois1','bois3','toile3')),('l',7,0,12,0,2,'bois3'),('e',13.5,0,3,1.7,('bois1','bois3','toile3')),('l',6,0,11,0,.6,'ink'),('l',-10,0,-15,s*.3,.8,'ink'),
+      ('e',-1.5,0,2.8,4.9,('azu0','azu1','azu2')),('e',-.8,0,2.6,2.5,('noir','cuir0','cuir2')),('l',-.8,-1.6,-.8,1.6,.6,'jau2'),('l',-4,5,14,5.4,.6,'bois3'),('l',14,5.4,17,5.4,.8,'fer3'),('l',9,6.8,13,6.8,1.1,'blanc'),('l',9,8.4,12,8.4,.8,'ver1')])
 add(G,'e_cavalier','Uhlan, 8 directions',[cavalier(a,p) for a in D for p in range(4)],8)
 def tank(a,p):
     o=p*1.5; L=[('l',-17,-9,17,-9,3.4,'fer0'),('l',-17,9,17,9,3.4,'fer0')]
@@ -471,9 +478,50 @@ def tank(a,p):
     L+=[('l',-13,0,13,0,8.6,'gris0'),('l',-12,-1.4,12,-1.4,6.6,'gris1'),('l',-8,-3,8,-3,3,'gris2'),('l',14,0,25,0,1.5,'fer1'),('l',14,-.6,25,-.6,.6,'fer3'),('e',0,0,5,4.4,('gris0','gris1','gris3')),('l',-10,3,-6,3,1.1,'blanc'),('l',-8,1.4,-8,4.6,1.1,'blanc'),('l',4,-8,9,-10,.8,'fer2'),('l',4,8,9,10,.8,'fer2')]
     return shapes(62,a,L)
 add(G,'e_char','Char d’assaut, 8 directions',[tank(a,p) for a in D for p in range(2)],4)
+# ---- les géants, un par fin de grande mission
+def chenille(L,x0,x1,y,w,o,c0='fer0',c1='fer2',pas=3.4):
+    L.append(('l',x0,y,x1,y,w,c0)); n=int((x1-x0)/pas)
+    for k in range(n): L.append(('l',x0+1+k*pas+o,y-w*.62,x0+1+k*pas+o,y+w*.62,.7,c1))
+def croix_(x,y,r): return [('l',x-r,y,x+r,y,r*.5,'blanc'),('l',x,y-r,x,y+r,r*.5,'blanc'),('l',x-r*.8,y,x+r*.8,y,r*.24,'noir'),('l',x,y-r*.8,x,y+r*.8,r*.24,'noir')]
+def markv(a,p):
+    L=[]; chenille(L,-28,28,-14,4.6,p*1.7,'fer0','kak2'); chenille(L,-28,28,14,4.6,p*1.7,'fer0','kak2')
+    L+=[('l',-22,0,20,0,10,'kak0'),('l',-21,-1.4,19,-1.4,8,'kak1'),('l',-15,-4,10,-4,3,'kak2')]
+    for s in(-1,1): L+=[('l',-5,s*19,7,s*19,4,'kak0'),('l',-4,s*18.6,6,s*18.6,2.8,'kak1'),('l',6,s*20,20,s*21.5,1.5,'fer1'),('l',6,s*19.6,20,s*21,.6,'fer3')]
+    L+=[('l',12,-5,12,5,3,'kak0'),('l',12,-4,12,4,1.8,'kak2'),('l',14.4,-2.4,14.4,-1,.8,'noir'),('l',14.4,1,14.4,2.4,.8,'noir'),('l',-20,-9,-20,9,1.8,'bois2')]+croix_(-8,0,4.4)
+    return shapes(78,a,L)
+def kwagen(a,p):
+    L=[]; chenille(L,-40,40,-20,5.6,p*2,'noir','fer2',4); chenille(L,-40,40,20,5.6,p*2,'noir','fer2',4)
+    L+=[('l',-32,0,32,0,16,'gris0'),('l',-31,-2,31,-2,13.4,'gris1'),('l',-26,-7,20,-7,4,'gris2'),('l',34,0,41,0,7,'gris0'),('l',34,-1,40,-1,5,'gris2')]
+    for s in(-1,1):
+        for x in(-13,13): L+=[('e',x,s*23,8,6,('gris0','gris1','gris3')),('l',x+4,s*25,x+21,s*27,1.8,'fer0'),('l',x+4,s*24.6,x+21,s*26.4,.7,'fer3')]
+    L+=[('e',20,0,7,6.4,('fer0','gris1','gris3')),('e',20,0,3,2.8,('noir','fer1','fer3')),('e',2,-5,4.6,4.2,('fer0','gris1','gris3')),('e',-24,6,3.4,3.2,('noir','noir','fer1')),('e',-24,-6,3.4,3.2,('noir','noir','fer1')),('l',-34,-12,-34,12,1.4,'ver1')]+croix_(-9,3,6)
+    return shapes(108,a,L)
+def colosse(a):
+    L=[]
+    for y in(-31,-18,18,31): chenille(L,-56,56,y,6,0,'noir','fer1',5)
+    L+=[('l',-44,0,44,0,28,'fer0'),('l',-43,-2,43,-2,25,'gris0'),('l',-40,-4,40,-4,21,'gris1'),('l',-34,-14,28,-14,6,'gris2'),('l',52,0,62,0,14,'fer0'),('l',52,-1,60,-1,11,'fer1'),('l',60,-9,60,9,1.4,'ver1')]
+    for x in range(-40,48,11): L+=[('e',x,25,1,1,('fer3',)*3),('e',x,-26,1,1,('fer3',)*3)]
+    for s in(-1,1):
+        for x in(-30,30): L+=[('e',x,s*33,10,8,('fer0','gris1','gris3')),('l',x+5,s*35,x+26,s*38,2.2,'fer0'),('l',x+5,s*34.4,x+26,s*37.2,.8,'fer3')]
+    for y in(-11,0,11): L+=[('e',-42,y,4.6,4.4,('noir','fer0','fer2')),('e',-42,y,2.6,2.4,('noir',)*3)]
+    L+=[('l',-20,-24,-20,24,1.3,'ver1'),('l',-23,-24,-23,24,.8,'blanc')]+croix_(33,0,8)
+    return shapes(150,a,L)
+add(G,'e_beute','Mark V capturé, 8 directions',[markv(a,p) for a in D for p in range(2)],4)
+add(G,'e_kwagen','K-Wagen, 8 directions',[kwagen(a,p) for a in D for p in range(2)],4)
+add(G,'e_colosse','Le Colosse, 8 directions',[colosse(a) for a in D])
+add(G,'e_colosse_t','Tourelle du Colosse',[shapes(84,a,[('l',10,-4,38,-4,2.6,'fer0'),('l',10,4,38,4,2.6,'fer0'),('l',10,-4.6,38,-4.6,1,'fer3'),('l',10,3.4,38,3.4,1,'fer3'),('e',0,0,17,15,('fer0','gris0','gris2')),('e',-2,-1,11,9.6,('gris0','gris1','gris3')),('e',-5,-3,4,3.6,('noir','fer1','fer3')),('l',8,-9,8,9,1.2,'ver1')]) for a in D])
 def camion(a): return shapes(44,a,[('l',-9,-6,-6,-6,1.6,'fer0'),('l',-9,6,-6,6,1.6,'fer0'),('l',8,-6,11,-6,1.6,'fer0'),('l',8,6,11,6,1.6,'fer0'),('l',-11,0,3,0,6.4,'toile0'),('l',-10,-1,2,-1,5.2,'toile1'),('l',-10,-2.6,2,-2.6,2.2,'toile2'),('l',-8,-5,-8,5,.6,'toile0'),('l',-3,-5,-3,5,.6,'toile0'),('l',6,0,9,0,5,'bleu0'),('l',6,-.8,9,-.8,4,'bleu1'),('l',10,-3.6,10,3.6,.8,'bleu3'),('l',12,0,14.5,0,3,'bleu0'),('l',15,-2.4,15.6,-2.4,1,'feu4'),('l',15,2.4,15.6,2.4,1,'feu4')])
 add('Défenses','camion','Camion, 8 directions',[camion(a) for a in D])
 
+def brule_(im):
+    o=im.copy(); q=o.load()
+    for y in range(im.size[1]):
+        for x in range(im.size[0]):
+            r,g_,b_,a_=q[x,y]
+            if a_: m=(r+g_+b_)/3; q[x,y]=(int(8+m*.34),int(7+m*.29),int(6+m*.25),a_)
+    return o
+for n in('beute','kwagen'): add(G,'ep_'+n,'Épave, 8 directions',[brule_(im) for im in frames['e_'+n][::2]])
+add(G,'ep_colosse','Épave, 8 directions',[brule_(im) for im in frames['e_colosse']])
 # ---- animations : en joue, tir, recharge, lancer, chute
 def tireur(u,a,p):
     U=UNI[u]; G_=U.get('leg',('ink','cuir0','cuir1')); r=[0,-1.3,0][p]
@@ -566,7 +614,7 @@ def oeil(k):
 add(G,'oeil','Œil : caché, soupçonné, presque vu, repéré',[oeil(k) for k in range(4)])
 # ---- assemblage
 for n in('sacs','barbele','barbele_bas','haie','echelle','char','canon','mortier','peniche','cagna','blockhaus','tente','charrette'): frames[n]=[im.transpose(Image.TRANSPOSE) for im in frames[n]]
-W=512; flat=[(n,i,im) for n,l in frames.items() for i,im in enumerate(l)]
+W=1024; flat=[(n,i,im) for n,l in frames.items() for i,im in enumerate(l)]
 order=sorted(flat,key=lambda t:-t[2].size[1]); x=y=rowh=0; pos={}
 for n,i,im in order:
     w_,h_=im.size

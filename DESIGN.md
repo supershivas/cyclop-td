@@ -50,6 +50,13 @@ Commander une position, pas un soldat. On lit un terrain, on devine par où l'en
 - Du temps avant la première vague ; rien à l'écran ne doit ressembler à un combat déjà commencé.
 - Pas de bord noir, même si le décor autour ne sert à rien.
 
+## Retours de Jérôme (v0.8.0)
+
+- Les gros blindés demandés sont des ennemis, un géant par fin de grande mission. Le 2C étant français, son rôle est tenu par le K-Wagen allemand, de même gabarit.
+- Ennemis : silhouette et couleur par type ; chaque nouveau type se présente dans une pause.
+- Normal tendu après la première vague, facile et dur au choix.
+- Portée discrète, visible dès le survol. Pas de bord coupé sur grand écran.
+
 ## Ce que le jeu refuse
 
 - Un chemin tracé d'avance : c'est le relief qui le trace.

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.8.0 — 2026-12-24
+- Trois difficultés au départ : facile, normal, dur. En normal, chaque vague est plus rude que la précédente, jusqu’à la dernière
+- Trois géants blindés ferment les grandes missions : le Mark V capturé, le K-Wagen et le Colosse
+- Les ennemis sont redessinés, avec une silhouette et une couleur par type
+- À la première rencontre, le jeu se met en pause et présente l’ennemi, avec un conseil
+- Survoler la prévision, ou la toucher, montre qui compose la prochaine vague
+- Survoler une défense dans la roue montre sa portée avant de l’acheter
+- La portée est un voile discret au lieu d’une trame de points
+- La roue ne clignote plus pendant l’assaut
+- Le paysage continue vraiment au-delà du champ de bataille, sans bord coupé
+- Campagne, compétences et boutons à l’échelle des grands écrans
+
 ## 0.7.0 — 2026-12-24
 - Nouveau tuto, qui se lance à chaque nouvelle campagne : une main montre chaque geste, une idée à la fois, jusqu’à la fin de la première mission
 - Il montre d’abord l’ennemi, son chemin et ta tranchée ; un bouton peut lire les phrases à voix haute

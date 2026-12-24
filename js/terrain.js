@@ -1,6 +1,7 @@
 // Terrain : un relief au pixel près. Tout (cratères, murs, troncs, trous creusés) vit dans H,
 // et la ligne de vue se calcule sur ce même relief.
-const W=416,HT=1008,CS=4,CW=W/CS,CHh=HT/CS;
+// Le terrain est plus large que le champ de bataille : on se bat entre X0 et X1, le reste est du vrai paysage pour les grands écrans.
+const OX=144,W=416+2*OX,X0=OX,X1=W-OX,HT=1008,CS=4,CW=W/CS,CHh=HT/CS;
 const BOUE=0,HERBE=1,PIERRE=2,BOIS=3,GRAVATS=4,BRULE=5,ECORCE=6,NEIGE=7;
 let neige=0,gel=false;                 // manteau de neige (0 à 1) et eau gelée
 let H=new Float32Array(W*HT),M=new Uint8Array(W*HT),N=new Float32Array(W*HT);

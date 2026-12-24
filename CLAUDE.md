@@ -37,7 +37,7 @@
 ## Structure
 
 - `data/` : tout le réglage. `defenses.js` (prix, portée, cadence, niveaux), `ennemis.js`, `fronts.js` (terrain, troupes, événements, budget des vagues).
-- `data/campagne.js` : les quinze missions, les quatre types, camions et ponts. `data/competences.js` : les trois arbres. `data/deblocages.js` : ce que chaque victoire donne.
+- `data/ennemis.js` : aussi les trois difficultés. `data/campagne.js` : les quinze missions, les quatre types, camions et ponts. `data/competences.js` : les trois arbres. `data/deblocages.js` : ce que chaque victoire donne.
 - `js/terrain.js` : relief au pixel (`H`), matières, eau, cratères, ligne de vue (`vue`).
 - `js/relief.js` : fabrique les six champs de bataille, puis `ouvrages()` ajoute ce que la mission demande (fort, rivière et ponts, route).
 - `js/chemins.js` : champ de distances vers la tranchée, cases de 8 px.
@@ -50,14 +50,15 @@
 
 ```bash
 node outils/test-run.mjs          # règles, données, chemins, sauvegarde
-node outils/equilibre.mjs 4       # deux robots sur chaque front, environ 4 min
+node outils/equilibre.mjs 4 tout normal soin   # les cœurs vague par vague ; environ 15 min
+node outils/regler.mjs fort,oise  # cherche le durcissement d'une mission
 node outils/captures.mjs --cibles paysage,bureau
 node outils/audit-ecran.mjs
 node outils/ecouter.mjs s.wav 40  # enregistre le son d'une vraie bataille, pour le mesurer
 node outils/stamp-version.mjs     # après chaque changement de version.json
 ```
 
-**Équilibrage** : le robot soigneux doit gagner environ 8 à 9 parties sur 10, celui qui pose au hasard rarement après les premières missions. Le robot reçoit l'arsenal et deux étoiles par mission déjà franchie. Mesure 0.6.0 après réglage, 4 à 8 parties par mission : soigneux 61 sur 70 environ, hasard rare hors des quatre premières missions. Le saillant reste la plus rude (6 sur 8). Sans crapouillot dans les ruines d'Ypres, elle devient injouable : ne pas le débloquer après la deuxième victoire.
+**Équilibrage** : le robot soigneux doit gagner environ 8 à 9 parties sur 10, celui qui pose au hasard rarement après les premières missions. Le robot reçoit l'arsenal et deux étoiles par mission déjà franchie. Mesure 0.8.0, robot soigneux, 4 parties par mission : normal, environ 7 victoires sur 10, facile 12 sur 12 (trois missions), dur 4 sur 12 (trois missions). Le robot tient à 20 cœurs ou s'effondre d'un coup : les défaites sont brutales. Sans crapouillot dans les ruines d'Ypres, le saillant devient injouable : ne pas le débloquer après la deuxième victoire.
 
 ## Règles
 
@@ -81,7 +82,11 @@ node outils/stamp-version.mjs     # après chaque changement de version.json
 
 - Tuto : il dure toute la première mission tant qu'aucune n'est gagnée (`lecon()`), avec des vagues écrites (`LECON`). `tuto()` rend le nom de l'étape, déduit de la partie ; `GESTES` liste celles qui bloquent le reste ; `DITS` porte les phrases, une par façon de jouer. `arret` fige la bataille pendant la leçon d'artillerie. Lecteur visé : un enfant de six ans, donc une image, une phrase, un verbe.
 - Chemins de l'ennemi : des flèches immobiles. En 0.6, des traits orange qui défilaient passaient pour des balles.
-- Bords : `dessinerSol()` prolonge le terrain en miroir, `voisins()` recopie arbres et décor. Aucun vide ne doit rester à l'écran, à aucune taille ni aucun zoom.
+- Bords : le terrain fait 704 de large, on se bat entre `X0` et `X1` (416). Le reste est du vrai paysage pour les grands écrans, assombri par `assombrir()`. Toute abscisse du champ s'écrit `OX+…` ; `W` est la largeur du décor. Le miroir de `dessinerSol()` ne sert plus que de filet.
+- Roue : `panneau()` met à jour sur place quand la roue n'a pas changé (`roueCle`). La reconstruire à chaque ennemi abattu la faisait clignoter en 0.7.
+- Survol : `roue.sel` désigne le disque survolé, `dessinerOutil()` montre alors sa portée et `plaquer()` sa fiche. La portée est un voile (`dessinerPortee`), jamais des points.
+- Difficulté : `dif` se fixe au départ de la mission (`DIFFICULTES`). Le levier est `mission.dure` : à partir de la deuxième vague, les hommes durcissent sans rapporter plus. Ajouter des ennemis enrichit le joueur et la partie s'emballe, d'un côté ou de l'autre. Pour régler : `node outils/regler.mjs mission`.
+- Ennemis : `teinte`, `txt` et `conseil` sont obligatoires, un test le vérifie. `geant:1` : rien ne l'arrête, il écrase les défenses ; `mission.boss` le place dans la dernière vague.
 
 ## Exceptions aux conventions
 
