@@ -233,7 +233,7 @@ function tick(dt){
   for(const e of eclairs)e.t-=dt;eclairs=eclairs.filter(e=>e.t>0);for(const f of fx)f.t+=dt*f.v;fx=fx.filter(f=>f.t<f.k);
   for(const f of fumees){f.t+=dt;f.x+=dt*4;f.y-=dt*2.5}fumees=fumees.filter(f=>f.t<f.d);if(fumees.length>120)fumees.splice(0,fumees.length-120);for(const b of balles)b.t-=dt;balles=balles.filter(b=>b.t>0);
   tFeu-=dt;const prop=tFeu<0;if(prop)tFeu=.45;
-  for(const t of[...arbres])if(t.feu){const lent=fr().brasier;if(lent&&phase==='prep')continue;t.feu-=dt;t.brule=1;if(lent&&prop)for(const d of[...defs])if(dst(d,t)<24&&d.id!=='fougasse')blesserDef(d,1.3);if(prop){fumees.push({n:'vapeur',x:t.x+rnd(-7,7),y:t.y-4,t:0,d:rnd(3,5)});for(const u of arbres)if(!u.feu&&!u.brule&&pluieF<.5&&dst(t,u)<(lent?44:30)&&rnd()<(lent?.028:.045))u.feu=lent?rnd(16,26):rnd(9,16);for(const e of ennemis)if(dst(e,t)<(lent?24:11))toucher(e,lent?3:2)}if(t.feu<=0)tomber(Object.assign(t,{feu:.01}),rnd(2*PI))}
+  for(const t of[...arbres])if(t.feu){const lent=fr().brasier;if(lent&&phase==='prep')continue;t.feu-=dt;t.brule=1;if(lent&&prop)for(const d of[...defs])if(dst(d,t)<24&&d.id!=='fougasse')blesserDef(d,.9);if(prop){fumees.push({n:'vapeur',x:t.x+rnd(-7,7),y:t.y-4,t:0,d:rnd(3,5)});for(const u of arbres)if(!u.feu&&!u.brule&&pluieF<.5&&dst(t,u)<(lent?44:30)&&rnd()<(lent?.028:.045))u.feu=lent?rnd(16,26):rnd(9,16);for(const e of ennemis)if(dst(e,t)<(lent?24:11))toucher(e,lent?3:2)}if(t.feu<=0)tomber(Object.assign(t,{feu:.01}),rnd(2*PI))}
   for(const f of feux){f.t-=dt;if(prop)for(const e of ennemis)if(dst(e,f)<9)toucher(e,2)}feux=feux.filter(f=>f.t>0);
   for(let i=0;i<peur.length;i+=1)if(peur[i]>0)peur[i]=Math.max(0,peur[i]-dt*.02);
   secousse=Math.max(0,secousse-dt*14)}
