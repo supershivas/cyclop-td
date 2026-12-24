@@ -11,7 +11,8 @@ const dst=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),dir8=a=>((Math.round(a/(PI/4))%8)+8
 const nuit=()=>clamp((Math.cos((heure-1)/24*2*PI)+.3)/.95,0,1);
 const st=d=>statsDef(d.id,d.niv,d.spe);
 const rang=n=>n+mission.depart;                  // place de la vague dans la courbe de difficulté
-function composerVague(n){const l=composer({...fr(),dur:fr().dur*mission.k},rang(n),alea);if(mission.type==='fort')for(const g of l)g.c=g.t==='char'||n<2?0:pris(n<4?[0,0,1+n%2]:[0,0,1,2]);return l}
+const lecon=()=>mission.id===PREMIERE&&gagnees===0;
+function composerVague(n){if(lecon()&&LECON[n-1])return LECON[n-1].map(q=>({...q}));const l=composer({...fr(),dur:fr().dur*mission.k},rang(n),alea);if(mission.type==='fort')for(const g of l)g.c=g.t==='char'||n<2?0:pris(n<4?[0,0,1+n%2]:[0,0,1,2]);return l}
 // Point de départ d'un groupe : le nord, ou un flanc pour les forts
 const depart=(g,d=0)=>g.c?{x:g.c===1?8:W-8,y:clamp(400+g.x*300+d,380,720)}:{x:clamp(16+g.x*(W-32)+d,8,W-8),y:40};
 
@@ -91,16 +92,16 @@ function lancerVague(){
   for(const g of prochaine)for(let i=0;i<g.n;i++)file.push({t:g.t,c:g.c||0,...depart(g,rnd(-16,16)-(i%3-1)*6),d:g.d+i*.42+rnd(.3)});
   if(mission.type==='convoi')for(let i=0,s=vague%2;i<nbCamions(vague);i++)fileC.push({s,d:7+i*5});
   file.sort((a,b)=>b.d-a.d);const e=f.ev.find(e=>e[0]===rang(vague));evVague=e?{n:e[1],t:rnd(6,9)}:null;S.sifflet();ui.maj();return true}
-function naitre(q){const c=ENNEMIS[q.t];ennemis.push({t:q.t,x:q.x,y:q.c?q.y:rnd(14,34),a:q.c===1?0:q.c===2?PI:PI/2,p:rnd(4),pv:pvEnnemi(q.t,rang(vague)),max:pvEnnemi(q.t,rang(vague)),c:0,k:rnd(),cd:rnd(1,2),nf:rnd(.12),vu:0,f:null})}
+function naitre(q){const c=ENNEMIS[q.t];ennemis.push({t:q.t,x:q.x,y:q.c?q.y:rnd(14,34),a:q.c===1?0:q.c===2?PI:PI/2,p:rnd(4),pv:pvEnnemi(q.t,rang(vague)),max:pvEnnemi(q.t,rang(vague)),c:0,k:rnd(),cd:rnd(1,2),nf:rnd(.12),vu:0,f:null,ne:T})}
 function finVague(){
   phase='prep';const s=solde(rang(vague));argent+=s;peur.forEach((v,i)=>peur[i]=v*.5);
   if(vague>=mission.vagues){etat='fini';ui.fin(true);return}
-  prochaine=composerVague(vague+1);compte=26;ui.bandeau('Vague '+vague+' repoussée','+'+s+' de matériel. Les hommes réparent.');fluxSale=true;const n=DEBLOCAGES.filter(d=>d.m===gagnees&&d.v===vague+1);if(n.length)ui.neuf(n);ui.sauver();ui.maj()}
+  prochaine=composerVague(vague+1);compte=lecon()?-1:35;ui.bandeau('Vague '+vague+' repoussée','+'+s+' de matériel. Les hommes réparent.');fluxSale=true;const n=DEBLOCAGES.filter(d=>d.m===gagnees&&d.v===vague+1);if(n.length)ui.neuf(n);ui.sauver();ui.maj()}
 /* ---------- ponts et camions ---------- */
 function refusPont(p){if(!p.vif)return 'Ce pont est déjà tombé.';if(p.mine)return 'La charge est déjà posée.';if(ponts.filter(q=>q.vif&&!q.mine).length<2)return 'Garde au moins un pont pour la contre-offensive.';const c=PONT.prix*MODS.pont;return argent<c?'Il manque '+(c-argent)+' de matériel.':''}
 function minerPont(p){const r=refusPont(p);if(r)return r;argent-=PONT.prix*MODS.pont;p.mine=1.4;S.pelle();ui.maj();return ''}
 function sauterPont(p){p.vif=0;p.mine=0;const d=p.demi-8;for(const j of[-d*.7,0,d*.7])boum(p.x,p.y+j,13,80,true);for(let j=-d;j<=d;j++)for(let i=-14;i<14;i++){const x=p.x+i|0,y=p.y+j|0;if(inb(x,y)){const k=y*W+x;H[k]=Math.min(H[k],-1.55+N[k]*.2);M[k]=BOUE;const c=cAt(x,y);if(!gel)wat[c]=Math.max(wat[c],1)}}touche(p.x-16,p.y-d-2,p.x+16,p.y+d+2);for(let i=0;i<5;i++)decor.push({n:'debris',x:p.x+rnd(-22,22),y:p.y+rnd(-1,1)*(p.demi+6),i:alea()*8|0});ui.bandeau('Pont détruit','Les vagues cherchent un autre passage.')}
-function camionTick(c,dt){c.mal-=dt;c.x+=c.s*CAMION.v*dt*(hAt(c.x,routeC(c.x))<-.3?.5:1);c.y=routeC(c.x);c.a=Math.atan2(routeC(c.x+c.s*4)-c.y,c.s*4);if(c.s>0?c.x>W+18:c.x<-18){c.fini=1;argent+=CAMION.prime;stats.camions=(stats.camions||0)+1;S.prend();ui.dire('Camion passé : +'+CAMION.prime+'.');ui.maj()}}
+function camionTick(c,dt){c.mal-=dt;c.x+=c.s*CAMION.v*dt*(hAt(c.x,routeC(c.x))<-.3?.5:1);c.y=routeC(c.x);c.a=Math.atan2(routeC(c.x+c.s*4)-c.y,c.s*4);if(c.s>0?c.x>W+60:c.x<-60){c.fini=1;argent+=CAMION.prime;stats.camions=(stats.camions||0)+1;S.prend();ui.dire('Camion passé : +'+CAMION.prime+'.');ui.maj()}}
 function perdreMoral(n){moral=Math.max(0,moral-n);S.alerte();ui.maj();if(moral<=0&&etat==='jeu'){etat='fini';ui.fin(false)}}
 /* ---------- explosions ---------- */
 function boum(x,y,R,deg,ami,perce){                    // ami : un tir français épargne les Français
@@ -187,7 +188,7 @@ function tick(dt){
   obscur=visibiliteDe(nuit(),brume,flocons);tirsPrets=Math.max(0,tirsPrets-dt);
   if(etat==='jeu'){
     if(phase==='prep'){for(const p of ponts)if(p.mine>0&&(p.mine-=dt)<=0)sauterPont(p);if(compte>0){compte-=dt;if(compte<=0){compte=0;lancerVague()}}}
-    else{tVague+=dt;while(file.length&&file[file.length-1].d<=tVague)naitre(file.pop());if(evVague&&(evVague.t-=dt)<0){EVS[evVague.n]();evVague=null}while(fileC.length&&fileC[0].d<=tVague){const c=fileC.shift(),s=c.s?1:-1,x=s>0?-14:W+14;camions.push({camion:1,x,y:routeC(x),s,a:0,pv:CAMION.pv,mal:0})}for(const c of camions)camionTick(c,dt);camions=camions.filter(c=>!c.fini);for(const p of ponts)if(p.mine>0&&(p.mine-=dt)<=0)sauterPont(p);
+    else{tVague+=dt;while(file.length&&file[file.length-1].d<=tVague)naitre(file.pop());if(evVague&&(evVague.t-=dt)<0){EVS[evVague.n]();evVague=null}while(fileC.length&&fileC[0].d<=tVague){const c=fileC.shift(),s=c.s?1:-1,x=s>0?-60:W+60;camions.push({camion:1,x,y:routeC(x),s,a:0,pv:CAMION.pv,mal:0})}for(const c of camions)camionTick(c,dt);camions=camions.filter(c=>!c.fini);for(const p of ponts)if(p.mine>0&&(p.mine-=dt)<=0)sauterPont(p);
     if(etat==='jeu'&&!file.length&&!fileC.length&&!camions.length&&!ennemis.length&&!obus.some(o=>!o.ami))finVague()}}
   tFlux-=dt;if(fluxSale&&tFlux<0){tFlux=.5;chemins()}
   // qui est éclairé ?
@@ -213,4 +214,4 @@ function restaurer(p){
   if(!p||!FRONTS[p.front]||!p.H||p.H.length!==H.length||p.v>2)return false;
   if(p.v===1)p={...p,mission:p.front,comps:[],ponts:[],ph:0,moralMax:MORAL};   // 0.1.x : une bataille libre, qu'on peut finir
   mission={...(MISSIONS[p.mission]||missionLibre(p.front)),id:p.mission};comps=p.comps;gagnees=p.gagnees??99;MODS=modsDe(comps);ponts=p.ponts;plan={ph:p.ph,murs:[],ponts:[]};moralMax=p.moralMax;camions=[];fileC=[];palette(p.front);({graine,argent,moral,vague,compte,prochaine,tirsPrets,heure,meteo,neige,nappe,pluieF,brume,flocons,arbres,fils,decor,morts,stats,idDef}=p);
-  nappeMax=fr().eau[1];H.set(p.H);M.set(p.M);N.set(p.N);wat.set(p.wat);mud.set(p.mud);defs=p.defs.map(d=>({...d,cible:null,vieux:1}));ennemis=[];obus=[];feux=[];fumees=[];fx=[];balles=[];eclairs=[];gazs=[];bombier=null;barrage=0;file=[];evVague=null;phase='prep';if(vague>0&&!(compte>4))compte=26;gel=neige>.42;neigeVue=neige;tMeteo=50;vu.fill(-9);peur.fill(0);moyennes(0,0,W-1,HT-1);sales.clear();feuillage();chemins();etat='jeu';return true}
+  nappeMax=fr().eau[1];H.set(p.H);M.set(p.M);N.set(p.N);wat.set(p.wat);mud.set(p.mud);defs=p.defs.map(d=>({...d,cible:null,vieux:1}));ennemis=[];obus=[];feux=[];fumees=[];fx=[];balles=[];eclairs=[];gazs=[];bombier=null;barrage=0;file=[];evVague=null;phase='prep';if(vague>0&&!(compte>4))compte=lecon()?-1:35;gel=neige>.42;neigeVue=neige;tMeteo=50;vu.fill(-9);peur.fill(0);moyennes(0,0,W-1,HT-1);sales.clear();feuillage();chemins();etat='jeu';return true}

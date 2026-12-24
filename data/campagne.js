@@ -25,6 +25,14 @@ const MISSIONS={
  crete:{nom:'La dernière crête',front:'passchendaele',type:'fort',date:'Novembre 1917',txt:'Un fort, douze vagues, des chars. Après, c’est fini.',vagues:12,depart:2,k:2.05,argent:540,x:.95,y:.5,suites:[]}
 };
 const PREMIERE='lisiere';
+// Les vagues du tuto (première mission, aucune victoire) : toujours les mêmes, un seul chemin d'abord, une idée par vague.
+const LECON=[
+ [{t:'fantassin',n:4,x:.5,d:1}],
+ [{t:'fantassin',n:7,x:.5,d:1}],
+ [{t:'fantassin',n:6,x:.5,d:1},{t:'fantassin',n:4,x:.72,d:7}],
+ [{t:'fantassin',n:13,x:.5,d:1}],
+ [{t:'fantassin',n:8,x:.5,d:1},{t:'cavalier',n:2,x:.4,d:8},{t:'fantassin',n:7,x:.72,d:9}]
+];
 const missionLibre=id=>({nom:FRONTS[id].nom,front:id,type:'ligne',date:FRONTS[id].date,txt:FRONTS[id].txt,vagues:NB_VAGUES,depart:0,k:1,argent:FRONTS[id].argent,suites:[]});   // essais et tests
 const CAMION={pv:60,v:17,prime:18,moral:3},PONT={prix:40};
 const nbCamions=n=>Math.min(4,1+Math.floor(n/2.5));

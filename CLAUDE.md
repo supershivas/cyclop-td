@@ -79,6 +79,10 @@ node outils/stamp-version.mjs     # après chaque changement de version.json
 - Animations : `js/rendu.js` les déduit de l'heure du dernier geste (`tire`, `tirs`, `lance`, `ne`, `trav`), que la simulation note sans jamais les relire. Ces champs ne se sauvent pas.
 - Une seule portée globale : deux fonctions du même nom s'écrasent sans erreur (`partir` en 0.6). Un test le vérifie.
 
+- Tuto : il dure toute la première mission tant qu'aucune n'est gagnée (`lecon()`), avec des vagues écrites (`LECON`). `tuto()` rend le nom de l'étape, déduit de la partie ; `GESTES` liste celles qui bloquent le reste ; `DITS` porte les phrases, une par façon de jouer. `arret` fige la bataille pendant la leçon d'artillerie. Lecteur visé : un enfant de six ans, donc une image, une phrase, un verbe.
+- Chemins de l'ennemi : des flèches immobiles. En 0.6, des traits orange qui défilaient passaient pour des balles.
+- Bords : `dessinerSol()` prolonge le terrain en miroir, `voisins()` recopie arbres et décor. Aucun vide ne doit rester à l'écran, à aucune taille ni aucun zoom.
+
 ## Exceptions aux conventions
 
 - Scripts classiques et non modules ES : moteur repris de La traversée, qui partage une portée commune (y compris les tests, par `outils/monde-node.mjs`).

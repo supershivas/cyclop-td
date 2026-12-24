@@ -43,6 +43,13 @@ Commander une position, pas un soldat. On lit un terrain, on devine par où l'en
 - Elles sortent de la tranchée ou du fort et marchent : une réserve se garde près du front.
 - Peu nombreuses (4, 2 et 2) : chacune se suit des yeux, et l'essentiel reste de lire le terrain.
 
+## Retours de Jérôme (v0.7.0)
+
+- « Je ne comprends rien à ce que je dois faire » : penser à un enfant de six ans qui lance le jeu pour la première fois.
+- Le tuto se lance au début de la campagne, avec autant d'étapes qu'il faut.
+- Du temps avant la première vague ; rien à l'écran ne doit ressembler à un combat déjà commencé.
+- Pas de bord noir, même si le décor autour ne sert à rien.
+
 ## Ce que le jeu refuse
 
 - Un chemin tracé d'avance : c'est le relief qui le trace.

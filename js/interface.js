@@ -16,8 +16,8 @@ function appui(b,f){let d=null;b.addEventListener('pointerdown',e=>{if(e.pointer
   b.addEventListener('pointerup',e=>{if(e.pointerType!=='touch'||d!==e.pointerId)return;d=null;const q=document.elementFromPoint(e.clientX,e.clientY);if(q&&b.contains(q)){tAppui=horl();f()}});b.addEventListener('click',()=>{if(horl()-tAppui>600)f()});return b}
 /* ---------- messages ---------- */
 let tA=0,tB=0;
-ui.dire=(t,cle)=>{if(cle){if(vus[cle])return;vus[cle]=1}const a=$('astuce');a.textContent=t;a.classList.add('vu');clearTimeout(tA);tA=setTimeout(()=>a.classList.remove('vu'),3600)};
-ui.bandeau=(t,p)=>{texte('evtT',t);texte('evtP',p||'');$('evt').classList.add('vu');clearTimeout(tB);tB=setTimeout(()=>$('evt').classList.remove('vu'),3400)};
+ui.dire=(t,cle)=>{if(enTuto())return;if(cle){if(vus[cle])return;vus[cle]=1}const a=$('astuce');a.textContent=t;a.classList.add('vu');clearTimeout(tA);tA=setTimeout(()=>a.classList.remove('vu'),3600)};
+ui.bandeau=(t,p)=>{if(enTuto()&&phase==='vague')return;texte('evtT',t);texte('evtP',p||'');$('evt').classList.add('vu');clearTimeout(tB);tB=setTimeout(()=>$('evt').classList.remove('vu'),3400)};
 ui.passe=()=>{ui.dire('Un homme est passé. Moral : '+moral+'.');$('moral').classList.add('choc');setTimeout(()=>$('moral').classList.remove('choc'),500);if(navigator.vibrate)try{navigator.vibrate(40)}catch(e){}};
 /* ---------- la roue ---------- */
 // Tout ce qui se construit ou s'améliore s'ouvre en cercle autour du point touché.
@@ -53,7 +53,7 @@ function panneau(){                              // (re)dessine la roue et la pl
   else if(outil==='ordre'){t=DEFENSES[unite.id].nom;al=fantome&&fantome.non;x=al||(mode==='manette'?'A pour l’envoyer ici.':mode==='tactile'?'Touche l’endroit où l’envoyer.':'Clique l’endroit où l’envoyer.');bt=bouton('Annuler',lacher)}
   else if(outil){const d=DEFENSES[outil];t=d.nom;al=fantome&&fantome.non;x=al||(d.trait?(mode==='tactile'?'Glisse le doigt pour en poser plusieurs.':'Glisse pour en poser plusieurs.'):d.txt);if(d.trait)bt=bouton('Terminer',lacher)}
   else if(choisie){const d=choisie,s=speDe(d.id,d.niv,d.spe);t=DEFENSES[d.id].nom+(DEFENSES[d.id].trait?'':', '+(s.nom?s.nom.toLowerCase():'niveau '+(d.niv+1)));x='Solidité '+Math.ceil(d.pv)+' sur '+st(d).pv+'.'+(DEFENSES[d.id].mobile?(mode==='manette'?'':mode==='tactile'?' Touche le sol pour l’envoyer.':' Clique le sol pour l’envoyer.'):'')}
-  p.hidden=!t||tuto()>0;p.classList.toggle('bas',!c||!!(choisie&&DEFENSES[choisie.id].mobile));if(t){const s=elem('span',al?'alerte':'',x);p.replaceChildren(elem('b','',t),s,...(bt?[bt]:[]))}
+  p.hidden=!t||GESTES.includes(tuto());p.classList.toggle('bas',!c||!!(choisie&&DEFENSES[choisie.id].mobile));if(t){const s=elem('span',al?'alerte':'',x);p.replaceChildren(elem('b','',t),s,...(bt?[bt]:[]))}
   placer()}
 function nommer(i){if(!roue)return;roue.sel=i;roue.l.forEach((it,k)=>it.b.classList.toggle('sel',k===i));texte('roueNom',i>=0&&!roue.l[i].txt?roue.l[i].nom:'')}
 const tailleScene=()=>debout_?[innerHeight,innerWidth]:[innerWidth,innerHeight],ecranDe=p=>[(HT-1-p.y-cam.x)*ech,(p.x-cam.y)*ech];
@@ -62,7 +62,7 @@ function placer(){                               // suit la caméra, et garde la
   const p=$('plaque');if(p.classList.contains('bas')){p.style.left=p.style.top=''}else if(!p.hidden){const l=p.offsetWidth,droite=x+m+l+14<w-8?x+m+(choisie?-14:14):x-m-l+(choisie?14:-14);p.style.left=clamp(droite,8,w-l-8)+'px';p.style.top=clamp(choisie?y+30:y-p.offsetHeight/2,60,h-p.offsetHeight-8)+'px'}}
 function monter(d,k){if(!d||!defs.includes(d))return;if(dit(ameliorer(d,k)))vus.monter=1;panneau()}
 /* ---------- affichage ---------- */
-const nomVague=()=>phase==='prep'?(compte>0?'Vague '+(vague+1)+' dans '+Math.ceil(compte)+' s':'Vague '+(vague+1)+' sur '+mission.vagues):'Vague '+vague+' sur '+mission.vagues;
+const nomVague=()=>phase==='prep'?(enTuto()?'Vague '+(vague+1)+' sur '+mission.vagues:vague===0?'Prends ton temps':compte>0?'Vague '+(vague+1)+' dans '+Math.ceil(compte)+' s':'Vague '+(vague+1)+' sur '+mission.vagues):'Vague '+vague+' sur '+mission.vagues;
 function hud(){
   if(etat!=='jeu'&&etat!=='fini')return;texte('argent',''+argent);texte('moral',''+moral);texte('vag',nomVague());
   const prep=phase==='prep';$('vague').hidden=!prep;const b=$('barrage'),k=tirsPrets/(ARTILLERIE.attente*MODS.attente);b.classList.toggle('non',tirsPrets>0);b.classList.toggle('actif',outil==='artillerie');b.style.setProperty('--reste',Math.round(k*100)+'%');texte('barrageT',tirsPrets>0?''+Math.ceil(tirsPrets):'');texte('vit','x'+vitesse);
@@ -81,40 +81,105 @@ function prendre(id){                            // par une touche, une gâchett
 function choisirDef(id){                         // depuis la roue
   const p=pointRoue;lacher();outil=id;if(DEFENSES[id].trait){poser(id,p.x,p.y);if(argent<DEFENSES[id].prix)return lacher();viserFantome(p.x,p.y)}else{fixe=mode!=='manette';viserFantome(p.x,p.y)}if(mode==='manette')curseur={...p};S.pelle();panneau()}
 function viserFantome(x,y){x=clamp(x,2,W-2);y=clamp(y,40,HT-4);const non=outil==='artillerie'?'':outil==='ordre'?refusOrdre(unite.id,x,y,unite):refus(outil,x,y),av=fantome&&fantome.non,neuf=!fantome;fantome={x,y,non};if(roue)roue.lieu=fantome;if(neuf||non!==av)panneau()}
-function valider(){if(!outil||!fantome)return;if(outil==='ordre'){if(dit(ordonner(unite,fantome.x,fantome.y)))lacher();return}if(outil==='artillerie'){if(dit(artillerie(fantome.x,fantome.y)))lacher();return}
+function valider(){if(!outil||!fantome)return;if(outil==='ordre'){if(dit(ordonner(unite,fantome.x,fantome.y)))lacher();return}if(outil==='artillerie'){if(enTuto()&&!vus.obus){const q=groupe();if(q)fantome={...q,non:''};vus.obus=1;pref()}if(dit(artillerie(fantome.x,fantome.y)))lacher();return}
   const id=outil,r=poser(id,fantome.x,fantome.y);if(!dit(r))return;if(DEFENSES[id].trait){if(argent<DEFENSES[id].prix)lacher();else viserFantome(fantome.x,fantome.y);return}lacher()}
 function semer(a,b){const n=Math.max(1,Math.hypot(b.x-a.x,b.y-a.y)/4|0);for(let i=1;i<=n;i++){const x=a.x+(b.x-a.x)*i/n,y=a.y+(b.y-a.y)*i/n;if(!refus(outil,x,y))poser(outil,x,y)}viserFantome(b.x,b.y)}
-function toucherTerrain(p){let m=null,q=22;for(const d of defs){const l=Math.hypot(d.x-p.x,d.y-p.y);if(l<q&&!DEFENSES[d.id].trait){q=l;m=d}}if(!m&&choisie&&DEFENSES[choisie.id].mobile&&mode!=='manette'){if(dit(ordonner(choisie,p.x,p.y)))lacher();return}const pt=!m&&ponts.find(o=>o.vif&&Math.abs(o.x-p.x)<17&&Math.abs(o.y-p.y)<o.demi+4),ouverte_=!!roue,av=choisie;lacher();
+function toucherTerrain(p){const eT=tuto();if((eT==='ici'||eT==='iciB')&&cible){lacher();pointRoue={x:cible.x,y:cible.y};S.pelle();return panneau()}if(eT==='choisir'||eT==='choisirB'||eT==='valider'&&fixe||eT==='obus1')return;
+  let m=null,q=22;for(const d of defs){const l=Math.hypot(d.x-p.x,d.y-p.y);if(l<q&&!DEFENSES[d.id].trait){q=l;m=d}}if(!m&&choisie&&DEFENSES[choisie.id].mobile&&mode!=='manette'){if(dit(ordonner(choisie,p.x,p.y)))lacher();return}const pt=!m&&ponts.find(o=>o.vif&&Math.abs(o.x-p.x)<17&&Math.abs(o.y-p.y)<o.demi+4),ouverte_=!!roue,av=choisie;lacher();
   if(m){if(m!==av){choisie=m;panneau()}return}if(ouverte_)return;if(pt){pontChoisi=pt;return panneau()}
   const r=arsenal().map(id=>refusLieu(id,p.x,p.y));if(r.every(Boolean))return void dit(r[0]);pointRoue={x:p.x,y:p.y};panneau()}
-function vagueSuivante(){if(etat!=='jeu'||pause||phase!=='prep')return;S.init();lacher();lancerVague()}
+function vagueSuivante(){if(etat!=='jeu'||pause||phase!=='prep'||GESTES.includes(tuto()))return;S.init();lacher();vuA.libre=0;lancerVague()}
 const changerVitesse=()=>{vitesse=vitesse===1?2:vitesse===2?3:1;majNec=true};
-/* ---------- le tuto : trois gestes, à la première mission seulement ---------- */
-// L'étape se déduit de la partie : fermer la roue ramène d'elle-même au geste d'avant.
-let cible=null;
-const enTuto=()=>!vus.tuto&&enCours&&mission.id===PREMIERE&&gagnees===0&&etat==='jeu'&&vague===0;
-const tuto=()=>!enTuto()||pause?0:defs.length?3:outil?22:pointRoue?2:1;
-const VERBE={tactile:['Touche','Touche encore pour les poser.','lance la vague'],clavier:['Clique','Clique encore pour les poser.','lance la vague'],manette:['Vise puis appuie sur A','A pour les poser.','appuie sur Y']};
-function viserTuto(){const t=trajet(W/2,40,fluxP);cible=null;for(let i=0;i<t.length&&!cible;i+=2)if(t[i+1]>690)for(let r=0;r<60&&!cible;r+=8)for(let a=0;a<6.2;a+=.8){const x=t[i]+Math.cos(a)*r,y=t[i+1]+Math.sin(a)*r;if(!refusLieu('tirailleurs',x,y)){cible={x,y};break}}if(cible)centrer(cible.x+10,cible.y-90)}
+/* ---------- le tuto : la première mission entière, pensée pour un enfant de six ans ---------- */
+// Une idée à la fois : on montre l'ennemi et la tranchée, puis une main guide chaque geste. L'étape se déduit de la partie, jamais d'un compteur.
+let cible=null,film=null,camBut=null,arret=false,filsBase=-1,vuA={},lu='';
+const enTuto=()=>!vus.tuto&&enCours&&lecon()&&etat==='jeu';
+const GESTES=['film','ici','choisir','valider','iciB','choisirB','tirer','obus1','obus2'];   // ceux qui attendent un geste précis
+const groupe=()=>{const l=ennemis.filter(e=>!e.mort&&e.y>330);return l.length>4?{x:l.reduce((a,e)=>a+e.x,0)/l.length,y:l.reduce((a,e)=>a+e.y,0)/l.length+16}:null};
+const brefs=(k,d)=>{if(vus[k])return false;if(vuA[k]===undefined||vuA[k]>T)vuA[k]=T;if(T-vuA[k]>d){vus[k]=1;pref();return false}return true};   // un message qui passe une seule fois
+function tuto(){
+  if(!enTuto()||pause)return '';if(film)return 'film';
+  if(phase==='prep'){
+    if((vague===0&&defs.length<2||vague===2&&defs.length<3)&&(argent>=DEFENSES.tirailleurs.prix||outil))return outil?'valider':pointRoue?'choisir':'ici';
+    if(vague===1&&(filsBase<0||fils.length-filsBase<5)&&argent>=DEFENSES.barbeles.prix)return outil?'tirer':pointRoue?'choisirB':'iciB';
+    return roue||outil?'':'pret'}
+  if(acces('artillerie')&&!vus.obus){if(outil==='artillerie')return 'obus2';if(tirsPrets<=0&&groupe())return 'obus1'}
+  if(vague===1&&!vuA.libre&&!stats.tues&&(tVague<4||ennemis[0]&&defs[0]&&ennemis[0].y<defs[0].y-210))return 'voila';if(moral<moralMax&&brefs('coeur',7))return 'coeur';if(vague===1&&stats.tues>1&&brefs('sous',7))return 'sous';return vague===1&&stats.tues<2?'regarde':''}
+// [image, phrase au doigt, à la souris, à la manette] : une phrase courte, un seul verbe d'action
+const DITS={
+ eux:['de_marche','Eux, ils attaquent !'],
+ route:['i_vague','Ils suivent les flèches rouges.'],
+ chez:['drapeau','Ta tranchée est ici. Personne ne doit y entrer !'],
+ ici0:['fr_marche','Pose des soldats. Touche ici.','Pose des soldats. Clique ici.','Pose des soldats. Appuie sur A.'],
+ ici1:['fr_marche','Bravo ! Encore des soldats, ici.'],
+ ici2:['fr_marche','Ils reviennent, plus nombreux. Ajoute des soldats ici.'],
+ choisir:['fr_marche','Choisis les soldats.'],
+ valider:['fr_marche','Touche le bouton rouge.','Clique le bouton rouge.','Appuie sur A.'],
+ iciB:['barbele','Les barbelés ralentissent l’ennemi. Touche ici.','Les barbelés ralentissent l’ennemi. Clique ici.','Les barbelés ralentissent l’ennemi. Appuie sur A.'],
+ choisirB:['barbele','Choisis les barbelés.'],
+ tirer:['barbele','Glisse ton doigt pour barrer le chemin.','Garde le bouton appuyé et barre le chemin.','Garde A appuyé et barre le chemin.'],
+ pret:['i_vague','C’est prêt ! Appuie sur le bouton rouge.','C’est prêt ! Clique le bouton rouge.','C’est prêt ! Appuie sur Y.'],
+ plus:['caisse','Tu as des caisses. Pose encore des soldats, puis appuie sur Prêt !','Tu as des caisses. Pose encore des soldats, puis clique Prêt !','Tu as des caisses. Pose encore des soldats, puis appuie sur Y.'],
+ voila:['de_marche','Les voilà !'],
+ regarde:['fr_tir','Tes soldats tirent tout seuls. Regarde !'],
+ sous:['caisse','Un ennemi arrêté te donne des caisses. Elles servent à construire.'],
+ coeur:['i_vie','Aïe, un ennemi est entré. Quand tu n’as plus de cœur, c’est perdu.'],
+ obus1:['i_barrage','Ils sont trop nombreux ! Touche les obus.','Ils sont trop nombreux ! Clique les obus.','Ils sont trop nombreux ! Appuie sur la croix, en bas.'],
+ obus2:['i_barrage','Touche les ennemis.','Clique les ennemis.','Appuie sur A.']
+};
+const chemin=()=>{const q=prochaine[0]||{x:.5},o=depart(q);return trajet(o.x,o.y,fluxP)};
+function chercher(id,X,Y,d){for(let r=d;r<130;r+=6)for(let a=0;a<6.2;a+=.5){const x=X+Math.cos(a)*r,y=Y+Math.sin(a)*r;if(x>50&&x<W-50&&y<YF-50&&!refusLieu(id,x,y))return{x,y}}return null}
+function viserTuto(e){                           // le prochain endroit à toucher : près du chemin, là où l'on voit
+  const t=chemin(),y0=e==='iciB'?610:defs.length===2?650:700;let k=0;for(let i=1;i<t.length;i+=2)if(Math.abs(t[i]-y0)<Math.abs(t[k+1]-y0))k=i-1;const X=t[k],Y=t[k+1];
+  cible=e==='iciB'?chercher('barbeles',X,Y,0):chercher('tirailleurs',X+(defs.length%2?-34:34),Y,0);if(!cible)cible=chercher('tirailleurs',W/2,700,0)||{x:W/2,y:700};cible.e=e+defs.length;if(e==='iciB')filsBase=fils.length;camBut={x:cible.x,y:cible.y-60};if(mode==='manette')curseur={x:cible.x,y:cible.y}}
+function lancerFilm(){const t=chemin();film={t:T,p:t};figurants=[[-16,54],[0,66],[15,52],[6,84],[-9,88]].map(([a,b])=>({x:clamp(t[0]+a,20,W-20),y:b}));centrer(t[0],70)}
+function filmer(){                               // trois plans : l'ennemi, sa route, la tranchée. Toucher l'écran passe au suivant.
+  const s=T-film.t,p=film.p;if(s>11){film=null;figurants=[];return 'chez'}
+  if(s<3.4){camBut={x:p[0],y:80};return 'eux'}if(s<7){const i=Math.min(p.length-2,((s-3.4)/3.4*p.length/2|0)*2);camBut={x:p[i],y:p[i+1]};return 'route'}camBut={x:W/2,y:YF-70};return 'chez'}
+const planSuivant=()=>{const s=T-film.t;film.t=T-(s<3.4?3.4:s<7?7:12)};
+// Lire à voix haute, pour qui ne sait pas encore lire : la voix française du téléphone, seulement si on la demande
+const voixFr=()=>{try{return speechSynthesis.getVoices().find(v=>/^fr/i.test(v.lang))}catch(e){return null}};
+function parler(t){try{const v=voixFr();speechSynthesis.cancel();if(!v||!son)return;const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;u.rate=.95;u.volume=volumes.effets;speechSynthesis.speak(u)}catch(e){}}
+let messageTuto='';
 function guider(){
-  const e=tuto(),z=$('tuto');if(vague>0&&!vus.tuto&&mission.id===PREMIERE){vus.tuto=1;pref()}
-  z.hidden=!e;scene.classList.toggle('apprend',e>0);scene.classList.toggle('apprend1',e>0&&e!==3);if(!e)return;const v=VERBE[mode],[w,h]=tailleScene();
-  let X=w/2,Y=h/2,R=0,t='';
-  if(e===1){[X,Y]=ecranDe(cible||{x:W/2,y:700});R=70;t='L’ennemi passera par ici. '+(mode==='manette'?v[0]+' pour lui barrer la route.':v[0]+(mode==='clavier'?' sur le sol':' le sol')+' pour lui barrer la route.')}
-  else if(e===2||e===22){const it=roue&&roue.l[0];if(it){const r=it.b.getBoundingClientRect(),c=debout_?[r.top+r.height/2,innerWidth-r.left-r.width/2]:[r.left+r.width/2,r.top+r.height/2];[X,Y]=c}else if(fantome)[X,Y]=ecranDe(fantome);t=e===2?'Tirailleurs : trois hommes, un tir précis. Choisis-les.':(fantome&&fantome.non&&fantome.non!==''?fantome.non+' Déplace-les un peu.':'Les points bleus montrent ce qu’ils voient. '+v[1])}
-  else{const b=$('vague');X=w-(b.offsetWidth/2+16);Y=h-(b.offsetHeight/2+16);R=54;t='Ils arrivent par la droite. Quand tu es prêt, '+v[2]+'.'}
-  const s=$('tRond');s.hidden=!R;s.style.left=X+'px';s.style.top=Y+'px';s.style.width=s.style.height=R*2+'px';const m=e===2||e===22?[24,14]:[0,0];$('tMain').style.left=X+m[0]+'px';$('tMain').style.top=Y+m[1]+'px';$('tMain').toggleAttribute('hidden',mode==='manette');
-  texte('tDit',t);const d=$('tDit'),l=d.offsetWidth,a=d.offsetHeight,cote=e===3?w*.42-l/2:X+l+130<w?X+110:X-110-l;d.style.left=clamp(cote,12,w-l-12)+'px';d.style.top=clamp(e===3?66:Y-a/2,64,h-a-12)+'px'}
-appui($('tPasser'),()=>{vus.tuto=1;pref();lacher()});
+  const z=$('tuto');if(!enTuto()){if(!z.hidden){z.hidden=true;scene.classList.remove('apprend','apprend1');arret=false;figurants=[];film=null;camBut=null}return}
+  let e=tuto();arret=e==='obus1'||e==='obus2';z.hidden=!e;scene.classList.toggle('apprend',GESTES.includes(e));scene.classList.toggle('apprend1',GESTES.includes(e)&&!e.startsWith('obus'));
+  if(camBut&&!pause){const x=HT-1-camBut.y-vw/2-cam.x,y=camBut.x-vh/2-cam.y;cam.x+=x*.09;cam.y+=y*.09;borner();if(Math.abs(x)+Math.abs(y)<3)camBut=null}
+  if(outil==='barbeles'&&phase==='prep'&&vague===1&&e!=='tirer'&&!vuA.fils){vuA.fils=1;lacher();return}   // assez de fil : on range l'outil pour lui
+  if(!e){messageTuto='';return}
+  if(e==='valider'&&outil!=='tirailleurs'||e==='tirer'&&outil!=='barbeles'){lacher();return}
+  if(e==='ici'||e==='iciB'){if(!cible||cible.e!==e+defs.length)viserTuto(e)}
+  let m=e==='film'?filmer():e;if(e==='ici')m='ici'+Math.min(2,defs.length);if(e==='pret'&&vague>2&&argent>=90)m='plus';if(e==='voila'){const q=ennemis[0];if(q)camBut={x:q.x,y:Math.min(q.y+70,defs[0]?defs[0].y-80:600)}}
+  if(e==='obus1'&&(vuA.o===undefined||vuA.o!==vague)){vuA.o=vague;const q=groupe();if(q)camBut=q}
+  const[w,h]=tailleScene(),centre=b=>{const r=b.getBoundingClientRect();return debout_?[r.top+r.height/2,innerWidth-r.left-r.width/2]:[r.left+r.width/2,r.top+r.height/2]};
+  let X=0,Y=0,R=0,main=mode!=='manette';const bout=id=>roue&&roue.l.find(i=>i.id===id);
+  if(e==='ici'||e==='iciB'){[X,Y]=ecranDe(cible);R=62}
+  else if(e==='choisir'||e==='choisirB'){const b=bout(e==='choisir'?'tirailleurs':'barbeles');if(!b){lacher();return}[X,Y]=centre(b.b);R=42}
+  else if(e==='valider'){const b=roue&&roue.l[0];if(b){[X,Y]=centre(b.b);R=42}else{[X,Y]=ecranDe(fantome||cible);R=60}}
+  else if(e==='tirer'){const k=(horl()/1700)%1,q=Math.min(1,k*1.3);[X,Y]=ecranDe({x:cible.x-34+q*68,y:cible.y})}
+  else if(e==='pret'){[X,Y]=centre($('vague'));R=vague===0?52:0}
+  else if(e==='obus1'){[X,Y]=centre($('barrage'));R=52}
+  else if(e==='obus2'){const q=groupe()||{x:W/2,y:600};[X,Y]=ecranDe(q);R=ARTILLERIE.rayon*ech+8}
+  else if(e==='sous'||e==='coeur'){[X,Y]=centre($(e==='sous'?'icA':'icM'));main=false}
+  else main=false;
+  const r=$('tRond');r.hidden=!R;r.style.left=X+'px';r.style.top=Y+'px';r.style.width=r.style.height=R*2+'px';
+  const t=$('tMain');t.toggleAttribute('hidden',!main);t.classList.toggle('glisse',e==='tirer');const bas=Y+80>h;t.classList.toggle('dessus',bas);t.style.left=X+(bas?-22:e==='tirer'?0:14)+'px';t.style.top=Y+(bas?-100:e==='tirer'?0:10)+'px';
+  const d=$('tDit'),l=DITS[m],phrase=l[mode==='tactile'?1:mode==='clavier'?2:3]||l[1];
+  if(messageTuto!==m+mode){messageTuto=m+mode;const f=F[l[0]][0],k=Math.min(3,58/Math.max(f[2],f[3])),ic=elem('span','tIm');ic.append(icone(l[0],k,l[0]==='de_marche'?16:0));const b=[ic,elem('span','',phrase)];if(voixFr()){const v=bouton('',()=>{vus.voix=vus.voix?0:1;pref();vus.voix?parler(phrase):speechSynthesis.cancel();v.classList.toggle('non',!vus.voix)},'tVoix',!vus.voix);v.setAttribute('aria-label','Lire à voix haute');v.innerHTML='<svg viewBox="0 0 30 26" width="30" aria-hidden="true"><path d="M3 9h6l7-6v20l-7-6H3z" fill="currentColor"/><path d="M20 8q4 5 0 10M24 4q7 9 0 18" fill="none" stroke="currentColor" stroke-width="3"/></svg>';b.push(v)}d.replaceChildren(...b);if(vus.voix)parler(phrase)}
+  // la bulle se tient loin du doigt : en haut, ou en bas quand le geste est en haut
+  const a=d.offsetHeight,haut=e==='film'?h-a-26:e==='sous'||e==='coeur'?74:Y&&Y-R-a-20<62&&Y<h*.62?Math.min(h-a-14,Y+Math.max(R,60)+(e==='valider'||e==='choisir'||e==='choisirB'?52:26)):68,L=d.offsetWidth,cote=e==='film'||!X?w/2-L/2:e==='sous'||e==='coeur'?24:X-L/2;
+  d.style.left=clamp(cote,14,w-L-14)+'px';d.style.top=clamp(haut,62,h-a-12)+'px'}
+appui($('tPasser'),()=>{vus.tuto=vus.passe=1;try{speechSynthesis.cancel()}catch(e){}pref();lacher();arret=false});
 /* ---------- nouvelles défenses ---------- */
 function carteNeuf(l){                           // une carte pour un ou deux déblocages
   const z=elem('div','neuf'+(l.length>1?' deux':''));z.append(elem('div','surtitre',l.length>1?'Nouveautés':DEFENSES[l[0].id]?(DEFENSES[l[0].id].mobile?'Nouvelle unité mobile':'Nouvelle défense'):'Nouveauté'));
   for(const d of l){const f=DEFENSES[d.id],r=elem('div','ligne'),v=elem('div','vitrine');v.append(f?portrait(d.id,0):icone(d.ic,2));const m=elem('div','mot');m.append(elem('b','',d.nom||f.nom),elem('span','',d.txt||f.txt));r.append(v,m);z.append(r)}return z}
-ui.neuf=l=>{lacher();pause=true;$('neufC').replaceChildren(carteNeuf(l));montrer('neuf');S.prend()};
+ui.neuf=l=>{if(enTuto())return;lacher();pause=true;$('neufC').replaceChildren(carteNeuf(l));montrer('neuf');S.prend()};
 $('neufF').onclick=()=>{pause=false;dernier=0;majNec=true;montrer('')};
 /* ---------- doigts et souris sur le terrain ---------- */
 const pts=new Map();let geste=null;
 cv.addEventListener('pointerdown',e=>{S.init();if(e.pointerType==='touch')changerMode('tactile');else changerMode('clavier');if(etat!=='jeu'||pause)return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}
+  if(film){planSuivant();return}if(tuto()==='valider'&&fixe)return;if(tuto()!=='tirer'){camBut=null;vuA.libre=1}
   pts.set(e.pointerId,{x:e.clientX,y:e.clientY});const p=versMonde(e.clientX,e.clientY);
   if(pts.size===2){const[a,b]=[...pts.values()];geste={t:'pince',d:Math.hypot(a.x-b.x,a.y-b.y)};return}
   if(e.button===2){lacher();geste=null;return}
@@ -125,7 +190,7 @@ cv.addEventListener('pointermove',e=>{const q=pts.get(e.pointerId);if(!q){if(e.p
   const[dx,dy]=local(e.clientX-q.x,e.clientY-q.y);q.x=e.clientX;q.y=e.clientY;if(!geste)return;
   if(geste.t==='pince'&&pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y);cam.x-=dx/ech/2;cam.y-=dy/ech/2;borner();if(d>geste.d*1.28){zoomer(1);geste.d=d}else if(d<geste.d/1.28){zoomer(-1);geste.d=d}return}
   const p=versMonde(e.clientX,e.clientY);
-  if(geste.t==='trait'){semer(geste.p,p);geste.p=p;return}if(geste.t==='porte'){geste.bouge+=Math.hypot(dx,dy);if(!geste.sur||geste.bouge>7)viserFantome(p.x+geste.ox,p.y+geste.oy);return}
+  if(geste.t==='trait'){if(!outil){geste=null;return}semer(geste.p,p);geste.p=p;return}if(geste.t==='porte'){geste.bouge+=Math.hypot(dx,dy);if(!geste.sur||geste.bouge>7)viserFantome(p.x+geste.ox,p.y+geste.oy);return}
   geste.bouge+=Math.hypot(dx,dy);if(geste.bouge>9){geste.t='glisse'}if(geste.t==='glisse'||geste.bouge>9){cam.x-=dx/ech;cam.y-=dy/ech;borner()}});
 for(const v of['pointerup','pointercancel'])cv.addEventListener(v,e=>{if(!pts.delete(e.pointerId))return;const q=geste;if(pts.size){geste=null;return}geste=null;if(!q||v!=='pointerup'||etat!=='jeu'||pause)return;
   if(e.pointerType==='touch')tAppui=horl();if(q.t==='porte'){if(outil==='artillerie'||outil==='ordre'||q.sur&&q.bouge<8)valider();return}if(q.t==='tape'){const p=versMonde(e.clientX,e.clientY);if(outil){viserFantome(p.x,p.y);valider()}else toucherTerrain(p)}});
@@ -158,7 +223,7 @@ function manette(dt){
     else{const X=HT-1-curseur.y-cam.x,Y=curseur.x-cam.y,m=vw*.2;cam.x+=(X<m?X-m:X>vw-m?X-vw+m:0)*Math.min(1,dt*6);const h0=HAUTBAR/ech+24,h1=vh-BASBAR/ech-24;cam.y+=(Y<h0?Y-h0:Y>h1?Y-h1:0)*Math.min(1,dt*6);borner()}
     if(outil&&!R&&(l>.18||!fantome))viserFantome(curseur.x,curseur.y);
     if(!R&&(vient(4)||vient(5))){const l=arsenal(),i=l.indexOf(outil),s=vient(5)?1:-1;for(let k=1;k<=l.length;k++){const n=l[((i<0?(s>0?-1:0):i)+s*k+l.length*4)%l.length];if(argent>=DEFENSES[n].prix){prendre(n);break}}if(!outil)dit('Pas assez de matériel.')}
-    if(vient(0)){if(R){const b=roue.l[Math.max(0,roue.sel)].b;tAppui=-1e9;b.click()}else if(outil)valider();else toucherTerrain(curseur)}else if(B[0]&&outil&&DEFENSES[outil]&&DEFENSES[outil].trait&&!refus(outil,curseur.x,curseur.y))poser(outil,curseur.x,curseur.y);
+    if(film){if(vient(0)||vient(1))planSuivant();avantB=B;return}if(vient(0)){if(R){const b=roue.l[Math.max(0,roue.sel)].b;tAppui=-1e9;b.click()}else if(outil)valider();else toucherTerrain(curseur)}else if(B[0]&&outil&&DEFENSES[outil]&&DEFENSES[outil].trait&&!refus(outil,curseur.x,curseur.y))poser(outil,curseur.x,curseur.y);
     if(vient(1))lacher();if(vient(2)&&choisie)monter(choisie,0);if(vient(2)&&pontChoisi&&dit(minerPont(pontChoisi)))lacher();if(vient(3))vagueSuivante();if(vient(13))prendre('artillerie');if(vient(12))changerVitesse();if(vient(7))zoomer(1);if(vient(6))zoomer(-1)}
   avantB=B}
 const boutonsMenu=()=>{const m=document.querySelector('.ecran.vu');return m?[...m.querySelectorAll('button,input,summary')].filter(b=>!b.hidden&&b.offsetParent!==null):[]};
@@ -191,21 +256,22 @@ function choisirComp(id){compSel=id;const c=COMPETENCES[id],k=campagne.comps,res
   for(const b of document.querySelectorAll('.comp')){const i=b.dataset.id;b.classList.toggle('sel',i===id);b.classList.toggle('acquise',k.includes(i));b.classList.toggle('fermee',!k.includes(i)&&!!refusComp(i,k,res))}for(const t of document.querySelectorAll('.branches path'))t.classList.toggle('vif',k.includes(t.dataset.de))}
 function apprendre(){S.init();const id=compSel,k=campagne.comps;if(k.includes(id)){if(!rendable(id,k))return S.vide();campagne.comps=k.filter(c=>c!==id)}else{if(refusComp(id,k,campagne.etoiles))return S.vide();k.push(id);S.prend()}pref();choisirComp(id)}
 $('aOk').onclick=apprendre;$('aRaz').onclick=()=>{campagne.comps=[];S.pelle();pref();choisirComp(compSel)};$('partir').onclick=partir;$('versArbre').onclick=()=>{S.init();ecranArbre()};$('retCarte').onclick=ecranCarte;$('retTitre').onclick=titre;
-function commencer(id){S.init();montrer('');$('attente').classList.add('vu');scene.classList.remove('encours');setTimeout(()=>{nouvellePartie(id,undefined,campagne.comps,gagneesDe(campagne.etoiles));missionSel=id;peindre(0,0,W,HT);entrer();centrer(W/2,mission.type==='fort'?560:mission.type==='convoi'?610:mission.type==='ponts'?620:650);if(enTuto())viserTuto();else ui.bandeau(mission.nom,TYPES[mission.type].but);ui.sauver()},40)}
-function entrer(){$('attente').classList.remove('vu');enCours=true;pause=false;champK='';routesK='';dernier=0;majNec=true;montrer('');lacher();if(enTuto())viserTuto()}
-ui.fin=ok=>{enCours=false;oublier();const id=mission.id,e=ok?etoiles(moral,moralMax):0,o=campagne.etoiles[id]||{},plus=MISSIONS[id]?Math.max(0,e-(o.e||0)):0,av=Object.keys(MISSIONS).filter(m=>ouverte(m,campagne.etoiles));if(MISSIONS[id])campagne.etoiles[id]={e:Math.max(o.e||0,e),v:Math.max(o.v||0,vague)};pref();lacher();
+function commencer(id,revoir){S.init();if(revoir||id===PREMIERE&&!gagneesDe(campagne.etoiles)&&!vus.passe)for(const k of['tuto','passe','obus','sous','coeur'])delete vus[k];vuA={};filsBase=-1;cible=film=camBut=null;arret=false;montrer('');$('attente').classList.add('vu');scene.classList.remove('encours');setTimeout(()=>{nouvellePartie(id,revoir?7:undefined,revoir?[]:campagne.comps,revoir?0:gagneesDe(campagne.etoiles));missionSel=id;peindre(0,0,W,HT);entrer();centrer(W/2,mission.type==='fort'?560:mission.type==='convoi'?610:mission.type==='ponts'?620:650);if(enTuto())lancerFilm();else ui.bandeau(mission.nom,TYPES[mission.type].but);ui.sauver()},40)}
+function entrer(){$('attente').classList.remove('vu');enCours=true;pause=false;champK='';routesK='';dernier=0;majNec=true;montrer('');lacher()}
+ui.fin=ok=>{if(ok&&lecon()){vus.tuto=1}arret=false;enCours=false;oublier();const id=mission.id,e=ok?etoiles(moral,moralMax):0,o=campagne.etoiles[id]||{},plus=MISSIONS[id]?Math.max(0,e-(o.e||0)):0,av=Object.keys(MISSIONS).filter(m=>ouverte(m,campagne.etoiles));if(MISSIONS[id])campagne.etoiles[id]={e:Math.max(o.e||0,e),v:Math.max(o.v||0,vague)};pref();lacher();
   const neuves=Object.keys(MISSIONS).filter(m=>ouverte(m,campagne.etoiles)&&!av.includes(m));if(ok&&neuves.length)missionSel=neuves[0];
   const n=gagneesDe(campagne.etoiles),neuf=ok&&!o.e?DEBLOCAGES.filter(d=>d.m===n&&!d.v):[];
-  $('fetoiles').replaceChildren(...(ok?[0,1,2].map(i=>icone(i<e?'i_etoile':'i_etoile0',2)):[]));texte('fnom',ok?(id==='crete'?'La guerre s’arrête ici':mission.nom+' : tenu'):'La ligne est rompue');
-  texte('ftxt',ok?[plus?(plus>1?plus+' étoiles':'Une étoile')+' à placer dans les compétences.':'',neuves.length?(neuves.length>1?'Nouvelles missions : ':'Nouvelle mission : ')+neuves.map(m=>MISSIONS[m].nom).join(', ')+'.':''].join(' ').trim():'Tombée à la vague '+vague+' sur '+mission.vagues+'. '+({fort:'Garde des défenses de chaque côté du fort.',ponts:'Fais sauter un pont pour réunir les vagues au même endroit.',convoi:'Place tes défenses entre la route et l’ennemi.'}[mission.type]||'Place tes défenses là où passent les traits rouges.'));
+  $('fetoiles').replaceChildren(...(ok?[0,1,2].map(i=>icone(i<e?'i_etoile':'i_etoile0',2)):[]));texte('fnom',ok?(lecon()?'Bravo, c’est gagné !':id==='crete'?'La guerre s’arrête ici':mission.nom+' : tenu'):'La ligne est rompue');
+  texte('ftxt',ok?[plus?(plus>1?plus+' étoiles':'Une étoile')+' à placer dans les compétences.':'',neuves.length?(neuves.length>1?'Nouvelles missions : ':'Nouvelle mission : ')+neuves.map(m=>MISSIONS[m].nom).join(', ')+'.':''].join(' ').trim():'Tombée à la vague '+vague+' sur '+mission.vagues+'. '+({fort:'Garde des défenses de chaque côté du fort.',ponts:'Fais sauter un pont pour réunir les vagues au même endroit.',convoi:'Place tes défenses entre la route et l’ennemi.'}[mission.type]||'Place tes défenses là où passent les flèches rouges.'));
   const dl=elem('dl');dl.append(...[['Moral restant',moral+' sur '+moralMax],['Assaillants arrêtés',stats.tues],['Passés',stats.passes],...(mission.type==='convoi'?[['Camions passés',stats.camions||0]]:[]),['Positions perdues',stats.perdues]].flatMap(([a,b])=>[elem('dt','',a),elem('dd','',b)]));
   $('fcarte').replaceChildren(neuf.length?carteNeuf(neuf):dl);$('autre').textContent=ok?'Continuer':'Campagne';$('encore').textContent=ok?'Rejouer':'Recommencer';$('autre').className=ok?'gros':'sec';$('encore').className=ok?'sec':'gros';$('fbout').replaceChildren(...(ok?[$('autre'),$('encore')]:[$('encore'),$('autre')]));setTimeout(()=>montrer('fin'),1100)};
-function reglages(){if($('regl').classList.contains('vu'))return;avant=document.querySelector('.ecran.vu')?.id||'';pause=true;texte('rman',etatManette());$('rtitre').textContent=avant?'Réglages':'Pause';$('rquit').hidden=!!avant;texte('rbut',avant?'':mission.nom+'. '+(TYPES[mission.type]||{}).but+' Il est '+(heure|0)+' h, '+METEOS[meteo].l+'.');$('volE').value=volumes.effets*100;$('volA').value=volumes.ambiance*100;texte('rsec','Secousses : '+(sec?'oui':'non'));montrer('regl')}
+function reglages(){if($('regl').classList.contains('vu'))return;avant=document.querySelector('.ecran.vu')?.id||'';pause=true;texte('rman',etatManette());$('rtitre').textContent=avant?'Réglages':'Pause';$('rquit').hidden=!!avant;$('rtuto').hidden=!avant;texte('rbut',avant?'':mission.nom+'. '+(TYPES[mission.type]||{}).but+' Il est '+(heure|0)+' h, '+METEOS[meteo].l+'.');$('volE').value=volumes.effets*100;$('volA').value=volumes.ambiance*100;texte('rsec','Secousses : '+(sec?'oui':'non'));montrer('regl')}
 function fermerReglages(){pause=!!avant;dernier=0;montrer(avant)}
 const basculerPause=()=>{if($('aide').classList.contains('vu'))montrer(avantAide);else if($('regl').classList.contains('vu'))fermerReglages();else if(etat==='jeu'&&!document.querySelector('.ecran.vu'))reglages()};
 $('gear').onclick=$('gear2').onclick=()=>{S.init();reglages()};$('rfer').onclick=fermerReglages;$('rquit').onclick=()=>{avant='';ecranCarte()};
+$('rtuto').onclick=()=>{avant='';enCours?demander('La bataille en cours sera perdue. Lancer le tuto ?','Lancer le tuto',()=>commencer(PREMIERE,1),titre):commencer(PREMIERE,1)};
 $('rsec').onclick=()=>{sec=!sec;texte('rsec','Secousses : '+(sec?'oui':'non'));pref()};for(const[i,k]of[['volE','effets'],['volA','ambiance']])$(i).addEventListener('input',e=>{S.init();volumes[k]=e.target.value/100;S.vol();if(k==='effets')S.prend();pref()});
-$('continuer').onclick=()=>{S.init();if(enCours&&etat==='jeu')entrer();else ecranCarte()};const effacer=()=>{campagne={etoiles:{},comps:[]};enCours=false;etat='titre';missionSel=PREMIERE;oublier();pref();ecranCarte()};$('nouvelle').onclick=()=>{S.init();if(commencee())demander('La campagne et ses étoiles seront effacées. Recommencer ?','Tout recommencer',effacer,titre);else ecranCarte()};$('encore').onclick=()=>commencer(mission.id);$('autre').onclick=ecranCarte;
+$('continuer').onclick=()=>{S.init();if(enCours&&etat==='jeu')entrer();else ecranCarte()};const effacer=()=>{campagne={etoiles:{},comps:[]};enCours=false;etat='titre';missionSel=PREMIERE;vus=vus.voix?{voix:1}:{};oublier();pref();commencer(PREMIERE)};$('nouvelle').onclick=()=>{S.init();if(commencee())demander('La campagne et ses étoiles seront effacées. Recommencer ?','Tout recommencer',effacer,titre);else effacer()};$('encore').onclick=()=>commencer(mission.id);$('autre').onclick=ecranCarte;
 appui($('vague'),vagueSuivante);appui($('barrage'),()=>prendre('artillerie'));appui($('vit'),changerVitesse);
 /* ---------- plein écran ---------- */
 // Safari sur iPhone le refuse aux pages (vérifié le 2026-12-23) : là, on explique l'installation sur l'écran d'accueil
@@ -236,11 +302,11 @@ document.addEventListener('visibilitychange',()=>{S.vol();if(document.hidden&&et
 let dernier=0,reste=0;const PAS=1/60;
 function avancer(dt){manette(dt);
   if(!pause&&etat==='jeu'&&mode==='clavier'){const x=(K.ArrowRight||K.KeyD?1:0)-(K.ArrowLeft||K.KeyA?1:0),y=(K.ArrowDown||K.KeyS?1:0)-(K.ArrowUp||K.KeyW?1:0);if(x||y){cam.x+=x*360*dt;cam.y+=y*360*dt;borner()}}
-  if((etat==='jeu'||etat==='fini')&&!pause){reste=Math.min(reste+dt*vitesse,.2);while(reste>=PAS){reste-=PAS;tick(PAS)}}else if(etat==='titre')T+=dt;
+  if((etat==='jeu'||etat==='fini')&&!pause&&!arret){reste=Math.min(reste+dt*vitesse,.2);while(reste>=PAS){reste-=PAS;tick(PAS)}}else if(etat==='titre')T+=dt;
   if(H)rendre(dt);hud()}
 function cadre(t){if(window.TEST){setTimeout(()=>requestAnimationFrame(cadre),200);return}const dt=dernier?Math.min(.05,(t-dernier)/1000):.016;dernier=t;avancer(dt);requestAnimationFrame(cadre)}
 img.onload=async()=>{
-  $('barrage').prepend(icone('i_barrage',1.8));$('vague').prepend(icone('i_vague',1.7));$('gear').append(icone('i_reglages',1.2));$('plein').append(icone('i_plein',1.4));majPlein();$('gear2').append(icone('i_reglages',1.4));$('icE').append(icone('i_etoile',1));$('icA').prepend(icone('caisse',1.3));$('icM').prepend(icone('i_vie',1));
+  $('barrage').prepend(icone('i_barrage',1.8));$('gear').append(icone('i_reglages',1.2));$('plein').append(icone('i_plein',1.4));majPlein();$('gear2').append(icone('i_reglages',1.4));$('icE').append(icone('i_etoile',1));$('icA').prepend(icone('caisse',1.3));$('icM').prepend(icone('i_vie',1));
   scene.dataset.mode=mode;tailler();const p=await lirePartie();let ok=false;try{ok=p&&restaurer(p)}catch(e){}
   if(!ok){nouvellePartie('somme',1914);etat='titre'}else enCours=true;if(enCours&&MISSIONS[mission.id])missionSel=mission.id;else missionSel=Object.keys(MISSIONS).filter(m=>ouverte(m,campagne.etoiles)&&!campagne.etoiles[m]?.e)[0]||PREMIERE;peindre(0,0,W,HT);centrer(W/2,560);pause=true;titre();$('chargement').classList.remove('vu');window.pret=1;requestAnimationFrame(cadre)};
 if(new URLSearchParams(location.search).get('debug'))window.__jeu={etat:()=>({etat,phase,vague,argent,moral,ennemis:ennemis.length,defs:defs.length}),poser,lancerVague,tick,donner:n=>{argent+=n;majNec=true}};

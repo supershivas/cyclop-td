@@ -74,3 +74,12 @@ test('aucun nom global n’est déclaré deux fois', () => {
   for (const f of [...readdirSync('js').filter(f => f.endsWith('.js')).map(f => 'js/' + f), ...readdirSync('data').filter(f => f.endsWith('.js')).map(f => 'data/' + f)]) for (const x of readFileSync(f, 'utf8').matchAll(/^(?:async )?(?:function|const|let) (\w+)/gm)) { if (vus[x[1]]) doubles.push(x[1]); vus[x[1]] = f; }
   egal(doubles.join(), '');
 });
+
+group('tuto');
+test('la première mission donne toujours les mêmes vagues, sur un chemin, sans compte à rebours', () => {
+  f("nouvellePartie('lisiere',11,[],0)"); const a = f('JSON.stringify(prochaine)'); f("nouvellePartie('lisiere',99,[],0)"); egal(f('JSON.stringify(prochaine)'), a);
+  egal(f('LECON.length'), f('MISSIONS.lisiere.vagues')); vrai(f('LECON.flat().every(q=>ENNEMIS[q.t])'));
+  f('vague=1;finVague()'); egal(f('compte'), -1);
+});
+test('rien ne part avant qu’on lance la première vague', () => { f("nouvellePartie('meuse',4,[],1);for(let i=0;i<60*120;i++)tick(1/60)"); egal(f("phase+vague+ennemis.length+balles.length"), 'prep000'); });
+test('une fois la mission gagnée, ses vagues redeviennent libres', () => { f("nouvellePartie('lisiere',11,[],3)"); egal(f('lecon()'), false); });

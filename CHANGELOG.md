@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.0 — 2026-12-24
+- Nouveau tuto, qui se lance à chaque nouvelle campagne : une main montre chaque geste, une idée à la fois, jusqu’à la fin de la première mission
+- Il montre d’abord l’ennemi, son chemin et ta tranchée ; un bouton peut lire les phrases à voix haute
+- Le chemin de l’ennemi est tracé par des flèches rouges au sol, plus par des traits qui ressemblaient à des balles
+- Rien ne démarre avant que tu touches « Prêt ! » ; dans la première mission, jamais de compte à rebours
+- Le terrain va jusqu’au bord de l’écran, à toutes les tailles et à tous les zooms
+- « Revoir le tuto » dans les réglages de l’écran titre
+
 ## 0.6.0 — 2026-12-24
 - Trois unités mobiles à envoyer où tu veux : la section, l’auto-mitrailleuse et le char Schneider
 - La section retient l’ennemi au corps à corps, le char l’écrase et barre la route aux chars
