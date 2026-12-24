@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.1 — 2026-12-24
+- Chaque vague frappe en un, deux ou trois assauts séparés par un répit, annoncés et détaillés dans la prévision
+- Les ponts tombent aussi sous l’artillerie et les fougasses ; une petite charge signale ceux qu’on peut faire sauter
+- La portée n’est plus coupée au bord du champ de bataille ni à la tranchée
+
 ## 0.8.0 — 2026-12-24
 - Trois difficultés au départ : facile, normal, dur. En normal, chaque vague est plus rude que la précédente, jusqu’à la dernière
 - Trois géants blindés ferment les grandes missions : le Mark V capturé, le K-Wagen et le Colosse

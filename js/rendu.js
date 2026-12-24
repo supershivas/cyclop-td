@@ -113,7 +113,7 @@ for(let i=0;i<d.niv;i++){g.fillStyle='#0c0a09';g.fillRect(X-5+i*6,Y+17,5,5);g.fi
 // champ de tir : les cases vraiment vues depuis ce point, murs, bosses et bois compris
 let champK='',champL=[];
 function champDeTir(id,x,y,niv,spe){const k=[id,x|0,y|0,niv,spe,fluxSale].join();if(k===champK)return champL;champK=k;champL=[];const c=DEFENSES[id],r=relever(statsDef(id,niv,spe).r,x,y),z=zDe(id,x,y);
-  for(let j=Math.max(40,y-r)&~7;j<Math.min(YF,y+r);j+=8)for(let i=Math.max(X0,x-r)&~7;i<Math.min(X1,x+r);i+=8){const q=Math.hypot(i+4-x,j+4-y);if(q<r&&q>(c.min||0)&&(c.courbe||c.repare||vue(x,y,z,i+4,j+4,hAt(i+4,j+4)+1.5)))champL.push(i,j)}return champL}
+  for(let j=Math.max(0,y-r)&~7;j<Math.min(HT,y+r);j+=8)for(let i=Math.max(0,x-r)&~7;i<Math.min(W,x+r);i+=8){const q=Math.hypot(i+4-x,j+4-y);if(q<r&&q>(c.min||0)&&(c.courbe||c.repare||vue(x,y,z,i+4,j+4,hAt(i+4,j+4)+1.5)))champL.push(i,j)}return champL}
 // Ce qu'une position voit : un voile clair à bords doux, sans points ni trame
 const voileC=document.createElement('canvas'),voileG=voileC.getContext('2d');let voileK='';
 function dessinerPortee(id,x,y,niv,ok,spe=-1){
@@ -150,7 +150,7 @@ function rendre(dt){
   if(etat==='jeu'&&!pause)dessinerRoutes();
   if(mission.type!=='fort')for(let i=0;i<13;i++){const q=i%3===1,k=(T*.11+i*.37)%1,x=32+i*58+(q?(k<.5?k:1-k)*60-15:0);if(enVue(x,yTr(x)))q?spr(poilu('marche'),dE(k<.5?0:PI)*4+((T*5|0)&3),x,yTr(x)-3):spr(poilu('marche'),dE(regard(-PI/2,i))*4,x,yTr(x)-3)}
   for(const f of fils)if(enVue(f.x,f.y,14))spr(f.pv<.5?'barbele_bas':'barbele',f.v,f.x,f.y);
-  for(const p of ponts)if(p.vif&&enVue(p.x,p.y,50)){const X=PX(p.x,p.y),Y=PY(p.x,p.y);if(p.mine>0){if(T*8&1)spr('a_mine',0,p.x,p.y)}else if(etat==='jeu'&&!pause)cadre4(X,Y,15,p===pontChoisi?'#ffd979':'#ece6d8',4)}
+  for(const p of ponts)if(p.vif&&enVue(p.x,p.y,50)){const X=PX(p.x,p.y),Y=PY(p.x,p.y);if(p.mine>0){if(T*8&1)spr('a_mine',0,p.x,p.y)}else if(etat==='jeu'&&!pause){cadre4(X,Y,15,p===pontChoisi?'#ffd979':'#ece6d8',4);if(phase==='prep'&&!pontChoisi&&!refusPont(p))spr('a_mine',0,p.x,p.y,0,Math.round(Math.sin(T*3)*1.5)-22);if(p.pv<PONT.pv)jauge(X,Y-20,p.pv/PONT.pv,'#ffd979',24)}}
   for(const c of camions)if(enVue(c.x,c.y)){spr('camion',dE(c.a),c.x,c.y);jauge(PX(c.x,c.y),PY(c.x,c.y)-19,c.pv/CAMION.pv,'#a5bcd4',18)}
   for(const d of defs)if(enVue(d.x,d.y))dessinerDef(d);
   for(const v of ennemis)if(enVue(v.x,v.y,80)){const q=T-v.ne,k=q>=0&&q<2.4?(1-q/2.4)*64:0,e=k&&v.y<120?Object.create(v,{y:{value:v.y-k}}):v,c=ENNEMIS[e.t],i=dE(e.a);if(!c.r)spr('ombre',0,e.x,e.y,2,3);

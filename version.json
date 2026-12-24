@@ -1,16 +1,9 @@
 {
-  "version": "0.8.0",
+  "version": "0.8.1",
   "date": "2026-12-24",
   "changes": [
-    "Trois difficultés au départ : facile, normal, dur. En normal, chaque vague est plus rude que la précédente, jusqu’à la dernière",
-    "Trois géants blindés ferment les grandes missions : le Mark V capturé, le K-Wagen et le Colosse",
-    "Les ennemis sont redessinés, avec une silhouette et une couleur par type",
-    "À la première rencontre, le jeu se met en pause et présente l’ennemi, avec un conseil",
-    "Survoler la prévision, ou la toucher, montre qui compose la prochaine vague",
-    "Survoler une défense dans la roue montre sa portée avant de l’acheter",
-    "La portée est un voile discret au lieu d’une trame de points",
-    "La roue ne clignote plus pendant l’assaut",
-    "Le paysage continue vraiment au-delà du champ de bataille, sans bord coupé",
-    "Campagne, compétences et boutons à l’échelle des grands écrans"
+    "Chaque vague frappe en un, deux ou trois assauts séparés par un répit, annoncés et détaillés dans la prévision",
+    "Les ponts tombent aussi sous l’artillerie et les fougasses ; une petite charge signale ceux qu’on peut faire sauter",
+    "La portée n’est plus coupée au bord du champ de bataille ni à la tranchée"
   ]
 }

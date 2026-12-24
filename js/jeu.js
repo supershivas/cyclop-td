@@ -14,7 +14,13 @@ const rang=n=>n+mission.depart;                  // place de la vague dans la co
 const lecon=()=>mission.id===PREMIERE&&gagnees===0;
 let dif='normal';const difD=()=>DIFFICULTES[dif]||DIFFICULTES.normal;   // la difficulté de la bataille, sauvée avec elle
 function composerVague(n){if(lecon()&&LECON[n-1])return LECON[n-1].map(q=>({...q,n:Math.round(q.n*(1+(difD().lecon-1)*Math.min(1,(n-1)/2)))}));
-  const fin=n===mission.vagues&&mission.boss,l=composer({...fr(),chars:fin?null:fr().chars,dur:fr().dur*mission.k*difD().k*(1+(n-1)*difD().pente)*(fin?.6:1)},rang(n),alea);if(fin)l.push({t:mission.boss,n:1,x:.5,d:5});l.sort((a,b)=>a.d-b.d);if(mission.type==='fort')for(const g of l)g.c=ENNEMIS[g.t].lourd||n<2?0:pris(n<4?[0,0,1+n%2]:[0,0,1,2]);return l}
+  const fin=n===mission.vagues&&mission.boss,l=composer({...fr(),chars:fin?null:fr().chars,dur:fr().dur*mission.k*difD().k*(1+(n-1)*difD().pente)*(fin?.6:1)},rang(n),alea);if(fin)l.push({t:mission.boss,n:1,x:.5,d:5});l.sort((a,b)=>a.d-b.d);if(mission.type==='fort')for(const g of l)g.c=ENNEMIS[g.t].lourd||n<2?0:pris(n<4?[0,0,1+n%2]:[0,0,1,2]);return assauts(l,n)}
+// Une vague frappe en plusieurs assauts, séparés par un répit : un d'abord, deux dès la deuxième vague, trois à partir de la cinquième. Le géant mène le dernier.
+const nbAssauts=n=>n<2?1:n<5?2:3;
+function assauts(l,n){const k=nbAssauts(n),fin=Math.max(1,...l.map(g=>g.d))+.01;for(const g of l){g.s=ENNEMIS[g.t].geant?k-1:Math.floor(g.d/fin*k);g.d=ENNEMIS[g.t].geant?fin*(k-1)/k+(k-1)*REPIT+2:g.d+g.s*REPIT}
+  const m=[...new Set(l.map(g=>g.s))].sort();for(const g of l)g.s=m.indexOf(g.s);return l.sort((a,b)=>a.d-b.d)}
+let departs=[];                                  // l'heure de chaque assaut de la vague en cours
+const assaut=()=>departs.filter(d=>d<=tVague).length||1;
 // Point de départ d'un groupe : le nord, ou un flanc pour les forts
 const depart=(g,d=0)=>g.c?{x:g.c===1?X0-60:X1+60,y:clamp(400+g.x*300+d,380,720)}:{x:clamp(X0+16+g.x*384+d,X0+8,X1-8),y:40};
 
@@ -93,6 +99,7 @@ function lancerVague(){
   vague++;phase='vague';compte=-1;tVague=0;file=[];const f=fr();
   for(const g of prochaine)for(let i=0;i<g.n;i++)file.push({t:g.t,c:g.c||0,...depart(g,rnd(-16,16)-(i%3-1)*6),d:g.d+i*.42+rnd(.3)});
   if(mission.type==='convoi')for(let i=0,s=vague%2;i<nbCamions(vague);i++)fileC.push({s,d:7+i*5});
+  departs=[];for(const g of prochaine){const k=g.s||0;departs[k]=Math.min(departs[k]??1e9,g.d)}departs=departs.filter(d=>d!==undefined);departs[0]=0;
   file.sort((a,b)=>b.d-a.d);const e=f.ev.find(e=>e[0]===rang(vague));evVague=e?{n:e[1],t:rnd(6,9)}:null;S.sifflet();ui.maj();return true}
 // La première vague ne change pas ; ensuite chaque vague est plus coriace de « dure », réglé par mission. Les blindés, déjà épais, n'en profitent pas.
 const pvVague=t=>pvEnnemi(t,ENNEMIS[t].geant?1:rang(vague))*difD().pv*(ENNEMIS[t].lourd?1:1+(mission.dure||0)*difD().dure*(vague-1));
@@ -104,12 +111,14 @@ function finVague(){
 /* ---------- ponts et camions ---------- */
 function refusPont(p){if(!p.vif)return 'Ce pont est déjà tombé.';if(p.mine)return 'La charge est déjà posée.';if(ponts.filter(q=>q.vif&&!q.mine).length<2)return 'Garde au moins un pont pour la contre-offensive.';const c=PONT.prix*MODS.pont;return argent<c?'Il manque '+(c-argent)+' de matériel.':''}
 function minerPont(p){const r=refusPont(p);if(r)return r;argent-=PONT.prix*MODS.pont;p.mine=1.4;S.pelle();ui.maj();return ''}
-function sauterPont(p){p.vif=0;p.mine=0;const d=p.demi-8;for(const j of[-d*.7,0,d*.7])boum(p.x,p.y+j,13,80,true);for(let j=-d;j<=d;j++)for(let i=-14;i<14;i++){const x=p.x+i|0,y=p.y+j|0;if(inb(x,y)){const k=y*W+x;H[k]=Math.min(H[k],-1.55+N[k]*.2);M[k]=BOUE;const c=cAt(x,y);if(!gel)wat[c]=Math.max(wat[c],1)}}touche(p.x-16,p.y-d-2,p.x+16,p.y+d+2);for(let i=0;i<5;i++)decor.push({n:'debris',x:p.x+rnd(-22,22),y:p.y+rnd(-1,1)*(p.demi+6),i:alea()*8|0});ui.bandeau('Pont détruit','Les vagues cherchent un autre passage.')}
+// Les gros obus (artillerie, fougasse, barrage) usent le pont qu'ils touchent, pas ceux des crapouillots ; le dernier debout tient toujours, sinon plus personne ne passe
+function userPont(x,y,R,deg){if(R<11)return;for(const p of ponts)if(p.vif&&!p.mine&&Math.abs(x-p.x)<14+R*.6&&Math.abs(y-p.y)<p.demi){p.pv=(p.pv??PONT.pv)-deg;if(p.pv<=0){if(ponts.filter(q=>q.vif&&!q.mine).length<2)p.pv=1;else p.mine=.01}}}
+function sauterPont(p){p.vif=0;p.mine=0;p.pv=0;const d=p.demi-8;for(const j of[-d*.7,0,d*.7])boum(p.x,p.y+j,13,80,true);for(let j=-d;j<=d;j++)for(let i=-14;i<14;i++){const x=p.x+i|0,y=p.y+j|0;if(inb(x,y)){const k=y*W+x;H[k]=Math.min(H[k],-1.55+N[k]*.2);M[k]=BOUE;const c=cAt(x,y);if(!gel)wat[c]=Math.max(wat[c],1)}}touche(p.x-16,p.y-d-2,p.x+16,p.y+d+2);for(let i=0;i<5;i++)decor.push({n:'debris',x:p.x+rnd(-22,22),y:p.y+rnd(-1,1)*(p.demi+6),i:alea()*8|0});ui.bandeau('Pont détruit','Les vagues cherchent un autre passage.')}
 function camionTick(c,dt){c.mal-=dt;c.x+=c.s*CAMION.v*dt*(hAt(c.x,routeC(c.x))<-.3?.5:1);c.y=routeC(c.x);c.a=Math.atan2(routeC(c.x+c.s*4)-c.y,c.s*4);if(c.s>0?c.x>X1+90:c.x<X0-90){c.fini=1;argent+=CAMION.prime;stats.camions=(stats.camions||0)+1;S.prend();ui.dire('Camion passé : +'+CAMION.prime+'.');ui.maj()}}
 function perdreMoral(n){moral=Math.max(0,moral-n);S.alerte();ui.maj();if(moral<=0&&etat==='jeu'){etat='fini';ui.fin(false)}}
 /* ---------- explosions ---------- */
 function boum(x,y,R,deg,ami,perce){                    // ami : un tir français épargne les Français
-  const mouille=eauAt(x,y)>.12;cratere(x,y,R,.3+R*.04);if(mouille)fx.push({n:'gerbe',x,y,t:0,v:10,k:5});
+  const mouille=eauAt(x,y)>.12;cratere(x,y,R,.3+R*.04);userPont(x,y,R,deg);if(mouille)fx.push({n:'gerbe',x,y,t:0,v:10,k:5});
   fx.push({n:'explosion',x,y,t:mouille?1.5:R<10?1:0,v:14,k:8});eclairs.push({x,y,r:R*7,t:.3});for(let i=0;i<3;i++)fumees.push({n:'fumee',x:x+rnd(-R,R),y:y+rnd(-R,R),t:-i*.12,d:rnd(2,4)});
   for(const f of fils){const q=Math.hypot(f.x-x,f.y-y);if(q<R*1.1)f.pv-=ami?.34:1}fils=fils.filter(f=>f.pv>0);
   decor=decor.filter(d=>{const q=Math.hypot(d.x-x,d.y-y);if(d.anime||d.fixe)return true;if(d.lourd){if(q<R*.8){cratere(d.x,d.y,9,.4);return false}return true}return q>R*.8});
@@ -195,7 +204,7 @@ function tick(dt){
   obscur=visibiliteDe(nuit(),brume,flocons);tirsPrets=Math.max(0,tirsPrets-dt);
   if(etat==='jeu'){
     if(phase==='prep'){for(const p of ponts)if(p.mine>0&&(p.mine-=dt)<=0)sauterPont(p);if(compte>0){compte-=dt;if(compte<=0){compte=0;lancerVague()}}}
-    else{tVague+=dt;while(file.length&&file[file.length-1].d<=tVague)naitre(file.pop());if(evVague&&(evVague.t-=dt)<0){EVS[evVague.n]();evVague=null}while(fileC.length&&fileC[0].d<=tVague){const c=fileC.shift(),s=c.s?1:-1,x=s>0?X0-90:X1+90;camions.push({camion:1,x,y:routeC(x),s,a:0,pv:CAMION.pv,mal:0})}for(const c of camions)camionTick(c,dt);camions=camions.filter(c=>!c.fini);for(const p of ponts)if(p.mine>0&&(p.mine-=dt)<=0)sauterPont(p);
+    else{const av=assaut();tVague+=dt;if(assaut()>av){S.sifflet();ui.bandeau(assaut()===departs.length?'Dernier assaut':'Deuxième assaut','')}while(file.length&&file[file.length-1].d<=tVague)naitre(file.pop());if(evVague&&(evVague.t-=dt)<0){EVS[evVague.n]();evVague=null}while(fileC.length&&fileC[0].d<=tVague){const c=fileC.shift(),s=c.s?1:-1,x=s>0?X0-90:X1+90;camions.push({camion:1,x,y:routeC(x),s,a:0,pv:CAMION.pv,mal:0})}for(const c of camions)camionTick(c,dt);camions=camions.filter(c=>!c.fini);for(const p of ponts)if(p.mine>0&&(p.mine-=dt)<=0)sauterPont(p);
     if(etat==='jeu'&&!file.length&&!fileC.length&&!camions.length&&!ennemis.length&&!obus.some(o=>!o.ami))finVague()}}
   tFlux-=dt;if(fluxSale&&tFlux<0){tFlux=.5;chemins()}
   // qui est éclairé ?

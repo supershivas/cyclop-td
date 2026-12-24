@@ -21,8 +21,8 @@ const ENNEMIS={
 // dure : part du durcissement de la mission, lecon : effectif des vagues du tuto, argent : matériel de départ, solde : prime de fin de vague
 const DIFFICULTES={
  facile:{nom:'Facile',txt:'Pour découvrir, ou pour un enfant.',k:.72,pv:.85,argent:60,pente:0,dure:.35,lecon:1,solde:1.15},
- normal:{nom:'Normal',txt:'Chaque vague compte. On perd parfois.',k:1,pv:1,argent:0,pente:.02,dure:1,lecon:1.6,solde:1},
- dur:{nom:'Dur',txt:'Il faudra s’y reprendre.',k:1.04,pv:1.06,argent:0,pente:.03,dure:1.2,lecon:2,solde:.9}
+ normal:{nom:'Normal',txt:'Chaque vague compte. On perd parfois.',k:1,pv:1,argent:0,pente:.02,dure:1.25,lecon:1.6,solde:1},
+ dur:{nom:'Dur',txt:'Il faudra s’y reprendre.',k:1.04,pv:1.06,argent:0,pente:.03,dure:1.45,lecon:2,solde:.9}
 };
 // Ceux dont l'épave a son propre dessin (ep_…)
 const EPAVES={beute:1,kwagen:1,colosse:1};
