@@ -1,6 +1,6 @@
 'use strict';
 // L'interface : doigts, souris, clavier, manette, menus, sauvegarde. Rien ici ne change les règles.
-let pause=false,vitesse=1,mode=TACTILE?'tactile':'clavier',outil=null,fantome=null,choisie=null,pontChoisi=null,curseur={x:W/2,y:640},vus={},campagne={etoiles:{},comps:[]};
+let pause=false,vitesse=1,mode=TACTILE?'tactile':'clavier',outil=null,fantome=null,choisie=null,pontChoisi=null,unite=null,curseur={x:W/2,y:640},vus={},campagne={etoiles:{},comps:[]};
 const CLE='cyclop-td:prefs',horl=()=>performance.now();
 const local=(dx,dy)=>debout_?[dy,-dx]:[dx,dy];
 const versMonde=(cx,cy)=>{const[sx,sy]=debout_?[cy,innerWidth-cx]:[cx,cy];return{x:sy/ech+cam.y,y:HT-1-(sx/ech+cam.x)}};
@@ -9,7 +9,7 @@ function icone(n,k=1,i=0){const f=F[n][i],c=document.createElement('canvas');c.c
 function dessinDef(id,niv=0){                    // portrait d'une défense, composé comme sur le terrain
   const c=document.createElement('canvas');c.className='ic';c.width=c.height=46;const x=c.getContext('2d'),p=(n,i,X,Y)=>{const f=F[n][i%F[n].length];x.drawImage(img,f[0],f[1],f[2],f[3],23+X-f[2]/2|0,23+Y-f[3]/2|0,f[2],f[3])},d=DEFENSES[id];
   if(d.icone){if(id==='barbeles'){p('barbele',0,-9,0);p('barbele',1,4,-2)}else p('a_mine',0,0,0);return c}
-  if(id==='sapeurs')p('cagna',0,0,0);if(d.camp)p('a_poste',niv,0,0);if(id==='tirailleurs')for(const[X,Y]of[[3,0],[-4,-7],[-4,7]])p('fr_marche',0,X,Y);if(d.arme)p(d.arme,0,0,0);return c}
+  if(id==='sapeurs')p('cagna',0,0,0);if(d.camp)p('a_poste',niv,0,0);if(id==='section')for(const[X,Y]of[[6,-6],[6,6],[-6,-10],[-6,10]])p('fr_tir',0,X,Y);if(id==='auto'){p('m_auto',0,0,0);p('m_tourelle',0,-3,0)}if(id==='schneider')p('m_char',0,0,0);if(id==='tirailleurs')for(const[X,Y]of[[3,0],[-4,-7],[-4,7]])p('fr_marche',0,X,Y);if(d.arme)p(d.arme,0,0,0);return c}
 // Un bouton de jeu répond au lever du doigt : après un glissement, le navigateur avale le premier « click »
 let tAppui=-1e9;                                 // commun à tous : le clic fantôme retombe parfois sur le bouton qui vient d'apparaître
 function appui(b,f){let d=null;b.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')d=e.pointerId});b.addEventListener('pointercancel',()=>d=null);
@@ -31,57 +31,60 @@ const signe=h=>{const s=elem('span');s.innerHTML=h;return s};
 const portrait=(id,niv)=>{const c=dessinDef(id,niv);if(id==='fougasse'||id==='projecteur')c.classList.add('petit');return c};
 // Chaque élément : {ic, prix, nom, txt, non, f, rouge}
 function choix(){
-  if(outil){if(!fixe||!fantome||DEFENSES[outil]?.trait||outil==='artillerie')return null;
+  if(outil){if(!fixe||!fantome||DEFENSES[outil]?.trait||outil==='artillerie'||outil==='ordre')return null;
     return{lieu:fantome,l:[{ic:signe(COCHE),prix:DEFENSES[outil].prix,nom:'Poser',non:fantome.non||argent<DEFENSES[outil].prix,f:valider,rouge:1},{ic:signe(CROIX),nom:'Annuler',f:lacher}]}}
-  if(choisie){const d=choisie,q=suite(d),s=st(d),l=[];
+  if(choisie){const d=choisie,q=suite(d),s=st(d),l=[],mob=DEFENSES[d.id].mobile;if(mob)l.push({ic:icone('i_ordre',1.5),nom:'Envoyer',f:()=>commander(d)});
     if(q&&d.niv===1)SPECIALITES[d.id].forEach((o,k)=>l.push({ic:portrait(d.id,2),prix:q,nom:o.nom,txt:o.txt[0].toUpperCase()+o.txt.slice(1),non:argent<q,f:()=>monter(d,k)}));
     else if(q)l.push({ic:icone('i_niveau',1.6),prix:q,nom:'Niveau '+(d.niv+2),txt:NIVEAUX[d.niv+1].plus,non:argent<q,f:()=>monter(d,0)});
-    l.push({ic:icone('i_pelle',1.4),prix:'+'+valeurReprise(d.id,d.niv,d.pv/s.pv,d.base||0),nom:'Démonter',f:()=>{demonter(d);lacher()}});return{lieu:d,l}}
+    l.push({ic:icone('i_pelle',1.4),prix:'+'+valeurReprise(d.id,d.niv,d.pv/s.pv,d.base||0),nom:mob?'Renvoyer':'Démonter',f:()=>{demonter(d);lacher()}});return{lieu:d,l}}
   if(pontChoisi){const c=PONT.prix*MODS.pont,non=refusPont(pontChoisi);return{lieu:pontChoisi,l:[{ic:portrait('fougasse'),prix:c||'0',nom:'Faire sauter',txt:non||'Les vagues passeront ailleurs',non,f:()=>{if(dit(minerPont(pontChoisi)))lacher()},rouge:0}]}}
-  if(pointRoue)return{lieu:pointRoue,l:arsenal().map(id=>({ic:portrait(id,0),id,prix:DEFENSES[id].prix,nom:DEFENSES[id].nom,non:refus(id,pointRoue.x,pointRoue.y),f:()=>choisirDef(id)}))};
+  if(pointRoue)return{lieu:pointRoue,l:arsenal().map(id=>({ic:portrait(id,0),id,prix:DEFENSES[id].prix,nom:DEFENSES[id].nom,mob:DEFENSES[id].mobile,non:refus(id,pointRoue.x,pointRoue.y),f:()=>choisirDef(id)}))};
   return null}
 function panneau(){                              // (re)dessine la roue et la plaque d'après l'état
   const z=$('roue'),c=choix();roue=c;z.hidden=!c;
-  if(c){$('evt').classList.remove('vu');const n=c.l.length,deux=!!choisie&&n===3,etiq=c.l.some(i=>i.txt);c.R=n>6?98:n>2||deux?84:74;c.marge=etiq?196:0;
-    z.replaceChildren($('anneau'),$('roueNom'),...c.l.map((it,i)=>{const a=deux?[-2.5,-.64,PI/2][i]:-PI/2+i*2*PI/n,b=bouton('',()=>{if(it.non&&it.non!==true)dit(it.non);else if(it.non)dit('Il manque '+(it.prix-argent)+' de matériel.');else it.f()},'pose'+(it.rouge?' rouge':''),it.non);
+  if(c){$('evt').classList.remove('vu');const n=c.l.length,deux=!!choisie&&!DEFENSES[choisie.id].mobile&&n===3,mob=!!choisie&&DEFENSES[choisie.id].mobile,etiq=c.l.some(i=>i.txt);c.R=n>9?Math.min(124,tailleScene()[1]/2-46):n>6?98:n>2||deux?84:74;c.marge=etiq?196:0;
+    z.replaceChildren($('anneau'),$('roueNom'),...c.l.map((it,i)=>{const a=deux?[-2.5,-.64,PI/2][i]:mob&&n===4?[-PI/2,2.75,.39,PI/2][i]:mob&&n===3?[-PI/2,.39,PI/2][i]:-PI/2+i*2*PI/n,b=bouton('',()=>{if(it.non&&it.non!==true)dit(it.non);else if(it.non)dit('Il manque '+(it.prix-argent)+' de matériel.');else it.f()},'pose'+(it.rouge?' rouge':''),it.non);
       b.style.left=Math.cos(a)*c.R+'px';b.style.top=Math.sin(a)*c.R+'px';b.setAttribute('aria-label',it.nom+(it.prix!==undefined?', '+it.prix+' de matériel':''));if(it.id)b.dataset.id=it.id;b.append(it.ic);if(it.prix!==undefined)b.append(elem('span','prix',''+it.prix));
       if(it.txt){const e=elem('span','etiq'+(Math.cos(a)<-.1?' gauche':''));e.append(elem('b','',it.nom),elem('i','',it.txt));b.append(e)}
       it.a=a;it.b=b;b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')nommer(i)});b.addEventListener('pointerleave',()=>nommer(-1));return b}));
     $('anneau').style.width=$('anneau').style.height=c.R*2+'px';c.sel=-1;nommer(mode==='manette'&&!outil?0:-1)}
   const p=$('plaque');let t='',x='',al='',bt=null;
   if(outil==='artillerie'){t='Tir d’artillerie';x=mode==='tactile'?'Touche la zone à pilonner.':'Vise la zone à pilonner.';bt=bouton('Annuler',lacher)}
+  else if(outil==='ordre'){t=DEFENSES[unite.id].nom;al=fantome&&fantome.non;x=al||(mode==='manette'?'A pour l’envoyer ici.':mode==='tactile'?'Touche l’endroit où l’envoyer.':'Clique l’endroit où l’envoyer.');bt=bouton('Annuler',lacher)}
   else if(outil){const d=DEFENSES[outil];t=d.nom;al=fantome&&fantome.non;x=al||(d.trait?(mode==='tactile'?'Glisse le doigt pour en poser plusieurs.':'Glisse pour en poser plusieurs.'):d.txt);if(d.trait)bt=bouton('Terminer',lacher)}
-  else if(choisie){const d=choisie,s=speDe(d.id,d.niv,d.spe);t=DEFENSES[d.id].nom+(DEFENSES[d.id].trait?'':', '+(s.nom?s.nom.toLowerCase():'niveau '+(d.niv+1)));x='Solidité '+Math.ceil(d.pv)+' sur '+st(d).pv+'.'}
-  p.hidden=!t||tuto()>0;p.classList.toggle('bas',!c);if(t){const s=elem('span',al?'alerte':'',x);p.replaceChildren(elem('b','',t),s,...(bt?[bt]:[]))}
+  else if(choisie){const d=choisie,s=speDe(d.id,d.niv,d.spe);t=DEFENSES[d.id].nom+(DEFENSES[d.id].trait?'':', '+(s.nom?s.nom.toLowerCase():'niveau '+(d.niv+1)));x='Solidité '+Math.ceil(d.pv)+' sur '+st(d).pv+'.'+(DEFENSES[d.id].mobile?(mode==='manette'?'':mode==='tactile'?' Touche le sol pour l’envoyer.':' Clique le sol pour l’envoyer.'):'')}
+  p.hidden=!t||tuto()>0;p.classList.toggle('bas',!c||!!(choisie&&DEFENSES[choisie.id].mobile));if(t){const s=elem('span',al?'alerte':'',x);p.replaceChildren(elem('b','',t),s,...(bt?[bt]:[]))}
   placer()}
 function nommer(i){if(!roue)return;roue.sel=i;roue.l.forEach((it,k)=>it.b.classList.toggle('sel',k===i));texte('roueNom',i>=0&&!roue.l[i].txt?roue.l[i].nom:'')}
 const tailleScene=()=>debout_?[innerHeight,innerWidth]:[innerWidth,innerHeight],ecranDe=p=>[(HT-1-p.y-cam.x)*ech,(p.x-cam.y)*ech];
 function placer(){                               // suit la caméra, et garde la roue entière à l'écran
   if(!roue)return;const[w,h]=tailleScene(),[X,Y]=ecranDe(roue.lieu),z=$('roue'),m=roue.R+36,mx=Math.max(m,roue.marge),x=clamp(X,mx,Math.max(mx,w-mx)),y=clamp(Y,m,Math.max(m,h-m-8));z.style.left=x+'px';z.style.top=y+'px';
-  const p=$('plaque');if(!p.hidden){const l=p.offsetWidth,droite=x+m+l+14<w-8?x+m+(choisie?-14:14):x-m-l+(choisie?14:-14);p.style.left=clamp(droite,8,w-l-8)+'px';p.style.top=clamp(choisie?y+30:y-p.offsetHeight/2,60,h-p.offsetHeight-8)+'px'}}
+  const p=$('plaque');if(p.classList.contains('bas')){p.style.left=p.style.top=''}else if(!p.hidden){const l=p.offsetWidth,droite=x+m+l+14<w-8?x+m+(choisie?-14:14):x-m-l+(choisie?14:-14);p.style.left=clamp(droite,8,w-l-8)+'px';p.style.top=clamp(choisie?y+30:y-p.offsetHeight/2,60,h-p.offsetHeight-8)+'px'}}
 function monter(d,k){if(!d||!defs.includes(d))return;if(dit(ameliorer(d,k)))vus.monter=1;panneau()}
 /* ---------- affichage ---------- */
 const nomVague=()=>phase==='prep'?(compte>0?'Vague '+(vague+1)+' dans '+Math.ceil(compte)+' s':'Vague '+(vague+1)+' sur '+mission.vagues):'Vague '+vague+' sur '+mission.vagues;
 function hud(){
   if(etat!=='jeu'&&etat!=='fini')return;texte('argent',''+argent);texte('moral',''+moral);texte('vag',nomVague());
   const prep=phase==='prep';$('vague').hidden=!prep;const b=$('barrage'),k=tirsPrets/(ARTILLERIE.attente*MODS.attente);b.classList.toggle('non',tirsPrets>0);b.classList.toggle('actif',outil==='artillerie');b.style.setProperty('--reste',Math.round(k*100)+'%');texte('barrageT',tirsPrets>0?''+Math.ceil(tirsPrets):'');texte('vit','x'+vitesse);
-  placer();guider();if(!majNec)return;majNec=false;
+  placer();guider();if(!majNec)return;majNec=false;if(unite&&!defs.includes(unite))lacher();
   b.hidden=!acces('artillerie');if(choisie&&!defs.includes(choisie))choisie=null;
   const pr=$('annonce');pr.hidden=!prep;if(prep){const n={};for(const q of prochaine)n[q.t]=(n[q.t]||0)+q.n;pr.replaceChildren(...Object.entries(n).map(([t,k])=>{const e=elem('span'),c=icone(ENNEMIS[t].sprite,ENNEMIS[t].lourd?.6:ENNEMIS[t].r?.9:1.3,ENNEMIS[t].lourd?8:16);e.title=ENNEMIS[t].nom;c.setAttribute('role','img');c.setAttribute('aria-label',ENNEMIS[t].nom);e.append(elem('b','',''+k),c);return e}))}
   panneau()}
 /* ---------- outils ---------- */
-function lacher(){outil=null;fantome=null;fixe=false;choisie=null;pontChoisi=null;pointRoue=null;panneau()}
+/* un ordre : l'unité choisie suit le doigt, la souris ou le curseur, et part au toucher */
+function commander(d){lacher();unite=d;outil='ordre';if(mode==='manette')viserFantome(curseur.x,curseur.y);S.pelle();panneau()}
+function lacher(){outil=null;unite=null;fantome=null;fixe=false;choisie=null;pontChoisi=null;pointRoue=null;panneau()}
 function prendre(id){                            // par une touche, une gâchette ou le bouton d'artillerie : la défense suit le pointeur
   if(etat!=='jeu'||pause)return;S.init();if(outil===id)return lacher();if(!acces(id))return;if(id!=='artillerie'&&argent<DEFENSES[id].prix)return void dit('Il manque '+(DEFENSES[id].prix-argent)+' de matériel.');
   if(id==='artillerie'&&tirsPrets>0)return void dit('L’artillerie recharge : '+Math.ceil(tirsPrets)+' s.');
   lacher();outil=id;if(mode==='manette')viserFantome(curseur.x,curseur.y);panneau()}
 function choisirDef(id){                         // depuis la roue
   const p=pointRoue;lacher();outil=id;if(DEFENSES[id].trait){poser(id,p.x,p.y);if(argent<DEFENSES[id].prix)return lacher();viserFantome(p.x,p.y)}else{fixe=mode!=='manette';viserFantome(p.x,p.y)}if(mode==='manette')curseur={...p};S.pelle();panneau()}
-function viserFantome(x,y){x=clamp(x,2,W-2);y=clamp(y,40,HT-4);const non=outil==='artillerie'?'':refus(outil,x,y),av=fantome&&fantome.non,neuf=!fantome;fantome={x,y,non};if(roue)roue.lieu=fantome;if(neuf||non!==av)panneau()}
-function valider(){if(!outil||!fantome)return;if(outil==='artillerie'){if(dit(artillerie(fantome.x,fantome.y)))lacher();return}
+function viserFantome(x,y){x=clamp(x,2,W-2);y=clamp(y,40,HT-4);const non=outil==='artillerie'?'':outil==='ordre'?refusOrdre(unite.id,x,y,unite):refus(outil,x,y),av=fantome&&fantome.non,neuf=!fantome;fantome={x,y,non};if(roue)roue.lieu=fantome;if(neuf||non!==av)panneau()}
+function valider(){if(!outil||!fantome)return;if(outil==='ordre'){if(dit(ordonner(unite,fantome.x,fantome.y)))lacher();return}if(outil==='artillerie'){if(dit(artillerie(fantome.x,fantome.y)))lacher();return}
   const id=outil,r=poser(id,fantome.x,fantome.y);if(!dit(r))return;if(DEFENSES[id].trait){if(argent<DEFENSES[id].prix)lacher();else viserFantome(fantome.x,fantome.y);return}lacher()}
 function semer(a,b){const n=Math.max(1,Math.hypot(b.x-a.x,b.y-a.y)/4|0);for(let i=1;i<=n;i++){const x=a.x+(b.x-a.x)*i/n,y=a.y+(b.y-a.y)*i/n;if(!refus(outil,x,y))poser(outil,x,y)}viserFantome(b.x,b.y)}
-function toucherTerrain(p){let m=null,q=22;for(const d of defs){const l=Math.hypot(d.x-p.x,d.y-p.y);if(l<q&&!DEFENSES[d.id].trait){q=l;m=d}}const pt=!m&&ponts.find(o=>o.vif&&Math.abs(o.x-p.x)<17&&Math.abs(o.y-p.y)<o.demi+4),ouverte_=!!roue,av=choisie;lacher();
+function toucherTerrain(p){let m=null,q=22;for(const d of defs){const l=Math.hypot(d.x-p.x,d.y-p.y);if(l<q&&!DEFENSES[d.id].trait){q=l;m=d}}if(!m&&choisie&&DEFENSES[choisie.id].mobile&&mode!=='manette'){if(dit(ordonner(choisie,p.x,p.y)))lacher();return}const pt=!m&&ponts.find(o=>o.vif&&Math.abs(o.x-p.x)<17&&Math.abs(o.y-p.y)<o.demi+4),ouverte_=!!roue,av=choisie;lacher();
   if(m){if(m!==av){choisie=m;panneau()}return}if(ouverte_)return;if(pt){pontChoisi=pt;return panneau()}
   const r=arsenal().map(id=>refusLieu(id,p.x,p.y));if(r.every(Boolean))return void dit(r[0]);pointRoue={x:p.x,y:p.y};panneau()}
 function vagueSuivante(){if(etat!=='jeu'||pause||phase!=='prep')return;S.init();lacher();lancerVague()}
@@ -105,7 +108,7 @@ function guider(){
 appui($('tPasser'),()=>{vus.tuto=1;pref();lacher()});
 /* ---------- nouvelles défenses ---------- */
 function carteNeuf(l){                           // une carte pour un ou deux déblocages
-  const z=elem('div','neuf'+(l.length>1?' deux':''));z.append(elem('div','surtitre',l.length>1?'Nouveautés':DEFENSES[l[0].id]?'Nouvelle défense':'Nouveauté'));
+  const z=elem('div','neuf'+(l.length>1?' deux':''));z.append(elem('div','surtitre',l.length>1?'Nouveautés':DEFENSES[l[0].id]?(DEFENSES[l[0].id].mobile?'Nouvelle unité mobile':'Nouvelle défense'):'Nouveauté'));
   for(const d of l){const f=DEFENSES[d.id],r=elem('div','ligne'),v=elem('div','vitrine');v.append(f?portrait(d.id,0):icone(d.ic,2));const m=elem('div','mot');m.append(elem('b','',d.nom||f.nom),elem('span','',d.txt||f.txt));r.append(v,m);z.append(r)}return z}
 ui.neuf=l=>{lacher();pause=true;$('neufC').replaceChildren(carteNeuf(l));montrer('neuf');S.prend()};
 $('neufF').onclick=()=>{pause=false;dernier=0;majNec=true;montrer('')};
@@ -116,7 +119,7 @@ cv.addEventListener('pointerdown',e=>{S.init();if(e.pointerType==='touch')change
   if(pts.size===2){const[a,b]=[...pts.values()];geste={t:'pince',d:Math.hypot(a.x-b.x,a.y-b.y)};return}
   if(e.button===2){lacher();geste=null;return}
   geste={t:'tape',x:e.clientX,y:e.clientY,bouge:0};
-  if(outil&&outil!=='artillerie'&&DEFENSES[outil].trait){geste.t='trait';geste.p=p;if(!refus(outil,p.x,p.y))poser(outil,p.x,p.y);viserFantome(p.x,p.y)}
+  if(outil&&outil!=='artillerie'&&DEFENSES[outil]?.trait){geste.t='trait';geste.p=p;if(!refus(outil,p.x,p.y))poser(outil,p.x,p.y);viserFantome(p.x,p.y)}
   else if(outil&&(e.pointerType==='touch'||fixe)){const f=fantome,s=f&&outil!=='artillerie'&&Math.hypot(f.x-p.x,f.y-p.y)<30;geste.t='porte';geste.sur=s;geste.ox=s?f.x-p.x:0;geste.oy=s?f.y-p.y:0;if(!s)viserFantome(p.x,p.y)}});
 cv.addEventListener('pointermove',e=>{const q=pts.get(e.pointerId);if(!q){if(e.pointerType==='mouse'&&outil&&!fixe&&etat==='jeu'&&!pause){const p=versMonde(e.clientX,e.clientY);viserFantome(p.x,p.y)}return}
   const[dx,dy]=local(e.clientX-q.x,e.clientY-q.y);q.x=e.clientX;q.y=e.clientY;if(!geste)return;
@@ -125,15 +128,15 @@ cv.addEventListener('pointermove',e=>{const q=pts.get(e.pointerId);if(!q){if(e.p
   if(geste.t==='trait'){semer(geste.p,p);geste.p=p;return}if(geste.t==='porte'){geste.bouge+=Math.hypot(dx,dy);if(!geste.sur||geste.bouge>7)viserFantome(p.x+geste.ox,p.y+geste.oy);return}
   geste.bouge+=Math.hypot(dx,dy);if(geste.bouge>9){geste.t='glisse'}if(geste.t==='glisse'||geste.bouge>9){cam.x-=dx/ech;cam.y-=dy/ech;borner()}});
 for(const v of['pointerup','pointercancel'])cv.addEventListener(v,e=>{if(!pts.delete(e.pointerId))return;const q=geste;if(pts.size){geste=null;return}geste=null;if(!q||v!=='pointerup'||etat!=='jeu'||pause)return;
-  if(e.pointerType==='touch')tAppui=horl();if(q.t==='porte'){if(outil==='artillerie'||q.sur&&q.bouge<8)valider();return}if(q.t==='tape'){const p=versMonde(e.clientX,e.clientY);if(outil){viserFantome(p.x,p.y);valider()}else toucherTerrain(p)}});
+  if(e.pointerType==='touch')tAppui=horl();if(q.t==='porte'){if(outil==='artillerie'||outil==='ordre'||q.sur&&q.bouge<8)valider();return}if(q.t==='tape'){const p=versMonde(e.clientX,e.clientY);if(outil){viserFantome(p.x,p.y);valider()}else toucherTerrain(p)}});
 cv.addEventListener('wheel',e=>{e.preventDefault();if(etat==='jeu'){const p=versMonde(e.clientX,e.clientY);zoomer(e.deltaY<0?1:-1);const q=versMonde(e.clientX,e.clientY);cam.y+=p.x-q.x;cam.x-=p.y-q.y;borner()}},{passive:false});
 document.addEventListener('contextmenu',e=>e.preventDefault());
 /* ---------- clavier ---------- */
 const K={};
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;K[e.code]=1;if(e.repeat)return;S.init();if(e.code==='KeyF'){pleinEcran();return}if(e.code==='Escape'){if(outil||roue)lacher();else basculerPause();return}
   if(etat!=='jeu'||pause)return;if(/^(Arrow|Space)/.test(e.code)){e.preventDefault()}
-  if(/^(Digit|Numpad)[1-9]$/.test(e.code)){changerMode('clavier');const id=arsenal()[+e.code.slice(-1)-1];if(id)prendre(id)}
-  else if(e.code==='Space')vagueSuivante();else if(e.code==='KeyE'&&choisie)monter(choisie,0);else if(e.code==='KeyR'&&choisie)monter(choisie,1);else if(e.code==='KeyE'&&pontChoisi){if(dit(minerPont(pontChoisi)))lacher()}else if(e.code==='KeyX'&&choisie){demonter(choisie);lacher()}else if(e.code==='KeyB')prendre('artillerie');else if(e.code==='KeyV')changerVitesse();else if(e.code==='KeyP')basculerPause();else if(e.code==='Equal'||e.code==='NumpadAdd')zoomer(1);else if(e.code==='Minus'||e.code==='NumpadSubtract')zoomer(-1)});
+  if(/^(Digit|Numpad)[0-9]$/.test(e.code)){changerMode('clavier');const id=arsenal()[(+e.code.slice(-1)+9)%10];if(id)prendre(id)}
+  else if(e.code==='Space')vagueSuivante();else if(e.code==='KeyE'&&choisie)monter(choisie,0);else if(e.code==='KeyR'&&choisie)monter(choisie,1);else if(e.code==='KeyE'&&pontChoisi){if(dit(minerPont(pontChoisi)))lacher()}else if(e.code==='KeyG'&&choisie&&DEFENSES[choisie.id].mobile)commander(choisie);else if(e.code==='KeyX'&&choisie){demonter(choisie);lacher()}else if(e.code==='KeyB')prendre('artillerie');else if(e.code==='KeyV')changerVitesse();else if(e.code==='KeyP')basculerPause();else if(e.code==='Equal'||e.code==='NumpadAdd')zoomer(1);else if(e.code==='Minus'||e.code==='NumpadSubtract')zoomer(-1)});
 addEventListener('keyup',e=>{K[e.code]=0});addEventListener('blur',()=>{for(const k in K)K[k]=0;pts.clear();geste=null});
 /* ---------- manette (Backbone, Xbox, DualSense) ---------- */
 let pad=null,avantB=[],navT=0,padErreur='';

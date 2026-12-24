@@ -49,15 +49,63 @@ const cercle=(X,Y,r,n,s,o=0)=>{for(let i=0;i<n;i++){const a=i/n*2*PI+o;g.fillRec
 const jauge=(X,Y,k,c,l=14)=>{g.fillStyle='#0c0a09';g.fillRect(X-(l>>1)-1,Y,l+2,3);g.fillStyle=c;g.fillRect(X-(l>>1),Y+1,Math.max(1,Math.round(l*k)),1)};
 const cadre4=(X,Y,r,c,l=5)=>{g.fillStyle=c;for(const[a,b,w,h]of[[-r,-r,l,1],[-r,-r,1,l],[r-l+1,-r,l,1],[r,-r,1,l],[-r,r,l,1],[-r,r-l+1,1,l],[r-l+1,r,l,1],[r,r-l+1,1,l]])g.fillRect(X+a,Y+b,w,h)};
 const pluie=Array.from({length:260},()=>({x:rnd(1000),y:rnd(440),v:rnd(270,380)})),neiges=Array.from({length:240},()=>({x:rnd(1000),y:rnd(440),v:rnd(18,42)}));
+/* ---------- animations ---------- */
+// Tout se déduit de l'heure du dernier coup (tire, tirs, lance), du chantier (ne, trav) et de T : le dessin ne change jamais la partie.
+// Seule mémoire : la place des hommes à l'écran, pour qu'ils marchent au lieu de sauter.
+const places=new Map();let dtR=.016;
+const depuis=t=>t===undefined||T<t?99:T-t;
+const poseTir=t=>t<.12?1:t>.5&&t<1.15?2:0;       // recul, puis culasse, puis en joue
+const flamme=(x,y,a,l,t)=>{a=Math.round(a/(PI/4))*PI/4;if(t<.1)spr('bouche',dE(a)*2+(t<.05?0:1),x+Math.cos(a)*l,y+Math.sin(a)*l)};
+const coin=(a,av,co)=>[Math.cos(a)*av-Math.sin(a)*co,Math.sin(a)*av+Math.cos(a)*co];   // devant, à côté
+function allerA(cle,x,y,v){                       // fait glisser un homme vers sa place, rend sa position et son pas
+  let p=places.get(cle);if(!p||Math.hypot(p.x-x,p.y-y)>90){p={x,y,p:0,a:-PI/2};places.set(cle,p);if(places.size>400)places.delete(places.keys().next().value)}
+  const dx=x-p.x,dy=y-p.y,l=Math.hypot(dx,dy);p.m=l>.8;if(p.m){const q=Math.min(l,v*dtR);p.x+=dx/l*q;p.y+=dy/l*q;p.p+=q/4.6;p.a=Math.atan2(dy,dx)}return p}
+const regard=(a,s)=>{const k=Math.floor(T/1.9+s*1.37);return a+(k%4===0?.8:k%7===3?-.8:0)};   // au repos, on tourne la tête
+function soldat(x,y,a,t,vise){                    // un homme posté : tire, recharge, ou guette
+  if(vise||t<1.2){spr(poilu('tir'),dE(a)*3+poseTir(t),x,y);flamme(x,y,a,14,t)}else spr(poilu('marche'),dE(a)*4,x,y)}
+function dessinerSection(d,fantome){
+  const n=fantome?4:debouts(d.pv,st(d).pv),va=d.va||d.m,c=va?d.cap:d.cible?d.a:d.cap??-PI/2,l=!fantome&&depuis(d.lance)<.5;
+  for(let i=0;i<n;i++){const[ox,oy]=va?coin(c,-i*9+12,i%2?5:-5):coin(c,i===1||i===2?3:-4,(i-(n-1)/2)*9);
+    if(fantome){spr(poilu('marche'),dE(-PI/2)*4,d.x+ox,d.y+oy);continue}
+    const p=allerA(d.k*8+i,d.x+ox,d.y+oy,st(d).v*1.6+6);spr('ombre',0,p.x,p.y,2,3);
+    if(p.m&&(va||d.face))spr(poilu('marche'),dE(p.a)*4+(Math.floor(p.p)&3),p.x,p.y);
+    else if(d.prises&&d.cible&&dst(d.cible,d)<24){const k=(T*3.2+i*.37)%1;const[a,b]=coin(d.a,k<.3?4:0,0);spr(poilu('tir'),dE(d.a)*3,p.x+a,p.y+b);if(k<.12)flamme(p.x+a,p.y+b,d.a,14,.06)}
+    else if(l&&i===0)spr(poilu('lance'),dE(d.a)*2+(depuis(d.lance)<.18?0:1),p.x,p.y);
+    else soldat(p.x,p.y,d.cible?d.a:regard(c,i+d.k),d.tirs?depuis(d.tirs[i]):99,!!d.cible)}}
+function dessinerVehicule(d,fantome){
+  const c=fantome?-PI/2:d.cap,t=depuis(d.tire),k=Math.floor(d.p||0)&1,tr=d.m&&d.id==='schneider'&&(T*12&1)?1:0;
+  if(d.id==='auto'){spr('m_auto',dE(c)*2+k,d.x,d.y);const r=t<.06?-1:0,[a,b]=coin(c,-3,0),[p,q]=coin(d.a,r,0);spr('m_tourelle',dE(fantome?c:d.a),d.x+a+p,d.y+b+q);if(!fantome)flamme(d.x+a,d.y+b,d.a,17,t)}
+  else{const r=t<.35?-3*(1-t/.35):0,[a,b]=coin(c,r,0);spr('m_char',dE(c)*2+k,d.x+a,d.y+b,0,tr);if(!fantome)flamme(d.x,d.y,d.a,26,t*.7)}
+  if(!fantome&&d.m&&(T*7+d.k|0)%5===0){const[a,b]=coin(c,d.id==='auto'?-17:-20,2);spr('impact',(T*9|0)%3,d.x+a,d.y+b)}
+  if(!fantome&&d.pv<st(d).pv*.35){const[a,b]=coin(c,-6,0);spr('vapeur',(T*3|0)%4,d.x+a,d.y+b,0,-6)}}
+function sapeurs(d){                              // deux hommes vont réparer ce qui est abîmé, et rentrent
+  const r=porteeDe(d);let l=defs.filter(q=>q!==d&&q.pv<st(q).pv-.5&&dst(q,d)<r).sort((a,b)=>a.pv/st(a).pv-b.pv/st(b).pv);
+  for(let i=0;i<2;i++){const c=l[i]||l[0],b=c?{x:c.x+(i?13:-13),y:c.y+8}:{x:d.x+(i?16:-15),y:d.y+(i?9:-7)},p=allerA(d.k*8+i,b.x,b.y,30);
+    if(p.m)spr(poilu('marche'),dE(p.a)*4+(Math.floor(p.p)&3),p.x,p.y);else if(c||(Math.floor(T/3+i*1.5+d.k)%3===0))spr(poilu('pelle'),dE(c?Math.atan2(c.y-p.y,c.x-p.x):i?0:PI)*3+[0,1,2,1][(T*5+i*2|0)&3],p.x,p.y);else spr(poilu('marche'),dE(regard(-PI/2,i+d.k))*4,p.x,p.y)}}
+function chantier(d,t,D){                         // deux hommes creusent pendant que la position sort de terre
+  for(let i=0;i<2;i++)spr(poilu('pelle'),dE(i?PI:0)*3+[0,1,2,1][(T*9+i*2|0)&3],d.x+(i?15:-15),d.y+(i?3:-3));
+  for(let i=0;i<3;i++){const k=(t*2.3+i/3)%1;spr('impact',k*3|0,d.x+Math.cos(i*2.1+d.k)*(6+k*9),d.y+Math.sin(i*2.1+d.k)*(6+k*9),0,-4*k)}}
 function dessinerDef(d,fantome){
-  const c=DEFENSES[d.id],r=d.rec>0?-Math.cos(d.a)*2*d.rec:0,rs=d.rec>0?Math.sin(d.a)*2*d.rec:0;
-  if(d.id==='fougasse'){spr('a_mine',0,d.x,d.y);return}if(d.id==='barbeles'){spr('barbele',0,d.x,d.y);return}
-  if(d.id==='sapeurs')spr('cagna',!fantome&&d.pv<st(d).pv*.4?1:0,d.x,d.y);
-  if(c.camp)spr('a_poste',d.niv,d.x,d.y);
-  if(d.id==='canon'&&d.niv)spr('a_poste',d.niv,d.x,d.y);
-  if(d.id==='tirailleurs')for(const[i,a,b]of[[0,0,-3],[1,-7,3],[2,7,3]])spr(poilu('marche'),dE(d.a)*4+(d.rec>.3&&d.homme===i?1:0),d.x+a,d.y+b);
-  if(c.arme){if(d.id==='canon'||d.id==='mitrailleuse'){const q=d.id==='canon'?-15:-9,s=Math.cos(d.a)*q,t=Math.sin(d.a)*q;spr(poilu('marche'),dE(d.a)*4,d.x+s-Math.sin(d.a)*5,d.y+t+Math.cos(d.a)*5)}
-    spr(c.arme,dE(d.a),d.x+r,d.y,rs)}
+  const c=DEFENSES[d.id];
+  if(d.id==='fougasse'){spr('a_mine',0,d.x,d.y);if(!fantome&&depuis(d.ne)<.8)chantier(d,depuis(d.ne),.8);return}if(d.id==='barbeles'){spr('barbele',0,d.x,d.y);return}
+  if(c.mobile){d.id==='section'?dessinerSection(d,fantome):dessinerVehicule(d,fantome)}
+  else{
+    const t=fantome?99:depuis(d.tire),ne=fantome?99:depuis(d.ne),neuf=ne<1.05,vise=!fantome&&!!d.cible,a=fantome?d.a:vise||t<1.5?d.a:regard(d.a,d.k);
+    if(d.id==='sapeurs'){spr('cagna',!fantome&&d.pv<st(d).pv*.4?1:0,d.x,d.y);if(!fantome&&!neuf)sapeurs(d)}
+    if(c.camp||d.id==='canon'&&d.niv){if(neuf)g.globalAlpha=Math.min(1,.25+ne);spr('a_poste',d.niv,d.x,d.y);g.globalAlpha=1}
+    if(neuf&&d.id!=='sapeurs'){chantier(d,ne,1.05);if(c.arme&&ne>.6)spr(c.arme,dE(d.a),d.x,d.y)}
+    else if(d.id==='tirailleurs')for(const[i,x,y]of[[0,0,-3],[1,-7,3],[2,7,3]])fantome?spr(poilu('marche'),dE(d.a)*4,d.x+x,d.y+y):soldat(d.x+x,d.y+y,vise?d.a:regard(d.a,i+d.k),d.tirs?depuis(d.tirs[i]):99,vise);
+    else if(d.id==='mitrailleuse'){const tr=t<.07?1:0,[x,y]=coin(d.a,-9,5),[u,v]=coin(d.a,-1,-10),[r,q]=coin(d.a,-1.5*tr,0);
+      spr(poilu('marche'),dE(a)*4,d.x+x+r*.6,d.y+y+q*.6);spr(poilu('tir'),dE(d.a+PI/2)*3+(t<.6&&(T*5&1)?2:0),d.x+u,d.y+v);spr(c.arme,dE(d.a),d.x+r,d.y+q);if(!fantome)flamme(d.x,d.y,d.a,19,t)}
+    else if(d.id==='crapouillot'){const pret=vise&&d.cd<.55,r=t<.2?1.5:0,[x,y]=coin(d.a,-10,t<.5?8:5);   // il présente la bombe, puis s'écarte et se baisse
+      spr(c.arme,dE(d.a),d.x,d.y,0,r);const b=Math.atan2(-y,-x);if(t<.5)spr(poilu('rampe'),dE(b)*4,d.x+x,d.y+y);else spr(poilu(pret?'lance':'marche'),pret?dE(b)*2+(d.cd<.2?1:0):dE(vise?b:regard(d.a,d.k))*4,d.x+x,d.y+y);
+      if(!fantome)flamme(d.x,d.y,d.a,9,t*.8)}
+    else if(d.id==='canon'){const q=st(d).cad,k=fantome?1:clamp(1-d.cd/q,0,1),r=t<.45?-5*(1-t/.45):0,[x,y]=coin(d.a,-15,6),[ox,oy]=coin(d.a,r,0),[cx,cy]=coin(d.a,-18,-14);
+      spr('caisse',0,d.x+cx,d.y+cy);spr(poilu('marche'),dE(a)*4,d.x+x,d.y+y);
+      const f=vise||t<q?(k<.35?k/.35:k<.75?1-(k-.35)/.4:0):1,[ux,uy]=coin(d.a,-15-3*f,-3-8*f),m=(vise||t<q)&&k<.75;   // le pourvoyeur va à la caisse, revient à la culasse
+      spr(poilu('marche'),dE(k<.35&&m?d.a-PI/2:d.a+(m?PI/2:0))*4+(m?(T*9|0)&3:0),d.x+ux,d.y+uy);spr(c.arme,dE(d.a),d.x+ox,d.y+oy);if(!fantome)flamme(d.x,d.y,d.a,26,t*.7)}
+    else if(d.id==='projecteur'){const[x,y]=coin(d.a,-10,3);spr(c.arme,dE(d.a),d.x,d.y);if(!fantome)spr(poilu('marche'),dE(a)*4,d.x+x,d.y+y)}
+    if(!fantome&&depuis(d.trav)<1)chantier(d,depuis(d.trav),1)}
   if(fantome)return;const X=PX(d.x,d.y),Y=PY(d.x,d.y);
   if(etat==='jeu'&&!c.trait&&d!==choisie){const q=suite(d);if(q&&argent>=q){const y=Y+14-(Math.sin(T*4+d.k)>0?1:0);for(const[e,k]of[[1,'#0c0a09'],[0,'#8fe07a']]){g.fillStyle=k;for(let i=0;i<4+e;i++)g.fillRect(X+15-i-e,y+i-e*2,1+i*2+e*2,1+e);g.fillRect(X+14-e,y+4-e,3+e*2,3+e*2)}}}
 for(let i=0;i<d.niv;i++){g.fillStyle='#0c0a09';g.fillRect(X-5+i*6,Y+17,5,5);g.fillStyle='#ffd979';g.fillRect(X-4+i*6,Y+18,3,3)}
@@ -76,20 +124,25 @@ function dessinerRoutes(){                       // par où passera la prochaine
 let tGoutte=0;
 function rendre(dt){
   const sx=sec&&secousse?Math.round((alea2()-.5)*2*secousse):0,sy=sec&&secousse?Math.round((alea2()-.5)*2*secousse):0,gc={x:cam.x,y:cam.y};cam.x=Math.round(cam.x)+sx;cam.y=Math.round(cam.y)+sy;
-  repeindre(90);g.fillStyle='#14110d';g.fillRect(0,0,vw,vh);g.drawImage(sol,-cam.x,-cam.y);
+  dtR=pause?0:Math.min(.05,dt)*(vitesse||1);repeindre(90);g.fillStyle='#14110d';g.fillRect(0,0,vw,vh);g.drawImage(sol,-cam.x,-cam.y);
   for(const d of decor)if(enVue(d.x,d.y,40))spr(d.n,d.anime?T*6|0:d.i,d.x,d.y);
-  for(const m of morts)if(enVue(m.x,m.y,14))spr(m.n,m.i,m.x,m.y);
+  for(const m of morts)if(enVue(m.x,m.y,14)&&!(m.ap>T&&m.ap<T+1))spr(m.n,m.i,m.x,m.y);
   if(etat==='jeu'&&!pause)dessinerRoutes();
-  if(mission.type!=='fort')for(let i=0;i<7;i++){const x=32+i*58;if(enVue(x,yTr(x)))spr(poilu('marche'),(T*.7+i*3|0)%7?0:1,x,yTr(x)-3)}
+  if(mission.type!=='fort')for(let i=0;i<7;i++){const q=i%3===1,k=(T*.11+i*.37)%1,x=32+i*58+(q?(k<.5?k:1-k)*60-15:0);if(enVue(x,yTr(x)))q?spr(poilu('marche'),dE(k<.5?0:PI)*4+((T*5|0)&3),x,yTr(x)-3):spr(poilu('marche'),dE(regard(-PI/2,i))*4,x,yTr(x)-3)}
   for(const f of fils)if(enVue(f.x,f.y,14))spr(f.pv<.5?'barbele_bas':'barbele',f.v,f.x,f.y);
   for(const p of ponts)if(p.vif&&enVue(p.x,p.y,50)){const X=PX(p.x,p.y),Y=PY(p.x,p.y);if(p.mine>0){if(T*8&1)spr('a_mine',0,p.x,p.y)}else if(etat==='jeu'&&!pause)cadre4(X,Y,15,p===pontChoisi?'#ffd979':'#ece6d8',4)}
   for(const c of camions)if(enVue(c.x,c.y)){spr('camion',dE(c.a),c.x,c.y);jauge(PX(c.x,c.y),PY(c.x,c.y)-19,c.pv/CAMION.pv,'#a5bcd4',18)}
   for(const d of defs)if(enVue(d.x,d.y))dessinerDef(d);
   for(const e of ennemis)if(enVue(e.x,e.y,34)){const c=ENNEMIS[e.t],i=dE(e.a);if(!c.r)spr('ombre',0,e.x,e.y,2,3);
-    if(e.c>0&&!c.r)spr('de_rampe',i*4+(e.k*4|0),e.x,e.y);else if(c.lourd)spr('e_char',i*2+(Math.floor(e.p)&1),e.x,e.y);else spr(c.sprite,i*4+(e.stop?0:Math.floor(e.p)&3),e.x,e.y)}
+    if(e.c>0&&!c.r)spr('de_rampe',i*4+(e.k*4|0),e.x,e.y);else if(c.lourd)spr('e_char',i*2+(Math.floor(e.p)&1),e.x,e.y);else{
+      const t=depuis(e.tire),tenu=e.tenu>0&&!c.r,k=tenu?(T*3+e.k*9)%1:0,[a,b]=tenu?coin(e.a,k<.3?3:0,0):[0,0];   // au contact, il se fend
+      if(c.grenade&&t<.55)spr('de_lance',i*2+(t<.2?0:1),e.x,e.y);else if(e.t==='fantassin'&&(tenu||t<.45))spr('de_tir',i*3+(t<.12?1:0),e.x+a,e.y+b);
+      else spr(c.sprite,i*4+(e.stop?(c.r?(T*6|0)&1:0):Math.floor(e.p)&3),e.x+a,e.y+b);
+      if(c.tir&&!tenu&&e.but)flamme(e.x,e.y,Math.atan2(e.but.y-e.y,e.but.x-e.x),12,t)}
+    if(c.canon&&e.but)flamme(e.x,e.y,Math.atan2(e.but.y-e.y,e.but.x-e.x),24,depuis(e.tire)*.7)}
   for(const t of arbres)if(enVue(t.x,t.y,40)){const pres=fr().epais&&(defs.some(d=>Math.abs(d.x-t.x)<26&&Math.abs(d.y-t.y)<26)||ennemis.some(e=>Math.abs(e.x-t.x)<18&&Math.abs(e.y-t.y)<18));if(pres)g.globalAlpha=.5;spr(t.brule?'arbre_brule':fr().arbre,t.v,t.x,t.y);g.globalAlpha=1}
   tGoutte-=dt;if(tGoutte<0&&pluieF>.3&&!pause){tGoutte=.03;const x=cam.y+alea2()*vh,y=HT-cam.x-alea2()*vw;if(inb(x,y))fx.push(eauAt(x,y)>.05?{n:'goutte',x,y,t:0,v:8,k:3}:{n:'impact',x,y,t:2,v:14,k:3})}
-  for(const f of fx)if(f.n!=='explosion'&&enVue(f.x,f.y))spr(f.n,f.t|0,f.x,f.y);
+  for(const f of fx)if(f.n!=='explosion'&&enVue(f.x,f.y))spr(f.n,(f.i||0)+(f.t|0),f.x,f.y);
   for(const f of fumees)if(f.t>=0&&enVue(f.x,f.y))spr(f.n,Math.min(3,f.t/f.d*4|0),f.x,f.y);
   eclairer();
   g.globalAlpha=.8;for(const z of gazs)if(enVue(z.x,z.y))spr('gaz',(T*2+z.f|0)%4,z.x,z.y);g.globalAlpha=1;
@@ -107,11 +160,14 @@ function rendre(dt){
   if(flocons>.05){g.fillStyle='#eef1f0';for(let i=0;i<neiges.length*flocons;i++){const p=neiges[i];p.y+=p.v*dt;p.x+=Math.sin(T*1.3+i)*9*dt-5*dt;if(p.y>vh)p.y=-2;if(p.x<0)p.x=vw;if(p.x>vw)p.x=0;g.fillRect(p.x|0,p.y|0,i%4?1:2,i%4?1:2)}}
   cam.x=gc.x;cam.y=gc.y}
 let gr2=1;const alea2=()=>(gr2=(gr2*16807)%2147483647)/2147483647;   // hasard du dessin, sans toucher à la graine du jeu
+function fanion(d){const X=PX(d.ox,d.oy),Y=PY(d.ox,d.oy),x=PX(d.x,d.y),y=PY(d.x,d.y),l=Math.hypot(X-x,Y-y);g.fillStyle='#ffd979';for(let i=(T*14%9)+14;i<l-8;i+=9)g.fillRect(x+(X-x)*i/l|0,y+(Y-y)*i/l|0,3,2);spr('i_ordre',0,d.ox,d.oy,4,-8)}
 function dessinerOutil(){
+  for(const d of defs)if(d.va&&(d===choisie||outil==='ordre'&&d===unite))fanion(d);
+  if(outil==='ordre'){const f=fantome;if(!f||!unite)return;const X=PX(f.x,f.y),Y=PY(f.x,f.y);if(!f.non)cercle(X,Y,relever(st(unite).r,f.x,f.y),36,2);g.globalAlpha=f.non?.5:.9;dessinerDef({...unite,x:f.x,y:f.y,a:-PI/2,va:0,m:0},1);g.globalAlpha=1;cadre4(X,Y,DEFENSES[unite.id].ecart+5,f.non?'#ff5a3c':'#ffd979',6);return}
   if(outil){const f=fantome;if(!f)return;const X=PX(f.x,f.y),Y=PY(f.x,f.y);
     if(outil==='artillerie'){g.fillStyle='#a5d0ff';cercle(X,Y,ARTILLERIE.rayon,40,2,T);cadre4(X,Y,9,'#a5d0ff',5);return}
     const ok=!f.non;dessinerPortee(outil,f.x,f.y,0,ok);g.globalAlpha=ok?.95:.5;dessinerDef({id:outil,niv:0,x:f.x,y:f.y,a:-PI/2,rec:0},1);g.globalAlpha=1;cadre4(X,Y,Math.max(10,DEFENSES[outil].ecart+2),ok?'#a5d0ff':'#ff5a3c',6)}
-  else if(choisie){dessinerPortee(choisie.id,choisie.x,choisie.y,choisie.niv,true,choisie.spe);cadre4(PX(choisie.x,choisie.y),PY(choisie.x,choisie.y),DEFENSES[choisie.id].ecart+4,'#ffd979',6)}
+  else if(choisie){if(DEFENSES[choisie.id].mobile){g.fillStyle='#a5d0ff';cercle(PX(choisie.x,choisie.y),PY(choisie.x,choisie.y),porteeDe(choisie),36,2)}else dessinerPortee(choisie.id,choisie.x,choisie.y,choisie.niv,true,choisie.spe);cadre4(PX(choisie.x,choisie.y),PY(choisie.x,choisie.y),DEFENSES[choisie.id].ecart+4,'#ffd979',6)}
   if(mode==='manette'&&etat==='jeu'&&!pause&&!outil&&!pointRoue&&!choisie&&!pontChoisi){const X=PX(curseur.x,curseur.y),Y=PY(curseur.x,curseur.y);g.fillStyle='#0c0a09';g.fillRect(X-8,Y-1,17,3);g.fillRect(X-1,Y-8,3,17);g.fillStyle='#ffd979';g.fillRect(X-7,Y,15,1);g.fillRect(X,Y-7,1,15)}}
 // petite vue d'un front pour l'écran de choix
 function vignette(c,id){

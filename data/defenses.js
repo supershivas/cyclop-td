@@ -9,7 +9,11 @@ const DEFENSES={
  projecteur:{nom:'Projecteur',txt:'De nuit ou dans la brume, éclaire l’ennemi pour toutes les autres défenses.',prix:60,r:260,z:2.6,pv:50,ecart:15,lampe:1,arme:'a_projecteur'},
  sapeurs:{nom:'Abri des sapeurs',txt:'Répare les défenses et les barbelés autour de lui.',prix:90,r:95,z:1.5,pv:140,ecart:22,repare:4},
  barbeles:{nom:'Barbelés',txt:'Ralentissent et détournent les vagues. Glisse le doigt pour en dérouler.',prix:8,ecart:9,trait:1,icone:'barbele'},
- fougasse:{nom:'Fougasse',txt:'Explose sous le premier qui passe. Bonne contre les blindés.',prix:30,ecart:9,trait:1,deg:70,R:13,icone:'a_mine'}
+ fougasse:{nom:'Fougasse',txt:'Explose sous le premier qui passe. Bonne contre les blindés.',prix:30,ecart:9,trait:1,deg:70,R:13,icone:'a_mine'},
+ // Unités mobiles : elles sortent de la tranchée et vont où on les envoie. v : vitesse ; bloque : hommes retenus au contact ; max : combien à la fois.
+ section:{nom:'Section',txt:'Quatre poilus qui vont où tu les envoies, et arrêtent l’ennemi au corps à corps.',prix:80,r:80,cad:.5,deg:3.6,z:1.6,pv:110,ecart:12,mobile:1,v:27,bloque:4,max:4},
+ auto:{nom:'Auto-mitrailleuse',txt:'Rapide, elle court boucher les trous. La boue la ralentit beaucoup.',prix:160,r:115,cad:.13,deg:2,z:2.2,pv:130,ecart:15,cloue:.12,mobile:1,v:48,roues:1.7,max:2},
+ schneider:{nom:'Char Schneider',txt:'Lent, blindé, armé d’un 75. Il écrase les hommes et barre la route aux chars.',prix:320,r:130,cad:2.4,deg:34,R:9,z:2.4,pv:420,armure:1.2,ecart:19,mobile:1,v:14,roues:.4,bloque:6,ecrase:1,max:2}
 };
 // Chaque niveau multiplie dégâts et portée ; prix en part du prix d'achat.
 const NIVEAUX=[{deg:1,r:1,pv:1},{deg:1.55,r:1.1,pv:1.5,prix:.8,plus:'Masques à gaz, plus de feu'},{deg:2.4,r:1.22,pv:2.2,prix:1.35,plus:'Tire plus loin, plus fort'}];
@@ -22,5 +26,8 @@ const SPECIALITES={
  crapouillot:[{nom:'Gros calibre',txt:'grosses explosions',R:1.5,deg:1.55,cad:1.2},{nom:'Cadence',txt:'tire deux fois plus vite',cad:.52}],
  canon:[{nom:'Perforant',txt:'ignore les blindages',perce:1,deg:1.3},{nom:'Shrapnel',txt:'arrose une large zone',R:1.7,cad:.85}],
  projecteur:[{nom:'Phare',txt:'éclaire plus loin et plus large',r:1.3,large:1.9},{nom:'Repérage',txt:'les ennemis éclairés prennent 25 % de dégâts en plus',marque:1}],
- sapeurs:[{nom:'Atelier',txt:'répare deux fois plus vite',repare:2},{nom:'Équipe',txt:'travaille bien plus loin',r:1.6}]
+ sapeurs:[{nom:'Atelier',txt:'répare deux fois plus vite',repare:2},{nom:'Équipe',txt:'travaille bien plus loin',r:1.6}],
+ section:[{nom:'Grenadiers',txt:'lancent des grenades',gren:1},{nom:'Nettoyeurs',txt:'plus solides, redoutables au contact',pv:1.4,melee:2}],
+ auto:[{nom:'Double affût',txt:'tire bien plus vite',cad:.62},{nom:'Blindage',txt:'encaisse deux fois plus',pv:2}],
+ schneider:[{nom:'Obus lourds',txt:'grosses explosions',R:1.5,deg:1.4},{nom:'Chenilles larges',txt:'plus rapide et plus solide',v:1.7,pv:1.3}]
 };

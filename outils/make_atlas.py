@@ -473,6 +473,52 @@ def tank(a,p):
 add(G,'e_char','Char d’assaut, 8 directions',[tank(a,p) for a in D for p in range(2)],4)
 def camion(a): return shapes(44,a,[('l',-9,-6,-6,-6,1.6,'fer0'),('l',-9,6,-6,6,1.6,'fer0'),('l',8,-6,11,-6,1.6,'fer0'),('l',8,6,11,6,1.6,'fer0'),('l',-11,0,3,0,6.4,'toile0'),('l',-10,-1,2,-1,5.2,'toile1'),('l',-10,-2.6,2,-2.6,2.2,'toile2'),('l',-8,-5,-8,5,.6,'toile0'),('l',-3,-5,-3,5,.6,'toile0'),('l',6,0,9,0,5,'bleu0'),('l',6,-.8,9,-.8,4,'bleu1'),('l',10,-3.6,10,3.6,.8,'bleu3'),('l',12,0,14.5,0,3,'bleu0'),('l',15,-2.4,15.6,-2.4,1,'feu4'),('l',15,2.4,15.6,2.4,1,'feu4')])
 add('Défenses','camion','Camion, 8 directions',[camion(a) for a in D])
+
+# ---- animations : en joue, tir, recharge, lancer, chute
+def tireur(u,a,p):
+    U=UNI[u]; G_=U.get('leg',('ink','cuir0','cuir1')); r=[0,-1.3,0][p]
+    L=[('e',-1.8,-2.2,2.3,1.5,G_),('e',.8,2,2.1,1.5,G_),('e',-2.7+r,0,2.2,3.1,U['pack']),('e',r,0,2.7,4.9,U['coat'])]
+    if p<2: L+=[('l',1+r,3.4,5.6+r,1.2,1,U['coat'][1]),('l',.6+r,-3.2,3.4+r,.4,1,U['coat'][1]),('l',1.6+r,.9,8.8+r,.9,.62,'bois2'),('l',7+r,.9,11+r,.9,.5,'fer3'),('e',5.6+r,1.2,1.1,1.1,('peau',)*3)]
+    else: L+=[('l',1,3.4,4,2.6,1,U['coat'][1]),('l',1.6,-2,8.2,-.2,.62,'bois2'),('l',6.6,-.6,10,.3,.5,'fer3'),('e',3.8,1.5,1.2,1.1,('peau',)*3),('l',3.4,.2,3.6,2,.5,'fer3')]
+    L+=[('e',.7+r,0,2.9,2.7,U['helm']),('l',-1.2+r,0,2.6+r,0,.45,U['crest'])]
+    return shapes(26,a,L)
+def lanceur(u,a,p):
+    U=UNI[u]; G_=U.get('leg',('ink','cuir0','cuir1'))
+    L=[('e',-2.4,-2,2.4,1.5,G_),('e',2,2,2.3,1.5,G_),('e',-2.7,0,2.2,3.1,U['pack']),('e',0,0,2.7,4.9,U['coat'])]
+    L+=[('l',0,4,-5.4,6.4,1,U['coat'][1]),('e',-6.6,6.8,1.5,1.4,('fer0','fer1','fer2')),('l',1,-3.6,6,-4.6,.9,U['coat'][1])] if p==0 else [('l',1,3.8,7.6,3.4,1,U['coat'][1]),('e',8.4,3.4,1.1,1.1,('peau',)*3),('l',0,-3.8,-3.6,-5,.9,U['coat'][1])]
+    return shapes(26,a,L+[('e',.7+p,0,2.9,2.7,U['helm']),('l',-1.2+p,0,2.6+p,0,.45,U['crest'])])
+def chute(u,a,p):
+    U=UNI[u]; G_=U.get('leg',('ink','cuir0','cuir1')); k=[0,2.4,4.4][p]
+    L=[('l',-1-k*.4,-1.5,-3-k*1.2,-2.6,1.2,G_[1]),('l',-1-k*.4,1.5,-2.4-k*1.3,2.8,1.2,G_[1]),('e',-k*.2,0,2.7+k*.3,4.9-k*.5,U['coat']),
+       ('l',0,-3.6,1.5-k*.3,-8+k*.5,1,U['coat'][1]),('l',0,3.6,2.4-k*.2,8-k*.4,1,U['coat'][1]),('e',1.6+k*.8,.4,1.8,1.7,('cuir0','cuir1','peau')),('e',1+k*1.5,-.6*k,2.8,2.6,U['helm'])]
+    if p<2: L.append(('l',5+k,4+k,9+k,8,.55,'bois2'))
+    return shapes(30,a,L)
+G='Animations'
+for u,l in(('fr','Poilu'),('f14','Pantalon rouge'),('f15','Poilu en képi'),('de','Allemand')):
+    add(G,u+'_tir',l+' : en joue, tir, recharge',[tireur(u,a,p) for a in D for p in range(3)],3)
+    add(G,u+'_lance',l+' : lancer de grenade',[lanceur(u,a,p) for a in D for p in range(2)],3)
+add(G,'de_chute','Chute',[chute('de',a,p) for a in D for p in range(3)],6)
+def bouche(a,p):
+    q=[1,.62][p]; return shapes(23,a,[('e',2.6*q,0,4.6*q,1.8*q,('feu2','feu3','feu4')),('l',0,0,7.4*q,-3*q,.8,'feu3'),('l',0,0,7.4*q,3*q,.8,'feu3'),('e',1,0,1.7*q,1.3*q,('feu4',)*3)],False)
+add(G,'bouche','Flamme de bouche',[bouche(a,p) for a in D for p in range(2)],8)
+# ---- unités mobiles
+G='Unités mobiles'
+def m_auto(a,p):
+    o=p*1.4; L=[]
+    for x in(-9,8):
+        for y in(-7,7): L+=[('l',x-2.6,y,x+2.6,y,1.7,'ink'),('l',x-1.6+o,y,x-1+o,y,1.5,'fer1')]
+    L+=[('l',-10,0,6,0,6,'bleu0'),('l',-10,-1,5,-1,4.8,'bleu1'),('l',-9,-3,3,-3,1.8,'bleu2'),('l',7,0,14,0,4,'bleu0'),('l',7,-.8,13,-.8,3,'bleu1'),('l',8,-2,12,-2,.7,'bleu3'),('l',15,-3.6,15.6,-3.6,1,'feu4'),('l',15,3.6,15.6,3.6,1,'feu4'),('l',-12,0,-12,0,3,'cuir1')]
+    return shapes(44,a,L)
+add(G,'m_auto','Auto-mitrailleuse, 8 directions',[m_auto(a,p) for a in D for p in range(2)],6)
+add(G,'m_tourelle','Tourelle de l’auto-mitrailleuse',[shapes(32,a,[('l',4,0,12.5,0,1,'fer1'),('l',4,-.5,12.5,-.5,.5,'fer3'),('e',0,0,5,4.8,('bleu0','bleu1','bleu3')),('e',-1.4,-.6,1.8,1.7,('ink','bleu0','bleu0'))]) for a in D])
+def m_char(a,p):
+    o=p*1.5; L=[('l',-15,-8,13,-8,3,'fer0'),('l',-15,8,13,8,3,'fer0')]
+    for y in(-9.6,9.6):
+        for k in range(-5,5): L.append(('l',k*3+o,y,k*3+o,y,.8,'fer2'))
+    L+=[('l',-13,0,11,0,7.6,'bleu0'),('l',-12,-1.2,10,-1.2,6,'bleu1'),('l',-9,-3.4,6,-3.4,2.2,'bleu2'),('l',13,0,19,0,1.6,'bleu0'),('l',18,0,22,0,.8,'fer2'),
+        ('e',-3,0,3.4,3,('ink','bleu0','bleu2')),('l',4,6,15,8,1.4,'fer0'),('l',5,5.6,16,7.6,.7,'fer3'),('l',-3,-8,1,-10.5,.8,'fer3'),('l',-10,2.4,-6,2.4,1.2,'blanc'),('l',-10,3.4,-6,3.4,.6,'rouge1'),('l',-10,1.4,-6,1.4,.6,'bleu2')]
+    return shapes(54,a,L)
+add(G,'m_char','Char Schneider, 8 directions',[m_char(a,p) for a in D for p in range(2)],4)
 # ---- icônes 24 px
 def ico(fn):
     im=new(24); fn(ImageDraw.Draw(im)); return outline(im)
@@ -509,8 +555,9 @@ def i_etoile0(d): etoile_(d,rgb('fer1'))
 def i_plein(d):
     for x,y,a,b in((3,3,1,1),(20,3,-1,1),(3,20,1,-1),(20,20,-1,-1)): d.line([(x+6*a,y),(x,y),(x,y+6*b)],fill=w,width=3)
 def i_niveau(d): d.polygon([(12,3),(20,12),(15,12),(15,20),(9,20),(9,12),(4,12)],fill=(63,150,72,255))
+def i_ordre(d): d.line([(6,3),(6,21)],fill=rgb('bois1'),width=2); d.polygon([(8,3),(20,7),(8,12)],fill=rgb('rouge1')); d.ellipse([2,19,11,22],fill=rgb('boue1'))
 def i_vag(d): d.polygon([(4,3),(4,20),(12,12)],fill=w); d.polygon([(12,3),(12,20),(20,12)],fill=w)
-for n,l,fn in(('i_debout','Debout',i_deb),('i_couche','À plat ventre',i_cou),('i_pelle','Pelle',i_pel),('i_tir','Tirer',i_tir),('i_grenade','Lancer une grenade',i_gre),('i_barrage','Tir d’artillerie',i_bar),('i_vague','Lancer la vague',i_vag),('i_plein','Plein écran',i_plein),('i_niveau','Niveau suivant',i_niveau),('i_ligne','Tenir la tranchée',i_ligne),('i_fort','Forteresse',i_fort),('i_pont','Ponts',i_pont),('i_convoi','Convoi',i_convoi),('i_etoile','Étoile',i_etoile),('i_etoile0','Étoile à gagner',i_etoile0),('i_reglages','Réglages',i_eng),('i_vie','Blessures',i_coeur),('i_vie0','Blessure reçue',i_vide)): add(G,n,l,[ico(fn)])
+for n,l,fn in(('i_debout','Debout',i_deb),('i_couche','À plat ventre',i_cou),('i_pelle','Pelle',i_pel),('i_tir','Tirer',i_tir),('i_grenade','Lancer une grenade',i_gre),('i_barrage','Tir d’artillerie',i_bar),('i_vague','Lancer la vague',i_vag),('i_plein','Plein écran',i_plein),('i_ordre','Envoyer',i_ordre),('i_niveau','Niveau suivant',i_niveau),('i_ligne','Tenir la tranchée',i_ligne),('i_fort','Forteresse',i_fort),('i_pont','Ponts',i_pont),('i_convoi','Convoi',i_convoi),('i_etoile','Étoile',i_etoile),('i_etoile0','Étoile à gagner',i_etoile0),('i_reglages','Réglages',i_eng),('i_vie','Blessures',i_coeur),('i_vie0','Blessure reçue',i_vide)): add(G,n,l,[ico(fn)])
 def oeil(k):
     im=new(15,9); d=ImageDraw.Draw(im); c=[rgb('fum3'),rgb('feu3'),rgb('feu2'),rgb('feu1')][k]
     if k==0: d.line([2,4,5,6],fill=c); d.line([5,6,9,6],fill=c); d.line([9,6,12,4],fill=c)

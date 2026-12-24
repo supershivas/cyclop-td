@@ -36,6 +36,13 @@ Commander une position, pas un soldat. On lit un terrain, on devine par où l'en
 - Roue autour du doigt à la place d'une barre de construction.
 - Style A « plaque émaillée » choisi parmi trois (écartés : ordre de mission en papier, verre).
 
+## Unités mobiles (v0.6.0)
+
+- Demandées par Jérôme ; le choix des trois, à valider en jouant, est de Claude.
+- Section : tient un passage. Auto-mitrailleuse : court boucher un trou, sauf dans la boue. Char Schneider (1917) : lent, blindé, le seul à arrêter un char.
+- Elles sortent de la tranchée ou du fort et marchent : une réserve se garde près du front.
+- Peu nombreuses (4, 2 et 2) : chacune se suit des yeux, et l'essentiel reste de lire le terrain.
+
 ## Ce que le jeu refuse
 
 - Un chemin tracé d'avance : c'est le relief qui le trace.

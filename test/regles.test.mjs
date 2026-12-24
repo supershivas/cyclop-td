@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from 'node:fs';
 import { creerMonde } from '../outils/monde-node.mjs';
 const m = creerMonde(), f = c => m.faire(c), json = c => JSON.parse(f(`JSON.stringify(${c})`));
 group('règles pures');
@@ -36,6 +37,40 @@ group('sons');
 test('aucun son ne claque, ne siffle dans l’aigu ni ne sature', () => { const l = json("Object.entries(SONS).map(([n,[,f]])=>{const x=f();let m=0,a=0,s=0;for(let i=1;i<x.length;i++){m=Math.max(m,Math.abs(x[i]));a+=(x[i]-x[i-1])**2;s+=x[i]**2}return{n,m,bords:Math.max(Math.abs(x[0]),Math.abs(x[x.length-1])),aigu:Math.sqrt(a/s)}})"); for (const q of l) { assert.ok(q.m > .1 && q.m <= .95, q.n + ' crête ' + q.m); assert.ok(q.aigu < .45, q.n + ' trop aigu ' + q.aigu); if (!['front', 'pluie'].includes(q.n)) assert.ok(q.bords < .01, q.n + ' claque'); } });
 group('déblocages');
 test('la première mission commence avec une seule défense, puis en gagne', () => { f("nouvellePartie('lisiere',2,[],0)"); assert.deepEqual(json('arsenal()'), ['tirailleurs']); f('vague=1'); assert.deepEqual(json('arsenal()'), ['tirailleurs', 'barbeles']); assert.equal(f("acces('artillerie')"), false); f('vague=3'); assert.equal(f("acces('artillerie')"), true); f("phase='vague';vague=3"); assert.equal(f("acces('artillerie')"), false); });
-test('chaque victoire ajoute quelque chose, tout est ouvert après sept', () => { for (let g = 1; g <= 7; g++) assert.ok(f(`DEBLOCAGES.some(d=>d.m===${g})`), 'victoire ' + g); assert.ok(f('DEBLOCAGES.every(d=>debloque(d.id,8))&&Object.keys(DEFENSES).every(d=>DEBLOCAGES.some(q=>q.id===d))')); });
+test('chaque victoire ajoute quelque chose, tout est ouvert après huit', () => { for (let g = 1; g <= 8; g++) assert.ok(f(`DEBLOCAGES.some(d=>d.m===${g})`), 'victoire ' + g); assert.ok(f('DEBLOCAGES.every(d=>debloque(d.id,8))&&Object.keys(DEFENSES).every(d=>DEBLOCAGES.some(q=>q.id===d))')); });
 test('une défense, un niveau ou un tir pas encore donnés sont refusés', () => { f("nouvellePartie('lisiere',2,[],1);argent=999"); assert.match(f("refus('canon',200,700)"), /plus tard/); f("for(let i=0;i<40&&!defs.length;i++)poser('tirailleurs',60+i*7,700)"); assert.match(f('ameliorer(defs[0])'), /plus tard/); assert.equal(f('suite(defs[0])'), 0); f("nouvellePartie('lisiere',2,[],0)"); assert.match(f('artillerie(200,500)'), /plus tard/); });
 test('la sauvegarde garde l’arsenal', () => { f("nouvellePartie('col',3,[],1);var q=etatPartie();q={...q,H:q.H.slice(),M:q.M.slice(),N:q.N.slice(),wat:q.wat.slice(),mud:q.mud.slice()};nouvellePartie('somme',3);restaurer(q)"); assert.equal(f('gagnees'), 1); });
+
+group('unités mobiles');
+const vrai = assert.ok, egal = assert.equal;
+const MOB = `nouvellePartie('coquelicots',5);argent=5000;var avance_=n=>{for(let i=0;i<n*60;i++)tick(1/60)};`;
+test('chaque unité mobile sort de la tranchée et rejoint son poste', () => {
+  const r = JSON.parse(m.faire(MOB + `var e_=[poser('section',150,620),poser('auto',90,650),poser('schneider',290,640)];var y0=defs[0].y;avance_(30);JSON.stringify([e_,y0,defs.map(d=>[d.va,Math.hypot(d.x-d.ox,d.y-d.oy)])])`));
+  egal(r[0].join(''), '');
+  vrai(r[1] > 850, 'part de la tranchée');
+  for (const [va, l] of r[2]) vrai(!va && l < 3, 'arrivée à ' + l);
+});
+test('un ordre déplace l’unité, un mauvais ordre est refusé avec sa raison', () => {
+  const r = JSON.parse(m.faire(MOB + `poser('section',150,620);avance_(14);var a_=ordonner(defs[0],220,640);avance_(12);JSON.stringify([a_,Math.hypot(defs[0].x-220,defs[0].y-640),ordonner(defs[0],200,100),ordonner(defs[0],200,900)])`));
+  egal(r[0], ''); vrai(r[1] < 3); vrai(r[2].length > 5); vrai(r[3].length > 5);
+});
+test('une section retient les fantassins, pas les cavaliers ni les chars', () => {
+  const r = JSON.parse(m.faire(MOB + `poser('section',150,620);avance_(14);ennemis=[];for(const t of['fantassin','cavalier','char'])ennemis.push({t,x:150,y:612,a:PI/2,p:0,pv:9999,max:9999,c:0,k:.5,cd:9,nf:9,vu:0,f:null});tick(1/60);JSON.stringify(ennemis.map(e=>(e.tenu||0)>0))`));
+  egal(JSON.stringify(r), '[true,false,false]');
+});
+test('le nombre d’unités mobiles est limité', () => {
+  const r = m.faire(MOB + `for(let i=0;i<9;i++)poser('schneider',40+i*40,640);defs.length+' '+refus('schneider',40,560)`);
+  vrai(r.startsWith('2 ') && r.includes('au plus'));
+});
+test('les unités mobiles ne détournent pas les vagues', () => {
+  vrai(m.faire(MOB + `chemins();var f0=fluxP.slice();poser('schneider',200,600);avance_(20);var p_=peur.slice();couts();var c1=coutP.slice(),d_=defs;defs=[];couts();var c2=coutP.slice();defs=d_;c1.every((v,i)=>v===c2[i])`));
+});
+test('une unité en route survit à la sauvegarde', () => {
+  const r = JSON.parse(m.faire(MOB + `poser('auto',150,600);avance_(1);var s_=(e=>({...e,defs:JSON.parse(JSON.stringify(e.defs)),H:H.slice(),M:M.slice(),N:N.slice(),wat:wat.slice(),mud:mud.slice()}))(etatPartie());restaurer(s_);avance_(20);JSON.stringify([s_.defs[0].flux===undefined,Math.hypot(defs[0].x-150,defs[0].y-600)])`));
+  vrai(r[0]); vrai(r[1] < 3);
+});
+test('aucun nom global n’est déclaré deux fois', () => {
+  const vus = {}, doubles = [];
+  for (const f of [...readdirSync('js').filter(f => f.endsWith('.js')).map(f => 'js/' + f), ...readdirSync('data').filter(f => f.endsWith('.js')).map(f => 'data/' + f)]) for (const x of readFileSync(f, 'utf8').matchAll(/^(?:async )?(?:function|const|let) (\w+)/gm)) { if (vus[x[1]]) doubles.push(x[1]); vus[x[1]] = f; }
+  egal(doubles.join(), '');
+});

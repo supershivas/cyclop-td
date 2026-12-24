@@ -28,6 +28,7 @@ function refus(id,x,y){                          // '' si on peut poser, sinon l
   const p=DEFENSES[id].prix;return argent<p?'Il manque '+(p-argent)+' de matériel.':refusLieu(id,x,y)}
 function refusLieu(id,x,y){
   const d=DEFENSES[id];if(!acces(id))return 'Cette défense arrive plus tard.';
+  if(d.mobile)return refusOrdre(id,x,y);
   if(x<9||x>W-9||y>HT-14)return 'Hors du champ de bataille.';if(y<NORD)return 'Trop près de la ligne ennemie.';
   if(y>YF-10&&y<YF+26)return 'La tranchée doit rester libre.';
   if(mission.type==='fort'){if(Math.hypot(x-FX,y-FY)<24)return 'Laisse la place au drapeau.';if(x<46||x>W-46)return 'Trop près du bord, l’ennemi arrive par là.'}
@@ -36,20 +37,50 @@ function refusLieu(id,x,y){
   if(!d.trait&&eauAt(x,y)>.25)return 'Le sol est noyé ici.';if(d.trait&&eauAt(x,y)>.7)return 'L’eau est trop profonde.';
   if(mAt(x,y)===PIERRE&&hAt(x,y)>.8)return 'Un mur occupe la place.';
   if(!d.trait&&decor.some(q=>q.lourd&&Math.hypot(q.x-x,q.y-y)<20))return 'Un obstacle occupe la place.';
-  if(id==='barbeles'){if(fils.some(f=>Math.hypot(f.x-x,f.y-y)<7))return 'Il y a déjà des barbelés.';if(defs.some(q=>Math.hypot(q.x-x,q.y-y)<11))return 'Trop près d’une défense.';return ''}
-  if(defs.some(q=>Math.hypot(q.x-x,q.y-y)<(d.ecart+DEFENSES[q.id].ecart)*.82))return 'Trop près d’une autre défense.';
+  if(id==='barbeles'){if(fils.some(f=>Math.hypot(f.x-x,f.y-y)<7))return 'Il y a déjà des barbelés.';if(defs.some(q=>!DEFENSES[q.id].mobile&&Math.hypot(q.x-x,q.y-y)<11))return 'Trop près d’une défense.';return ''}
+  if(defs.some(q=>!DEFENSES[q.id].mobile&&Math.hypot(q.x-x,q.y-y)<(d.ecart+DEFENSES[q.id].ecart)*.82))return 'Trop près d’une autre défense.';
   if(!d.trait&&ennemis.some(e=>Math.hypot(e.x-x,e.y-y)<22))return 'L’ennemi est dessus.';
   return ''}
 function poser(id,x,y){
-  const r=refus(id,x,y);if(r)return r;const d=DEFENSES[id];argent-=d.prix;fluxSale=true;
+  const r=refus(id,x,y);if(r)return r;const d=DEFENSES[id];argent-=d.prix;if(d.mobile)return sortir(id,x,y);fluxSale=true;
   if(id==='barbeles'){fils.push({x,y,v:alea()*4|0,pv:1});S.coupe();ui.maj();return ''}
   if(!d.trait){for(const t of[...arbres])if(Math.hypot(t.x-x,t.y-y)<13){arbres.splice(arbres.indexOf(t),1);decor.unshift({n:'souche',x:t.x,y:t.y,i:0})}
     feuillage();decor=decor.filter(q=>q.lourd||Math.hypot(q.x-x,q.y-y)>16);fils=fils.filter(f=>Math.hypot(f.x-x,f.y-y)>10);
     let h=0,n=0;for(let j=-6;j<=6;j+=3)for(let i=-6;i<=6;i+=3){h+=hAt(x+i,y+j);n++}h/=n;const q=id==='sapeurs'?13:10;for(let j=-q;j<=q;j++)for(let i=-q;i<=q;i++)if(inb(x+i|0,y+j|0)&&i*i+j*j<q*q){const k=(y+j|0)*W+(x+i|0);H[k]=h+N[k]*.06;M[k]=id==='sapeurs'?BOIS:BOUE}
     touche(x-q,y-q,x+q,y+q)}
-  const o={k:idDef++,id,x,y,niv:MODS.niv[id]||0,base:MODS.niv[id]||0,spe:-1,a:-PI/2,cd:.4,tc:0,gaz:0,pv:0,mal:0,rec:0,cible:null};o.pv=st(o).pv;defs.push(o);S.pelle();ui.maj();return ''}
-function ameliorer(d,spe=0){const p=suite(d);if(!p)return prixNiveau(d.id,d.niv)?'Ce niveau arrive plus tard.':'Déjà au plus haut niveau.';if(argent<p)return 'Il manque '+(p-argent)+' de matériel.';const k=d.pv/st(d).pv;argent-=p;d.niv++;if(d.niv>1)d.spe=spe;d.pv=st(d).pv*Math.max(k,.6);S.prend();ui.maj();return ''}
-function demonter(d){argent+=valeurReprise(d.id,d.niv,d.pv/st(d).pv,d.base||0);defs.splice(defs.indexOf(d),1);fluxSale=true;S.pelle();ui.maj()}
+  const o={k:idDef++,id,x,y,niv:MODS.niv[id]||0,base:MODS.niv[id]||0,spe:-1,a:-PI/2,cd:1.1,ne:T,tc:0,gaz:0,pv:0,mal:0,rec:0,cible:null};o.pv=st(o).pv;defs.push(o);S.pelle();ui.maj();return ''}
+/* ---------- unités mobiles ---------- */
+function refusOrdre(id,x,y,moi){                 // moi : l'unité qui reçoit l'ordre, absente quand on l'achète
+  const d=DEFENSES[id];if(!moi&&defs.filter(q=>q.id===id).length>=d.max)return d.nom+' : '+d.max+' au plus à la fois.';
+  if(x<9||x>W-9)return 'Hors du champ de bataille.';if(y<NORD)return 'Trop près de la ligne ennemie.';if(y>YF-14)return 'Les unités restent devant la tranchée.';
+  if(mission.type==='convoi'&&Math.abs(y-routeC(x))<15)return 'La route doit rester libre.';
+  if(eauAt(x,y)>(d.roues?.4:.75)&&!ponts.some(p=>p.vif&&Math.abs(p.x-x)<15&&Math.abs(p.y-y)<p.demi))return 'L’eau est trop profonde.';if(mAt(x,y)===PIERRE&&hAt(x,y)>.8)return 'Un mur occupe la place.';
+  if(decor.some(q=>q.lourd&&Math.hypot(q.x-x,q.y-y)<18))return 'Un obstacle occupe la place.';
+  if(defs.some(q=>q!==moi&&(DEFENSES[q.id].mobile?Math.hypot(q.ox-x,q.oy-y)<(d.ecart+DEFENSES[q.id].ecart)*.8:q.id!=='fougasse'&&Math.hypot(q.x-x,q.y-y)<d.ecart+9)))return 'Une autre unité occupe la place.';
+  return ''}
+function sortir(id,x,y){                         // l'unité sort de la tranchée, ou du fort, et rejoint son poste
+  const f=mission.type==='fort',o={k:idDef++,id,x:f?FX+(x<FX?-9:9):clamp(x,14,W-14),y:f?FY:YF-9,ox:x,oy:y,va:1,vieux:1,cap:-PI/2,p:0,niv:MODS.niv[id]||0,base:MODS.niv[id]||0,spe:-1,a:-PI/2,cd:.6,tc:0,tm:0,gr:1,gaz:0,pv:0,mal:0,rec:0,cible:null,face:null};o.pv=st(o).pv;defs.push(o);S.sifflet();ui.maj();return ''}
+function ordonner(d,x,y){const r=refusOrdre(d.id,x,y,d);if(r)return r;d.ox=x;d.oy=y;d.va=1;d.vieux=1;d.face=null;S.prend();ui.maj();return ''}
+let fluxTour=0;                                  // un seul champ recalculé par pas
+function marcher(d,dt,c,s){
+  if(d.va&&(d.vieux||!d.flux)&&fluxTour!==T){fluxTour=T;d.vieux=0;d.flux=d.flux||new Float32Array(GW*GH);etendre(c.roues?coutC:coutP,d.flux,[gAt(d.ox,d.oy)])}
+  d.tm-=dt;d.prises=0;
+  if(!d.va&&c.bloque){                           // au contact : il retient ceux qui passent, et la section va à leur rencontre
+    const R=c.ecrase?21:14;for(const e of ennemis){if(e.mort||d.prises>=c.bloque)continue;if(e.t==='cavalier'&&!c.ecrase||ENNEMIS[e.t].lourd&&!c.ecrase)continue;if(dst(e,d)<R+(ENNEMIS[e.t].r||0)){e.tenu=.25;d.prises++}}
+    if(!c.ecrase&&d.tm<0){d.tm=.25;d.face=null;let q=52;for(const e of ennemis){if(e.mort||ENNEMIS[e.t].lourd||e.t==='cavalier')continue;const l=dst(e,d);if(l<q&&Math.hypot(e.x-d.ox,e.y-d.oy)<46){q=l;d.face=e}}}}
+  if(d.face&&d.face.mort)d.face=null;
+  let tx=d.ox,ty=d.oy,pres=1;const reste=Math.hypot(tx-d.x,ty-d.y);d.m=0;
+  if(d.va){if(reste<2.5){d.va=0;ui.maj();return}if(reste>13){if(!d.flux)return;pres=0;const k=suivant(d.x,d.y,d.flux,0);tx=(k%GW)*8+4;ty=(k/GW|0)*8+4}}
+  else if(d.face){tx=d.face.x;ty=d.face.y;if(dst(d.face,d)<10){d.cap=Math.atan2(ty-d.y,tx-d.x);return}}
+  else if(reste<2.5){if(c.ecrase&&d.cible){const da=Math.atan2(Math.sin(d.a-d.cap),Math.cos(d.a-d.cap));d.cap+=clamp(da,-dt*.7,dt*.7)}return}
+  const but=Math.atan2(ty-d.y,tx-d.x),da=Math.atan2(Math.sin(but-d.cap),Math.cos(but-d.cap)),tour=c.ecrase?1.5:c.roues?3.4:8;d.cap+=clamp(da,-dt*tour,dt*tour);
+  const h=hAt(d.x,d.y),eau=eauAt(d.x,d.y),m=Math.max(0,hAt(d.x+Math.cos(d.cap)*4,d.y+Math.sin(d.cap)*4)-h),bois=mAt(d.x,d.y)===BOIS,boue=bois?0:mud[cAt(d.x,d.y)]*fr().glu;
+  let v=s.v/(1+m*(mAt(d.x,d.y)===PIERRE?2.4:.8))*(c.roues?1/(1+c.roues*boue)*(h<-.4?.6:1)*(eau>.5?.4:1):(1-boue*.8)*(eau>.6?.45:eau>.15?.75:1));
+  if(c.roues&&!pres&&Math.abs(da)>.9)v*=.3;v=Math.max(v,3);const dir=pres?but:d.cap,pas=pres?Math.min(v*dt,Math.hypot(tx-d.x,ty-d.y)):v*dt;
+  d.x=clamp(d.x+Math.cos(dir)*pas,6,W-6);d.y+=Math.sin(dir)*pas;d.p+=pas/(c.roues?3:4.6);d.m=1;if(!d.cible)d.a=d.cap;
+  if(c.ecrase){for(const t of[...arbres])if(dst(t,d)<14)tomber(t,d.cap);for(const e of ennemis)if(!ENNEMIS[e.t].lourd&&dst(e,d)<11)toucher(e,30*dt)}}
+function ameliorer(d,spe=0){const p=suite(d);if(!p)return prixNiveau(d.id,d.niv)?'Ce niveau arrive plus tard.':'Déjà au plus haut niveau.';if(argent<p)return 'Il manque '+(p-argent)+' de matériel.';const k=d.pv/st(d).pv;argent-=p;d.niv++;d.trav=T;if(d.niv>1)d.spe=spe;d.pv=st(d).pv*Math.max(k,.6);S.prend();ui.maj();return ''}
+function demonter(d){argent+=valeurReprise(d.id,d.niv,d.pv/st(d).pv,d.base||0);defs.splice(defs.indexOf(d),1);if(!DEFENSES[d.id].mobile)fluxSale=true;S.pelle();ui.maj()}
 const zDe=(id,x,y)=>hAt(x,y)+DEFENSES[id].z;
 const relever=(r,x,y)=>r*(1+clamp(hAt(x,y),-.6,1.6)*.12);   // une hauteur porte plus loin
 const porteeDe=d=>relever(st(d).r,d.x,d.y);
@@ -83,25 +114,30 @@ function boum(x,y,R,deg,ami,perce){                    // ami : un tir français
   if(!ami)for(const c of camions){const q=Math.hypot(c.x-x,c.y-y);if(q<R*1.7)blesserDef(c,deg*(1-q/(R*2.2)))}
   secousse=Math.max(secousse,clamp(R*.25-1,0,5));S.boum(R,x,y)}
 function tomber(t,a){arbres.splice(arbres.indexOf(t),1);const L=rnd(28,36);tronc(t.x,t.y,a,L,3,t.feu||t.brule?BRULE:ECORCE);decor.unshift({n:'souche',x:t.x,y:t.y,i:alea()*2|0});if(t.feu)for(let i=0;i<2;i++)feux.push({x:t.x+Math.cos(a)*L*(.3+i*.4),y:t.y+Math.sin(a)*L*(.3+i*.4),t:rnd(6,14),s:rnd(6)});feuillage()}
-function toucher(e,deg,perce){if(e.mort)return;const c=ENNEMIS[e.t];if(e.marque>0)deg*=1.25;e.pv-=perce&&c.armure?deg*1.4:degatsRecus(deg,c.armure);e.mal=.12;if(e.pv<=0){e.mort=1;argent+=c.prime;stats.tues++;const g=gAt(e.x,e.y);peur[g]=Math.min(8,peur[g]+.8);if(c.lourd){fx.push({n:'explosion',x:e.x,y:e.y,t:0,v:10,k:8});const m={n:'char',x:e.x,y:e.y,i:0,lourd:1};decor.push(m);bloc(e.x,e.y,14,18,1.5);touche(e.x-16,e.y-20,e.x+16,e.y+20);ui.bandeau('Char détruit','Son épave fait un mur.')}else{morts.push({n:e.t==='cavalier'?'cheval':'de_mort',x:e.x,y:e.y,i:e.t==='cavalier'?0:alea()*8|0});if(morts.length>200)morts.splice(0,40)}ui.maj()}}
-function blesserDef(d,deg){if(d.pv<=0)return;d.pv-=deg;d.mal=.15;if(d.camion){if(d.pv<=0){d.fini=1;fx.push({n:'explosion',x:d.x,y:d.y,t:0,v:11,k:8});feux.push({x:d.x,y:d.y,t:8,s:1});ui.bandeau('Camion perdu','Trois points de moral en moins.');perdreMoral(CAMION.moral)}return}if(d.pv<=0){defs.splice(defs.indexOf(d),1);stats.perdues++;fluxSale=true;for(let i=0;i<5;i++)fumees.push({n:'vapeur',x:d.x+rnd(-8,8),y:d.y+rnd(-8,8),t:0,d:rnd(3,6)});for(let i=0;i<3;i++)decor.push({n:'debris',x:d.x+rnd(-9,9),y:d.y+rnd(-9,9),i:alea()*8|0});if(!DEFENSES[d.id].trait)ui.bandeau(DEFENSES[d.id].nom+' : position perdue','');ui.maj()}}
+function toucher(e,deg,perce){if(e.mort)return;const c=ENNEMIS[e.t];if(e.marque>0)deg*=1.25;e.pv-=perce&&c.armure?deg*1.4:degatsRecus(deg,c.armure);e.mal=.12;if(e.pv<=0){e.mort=1;argent+=c.prime;stats.tues++;const g=gAt(e.x,e.y);peur[g]=Math.min(8,peur[g]+.8);if(c.lourd){fx.push({n:'explosion',x:e.x,y:e.y,t:0,v:10,k:8});const m={n:'char',x:e.x,y:e.y,i:0,lourd:1};decor.push(m);bloc(e.x,e.y,14,18,1.5);touche(e.x-16,e.y-20,e.x+16,e.y+20);ui.bandeau('Char détruit','Son épave fait un mur.')}else{const v=e.t==='cavalier';if(!v)fx.push({n:'de_chute',x:e.x,y:e.y,t:0,v:7,k:3,i:dir8(e.a+PI/2)*3});morts.push({n:v?'cheval':'de_mort',x:e.x,y:e.y,i:v?0:alea()*8|0,ap:v?0:T+.42});if(morts.length>200)morts.splice(0,40)}ui.maj()}}
+function blesserDef(d,deg){if(d.pv<=0)return;const c=DEFENSES[d.id],av=d.pv;d.pv-=c&&c.armure?degatsRecus(deg,c.armure):deg;d.mal=.15;
+  if(d.id==='section'){const m=st(d).pv,n=debouts(av,m)-(d.pv>0?debouts(d.pv,m):0);for(let i=0;i<n;i++)morts.push({n:(fr().tenue||'fr')+'_mort',x:d.x+(i%2?6:-5),y:d.y+(i>1?6:-4),i:(d.k*3+morts.length)%8,ap:0})}
+  if(c&&c.mobile&&d.pv<=0){defs.splice(defs.indexOf(d),1);stats.perdues++;if(c.roues){fx.push({n:'explosion',x:d.x,y:d.y,t:0,v:11,k:8});feux.push({x:d.x,y:d.y,t:9,s:2});for(let i=0;i<5;i++)decor.push({n:'debris',x:d.x+rnd(-10,10),y:d.y+rnd(-10,10),i:alea()*8|0});S.boum(10,d.x,d.y)}ui.bandeau(c.nom+(d.id==='section'?' anéantie':' : détruit'+(d.id==='auto'?'e':'')),'');ui.maj();return}
+  if(d.camion){if(d.pv<=0){d.fini=1;fx.push({n:'explosion',x:d.x,y:d.y,t:0,v:11,k:8});feux.push({x:d.x,y:d.y,t:8,s:1});ui.bandeau('Camion perdu','Trois points de moral en moins.');perdreMoral(CAMION.moral)}return}if(d.pv<=0){defs.splice(defs.indexOf(d),1);stats.perdues++;fluxSale=true;for(let i=0;i<5;i++)fumees.push({n:'vapeur',x:d.x+rnd(-8,8),y:d.y+rnd(-8,8),t:0,d:rnd(3,6)});for(let i=0;i<3;i++)decor.push({n:'debris',x:d.x+rnd(-9,9),y:d.y+rnd(-9,9),i:alea()*8|0});if(!DEFENSES[d.id].trait)ui.bandeau(DEFENSES[d.id].nom+' : position perdue','');ui.maj()}}
 function tirer(x,y,R,deg,ami,vol=1.5,o,perce=0){obus.push({x,y,R,deg,ami,perce,t:vol,d:vol,o});if(!ami||vol>1)S.siffle(x,y)}
 /* ---------- défenses ---------- */
 function defenseTick(d,dt){
   const c=DEFENSES[d.id],s=st(d);d.mal-=dt;d.rec=Math.max(0,d.rec-dt*5);d.gaz=Math.max(0,d.gaz-dt);
   if(phase==='prep'&&d.pv<s.pv)d.pv=Math.min(s.pv,d.pv+s.pv*dt*.05);
+  if(c.mobile){marcher(d,dt,c,s);if(d.id==='section'&&d.va){d.cible=null;return}}
   if(c.repare){d.tc-=dt;if(d.tc<0){d.tc=.5;for(const q of defs)if(q!==d&&dst(q,d)<s.r){const m=st(q).pv;if(q.pv<m)q.pv=Math.min(m,q.pv+s.repare*.5)}for(const f of fils)if(f.pv<1&&dst(f,d)<s.r)f.pv=Math.min(1,f.pv+.06*(1+d.niv))}return}
   if(d.id==='fougasse'){for(const e of ennemis)if(Math.hypot(e.x-d.x,e.y-d.y)<(ENNEMIS[e.t].r||3)+5){defs.splice(defs.indexOf(d),1);boum(d.x,d.y,c.R,s.deg,true);fluxSale=true;return}return}
   d.cd-=dt;d.tc-=dt;
   if(d.tc<0||d.cible&&d.cible.mort){d.tc=.22;d.cible=viser(d,s)}
-  const e=d.cible;if(!e){return}
+  const e=d.cible;if(!e){if(c.lampe)d.a+=Math.sin(T*.5+d.k)*dt*.35;return}
+  if(s.gren&&(d.gr-=dt)<0){d.gr=3.2;d.lance=T;tirer(e.x+rnd(-4,4),e.y+rnd(-4,4),8,15*NIVEAUX[d.niv].deg/2,true,.8,{x:d.x,y:d.y})}
   const but=Math.atan2(e.y-d.y,e.x-d.x);let da=Math.atan2(Math.sin(but-d.a),Math.cos(but-d.a));d.a+=clamp(da,-dt*7,dt*7);
   if(c.lampe||d.cd>0||Math.abs(da)>.35)return;
-  d.cd=s.cad*(d.gaz>0&&d.niv<1&&!MODS.masque?2.6:1)*rnd(.9,1.1);d.rec=1;
+  d.cd=s.cad*(d.gaz>0&&d.niv<1&&!MODS.masque?2.6:1)*rnd(.9,1.1);d.rec=1;d.tire=T;
   if(c.courbe){const v=1.25,k=e.c>0||e.stop?0:v*.8*ENNEMIS[e.t].v*.7,tx=e.x+Math.cos(e.a)*k+rnd(-6,6),ty=e.y+Math.sin(e.a)*k+rnd(-6,6);tirer(tx,ty,s.R,s.deg,true,v,{x:d.x,y:d.y});S.fusee(d.x,d.y);return}
   if(c.R){const v=.1+dst(d,e)/900;tirer(e.x+Math.cos(e.a)*3+rnd(-3,3),e.y+Math.sin(e.a)*3+rnd(-3,3),s.R,s.deg,true,v,{x:d.x,y:d.y,droit:1},s.perce);eclairs.push({x:d.x+Math.cos(d.a)*18,y:d.y+Math.sin(d.a)*18,r:40,t:.12});S.canon(d.x,d.y);return}
-  const p=e.c>0?.42:.86,ok=rnd()<p,x=e.x+(ok?0:rnd(-9,9)),y=e.y+(ok?0:rnd(-9,9)),i=d.id==='tirailleurs'?(d.homme=((d.homme||0)+1)%3):0;
-  balles.push({x0:d.x+(i?(i===1?-7:7):0),y0:d.y-3,x,y,t:.07});if(ok)toucher(e,s.deg);else fx.push({n:'impact',x,y,t:0,v:12,k:3});
+  const p=e.c>0?.42:.86,ok=rnd()<p,x=e.x+(ok?0:rnd(-9,9)),y=e.y+(ok?0:rnd(-9,9)),nh=d.id==='tirailleurs'?3:d.id==='section'?debouts(d.pv,s.pv):0,i=nh?(d.homme=((d.homme||0)+1)%nh):0;if(nh){(d.tirs=d.tirs||[])[i]=T}const mel=d.id==='section'&&dst(e,d)<18?1.6*s.melee:1;
+  balles.push({x0:d.x+(i?(i===1?-7:7):0),y0:d.y-3,x,y,t:.07});if(ok)toucher(e,s.deg*mel);else fx.push({n:'impact',x,y,t:0,v:12,k:3});
   if(c.cloue)for(const q of ennemis)if(!q.elan&&!ENNEMIS[q.t].armure&&q.c<=0&&Math.abs(q.x-x)<16&&Math.abs(q.y-y)<16&&rnd()<s.cloue)q.c=rnd(.5,1.3);
   c.cloue?S.balle(d.x,d.y):S.fusil(d.x,d.y)}
 function viser(d,s){                             // le plus avancé qu'on voit vraiment
@@ -113,11 +149,11 @@ function ennemiTick(e,dt){
   const c=ENNEMIS[e.t],g=gAt(e.x,e.y);e.mal-=dt;e.vu-=dt;e.elan=0;
   e.marque=(e.marque||0)-dt;if(arrive(e.x,e.y)){e.mort=1;stats.passes++;ui.passe(e);perdreMoral(c.moral||1);return}
   if(!c.lourd)for(const o of officiers)if(o!==e&&!o.mort&&Math.hypot(o.x-e.x,o.y-e.y)<ENNEMIS.officier.elan){e.elan=1;break}
-  e.cd-=dt;e.stop=0;
+  e.cd-=dt;e.stop=0;if((e.tenu=(e.tenu||0)-dt)>0)e.stop=1;
   // il s'en prend aux défenses à portée
   const pt=c.tir||c.grenade||c.feu||c.canon||14;e.ct=(e.ct||0)-dt;if(e.ct<0){e.ct=.4;e.but=null;let q=pt;for(const d of camions.length?[...camions,...defs]:defs){if(d.id==='fougasse')continue;const l=dst(d,e);if(l<q&&(c.grenade||l<16||vue(e.x,e.y,hAt(e.x,e.y)+(c.r?2.2:1.5),d.x,d.y,hAt(d.x,d.y)+1.3))){q=l;e.but=d}}}
   if(e.but&&e.but.pv>0&&e.y>70){const d=e.but,l=dst(d,e);if(c.arret)e.stop=1;
-    if(e.cd<0){if(c.canon){e.cd=3.6;tirer(d.x+rnd(-5,5),d.y+rnd(-5,5),9,26,false,.35,{x:e.x,y:e.y,droit:1});S.canon(e.x,e.y)}
+    if(e.cd<0){e.tire=T;if(e.tenu>0&&l<20&&!c.canon&&!c.feu&&!c.arret){e.cd=.7;blesserDef(d,c.armure?5:3)}else if(c.canon){e.cd=3.6;tirer(d.x+rnd(-5,5),d.y+rnd(-5,5),9,26,false,.35,{x:e.x,y:e.y,droit:1});S.canon(e.x,e.y)}
       else if(c.grenade){e.cd=3.4;tirer(d.x+rnd(-7,7),d.y+rnd(-7,7),7,15,false,.9,{x:e.x,y:e.y})}
       else if(c.feu){e.cd=.12;blesserDef(d,2.3);const k=rnd();feuFx(e.x+(d.x-e.x)*k,e.y+(d.y-e.y)*k)}
       else if(c.tir){e.cd=c.arret?.3:1.3;balles.push({x0:e.x,y0:e.y,x:d.x+rnd(-5,5),y:d.y+rnd(-5,5),t:.07,e:1});blesserDef(d,c.deg);if(c.arret)S.balle(e.x,e.y)}
@@ -172,9 +208,9 @@ function tick(dt){
   secousse=Math.max(0,secousse-dt*14)}
 ui.passe=()=>{};
 /* ---------- sauvegarde (au repos seulement : entre deux vagues) ---------- */
-const etatPartie=()=>({v:2,gagnees,mission:mission.id,comps,ponts,ph:plan.ph,moralMax,front,graine,argent,moral,vague,compte,prochaine,tirsPrets,heure,meteo,neige,nappe,pluieF,brume,flocons,arbres,fils,decor,defs:defs.map(({cible,...d})=>d),morts,stats,idDef,H,M,N,wat,mud});
+const etatPartie=()=>({v:2,gagnees,mission:mission.id,comps,ponts,ph:plan.ph,moralMax,front,graine,argent,moral,vague,compte,prochaine,tirsPrets,heure,meteo,neige,nappe,pluieF,brume,flocons,arbres,fils,decor,defs:defs.map(({cible,face,flux,tirs,tire,ne,trav,lance,...d})=>d),morts,stats,idDef,H,M,N,wat,mud});
 function restaurer(p){
   if(!p||!FRONTS[p.front]||!p.H||p.H.length!==H.length||p.v>2)return false;
   if(p.v===1)p={...p,mission:p.front,comps:[],ponts:[],ph:0,moralMax:MORAL};   // 0.1.x : une bataille libre, qu'on peut finir
   mission={...(MISSIONS[p.mission]||missionLibre(p.front)),id:p.mission};comps=p.comps;gagnees=p.gagnees??99;MODS=modsDe(comps);ponts=p.ponts;plan={ph:p.ph,murs:[],ponts:[]};moralMax=p.moralMax;camions=[];fileC=[];palette(p.front);({graine,argent,moral,vague,compte,prochaine,tirsPrets,heure,meteo,neige,nappe,pluieF,brume,flocons,arbres,fils,decor,morts,stats,idDef}=p);
-  nappeMax=fr().eau[1];H.set(p.H);M.set(p.M);N.set(p.N);wat.set(p.wat);mud.set(p.mud);defs=p.defs.map(d=>({...d,cible:null}));ennemis=[];obus=[];feux=[];fumees=[];fx=[];balles=[];eclairs=[];gazs=[];bombier=null;barrage=0;file=[];evVague=null;phase='prep';if(vague>0&&!(compte>4))compte=26;gel=neige>.42;neigeVue=neige;tMeteo=50;vu.fill(-9);peur.fill(0);moyennes(0,0,W-1,HT-1);sales.clear();feuillage();chemins();etat='jeu';return true}
+  nappeMax=fr().eau[1];H.set(p.H);M.set(p.M);N.set(p.N);wat.set(p.wat);mud.set(p.mud);defs=p.defs.map(d=>({...d,cible:null,vieux:1}));ennemis=[];obus=[];feux=[];fumees=[];fx=[];balles=[];eclairs=[];gazs=[];bombier=null;barrage=0;file=[];evVague=null;phase='prep';if(vague>0&&!(compte>4))compte=26;gel=neige>.42;neigeVue=neige;tMeteo=50;vu.fill(-9);peur.fill(0);moyennes(0,0,W-1,HT-1);sales.clear();feuillage();chemins();etat='jeu';return true}

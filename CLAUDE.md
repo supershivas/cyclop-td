@@ -19,6 +19,7 @@
 | Barbelés, fougasses | glisser | glisser | A maintenu |
 | Annuler | clic droit, Échap | toucher ailleurs | B |
 | Améliorer, spécialité, démonter | clic sur la défense ; E, R, X | toucher la défense | A sur la défense ; X améliore |
+| Envoyer une unité mobile | clic sur l'unité puis sur le sol, ou G | toucher l'unité puis le sol | A sur l'unité, Envoyer, puis A |
 | Faire sauter un pont | clic, E | toucher le pont | A dessus |
 | Lancer la vague | Espace | bouton rouge | Y |
 | Artillerie | B puis clic | bouton rouge, puis la zone | croix bas, puis A |
@@ -56,7 +57,7 @@ node outils/ecouter.mjs s.wav 40  # enregistre le son d'une vraie bataille, pour
 node outils/stamp-version.mjs     # après chaque changement de version.json
 ```
 
-**Équilibrage** : le robot soigneux doit gagner environ 8 à 9 parties sur 10, celui qui pose au hasard rarement après les premières missions. Le robot reçoit l'arsenal et deux étoiles par mission déjà franchie. Mesure 0.5.0, 4 parties par mission : soigneux 55 sur 60, hasard 16 sur 56 (dont 11 sur les trois premières missions ; lisière et Meuse adoucies ensuite).
+**Équilibrage** : le robot soigneux doit gagner environ 8 à 9 parties sur 10, celui qui pose au hasard rarement après les premières missions. Le robot reçoit l'arsenal et deux étoiles par mission déjà franchie. Mesure 0.6.0 après réglage, 4 à 8 parties par mission : soigneux 61 sur 70 environ, hasard rare hors des quatre premières missions. Le saillant reste la plus rude (6 sur 8). Sans crapouillot dans les ruines d'Ypres, elle devient injouable : ne pas le débloquer après la deuxième victoire.
 
 ## Règles
 
@@ -73,6 +74,10 @@ node outils/stamp-version.mjs     # après chaque changement de version.json
 - La roue se redessine d'après l'état (`outil`, `choisie`, `pontChoisi`, `pointRoue`) par `choix()` puis `panneau()` ; on change l'état, jamais le DOM. L'étape du tuto se déduit de la même façon (`tuto()`).
 - Style : trois recettes seulement dans `css/style.css`, `.email` et `.sec` (bleu), `.gros` et `.rond` (rouge : l'action principale), `.pose` (disque crème de la roue). Les sprites se lisent sur crème, pas sur bleu.
 - Un bouton de jeu passe par `appui()` : après un glissement, le navigateur avale le premier clic.
+
+- Unités mobiles : `mobile:1` dans `DEFENSES`. Elles vivent dans `defs` (tir, niveaux, réparation communs) mais ne comptent ni dans `couts()` ni dans l'écart entre défenses. Ordre par `ordonner()`, marche par `marcher()` avec un champ de distances à elles (`d.flux`, jamais sauvé, un seul recalcul par pas). `e.tenu` : un ennemi retenu au contact.
+- Animations : `js/rendu.js` les déduit de l'heure du dernier geste (`tire`, `tirs`, `lance`, `ne`, `trav`), que la simulation note sans jamais les relire. Ces champs ne se sauvent pas.
+- Une seule portée globale : deux fonctions du même nom s'écrasent sans erreur (`partir` en 0.6). Un test le vérifie.
 
 ## Exceptions aux conventions
 

@@ -16,7 +16,7 @@
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=0.5.0">
+<link rel="stylesheet" href="css/style.css?v=0.6.0">
 </head>
 <body>
 <div id="scene" class="scene">
@@ -41,28 +41,28 @@
 <section class="ecran" id="aide"><div class="duo"><div><h2>Plein écran</h2><p id="aideT"></p><ol id="aideL"><li>Ouvre <b>supershivas.github.io/cyclop-td</b> dans Safari.</li><li>Touche Partager, puis « Sur l’écran d’accueil ».</li><li>Lance le jeu depuis sa nouvelle icône.</li></ol><p id="aideP">Ta campagne ne suit pas toute seule : exporte-la ici depuis les réglages, puis importe-la dans le jeu installé.</p></div><div><button class="gros" id="aideF">Compris</button></div></div></section>
 <section class="ecran" id="regl"><div class="duo" style="align-items:start"><div><h2 id="rtitre">Pause</h2><p id="rbut"></p>
 <label class="cur">Effets <input type="range" id="volE" min="0" max="100" step="10"></label><label class="cur">Ambiance <input type="range" id="volA" min="0" max="100" step="10"></label>
-<p id="rman"></p><details><summary>Commandes</summary><p>Doigt : touche le sol pour construire, une défense pour l’améliorer, un pont pour le faire sauter. Un doigt déplace la carte, deux doigts zooment.</p><p>Souris et clavier : clic pour ouvrir la roue, clic droit pour annuler, molette pour zoomer. Chiffres : prendre une défense. Espace : vague. B : artillerie. E et R : améliorer. X : démonter. V : vitesse. F : plein écran. Flèches ou ZQSD : carte.</p><p>Manette : stick gauche pour viser et choisir dans la roue, A pour ouvrir et valider, B pour annuler, stick droit pour la carte. L1 et R1 : prendre une défense. X : améliorer. Y : vague. Croix bas : artillerie. Croix haut : vitesse. L2 et R2 : zoom.</p></details>
+<p id="rman"></p><details><summary>Commandes</summary><p>Doigt : touche le sol pour construire, une défense pour l’améliorer, un pont pour le faire sauter. Pour déplacer une section ou un véhicule, touche-le, puis touche le sol. Un doigt déplace la carte, deux doigts zooment.</p><p>Souris et clavier : clic pour ouvrir la roue, clic droit pour annuler, molette pour zoomer. Chiffres : prendre une défense. Espace : vague. B : artillerie. E et R : améliorer. X : démonter. G : envoyer une unité mobile. V : vitesse. F : plein écran. Flèches ou ZQSD : carte.</p><p>Manette : stick gauche pour viser et choisir dans la roue, A pour ouvrir et valider, B pour annuler, stick droit pour la carte. L1 et R1 : prendre une défense. X : améliorer. Y : vague. Croix bas : artillerie. Croix haut : vitesse. L2 et R2 : zoom.</p></details>
 <p id="version"></p><details id="histo" hidden><summary>Dernières versions</summary><div id="journal"></div></details></div>
 <div><button class="gros" id="rfer">Reprendre</button><button class="sec" id="rquit">Retour à la campagne</button><button class="sec" id="rplein">Plein écran</button><button class="sec" id="rsec"></button><button class="sec" id="exp">Exporter la sauvegarde</button><button class="sec" id="imp">Importer une sauvegarde</button><p id="rmsg" role="status"></p><input type="file" id="fic" accept=".json,application/json" hidden></div></div></section>
 <div id="attente">Préparation du terrain</div>
 <div id="chargement" class="vu" role="status">Chargement</div>
 </div>
-<script src="js/atlas.js?v=0.5.0"></script>
-<script src="js/terrain.js?v=0.5.0"></script>
-<script src="js/synthese.js?v=0.5.0"></script>
-<script src="js/son.js?v=0.5.0"></script>
-<script src="data/defenses.js?v=0.5.0"></script>
-<script src="data/ennemis.js?v=0.5.0"></script>
-<script src="data/fronts.js?v=0.5.0"></script>
-<script src="data/competences.js?v=0.5.0"></script>
-<script src="data/campagne.js?v=0.5.0"></script>
-<script src="data/deblocages.js?v=0.5.0"></script>
-<script src="js/regles.js?v=0.5.0"></script>
-<script src="js/chemins.js?v=0.5.0"></script>
-<script src="js/relief.js?v=0.5.0"></script>
-<script src="js/jeu.js?v=0.5.0"></script>
-<script src="js/rendu.js?v=0.5.0"></script>
-<script src="js/interface.js?v=0.5.0"></script>
-<script type="module" src="js/maj.js?v=0.5.0"></script>
+<script src="js/atlas.js?v=0.6.0"></script>
+<script src="js/terrain.js?v=0.6.0"></script>
+<script src="js/synthese.js?v=0.6.0"></script>
+<script src="js/son.js?v=0.6.0"></script>
+<script src="data/defenses.js?v=0.6.0"></script>
+<script src="data/ennemis.js?v=0.6.0"></script>
+<script src="data/fronts.js?v=0.6.0"></script>
+<script src="data/competences.js?v=0.6.0"></script>
+<script src="data/campagne.js?v=0.6.0"></script>
+<script src="data/deblocages.js?v=0.6.0"></script>
+<script src="js/regles.js?v=0.6.0"></script>
+<script src="js/chemins.js?v=0.6.0"></script>
+<script src="js/relief.js?v=0.6.0"></script>
+<script src="js/jeu.js?v=0.6.0"></script>
+<script src="js/rendu.js?v=0.6.0"></script>
+<script src="js/interface.js?v=0.6.0"></script>
+<script type="module" src="js/maj.js?v=0.6.0"></script>
 </body>
 </html>

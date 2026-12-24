@@ -9,9 +9,12 @@ const DEBLOCAGES=[
  {id:'competences',m:1,nom:'Compétences',txt:'Place tes étoiles dans trois arbres, depuis la carte.',ic:'i_etoile'},
  {id:'niveau2',m:2,nom:'Niveau 2',txt:'Touche une défense pour l’améliorer, même en pleine bataille.',ic:'i_niveau'},
  {id:'crapouillot',m:2},
+ {id:'section',m:3},
  {id:'canon',m:3},
  {id:'projecteur',m:4},
  {id:'niveau3',m:5,nom:'Spécialités',txt:'Au niveau 3, chaque défense choisit entre deux spécialités.',ic:'i_niveau'},
+ {id:'auto',m:5},
  {id:'fougasse',m:6},
- {id:'sapeurs',m:7}
+ {id:'sapeurs',m:7},
+ {id:'schneider',m:8}
 ];

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0 — 2026-12-24
+- Trois unités mobiles à envoyer où tu veux : la section, l’auto-mitrailleuse et le char Schneider
+- La section retient l’ennemi au corps à corps, le char l’écrase et barre la route aux chars
+- Les soldats visent, tirent, rechargent, montent les positions et vont réparer
+- L’ennemi tire, lance ses grenades et tombe autrement qu’en disparaissant
+- Deux spécialités par unité mobile au niveau 3 ; les nouveautés arrivent jusqu’à la huitième victoire
+
 ## 0.5.0 — 2026-12-23
 - Les défenses arrivent une par une au fil de la campagne, chacune présentée sur une carte
 - Tuto de trois gestes à la première mission, qu’on peut passer
