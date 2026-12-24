@@ -38,6 +38,7 @@
 
 - `data/` : tout le réglage. `defenses.js` (prix, portée, cadence, niveaux), `ennemis.js`, `fronts.js` (terrain, troupes, événements, budget des vagues).
 - `data/ennemis.js` : aussi les trois difficultés. `data/campagne.js` : les quinze missions, les quatre types, camions et ponts. `data/competences.js` : les trois arbres. `data/deblocages.js` : ce que chaque victoire donne.
+- `data/ambiances.js` : une ambiance par mission (couleurs, arbres, objets, heure, relief, effet de jeu). Elle complète le front : `fr()` rend les deux fondus.
 - `js/terrain.js` : relief au pixel (`H`), matières, eau, cratères, ligne de vue (`vue`).
 - `js/relief.js` : fabrique les six champs de bataille, puis `ouvrages()` ajoute ce que la mission demande (fort, rivière et ponts, route).
 - `js/chemins.js` : champ de distances vers la tranchée, cases de 8 px.
@@ -90,6 +91,10 @@ node outils/stamp-version.mjs     # après chaque changement de version.json
 
 - Assauts : `assauts()` donne à chacun un secteur différent (haut, centre, bas ; ou un côté du fort) et un rôle (`ROLES`). Demande de Jérôme : ils doivent obliger à une meilleure stratégie, pas faciliter. Preuve à refaire après tout changement de portée ou de secteur : `equilibre.mjs 6 meuse,canal normal soin` doit battre nettement `… borne`, le robot qui entasse tout au centre. En 0.8.1 il gagnait autant, car les portées couvraient tout le champ.
 - Ponts : seulement dans les missions « ponts ». Charge du joueur (`minerPont`) ou gros obus (`userPont`, R de 11 et plus) ; le dernier pont tient toujours.
+
+- Ambiances : demande de Jérôme, quinze cartes qui ne se ressemblent pas. Changer les couleurs ne suffit pas : chacune a son sol (`sols`, `eau6`, `teinte`), ses arbres, ses objets, sa lumière (`heure`, `fixe`, `clair`, `nuitC`, `brumeC`), son relief (`trace`, lu dans `relief.js`) et un seul effet de jeu (`sable`, `brasier`, nuit et `prete`). `palette()` remet toutes les rampes à zéro : une ambiance ne doit jamais déteindre sur la suivante, un test le vérifie.
+- Trame : une brume au-dessus de .15 en plein jour pose une grille de points visible sur le sable et l'eau. Le vent de sable reste à .12.
+- Forêt en feu : en préparation, les arbres allumés ne se consument pas. Un houppier roux se lit comme l'automne ; il faut du noir, des braises et de vraies flammes.
 
 ## Exceptions aux conventions
 

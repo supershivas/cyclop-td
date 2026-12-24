@@ -426,6 +426,55 @@ for n,l,f in(('feuillu','Arbres en feuilles, Ardennes',[feuillu(v) for v in rang
  ('coquelicot','Coquelicots, Somme',[herbes(v,('rouge0','rouge1','rouge2'),5) for v in range(3)]),('touffe','Touffes d’herbe',[herbes(v+5,('vert1','vert2','vert3'),0) for v in range(3)]),('rocher','Rochers',[rocher(v) for v in range(3)]),
  ('blockhaus','Blockhaus, Passchendaele : intact, touché, détruit',[blockhaus(v) for v in range(3)]),('tourelle','Tourelle de Douaumont : intacte, détruite',[tourelle(0),tourelle(1)]),('peniche','Péniche, canal d’Ypres',[peniche()]),('reverbere','Réverbère, Ypres',[reverbere()]),
  ('debris','Débris du quotidien',[debris(v) for v in range(8)])): add(G,n,l,f)
+# ---- ambiances
+def sapin_nuit(v):
+    r=random.Random(170+v); im=new(48); d=ImageDraw.Draw(im); R=[20,16,18][v]
+    d.polygon([(24+7+math.cos(i*.3926)*(R if i%2 else R*.62),24+8+math.sin(i*.3926)*(R if i%2 else R*.62)) for i in range(16)],fill=(4,8,24,150))
+    for q,(l,c,h) in enumerate([(1,'#0b1a33','#1d3a5c'),(.76,'#122745','#2d5478'),(.5,'#1a3658','#4a7ba0'),(.26,'#2d5478','#a9cde6')]):
+        n=18-q*3; o=r.random()
+        for i in range(n):
+            a=o+i*6.283/n; e=R*l*r.uniform(.85,1.08); x,y=24+math.cos(a)*e,24+math.sin(a)*e
+            d.line([24+math.cos(a)*e*.2,24+math.sin(a)*e*.2,x,y],fill=h if math.cos(a)+math.sin(a)<-.1 else c,width=2 if q<3 else 1)
+    d.ellipse([22,22,25,25],fill='#dcecff'); return im
+def feuillage_(v,cols,graine,braise=0):
+    r=random.Random(graine+v); im=new(54); d=ImageDraw.Draw(im); pts=[(25+math.cos(a)*r.uniform(7,12),25+math.sin(a)*r.uniform(7,12),r.uniform(5,9)) for a in [i*.9+r.random() for i in range(7)]]+[(25,25,10)]
+    for x,y,q in pts: d.ellipse([x-q+5,y-q+6,x+q+5,y+q+6],fill=(10,5,2,120))
+    for x,y,q in pts:
+        for dx,dy,f,c in((0,0,1,cols[0]),(-.12,-.12,.84,cols[1]),(-.26,-.26,.56,cols[2])): d.ellipse([x+q*dx-q*f,y+q*dy-q*f,x+q*dx+q*f,y+q*dy+q*f],fill=c)
+    for _ in range(60): a,l=r.uniform(0,6.283),r.uniform(0,18); d.point([25+math.cos(a)*l,25+math.sin(a)*l],fill=r.choice(cols))
+    if braise:                                   # un houppier déjà charbonné, le bord encore rouge
+        q=im.load()
+        for y in range(1,53):
+            for x in range(1,53):
+                if q[x,y][3]==255 and (q[x+1,y][3]<255 or q[x,y+1][3]<255) and r.random()<.62: q[x,y]=r.choice([(196,62,16,255),(255,122,34,255),(120,34,12,255)])
+    return im
+def barque(v):
+    im=new(52,26); d=ImageDraw.Draw(im); d.ellipse([5,7,50,25],fill=(30,20,10,90)); d.polygon([(2,12),(10,3),(38,3),(49,12),(38,21),(10,21)],fill='#23465a' if v else '#7c2f22'); d.polygon([(6,12),(12,6),(37,6),(44,12),(37,18),(12,18)],fill='#4a3522'); d.polygon([(10,12),(14,8),(35,8),(39,12),(35,16),(14,16)],fill='#6f5234')
+    for x in(16,25,34): d.rectangle([x,7,x+2,17],fill='#a5824f')
+    d.line([2,12,10,3],fill='#f0e4c4'); d.line([10,3,38,3],fill='#f0e4c4'); return outline(im)
+def oyat(v):
+    r=random.Random(210+v); im=new(18); d=ImageDraw.Draw(im)
+    for _ in range(14): a=r.uniform(-2.7,-.2); l=r.uniform(4,8); d.line([9,11,9+math.cos(a)*l,11+math.sin(a)*l],fill=r.choice(['#5d6b35','#7f8d47','#a3ad63','#cbc98a']))
+    return im
+def pin(v):
+    r=random.Random(230+v); im=new(40); d=ImageDraw.Draw(im); d.ellipse([12,16,38,34],fill=(50,35,15,110)); d.line([8,26,24,17],fill='#4d3521',width=3)
+    for i in range(9): x,y,q=19+r.uniform(-3,12),14+r.uniform(-6,8),r.uniform(4,6); d.ellipse([x-q,y-q,x+q,y+q],fill='#2e4a2c')
+    for i in range(9): x,y,q=17+r.uniform(-3,11),12+r.uniform(-6,7),r.uniform(2,4); d.ellipse([x-q,y-q,x+q,y+q],fill=r.choice(['#47683a','#5f8246']))
+    return im
+def petit_(v,g):
+    r=random.Random(250+v+len(g)*9); im=new(16); d=ImageDraw.Draw(im)
+    if g=='fougere':
+        for i in range(8): a=i*.785+r.random()*.4; d.line([8,8,8+math.cos(a)*6,8+math.sin(a)*6],fill=r.choice(['#1c4456','#2f6474','#5b96a0']))
+    if g=='coquillage':
+        for _ in range(2+v): x,y=r.randint(2,12),r.randint(2,12); d.ellipse([x,y,x+2,y+2],fill=r.choice(['#fff6e2','#e9b9a0','#d8cfc0'])); d.point([x+2,y+2],fill='#8d7043')
+    if g=='bois_flotte': d.line([1,10,13,4+v*2],fill='#5e4a33',width=3); d.line([1,9,13,3+v*2],fill='#b7a487'); d.line([8,7,10,1],fill='#8f7a5c')
+    if g=='cendre':
+        for _ in range(9): d.point([r.randint(1,14),r.randint(1,14)],fill=r.choice(['#0a0605','#8d8076','#c8bdb0','#ff8a2e']))
+        for _ in range(3): x,y=r.randint(2,11),r.randint(2,11); d.rectangle([x,y,x+2,y+1],fill='#ff6a1e'); d.point([x+1,y],fill='#ffd36a')
+    return im
+G='Ambiances'
+for n,l,f in(('sapin_nuit','Sapins au clair de lune',[sapin_nuit(v) for v in range(3)]),('roussi','Arbres roussis',[feuillage_(v,('#0d0908','#1f1511','#33221a'),60,1) for v in range(3)]),('pin','Pins couchés par le vent',[pin(v) for v in range(3)]),('barque','Barques',[barque(0),barque(1)]),('oyat','Oyats',[oyat(v) for v in range(4)]),
+ ('fougere','Fougères de nuit',[petit_(v,'fougere') for v in range(3)]),('coquillage','Coquillages',[petit_(v,'coquillage') for v in range(3)]),('bois_flotte','Bois flotté',[petit_(v,'bois_flotte') for v in range(3)]),('cendre','Cendres et braises',[petit_(v,'cendre') for v in range(4)])): add(G,n,l,f)
 G='Missions'
 add(G,'mortier','Mortier à saboter : intact, détruit',[mortier(0),mortier(1)]); add(G,'tente','Poste de secours',[tente()]); add(G,'drapeau','Objectif',[drapeau(f) for f in range(4)],6)
 G='Vie du champ de bataille'

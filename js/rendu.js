@@ -32,12 +32,12 @@ function faisceau(n){const ox=cam.x>>1,oy=cam.y>>1,hw=st(n).large-.04,port=porte
       if((h+.34-z)/d>=max){const i=(xe>>1)-ox,j=(x>>1)-oy;if(i>=0&&j>=0&&i<lw-1&&j<lh-1){const v=(1-u*u*.4)*(1-d/port*.25),q=j*lw+i;if(v>lb[q])lb[q]=v;if(v>lb[q+1])lb[q+1]=v;if(v>lb[q+lw])lb[q+lw]=v}}
       if(p>max)max=p}}}
 function eclairer(){
-  const nu=nuit(),bn=brume*.8+flocons*.15;if(nu<.04&&bn<.04&&!eclairs.length&&!feux.length&&!arbres.some(t=>t.feu))return;
+  const nu=nuit(),bn=brume*.8+flocons*.15;if(nu<.04&&bn<.04&&!eclairs.length&&!feux.length&&!arbres.some(t=>t.feu)&&!fr().brasier)return;const f_=fr(),bc=f_.brumeC;
   lb.fill(0);lc.fill(0);lj.fill(0);if(obscur>.12)for(const d of defs)if(d.id==='projecteur')faisceau(d);lj.set(lb);
   for(const d of defs)if(!DEFENSES[d.id].trait&&enVue(d.x,d.y,60))halo(lb,d.x,d.y,64,.6,.3);
-  for(const t of arbres)if(t.feu){halo(lb,t.x,t.y,56,.9,.2);halo(lc,t.x,t.y,46,1,.1)}for(const f of feux){halo(lb,f.x,f.y,34,.8,.2);halo(lc,f.x,f.y,28,.9,.1)}
+  for(const t of arbres)if(t.feu){const q=f_.brasier?30:0;halo(lb,t.x,t.y,56+q,.9,.2);halo(lc,t.x,t.y,46+q,1,.1)}for(const d of decor)if(d.foyer&&enVue(d.x,d.y,60)){halo(lb,d.x,d.y,60,.9,.2);halo(lc,d.x,d.y,50,1,.1)}for(const f of feux){halo(lb,f.x,f.y,34,.8,.2);halo(lc,f.x,f.y,28,.9,.1)}
   for(const e of eclairs){halo(lb,e.x,e.y,e.r,Math.min(1,e.t/.3),.3);halo(lc,e.x,e.y,e.r*.7,Math.min(1,e.t/.3),.1)}
-  const ox=cam.x>>1,oy=cam.y>>1,cr=clamp(1-Math.abs(nu-.3)/.3,0,1),fond=((22+cr*10|0)<<16)|((14+cr*14|0)<<8)|(10+cr*62|0),pas=20*nu*(1-flash*.8),gris=nu>.5?(92<<16)|(84<<8)|78:(168<<16)|(166<<8)|160;
+  const ox=cam.x>>1,oy=cam.y>>1,cr=clamp(1-Math.abs(nu-.3)/.3,0,1),fond=f_.nuitC?(f_.nuitC[2]<<16)|(f_.nuitC[1]<<8)|f_.nuitC[0]:((22+cr*10|0)<<16)|((14+cr*14|0)<<8)|(10+cr*62|0),pas=20*nu*(f_.clair??1)*(1-flash*.8),gris=bc?(bc[2]<<16)|(bc[1]<<8)|bc[0]:nu>.5?(92<<16)|(84<<8)|78:(168<<16)|(166<<8)|160;
   for(let j=0;j<lh;j++)for(let i=0;i<lw;i++){const p=j*lw+i,b=B4[((j+oy)&3)*4+((i+ox)&3)],n=clamp(Math.floor((1-lb[p])*5+b*.95+.5),0,5);let c=n?((n*pas|0)<<24)|fond:0;
     if(lj[p]>.3)c=((lj[p]>.55+b*.3?58:32)<<24)|(120<<16)|(205<<8)|255;
     if(n<4&&lc[p]>0){const q=Math.floor(lc[p]*3+b);if(q>0)c=((q*26)<<24)|(28<<16)|(110<<8)|230}
@@ -157,6 +157,7 @@ function rendre(dt){
   for(const m of morts)if(enVue(m.x,m.y,14)&&!(m.ap>T&&m.ap<T+1))spr(m.n,m.i,m.x,m.y);
   if(etat==='jeu'&&!pause)dessinerRoutes();
   if(mission.type!=='fort')for(let i=0;i<13;i++){const q=i%3===1,k=(T*.11+i*.37)%1,x=32+i*58+(q?(k<.5?k:1-k)*60-15:0);if(enVue(x,yTr(x)))q?spr(poilu('marche'),dE(k<.5?0:PI)*4+((T*5|0)&3),x,yTr(x)-3):spr(poilu('marche'),dE(regard(-PI/2,i))*4,x,yTr(x)-3)}
+  if(fr().trace==='dunes')ecume();
   for(const f of fils)if(enVue(f.x,f.y,14))spr(f.pv<.5?'barbele_bas':'barbele',f.v,f.x,f.y);
   for(const p of ponts)if(p.vif&&enVue(p.x,p.y,50)){const X=PX(p.x,p.y),Y=PY(p.x,p.y);if(p.mine>0){if(T*8&1)spr('a_mine',0,p.x,p.y)}else if(etat==='jeu'&&!pause){cadre4(X,Y,15,p===pontChoisi?'#ffd979':'#ece6d8',4);if(phase==='prep'&&!pontChoisi&&!refusPont(p))spr('a_mine',0,p.x,p.y,0,Math.round(Math.sin(T*3)*1.5)-22);if(p.pv<PONT.pv)jauge(X,Y-20,p.pv/PONT.pv,'#ffd979',24)}}
   for(const c of camions)if(enVue(c.x,c.y)){spr('camion',dE(c.a),c.x,c.y);jauge(PX(c.x,c.y),PY(c.x,c.y)-19,c.pv/CAMION.pv,'#a5bcd4',18)}
@@ -186,6 +187,9 @@ function rendre(dt){
   if(bombier){g.globalAlpha=.3;spr('ombre',0,bombier.x,bombier.y,26,34);g.globalAlpha=1;spr('avion',bombier.vx>0?2:6,bombier.x,bombier.y)}
   dessinerOutil();
   g.fillStyle=nuit()>.4?'rgba(150,172,180,.42)':'rgba(214,226,230,.42)';const np=Math.min(pluie.length,160*pluieF|0),ve=pluieF>1.3?.45:.22;for(let i=0;i<np;i++){const p=pluie[i];p.y+=p.v*dt;p.x-=p.v*ve*dt;if(p.y>vh||p.x<-4){p.y=-8;p.x=alea2()*vw*1.3}g.fillRect(p.x|0,p.y|0,1,4);g.fillRect((p.x|0)-1,(p.y|0)+4,1,3)}
+  const A=fr();if(A.braises){for(let i=0;i<70;i++){const p=neiges[i];p.y-=p.v*.8*dt;p.x+=(Math.sin(T*2+i)*14+10)*dt;if(p.y<0){p.y=vh;p.x=alea2()*vw}if(p.x>vw)p.x=0;g.fillStyle=(T*3+i|0)%5?'#ff7a22':'#ffd36a';g.fillRect(p.x%vw|0,p.y%vh|0,i%5?1:2,i%5?1:2)}}
+  if(A.vent&&brume>.05){g.fillStyle='rgba(255,240,205,.5)';const n=110*Math.min(1,brume*8)|0;for(let i=0;i<n;i++){const p=pluie[i];p.x-=p.v*.9*dt;p.y+=Math.sin(T*2+i)*10*dt;if(p.x<-12){p.x=vw+8;p.y=alea2()*vh}g.fillRect(p.x%(vw+12)|0,((p.y%vh)+vh)%vh|0,6+i%5,1)}}
+  if(A.lucioles)for(let i=0;i<26;i++){const x=(i*137.5+Math.sin(T*.3+i)*26)%W,y=150+(i*211)%620+Math.cos(T*.24+i*2)*22,k=Math.sin(T*1.7+i*2.3);if(k<.1||!enVue(x,y,4))continue;const X=PX(x,y),Y=PY(x,y);g.fillStyle='rgba(214,255,150,.25)';g.fillRect(X-2,Y-2,5,5);g.fillStyle=k>.6?'#f4ffc0':'#b9e070';g.fillRect(X-(k>.8?1:0),Y,k>.8?2:1,k>.8?2:1)}
   if(flocons>.05){g.fillStyle='#eef1f0';for(let i=0;i<neiges.length*flocons;i++){const p=neiges[i];p.y+=p.v*dt;p.x+=Math.sin(T*1.3+i)*9*dt-5*dt;if(p.y>vh)p.y=-2;if(p.x<0)p.x=vw;if(p.x>vw)p.x=0;g.fillRect(p.x|0,p.y|0,i%4?1:2,i%4?1:2)}}
   cam.x=gc.x;cam.y=gc.y}
 let gr2=1;const alea2=()=>(gr2=(gr2*16807)%2147483647)/2147483647;   // hasard du dessin, sans toucher à la graine du jeu
@@ -200,6 +204,9 @@ function dessinerOutil(){
     const ok=!f.non;dessinerPortee(outil,f.x,f.y,0,ok);g.globalAlpha=ok?.95:.5;dessinerDef({id:outil,niv:0,x:f.x,y:f.y,a:-PI/2,rec:0},1);g.globalAlpha=1;cadre4(X,Y,Math.max(10,DEFENSES[outil].ecart+2),ok?'#a5d0ff':'#ff5a3c',6)}
   else if(choisie){if(DEFENSES[choisie.id].mobile){g.globalAlpha=.45;g.fillStyle='#cfe4ff';cercle(PX(choisie.x,choisie.y),PY(choisie.x,choisie.y),porteeDe(choisie),60,1);g.globalAlpha=1}else dessinerPortee(choisie.id,choisie.x,choisie.y,ap&&ap.niv||choisie.niv,true,ap&&ap.niv?ap.spe:choisie.spe);cadre4(PX(choisie.x,choisie.y),PY(choisie.x,choisie.y),DEFENSES[choisie.id].ecart+4,'#ffd979',6)}
   if(mode==='manette'&&etat==='jeu'&&!pause&&!outil&&!pointRoue&&!choisie&&!pontChoisi){const X=PX(curseur.x,curseur.y),Y=PY(curseur.x,curseur.y);g.fillStyle='#0c0a09';g.fillRect(X-8,Y-1,17,3);g.fillRect(X-1,Y-8,3,17);g.fillStyle='#ffd979';g.fillRect(X-7,Y,15,1);g.fillRect(X,Y-7,1,15)}}
+// L'écume va et vient sur la plage, derrière la tranchée
+function ecume(){for(let r=0;r<3;r++){const k=(T*.13+r/3)%1;g.fillStyle='rgba(248,255,250,'+(.75*Math.sin(k*PI)).toFixed(2)+')';for(let x=Math.max(0,cam.y|0)&~1;x<Math.min(W,cam.y+vh);x+=2){const y=YF+58+Math.sin(x/38+(plan.ph||0))*7+Math.sin(x/13)*2+40-k*28+Math.sin(x/9+r*2+T)*1.6,X=HT-1-y-cam.x|0;if(X>-4&&X<vw&&Math.sin(x*.7+r*5)>-.75)g.fillRect(X,x-cam.y|0,r===1?1:2,2)}
+  for(let X=0;X<vw;X+=2){const y=HT-1-(X+cam.x),x=rive(y)-34+k*26+Math.sin(y/9+r*2+T)*1.6,Y=x-cam.y|0;if(y<YF-70&&y>0&&Y>-4&&Y<vh&&Math.sin(y*.7+r*5)>-.75)g.fillRect(X,Y,2,r===1?1:2)}}}
 // petite vue d'un front pour l'écran de choix
 function vignette(c,id){
   const w=c.width,h=c.height,x=c.getContext('2d'),im=x.createImageData(w,h),d=new Uint32Array(im.data.buffer),f=FRONTS[id],p=ATLAS.fronts[id].map(r=>r.map(hex)),R=ATLAS.matieres[7][1].map(hex);
