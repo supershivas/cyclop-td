@@ -202,7 +202,7 @@ function rendre(dt){
   for(const o of obus){const k=1-o.t/o.d;if(o.o){const x=o.o.x+(o.x-o.o.x)*k,y=o.o.y+(o.y-o.o.y)*k,X=PX(x,y),Y=PY(x,y)-(o.o.droit?0:Math.sin(k*PI)*34)|0;g.fillStyle='#0c0a09';g.fillRect(X-2,Y-2,4,4);g.fillStyle=o.ami?'#ffd979':'#ff7a45';g.fillRect(X-1,Y-1,2,2);continue}
     if(k<0||!enVue(o.x,o.y,60))continue;const R=o.R*1.15|0,X=PX(o.x,o.y),Y=PY(o.x,o.y);g.fillStyle=o.ami?'#a5d0ff':'#ff5a3c';for(let y=-R;y<=R;y+=2)for(let x=-R+((y>>1)&1)*2;x<=R;x+=4)if(x*x+y*y<=R*R)g.fillRect(X+x,Y+y,1,1);cercle(X,Y,R*(1+(1-k)*1.4),26,2)}
   for(const b of balles){g.fillStyle=b.e?'#ff9a6a':'#ffd979';const x0=PX(b.x0,b.y0),y0=PY(b.x0,b.y0),x1=PX(b.x,b.y),y1=PY(b.x,b.y),n=Math.max(4,Math.hypot(x1-x0,y1-y0)/(b.or?3:9)|0),o=alea2();if(b.or)g.fillStyle=`rgba(255,240,190,${Math.min(1,b.t*3).toFixed(2)})`;for(let i=0;i<n;i++){const k=(i+o)/n;g.fillRect(Math.round(x0+(x1-x0)*k),Math.round(y0+(y1-y0)*k),2,1)}}
-  if(allie){g.globalAlpha=.3;spr('ombre',0,allie.x,allie.y,26,34);g.globalAlpha=1;spr('avion',2,allie.x,allie.y)}
+  if(allie){g.globalAlpha=.3;spr('ombre',0,allie.x,allie.y,26,34);g.globalAlpha=1;spr('avion_fr',0,allie.x,allie.y)}
   if(bombier){g.globalAlpha=.3;spr('ombre',0,bombier.x,bombier.y,26,34);g.globalAlpha=1;spr('avion',bombier.vx>0?2:6,bombier.x,bombier.y)}
   dessinerOutil();
   g.fillStyle=nuit()>.4?'rgba(150,172,180,.42)':'rgba(214,226,230,.42)';const np=Math.min(pluie.length,160*pluieF|0),ve=pluieF>1.3?.45:.22;for(let i=0;i<np;i++){const p=pluie[i];p.y+=p.v*dt;p.x-=p.v*ve*dt;if(p.y>vh||p.x<-4){p.y=-8;p.x=alea2()*vw*1.3}g.fillRect(p.x|0,p.y|0,1,4);g.fillRect((p.x|0)-1,(p.y|0)+4,1,3)}

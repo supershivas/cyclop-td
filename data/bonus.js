@@ -17,7 +17,7 @@ const BONUS={
  mines:{nom:'Travail de nuit',ic:'a_mine',m:2,n:[3,6,9],dit:v=>v+' fougasses gratuites t’attendent sur le chemin de l’ennemi.'},
  // Cartes pouvoir (p) : un bouton de plus pendant la bataille. zone : rayon de l'endroit à toucher ; sans zone, l'effet est immédiat. Deux au plus par campagne.
  fumee:{nom:'Écran de fumée',ic:'fumigene',m:2,p:{attente:50,zone:54},n:[8,11,14],dit:v=>'Touche une zone : pendant '+v+' s, l’ennemi y avance deux fois moins vite et ne tire plus.'},
- appui:{nom:'Avion d’appui',ic:'avion',i:2,m:2,p:{attente:60,zone:62},n:[5,7,9],dit:v=>'Touche une zone : un avion y lâche '+v+' bombes.'},
+ appui:{nom:'Avion d’appui',ic:'avion_fr',m:2,p:{attente:60,zone:62},n:[5,7,9],dit:v=>'Touche une zone : un avion y lâche '+v+' bombes.'},
  ravitaille:{nom:'Ravitaillement',ic:'parachute',m:2,p:{attente:75},n:[50,80,120],dit:v=>'Donne '+v+' de matériel, en pleine bataille.'},
  genie:{nom:'Équipe du génie',ic:'cle',m:2,p:{attente:55},n:[.35,.6,1],dit:v=>'Répare d’un coup toutes tes défenses de '+pc(v)+'.'},
  chasse:{nom:'Chasseurs de chars',ic:'e_char',m:4,n:[.2,.4,.6],dit:v=>'Tous tes tirs font '+pc(v)+' de dégâts en plus aux blindés.'}

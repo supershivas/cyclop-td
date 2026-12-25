@@ -313,13 +313,14 @@ G='Décors'
 add(G,'cagna','Abri de rondins : intact, touché, effondré',[cagna(v) for v in range(3)])
 for n,l,f in(('char','Char abandonné',[char()]),('canon','Canon de 75',[canon()]),('charrette','Charrette',[charrette()]),('puits','Puits',[puits()]),('cloche','Cloche tombée',[cloche()]),('poteau','Poteau télégraphique',[poteau()]),('panneau','Panneau',[panneau()]),
  ('tonneau','Tonneau',[tonneau()]),('meule','Meule de foin',[meule()]),('buisson','Ronces',[buisson(1),buisson(6)]),('tombe','Tombe',[tombe()]),('douilles','Douilles',[obusvide(1),obusvide(5)])): add(G,n,l,f)
-def avion(a):
+def avion(a,fr=0):
     L=[('l',-22,0,14,0,2.6,'toile1'),('l',-21,-.6,12,-.6,.9,'toile2'),('l',-22,-8,-22,8,1.9,'toile1'),('l',-26,0,-21,0,1,'gris0')]
     L+=[('l',6,-25,6,25,4.2,'gris1'),('l',4.6,-25,4.6,25,1,'gris2'),('l',9,-25,9,25,.6,'gris0')]
-    for y in(-18,18): L+=[('l',3,y,9,y,1.1,'blanc'),('l',6,y-3,6,y+3,1.1,'blanc')]
+    for y in(-18,18): L+=[('e',6,y,r,r,(c,c,c)) for r,c in((3.6,'#c22e20'),(2.5,'#fbf4e2'),(1.3,'#2f55a8'))] if fr else [('l',3,y,9,y,1.1,'blanc'),('l',6,y-3,6,y+3,1.1,'blanc')]
     L+=[('e',0,0,2.6,2.2,('cuir0','cuir1','cuir2')),('l',11,0,16,0,2.8,'fer1'),('l',17,-7,17,7,.6,'bois3')]
     return shapes(62,a,L)
 add('Événements','avion','Biplan, 8 directions',[avion(a) for a in D])
+add('Pouvoirs','avion_fr','Avion d’appui français',[avion(D[2],1)])
 def gaz(k): return blob(36,[(18,18,[11,14,15,16][k])],('gaz0','gaz1','gaz2'),k+20,[.35,.55,.75,.95][k])
 add('Événements','gaz','Nappe de gaz',[gaz(k) for k in range(4)],4)
 def o_pans(d): d.rectangle([2,4,13,12],fill=rgb('blanc')); d.line([2,12,13,12],fill=rgb('toile2')); d.rectangle([7,5,8,11],fill=rgb('feu1')); d.rectangle([5,7,10,8],fill=rgb('feu1'))
