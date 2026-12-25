@@ -50,7 +50,7 @@ canvas.ic{image-rendering:pixelated;display:block;flex:none}
 .ecran{position:absolute;inset:0;z-index:6;display:none;overflow-y:auto;touch-action:pan-y;padding:22px calc(30px + var(--d)) calc(24px + var(--b)) calc(30px + var(--g))}
 .ecran.vu{display:grid;align-content:end}.ecran>div{width:100%;max-width:1080px;margin:0 auto}
 .duo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(230px,1fr);gap:34px;align-items:end}.duo>div>button{width:100%;margin-top:12px}
-#titre{background:linear-gradient(90deg,#0c0a09d9,#0c0a0930)}#fin,#neuf{background:#0c0a09b8;align-content:center}#conf,#diff,#aide,#regl,#carte,#arbre,#bonus{background:var(--fond);align-content:start}#conf,#diff,#aide{align-content:center}
+#titre{background:linear-gradient(90deg,#0c0a09d9,#0c0a0930)}#fin,#neuf{background:#0c0a09b8;align-content:center}#conf,#diff,#aide,#regl,#carte,#arbre,#bonus,#herosE{background:var(--fond);align-content:start}#conf,#diff,#aide{align-content:center}
 #gear2,#plein{position:absolute;top:12px;right:calc(16px + var(--d));width:50px;height:48px;min-height:0;padding:0;display:grid;place-items:center}#plein{right:calc(78px + var(--d))}
 h1{font-size:clamp(50px,11vmax,104px);line-height:.88;margin:0;color:var(--creme);text-wrap:balance}h2{font-size:34px;line-height:1.02;margin:0 0 8px}h3{margin:0;font-size:21px;line-height:26px;text-align:center}p{margin:0 0 10px;max-width:60ch}
 dl{display:grid;grid-template-columns:auto auto;justify-content:start;gap:4px 24px;margin:0;font-size:22px}dd{margin:0;color:var(--or);font-weight:700}
@@ -89,7 +89,7 @@ ol{margin:0 0 10px;padding-left:24px}details{margin:6px 0}summary{min-height:44p
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 /* bonus : trois cartes, comme on en tirerait d'un paquet */
-#bonus{padding:12px calc(24px + var(--d)) calc(16px + var(--b)) calc(24px + var(--g));align-content:stretch}#bN{color:var(--or);font-size:21px}
+#bonus,#herosE{padding:12px calc(24px + var(--d)) calc(16px + var(--b)) calc(24px + var(--g));align-content:stretch}#bN{color:var(--or);font-size:21px}
 #bL{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch;padding:6px 2px 8px}
 .bonus{display:flex;flex-direction:column;gap:10px;padding:14px 16px 16px;text-align:center;height:auto;font-weight:400;transition:transform .16s}.bonus .vitrine{width:100%;height:auto;min-height:84px;flex:1;margin:0}
 .bonus .mot{display:block;flex:none;min-height:134px}.bonus .mot b{display:block;font-size:27px;line-height:1}.bonus .mot>span:last-child{display:block;font-size:20px;line-height:1.12}
@@ -100,3 +100,11 @@ ol{margin:0 0 10px;padding-left:24px}details{margin:6px 0}summary{min-height:44p
 /* masques : un seul bouton, seulement quand du gaz est annoncé */
 #masques{grid-column:1/-1;height:44px;padding:0 14px;display:flex;align-items:center;gap:9px;font-size:21px;white-space:nowrap}#masques[hidden]{display:none}#masques .ic{background:var(--creme);border-radius:50%;padding:2px}#masques.mis{color:var(--or)}#annonce .danger{background:#d6dc5a;border-radius:8px;padding:3px 6px;margin-left:-8px}
 #detail .rang.large{grid-column:1/-1}#detail.bas_ .rang .mot .vu_{display:block}#plaque{z-index:6}
+
+/* héros : le portrait est le bouton de son pouvoir */
+#heros{position:absolute;z-index:3;left:calc(102px + var(--g));bottom:calc(16px + var(--b));background:radial-gradient(circle,#fbf4e2 55%,#e6d9b8 63%,var(--b2) 65%);box-shadow:0 0 0 1px var(--b3),0 4px 0 var(--b4),0 7px 12px #0009}#barrage[hidden]~#heros{left:calc(16px + var(--g))}#heros{overflow:hidden}#heros .ic{transform:scale(1.25) translateY(4px)}#heros[hidden]{display:none}
+#heros::after{content:'';position:absolute;inset:5px;border-radius:50%;background:conic-gradient(#0c0a09b0 var(--reste,0%),#0000 0);pointer-events:none}#heros.pret{outline:4px solid var(--or);outline-offset:1px}#heros.blesse{filter:grayscale(1) brightness(.7)}#herosT{position:absolute;z-index:1;font-size:28px;font-weight:700;color:var(--creme);text-shadow:0 2px 3px #000,0 0 6px #000}
+#hL{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;padding:6px 2px 8px}#hL[data-n="1"]{grid-template-columns:minmax(0,560px);justify-content:center}.heros_{flex-direction:row;text-align:left;align-items:stretch}.heros_ .vitrine{position:relative;width:132px;flex:none;min-height:0}.heros_ .mot{flex:1;min-width:0;min-height:0;align-self:center}.heros_ .mot .crans{justify-content:start;align-items:center;margin:7px 0 9px}.crans em{font-style:normal;font-size:17px;color:var(--or);margin-left:5px}.heros_ .mot .pv_{display:block;font-size:19px;line-height:1.14;margin-top:9px}.heros_ .mot .pv_ b{display:inline;font-size:19px;line-height:1.14;color:var(--or)}.heros_.sel{outline:4px solid var(--or);outline-offset:1px}.neuf_h{position:absolute;left:8px;top:8px;background:var(--r1);color:var(--creme);border-radius:7px;padding:2px 8px;font-size:17px}
+#fcarte .gainH{grid-column:1/-1;color:var(--or);margin:8px 0 0}
+#cartesP{position:absolute;z-index:3;left:calc(22px + var(--g));bottom:calc(102px + var(--b));display:flex;flex-direction:column-reverse;gap:10px;pointer-events:none}#cartesP .carteP{position:relative;pointer-events:auto;width:62px;height:62px;background:radial-gradient(circle,#fbf4e2 54%,#e6d9b8 61%,var(--b2) 63%);box-shadow:0 0 0 1px var(--b3),0 4px 0 var(--b4),0 6px 10px #0009}#cartesP .carteP::after{content:'';position:absolute;inset:5px;border-radius:50%;background:conic-gradient(#0c0a09b0 var(--reste,0%),#0000 0);pointer-events:none}.carteP.pret,.carteP.actif{outline:4px solid var(--or);outline-offset:1px}.carteP .reste_{position:absolute;z-index:1;font-size:25px;color:var(--creme);text-shadow:0 2px 3px #000,0 0 6px #000}
+.crans em{white-space:nowrap}.pv_h{background:var(--b2)}

@@ -14,7 +14,7 @@ C = dict(
  boue0='#1d1712', boue1='#33281e', boue2='#4d3d2d', boue3='#6b563f',
  eau1='#4a5a60', eau2='#7d9094', eau3='#b4c3c2', gaz0='#5f6428',gaz1='#8c8f3c',gaz2='#b9b45a',rouge0='#5a1c1a',rouge1='#96302a',rouge2='#c4503f',nuit0='#1d2433',nuit1='#2e3a52',nuit2='#4a5a78',vert0='#1f2a1c',vert1='#33422a',vert2='#4d5e38',vert3='#6f7f4a',sap0='#16211f',sap1='#243530',sap2='#385046',nei1='#a9b6bf',nei2='#d5dde0',nei3='#f1f4f3',bet0='#3e3c39',bet1='#5f5c57',bet2='#827e76',bet3='#a8a398',vio0='#33204a',vio1='#6b43a0',vio2='#a27fd6',jau0='#6a4a0c',jau1='#c8931c',jau2='#f3cf5a',cya0='#0e4648',cya1='#1f8f8c',cya2='#6bd3c6',ver0='#6d0f12',ver1='#c8272a',ver2='#f2695a',cre0='#8d7f60',cre1='#d9cca6',cre2='#f8f1d8',azu0='#1b2f66',azu1='#3a62c4',azu2='#86a8f2',kak0='#3a3420',kak1='#6b6038',kak2='#978a58',blanc='#ece6d8', noir='#0c0a09', sang='#5b2420')
 def rgb(n, a=255):
-    h = C[n]; return (int(h[1:3],16), int(h[3:5],16), int(h[5:7],16), a)
+    h = n if n[0]=='#' else C[n]; return (int(h[1:3],16), int(h[3:5],16), int(h[5:7],16), a)
 B4 = [[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]]
 def bay(x,y): return (B4[y&3][x&3]+.5)/16
 frames = {}   # nom -> liste d'images
@@ -520,6 +520,57 @@ def petit2(v,g):
     if g=='flaque': d.ellipse([1,4,16,13],fill='#241a14'); d.ellipse([2,5,14,11],fill='#4a4038'); d.line([5,7,10,6],fill='#a09a94')
     if g=='fanion': d.line([8,3,8,15],fill='#3a2d20'); d.polygon([(9,3),(15,5),(9,8)],fill='#f0e8d0' if v%2 else '#c8302a')
     return im
+# ---- héros : plus grands que les hommes, une couleur à eux seuls, un objet qu'on reconnaît de loin
+def capitaine(a,ph,tir=0):
+    s=math.sin(ph*math.pi/2)*2.6 if ph is not None else 0; r=[0,-1.2,0][tir] if tir else 0
+    L=[('e',s,-2.1,2.6,1.7,('#5a1712','#8e2a1e','#b8402c')),('e',-s,2.1,2.6,1.7,('#5a1712','#8e2a1e','#b8402c')),('e',-1.6,0,3.6,6.2,('#0d1530','#1b2850','#2f437a')),('e',.4+r,0,3,5.4,('#16224a','#2a3d74','#4a63a8')),
+       ('l',-3.4,-4.4,2.2,4.6,.7,'#d9a93a')]
+    L+=[('l',1,4.4,6.4+r,3.2,1.1,'#2a3d74'),('l',6+r,3.2,10.4+r,2.8,.7,'#15151a'),('e',6.2+r,3.2,1.2,1.2,('#c98f68',)*3)]
+    L+=[('l',1,-4.8,5.4,-6.4,1,'#2a3d74'),('l',5.4,-6.4,13,-9.4,.55,'#e6ecf2'),('e',5.4,-6.4,1.1,1.1,('#d9a93a',)*3)]
+    L+=[('e',.9+r,0,3.3,3.1,('#7d1a14','#c22e20','#ea5a3c')),('e',3.3+r,0,1.5,2.5,('#0b0b10','#15151a','#2a2a33')),('l',-.4+r,-2.4,-.4+r,2.4,.5,'#f0c955')]
+    return shapes(32,a,L)
+def tireuse(a,ph,tir=0):
+    s=math.sin(ph*math.pi/2)*2.4 if ph is not None else 0; r=[0,-1.8,0][tir] if tir else 0
+    L=[('e',s,-1.9,2.4,1.5,('#1d1a14','#3a3324','#554b34')),('e',-s,1.9,2.4,1.5,('#1d1a14','#3a3324','#554b34')),('e',-2.4,0,4,5.6,('#1f3a22','#33592f','#568a45')),('e',r,0,2.8,4.8,('#294a2a','#417038','#6da554')),('l',-6,1.6,-9.4,3.4+s*.5,.9,'#c22e20')]
+    L+=[('l',1+r,3.6,6+r,1.4,1,'#417038'),('l',.6+r,-3.4,4+r,.4,1,'#417038'),('l',.6+r,.9,9+r,.9,.8,'#6b4526'),('l',8+r,.9,15.4+r,.9,.55,'#c9d2da'),('l',4.6+r,.2,8+r,.2,.6,'#15151a'),('e',6+r,1.3,1.1,1.1,('#d8a07a',)*3)]
+    L+=[('e',.6+r,0,3.2,3,('#1f3a22','#417038','#7cb860')),('e',2.2+r,0,1.5,1.7,('#8a4a24','#d8a07a','#f0c09a')),('l',-3.4+r,-1.2,-3.4+r,1.2,.7,'#c22e20')]
+    return shapes(36,a,L)
+def buste(q):                                            # portraits de face, 44 x 48, lumière en haut à gauche
+    im=new(44,48); d=ImageDraw.Draw(im); R=d.rectangle; E=d.ellipse; P=d.polygon; L=d.line
+    peau,peau2,peau3=('#e2a77c','#c4835a','#f4c79c')
+    if q=='capitaine':
+        P([(3,47),(5,37),(14,32),(30,32),(39,37),(41,47)],fill='#1b2850'); P([(5,47),(7,38),(15,33),(21,33),(17,47)],fill='#2f437a')
+        P([(17,32),(27,32),(25,40),(19,40)],fill='#8e2a1e'); R([20,33,23,46],fill='#16224a')
+        for y in(38,42,46): R([18,y,19,y+1],fill='#f0c955'); R([25,y,26,y+1],fill='#f0c955')
+        for x in(6,33): R([x,36,x+5,38],fill='#d9a93a'); L([x,39,x+5,39],fill='#8a6420')
+        L([9,34,30,47],fill='#6b4526',width=3); L([9,33,30,46],fill='#9a6a3c')
+        R([13,15,31,31],fill=peau); R([15,30,29,34],fill=peau2); R([28,16,31,31],fill=peau2); R([14,16,18,24],fill=peau3); R([11,20,13,25],fill=peau2); R([31,20,33,25],fill=peau2)
+        for x in(17,25): R([x,20,x+3,22],fill='#fbf4e2'); R([x+1,20,x+2,22],fill='#2a3d74')
+        L([16,18,20,18],fill='#3a2415',width=2); L([24,18,28,18],fill='#3a2415',width=2); R([21,21,23,26],fill=peau3); R([22,26,24,26],fill=peau2)
+        P([(14,29),(18,26),(22,27),(26,26),(30,29),(27,30),(22,28),(17,30)],fill='#4a2e1a'); L([16,28,21,27],fill='#7a5030'); L([20,31,24,31],fill='#8a4a34')
+        P([(12,14),(13,4),(31,4),(33,14)],fill='#b8281c'); P([(13,13),(14,4),(20,4),(19,13)],fill='#e04a34'); R([12,3,32,5],fill='#7d1a14'); R([12,11,33,13],fill='#d9a93a'); R([12,13,33,14],fill='#8a6420'); P([(10,15),(34,15),(31,18),(14,18)],fill='#15151a'); L([14,15,26,15],fill='#4a4a58')
+    else:
+        P([(2,47),(5,37),(14,32),(30,32),(39,37),(42,47)],fill='#294a2a'); P([(4,47),(7,38),(15,33),(20,34),(16,47)],fill='#417038')
+        E([7,4,37,38],fill='#294a2a'); E([7,4,31,34],fill='#417038'); E([9,5,24,24],fill='#5c9448')
+        E([12,11,33,33],fill='#16280f'); R([14,15,31,29],fill=peau); R([16,29,29,32],fill=peau2); R([28,16,31,29],fill=peau2); R([15,17,18,25],fill=peau3)
+        P([(13,17),(15,11),(24,10),(32,14),(32,20),(28,15),(20,15),(15,21)],fill='#8a3a1a'); P([(14,17),(17,12),(23,11),(18,16)],fill='#c2602c'); L([13,20,12,30],fill='#8a3a1a',width=3); L([12,21,11,29],fill='#c2602c')
+        for x in(17,25): R([x,20,x+3,22],fill='#fbf4e2'); R([x+1,20,x+2,22],fill='#3a7a48'); L([x,19,x+3,19],fill='#3a2415')
+        R([21,22,23,25],fill=peau3); R([22,25,24,25],fill=peau2); L([19,28,25,28],fill='#a8483a'); L([20,29,24,29],fill='#d07a62'); R([27,24,29,24],fill='#d07a62')
+        P([(8,36),(14,31),(30,31),(36,36),(30,40),(14,40)],fill='#c22e20'); P([(9,36),(14,32),(24,32),(16,38)],fill='#ea5a3c'); P([(27,39),(33,37),(36,47),(30,47)],fill='#9c2016')
+        L([38,47,33,20],fill='#4a2e1a',width=4); L([37,47,32,20],fill='#8a5a32'); L([33,24,30,6],fill='#c9d2da',width=2); R([31,17,35,26],fill='#15151a'); L([32,18,32,24],fill='#6a7480')
+    return outline(im)
+for q,l in(('capitaine','Portrait du capitaine'),('tireuse','Portrait de la tireuse')): add('Héros','p_'+q,l,[buste(q)])
+def objet(q):
+    im=new(26); d=ImageDraw.Draw(im)
+    if q=='fumigene': d.rectangle([9,12,15,24],fill='#4f5b3c'); d.rectangle([9,12,11,24],fill='#7d8a50'); d.rectangle([9,15,15,16],fill='#f0e8d0'); d.rectangle([10,9,14,11],fill='#8d939d'); [d.ellipse(b,fill=c) for b,c in(((9,3,19,12),'#8d939d'),((14,0,25,10),'#aab0b9'),((5,1,14,9),'#c7ccd4'),((12,1,20,7),'#eef1f4'))]
+    if q=='parachute': d.pieslice([2,0,23,21],180,360,fill='#f0e8d0'); d.pieslice([9,0,16,21],180,360,fill='#c22e20'); d.line([2,10,10,17],fill='#8a8478'); d.line([23,10,15,17],fill='#8a8478'); d.rectangle([8,16,17,24],fill='#8a5a32'); d.rectangle([8,16,17,17],fill='#c08a52'); d.line([12,16,12,24],fill='#5a3a1e')
+    if q=='cle': d.line([6,20,17,9],fill='#8d939d',width=4); d.line([5,19,16,8],fill='#d6dde4'); d.ellipse([13,2,23,12],fill='#8d939d'); d.ellipse([14,3,20,9],fill='#d6dde4'); d.polygon([(18,7),(20,0),(25,6)],fill=(0,0,0,0)); d.ellipse([3,18,9,24],fill='#6b4526')
+    return outline(im)
+for q,l in(('fumigene','Pot fumigène'),('parachute','Colis parachuté'),('cle','Clé du génie')): add('Pouvoirs',q,l,[objet(q)])
+G='Héros'
+for n,l,f in(('capitaine','Le capitaine',capitaine),('tireuse','La tireuse d’élite',tireuse)):
+    add(G,'h_'+n+'_marche',l+' : marche, 8 directions',[f(a,p) for a in D for p in range(4)],8)
+    add(G,'h_'+n+'_tir',l+' : visée, tir, 8 directions',[f(a,None,t) for a in D for t in range(2)],3)
 G='Ambiances'
 for n,l,f in(('peuplier','Peupliers du soir',[boule(v,('#5a5220','#8f8330','#e0bd58'),[10,11,9][v],500) for v in range(3)]),('saule','Saules têtards',[saule(v) for v in range(3)]),('roux','Hêtres d’automne',[feuillage_(v,[('#7a2c10','#b84a18','#ee8a34'),('#8a3a10','#cf6a1c','#f6b04a'),('#6a1f12','#a03218','#dc6232')][v],520) for v in range(3)]),
  ('platane','Platanes de nuit',[boule(v,('#06090f','#0f1722','#223244'),[13,14,12][v],540,(0,0,4,150)) for v in range(3)]),('ete','Chênes d’été',[feuillage_(v,[('#1f4a1c','#3f7f2c','#8cc652'),('#24521f','#4c8c30','#a6d45e'),('#1c4424','#347436','#74b45a')][v],560) for v in range(3)]),

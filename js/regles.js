@@ -6,7 +6,7 @@ function modsDe(liste){                               // additionne les effets d
   return m}
 let MODS=modsDe([]);
 const speDe=(id,niv,spe)=>niv>1&&SPECIALITES[id]&&SPECIALITES[id][spe]||{};
-const statsDef=(id,niv,spe=-1)=>{const d=DEFENSES[id],n=NIVEAUX[niv],q=speDe(id,niv,spe);return{r:Math.round((d.r||0)*n.r*(MODS.r[id]||1)*(q.r||1)),deg:(d.deg||0)*n.deg*(MODS.deg[id]||1)*(q.deg||1),pv:Math.round((d.pv||1)*n.pv*MODS.pv*(q.pv||1)),v:(d.v||0)*(q.v||1)*(niv>0&&NIVEAU2[id]?.v||1),appris:niv>0&&!!NIVEAU2[id],rafale:(d.rafale||0)+(niv>0&&d.rafale&&NIVEAU2[id]?.rafale||0),tour:(d.tour||0)*(niv>0&&NIVEAU2[id]?.tour||1),gren:q.gren||0,melee:q.melee||1,repare:(d.repare||0)*n.deg*(q.repare||1),cad:(d.cad||0)*(MODS.cad[id]||1)*(q.cad||1),pause:(d.pause||0)*(MODS.cad[id]||1)*(q.cad||1),R:(d.R||0)*(q.R||1),cloue:(d.cloue||0)*(id==='mitrailleuse'?MODS.cloue:1)*(q.cloue||1),perce:id==='canon'&&(MODS.perce||q.perce)?1:0,marque:q.marque||0,large:(.24+niv*.08)*(q.large||1)}};
+const statsDef=(id,niv,spe=-1)=>{const d=DEFENSES[id],n=NIVEAUX[niv],q=speDe(id,niv,spe);return{r:Math.round((d.r||0)*n.r*(MODS.r[id]||1)*(q.r||1)),deg:(d.deg||0)*n.deg*(MODS.deg[id]||1)*(q.deg||1)*(d.heros?forceHeros(hero?.niv||1):1),pv:Math.round((d.pv||1)*n.pv*MODS.pv*(q.pv||1)*(d.heros?forceHeros(hero?.niv||1):1)),v:(d.v||0)*(q.v||1)*(niv>0&&NIVEAU2[id]?.v||1),appris:niv>0&&!!NIVEAU2[id],rafale:(d.rafale||0)+(niv>0&&d.rafale&&NIVEAU2[id]?.rafale||0),tour:(d.tour||0)*(niv>0&&NIVEAU2[id]?.tour||1),gren:q.gren||0,melee:q.melee||1,repare:(d.repare||0)*n.deg*(q.repare||1),cad:(d.cad||0)*(MODS.cad[id]||1)*(q.cad||1),pause:(d.pause||0)*(MODS.cad[id]||1)*(q.cad||1),R:(d.R||0)*(q.R||1),cloue:(d.cloue||0)*(id==='mitrailleuse'?MODS.cloue:1)*(q.cloue||1),perce:id==='canon'&&(MODS.perce||q.perce)?1:0,marque:q.marque||0,large:(.24+niv*.08)*(q.large||1)}};
 const prixBrut=(id,niv)=>niv+1<NIVEAUX.length&&!DEFENSES[id].trait?Math.round(DEFENSES[id].prix*NIVEAUX[niv+1].prix/5)*5:0;
 const prixNiveau=(id,niv)=>Math.round(prixBrut(id,niv)*MODS.ameli/5)*5;
 const investi=(id,niv,base=0)=>{let s=DEFENSES[id].prix;for(let i=base;i<niv;i++)s+=prixNiveau(id,i);return s};
@@ -37,8 +37,9 @@ const niveauxBonus=b=>Object.values(b).reduce((a,n)=>a+n,0);
 const bonusDus=(res,b)=>Math.max(0,Math.min(gagneesDe(res),Object.keys(BONUS).length*3)-niveauxBonus(b));
 function offreBonus(b,g){                             // trois bonus différents ; dès qu'on en a un, l'un des trois permet de le monter
   const n=niveauxBonus(b);let s=(g^(n+1)*2654435761)>>>0;const al=()=>{s=(s+0x6D2B79F5)>>>0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-  const l=Object.keys(BONUS).filter(k=>(b[k]||0)<3&&n+1>=(BONUS[k].m||0)),tire=q=>q.splice(al()*q.length|0,1)[0],o=[],connus=l.filter(k=>b[k]);
-  if(connus.length)o.push(tire(connus));const reste=l.filter(k=>!o.includes(k));while(o.length<3&&reste.length)o.push(tire(reste));
+  const nbP=Object.keys(b).filter(k=>BONUS[k]?.p).length,l=Object.keys(BONUS).filter(k=>(b[k]||0)<3&&n+1>=(BONUS[k].m||0)&&(!BONUS[k].p||b[k]||nbP<POUVOIRS_MAX)),tire=q=>q.splice(al()*q.length|0,1)[0],o=[],connus=l.filter(k=>b[k]);
+  if(connus.length)o.push(tire(connus));const neufs=l.filter(k=>BONUS[k].p&&!b[k]);if(!nbP&&neufs.length)o.push(tire(neufs));   // tant qu'il n'a aucune carte pouvoir, on lui en propose une
+  const reste=l.filter(k=>!o.includes(k));while(o.length<3&&reste.length)o.push(tire(reste));
   for(let i=o.length-1;i>0;i--){const j=al()*(i+1)|0;[o[i],o[j]]=[o[j],o[i]]}return o}
 
 // Après une vague qui a coûté du moral, l'arrière envoie du matériel : sans cela, une ligne enfoncée ne s'en remettait jamais.
