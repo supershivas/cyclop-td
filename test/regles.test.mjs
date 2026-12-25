@@ -157,3 +157,11 @@ test('bonus : ils agissent et se sauvent', () => {
   f("nouvellePartie('meuse',5,[],99,'normal',{primes:3});argent=0;for(let i=0;i<10;i++){const e={t:'fantassin',x:300,y:300,pv:1,c:0,a:0};toucher(e,99)}"); egal(f('argent'), 39);
   f("nouvellePartie('meuse',5)"); egal(f("bon('primes')"), 0);
 });
+test('renforts : une vague qui a fait mal rapporte plus, sans dépasser le plafond', () => {
+  egal(f('renfort(0)'), 0); egal(f('renfort(-3)'), 0); egal(f('renfort(4)'), 60); egal(f('renfort(19)'), 150);
+  const gain = perdu => f(`nouvellePartie('meuse',5);vague=2;moralV=20;moral=${20 - '0'}-${perdu};argent=0;finVague();argent`); egal(gain(6) - gain(0), 90);
+});
+test('contre-attaque : une seule fois, elle balaie la ligne et laisse souffler', () => {
+  for (const m of ['bourbier', 'fort', 'voie']) { f(`nouvellePartie('${m}',3);phase='vague';vague=4;file=[{t:'fantassin',n:1,x:.5,c:0,d:1e9}];moral=9;ennemis.length=0;var pres=[];for(let i=0;i<10;i++){const x=W/2+i*4-20,y=mission.type==='fort'?FY-70:mission.type==='convoi'?routeC(x)-60:YF-60;const e={t:'fantassin',x,y,pv:50,max:50,a:PI/2,k:.5,c:0,vu:0,p:0,cd:9,v:0};pres.push(e);ennemis.push(e)}perdreMoral(1)`);
+    vrai(f('!!charge'), m); f('perdreMoral(5)'); egal(f('moral'), 8); f('for(let i=0;i<60*4;i++)tick(1/60)'); vrai(f('pres.every(e=>e.mort)'), m + ' balayés'); egal(f('charge'), null); f('perdreMoral(1)'); egal(f('charge'), null); }
+});

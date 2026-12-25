@@ -69,6 +69,10 @@ Commander une position, pas un soldat. On lit un terrain, on devine par où l'en
 - « Les cadences de tir sont trop rapides, les unités se tournent en un instant. » : peu de coups qui comptent, des rafales, des pièces qui ont du poids. L'orientation devient un choix.
 - « Des perks entre chaque mission, choix entre trois, avec niveaux. » : onze bonus à trois niveaux. Les compétences renforcent une arme, les bonus récompensent une façon de jouer. Un seul choix par mission gagnée pour la première fois, donc rejouer ne sert pas à en amasser ; recharger la page ne change pas le tirage.
 
+## Playtest (v0.11.0)
+
+- « Fais les réglages pour que mon prochain playtest soit quasi parfait. » : la tension vient des dernières vagues, jamais d'un mur. La contre-attaque donne un sursaut visible, les renforts donnent de quoi reconstruire. Les deux se déclenchent parce que le joueur a souffert, et le jeu le dit : pas d'aide cachée.
+
 ## Ce que le jeu refuse
 
 - Un chemin tracé d'avance : c'est le relief qui le trace.

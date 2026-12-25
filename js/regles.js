@@ -40,3 +40,6 @@ function offreBonus(b,g){                             // trois bonus différents
   const l=Object.keys(BONUS).filter(k=>(b[k]||0)<3&&n+1>=(BONUS[k].m||0)),tire=q=>q.splice(al()*q.length|0,1)[0],o=[],connus=l.filter(k=>b[k]);
   if(connus.length)o.push(tire(connus));const reste=l.filter(k=>!o.includes(k));while(o.length<3&&reste.length)o.push(tire(reste));
   for(let i=o.length-1;i>0;i--){const j=al()*(i+1)|0;[o[i],o[j]]=[o[j],o[i]]}return o}
+
+// Après une vague qui a coûté du moral, l'arrière envoie du matériel : sans cela, une ligne enfoncée ne s'en remettait jamais.
+const renfort=perdu=>Math.min(150,Math.max(0,perdu)*15);

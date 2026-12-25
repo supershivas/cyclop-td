@@ -39,7 +39,7 @@ const AMBIANCES={
  oise:{lieu:'La Somme, l’aube aux étangs',trace:'etangs',heure:7,fixe:1,meteos:['aube'],aube:1,mares:1,voile:['#ffd6cc',.5],doux:1,brumeC:[255,214,204],arbre:'saule',epais:0,relief:.26,herbe:-.2,
   sols:{0:['#3a3022','#564833','#746347','#927f5e','#ae9b78','#c9b795','#e3d5b8'],1:['#1f3a2c','#2f543c','#456f4e','#608a62','#80a57a','#a4bf96','#cbd9b6']},eau6:['#7f86a0','#a194a4','#c4a6a8','#e2bdae','#f8dcc0','#fffbf0'],
   semis:16,lourds:{barque:4},petits:{roseau:230,nenuphar:70,touffe:40}},
- bourbier:{lieu:'Passchendaele sous l’orage',trace:'bourbier',heure:19,fixe:1,clair:.3,nuitC:[14,18,34],meteos:['orage'],glu:.5,voile:['#c8c4c8',.4],arbre:'arbre_brule',herbe:9,
+ bourbier:{lieu:'Passchendaele sous l’orage',trace:'bourbier',heure:19,fixe:1,clair:.3,nuitC:[14,18,34],meteos:['orage'],glu:.32,voile:['#c8c4c8',.4],arbre:'arbre_brule',herbe:9,
   sols:{0:['#1a110b','#2c1d12','#43301f','#5d442d','#785b3e','#977855','#bb9c78'],1:['#171109','#271d10','#3a2d1a','#504126','#695735','#857048','#a68f66']},eau6:['#3f4446','#545a5b','#6d7371','#8d918b','#b7b8ad','#f2f1e6'],
   semis:14,lourds:{char:3,charrette:2,canon:1},petits:{flaque:120,souche:16,debris:44,croix:14,tonneau:4}},
  crete:{lieu:'La Champagne, craie et couchant',trace:'craie',heure:17.6,fixe:1,clair:.4,nuitC:[60,24,70],meteos:['accalmie'],poussiere:1,voile:['#ffcf9c',.5],brumeC:[246,226,214],arbre:'pin',relief:.4,herbe:.32,glu:.14,eau:[-1.3,-1],

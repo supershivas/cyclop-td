@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.11.0 — 2026-12-25
+- Les quinze missions sont réglées à nouveau : plus tendues, surtout dans les dernières vagues
+- Baïonnette au canon ! Quand le moral tombe à 8, tes hommes sortent et repoussent l’assaut, une fois par mission
+- Après une vague qui a fait mal, l’arrière envoie des renforts de matériel
+- Le bourbier est plus court et l’ennemi s’y enlise moins
+
 ## 0.10.0 — 2026-12-25
 - Quinze cartes, quinze ambiances : moissons, neige, ville en ruine, plaine inondée, forêt en feu, dunes, nuit noire, aube rose, craie au couchant
 - Chaque carte a son effet : les blés cachent l’ennemi, le sable freine les véhicules, le feu gagne d’arbre en arbre, les phares éclairent la nuit
