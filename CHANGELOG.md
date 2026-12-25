@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.16.1 — 2026-12-25
+- Sur ordinateur, les boutons de l’écran-titre sont bien centrés
+
 ## 0.16.0 — 2026-12-25
 - Une intro animée ouvre le jeu : le regard des héros, le colosse qui s’éveille, puis le titre qui claque. Touche l’écran pour la passer
 - Le capitaine, la tireuse et le colosse redessinés pour l’écran-titre, dans le goût des animés des années 90
