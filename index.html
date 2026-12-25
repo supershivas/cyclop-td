@@ -16,7 +16,7 @@
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=0.9.0">
+<link rel="stylesheet" href="css/style.css?v=0.10.0">
 </head>
 <body>
 <div id="scene" class="scene">
@@ -32,9 +32,10 @@
 <div id="astuce" role="status"></div>
 <div id="tuto" hidden><div id="tRond"></div><svg id="tMain" width="58" height="70" viewBox="0 0 58 70" aria-hidden="true"><path d="M17 6c4-3 9 0 9 5v18l16 4c6 2 9 6 8 12l-3 15c-1 4-3 6-7 6H22c-4 0-6-2-8-5L5 46c-2-4 2-8 6-6l5 4V11c0-2 0-4 1-5z" fill="#f6ecd6" stroke="#14110f" stroke-width="3" stroke-linejoin="round"/></svg><div class="email" id="tDit" role="status"></div><button id="tPasser">Passer</button></div>
 <section class="ecran" id="titre"><button id="plein" class="sec" aria-label="Plein écran"></button><button id="gear2" class="sec" aria-label="Réglages"></button><div class="duo"><h1>Tenir la ligne</h1><div><button class="gros" id="continuer" hidden>Continuer</button><button class="gros" id="nouvelle">Nouvelle campagne</button></div></div></section>
-<section class="ecran" id="carte"><div class="plein"><div class="tete"><h2>Campagne</h2><span id="icE"><b id="nbE"></b></span><button class="sec" id="versArbre"></button><button class="sec" id="retTitre">Retour</button></div>
+<section class="ecran" id="carte"><div class="plein"><div class="tete"><h2>Campagne</h2><span id="icE"><b id="nbE"></b></span><button class="sec" id="versBonus" hidden>Bonus</button><button class="sec" id="versArbre"></button><button class="sec" id="retTitre">Retour</button></div>
 <div id="plan"><canvas id="fondcarte" width="420" height="110"></canvas><div id="noeuds"></div></div>
 <div id="fiche"><canvas id="cVue" width="150" height="58"></canvas><div class="mot"><b id="cNom"></b><i id="cType"></i><span id="cTxt"></span></div><button class="gros" id="partir">Partir</button></div></div></section>
+<section class="ecran" id="bonus"><div class="plein"><div class="tete"><h2 id="bT"></h2><b id="bN"></b><button class="sec" id="bR">Retour</button></div><div id="bL"></div></div></section>
 <section class="ecran" id="arbre"><div class="plein"><div class="tete"><h2>Compétences</h2><b id="aReste"></b><button class="sec" id="aRaz">Tout rendre</button><button class="sec" id="retCarte">Retour</button></div><div id="arbres"></div>
 <div id="ficheA"><div class="mot"><b id="aNom"></b><span id="aTxt"></span></div><span id="aNon"></span><button class="gros" id="aOk"></button></div></div></section>
 <section class="ecran" id="conf"><div class="duo"><h2 id="confT"></h2><div><button class="gros" id="confO">Commencer</button><button class="sec" id="confN">Annuler</button></div></div></section>
@@ -50,23 +51,24 @@
 <div id="attente">Préparation du terrain</div>
 <div id="chargement" class="vu" role="status">Chargement</div>
 </div>
-<script src="js/atlas.js?v=0.9.0"></script>
-<script src="js/terrain.js?v=0.9.0"></script>
-<script src="js/synthese.js?v=0.9.0"></script>
-<script src="js/son.js?v=0.9.0"></script>
-<script src="data/defenses.js?v=0.9.0"></script>
-<script src="data/ennemis.js?v=0.9.0"></script>
-<script src="data/fronts.js?v=0.9.0"></script>
-<script src="data/ambiances.js?v=0.9.0"></script>
-<script src="data/competences.js?v=0.9.0"></script>
-<script src="data/campagne.js?v=0.9.0"></script>
-<script src="data/deblocages.js?v=0.9.0"></script>
-<script src="js/regles.js?v=0.9.0"></script>
-<script src="js/chemins.js?v=0.9.0"></script>
-<script src="js/relief.js?v=0.9.0"></script>
-<script src="js/jeu.js?v=0.9.0"></script>
-<script src="js/rendu.js?v=0.9.0"></script>
-<script src="js/interface.js?v=0.9.0"></script>
-<script type="module" src="js/maj.js?v=0.9.0"></script>
+<script src="js/atlas.js?v=0.10.0"></script>
+<script src="js/terrain.js?v=0.10.0"></script>
+<script src="js/synthese.js?v=0.10.0"></script>
+<script src="js/son.js?v=0.10.0"></script>
+<script src="data/defenses.js?v=0.10.0"></script>
+<script src="data/ennemis.js?v=0.10.0"></script>
+<script src="data/fronts.js?v=0.10.0"></script>
+<script src="data/ambiances.js?v=0.10.0"></script>
+<script src="data/competences.js?v=0.10.0"></script>
+<script src="data/bonus.js?v=0.10.0"></script>
+<script src="data/campagne.js?v=0.10.0"></script>
+<script src="data/deblocages.js?v=0.10.0"></script>
+<script src="js/regles.js?v=0.10.0"></script>
+<script src="js/chemins.js?v=0.10.0"></script>
+<script src="js/relief.js?v=0.10.0"></script>
+<script src="js/jeu.js?v=0.10.0"></script>
+<script src="js/rendu.js?v=0.10.0"></script>
+<script src="js/interface.js?v=0.10.0"></script>
+<script type="module" src="js/maj.js?v=0.10.0"></script>
 </body>
 </html>

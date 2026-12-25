@@ -63,6 +63,12 @@ Commander une position, pas un soldat. On lit un terrain, on devine par où l'en
 - Trois questions à chaque préparation : où couvrir, quoi garder en réserve, quand tirer l'artillerie. Tout ce qu'il faut pour y répondre est affiché avant de lancer.
 - Pas de surprise cachée : l'ennemi change de secteur, mais son plan est toujours annoncé.
 
+## Retours de Jérôme (v0.10.0)
+
+- « Les maps se ressemblent un peu trop. » : une ambiance par mission, avec son sol, ses arbres, sa lumière, son relief et un seul effet de jeu, dit dans la fiche de la mission.
+- « Les cadences de tir sont trop rapides, les unités se tournent en un instant. » : peu de coups qui comptent, des rafales, des pièces qui ont du poids. L'orientation devient un choix.
+- « Des perks entre chaque mission, choix entre trois, avec niveaux. » : onze bonus à trois niveaux. Les compétences renforcent une arme, les bonus récompensent une façon de jouer. Un seul choix par mission gagnée pour la première fois, donc rejouer ne sert pas à en amasser ; recharger la page ne change pas le tirage.
+
 ## Ce que le jeu refuse
 
 - Un chemin tracé d'avance : c'est le relief qui le trace.

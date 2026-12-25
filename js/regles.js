@@ -31,3 +31,12 @@ const ouverte=(m,res)=>m===PREMIERE||!!(res[m]&&res[m].e)||Object.keys(MISSIONS)
 function refusComp(id,comps,res){const c=COMPETENCES[id];if(comps.includes(id))return 'Déjà apprise.';if(c.apres&&!c.apres.some(a=>comps.includes(a)))return 'Apprends d’abord '+c.apres.map(a=>COMPETENCES[a].nom).join(' ou ')+'.';const l=totalEtoiles(res)-depensees(comps);return l<c.prix?(c.prix-l>1?'Il manque '+(c.prix-l)+' étoiles.':'Il manque une étoile.'):''}
 // Rendre une compétence n'est possible que si rien n'en dépend
 const rendable=(id,comps)=>{if(!comps.includes(id))return false;const r=comps.filter(c=>c!==id);return r.every(c=>!COMPETENCES[c].apres||COMPETENCES[c].apres.some(a=>r.includes(a)))};
+
+// Bonus : b = {id: niveau}. Un choix est dû par mission gagnée ; le tirage se déduit de la campagne, donc recharger la page ne le change pas.
+const niveauxBonus=b=>Object.values(b).reduce((a,n)=>a+n,0);
+const bonusDus=(res,b)=>Math.max(0,Math.min(gagneesDe(res),Object.keys(BONUS).length*3)-niveauxBonus(b));
+function offreBonus(b,g){                             // trois bonus différents ; dès qu'on en a un, l'un des trois permet de le monter
+  const n=niveauxBonus(b);let s=(g^(n+1)*2654435761)>>>0;const al=()=>{s=(s+0x6D2B79F5)>>>0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const l=Object.keys(BONUS).filter(k=>(b[k]||0)<3&&n+1>=(BONUS[k].m||0)),tire=q=>q.splice(al()*q.length|0,1)[0],o=[],connus=l.filter(k=>b[k]);
+  if(connus.length)o.push(tire(connus));const reste=l.filter(k=>!o.includes(k));while(o.length<3&&reste.length)o.push(tire(reste));
+  for(let i=o.length-1;i>0;i--){const j=al()*(i+1)|0;[o[i],o[j]]=[o[j],o[i]]}return o}

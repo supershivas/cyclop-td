@@ -38,7 +38,7 @@
 ## Structure
 
 - `data/` : tout le réglage. `defenses.js` (prix, portée, cadence, niveaux), `ennemis.js`, `fronts.js` (terrain, troupes, événements, budget des vagues).
-- `data/ennemis.js` : aussi les trois difficultés. `data/campagne.js` : les quinze missions, les quatre types, camions et ponts. `data/competences.js` : les trois arbres. `data/deblocages.js` : ce que chaque victoire donne.
+- `data/ennemis.js` : aussi les trois difficultés. `data/campagne.js` : les quinze missions, les quatre types, camions et ponts. `data/competences.js` : les trois arbres. `data/bonus.js` : les onze bonus à trois niveaux. `data/deblocages.js` : ce que chaque victoire donne.
 - `data/ambiances.js` : une ambiance par mission (couleurs, arbres, objets, heure, relief, effet de jeu). Elle complète le front : `fr()` rend les deux fondus.
 - `js/terrain.js` : relief au pixel (`H`), matières, eau, cratères, ligne de vue (`vue`).
 - `js/relief.js` : fabrique les six champs de bataille, puis `ouvrages()` ajoute ce que la mission demande (fort, rivière et ponts, route).
@@ -60,7 +60,7 @@ node outils/ecouter.mjs s.wav 40  # enregistre le son d'une vraie bataille, pour
 node outils/stamp-version.mjs     # après chaque changement de version.json
 ```
 
-**Équilibrage** : le robot soigneux doit gagner environ 8 à 9 parties sur 10, celui qui pose au hasard rarement après les premières missions. Le robot reçoit l'arsenal et deux étoiles par mission déjà franchie. Mesure 0.9.0, robot soigneux : normal 19 sur 24 (quatre missions, 6 parties), facile 12 sur 12 et dur 6 sur 12 (trois missions, 4 parties). Le témoin « borne » : 11 sur 24, l'écart étant net aux ponts (3 sur 12 contre 11 sur 12) et nul en terrain ouvert (8 sur 12 des deux côtés). Le robot tient à 20 cœurs ou s'effondre d'un coup : les défaites sont brutales. Sans crapouillot dans les ruines d'Ypres, le saillant devient injouable : ne pas le débloquer après la deuxième victoire.
+**Équilibrage** : le robot soigneux doit gagner environ 8 à 9 parties sur 10, celui qui pose au hasard rarement après les premières missions. Le robot reçoit l'arsenal et deux étoiles par mission déjà franchie. Le robot reçoit aussi un bonus par mission franchie. Mesure 0.10.0, normal, robot soigneux : 5 à 6 victoires sur 6 dans presque toutes les missions. Un canon et un rythme lents rendent les tirs perdus coûteux : à dégâts par seconde égaux, le jeu devenait injouable, il a fallu monter chaque coup de moitié. Le robot tient à 20 cœurs ou s'effondre d'un coup : les défaites sont brutales. Sans crapouillot dans les ruines d'Ypres, le saillant devient injouable : ne pas le débloquer après la deuxième victoire.
 
 ## Règles
 
@@ -93,6 +93,8 @@ node outils/stamp-version.mjs     # après chaque changement de version.json
 - Assauts : `assauts()` donne à chacun un secteur différent (haut, centre, bas ; ou un côté du fort) et un rôle (`ROLES`). Demande de Jérôme : ils doivent obliger à une meilleure stratégie, pas faciliter. Preuve à refaire après tout changement de portée ou de secteur : `equilibre.mjs 6 meuse,canal normal soin` doit battre nettement `… borne`, le robot qui entasse tout au centre. En 0.8.1 il gagnait autant, car les portées couvraient tout le champ.
 - Ponts : seulement dans les missions « ponts ». Charge du joueur (`minerPont`) ou gros obus (`userPont`, R de 11 et plus) ; le dernier pont tient toujours.
 
+- Bonus : `bon(id)` rend la valeur au niveau courant, 0 sans le bonus. Fixés au départ de la mission (`bonus`) et sauvés avec elle. `bonusDus()` compte les victoires moins les niveaux pris : une vieille campagne récupère ses choix en retard. Le tirage (`offreBonus`) est pur, déduit de `campagne.graine`.
+- Tests en mode strict : `outils/monde-node.mjs` garde `'use strict'`. Sans lui, une variable oubliée passait les tests et figeait le jeu dans le navigateur.
 - Rythme de tir : demande de Jérôme, rien ne tire en continu et rien ne se retourne en un instant. Peu de coups qui comptent ; `rafale` et `pause` pour les mitrailleuses, `tour` pour la rotation, `pivoter()` donne l'élan et le freinage, `mire` le temps de visée. Une défense garde sa cible jusqu'au bout (`viser`) et revient à `orient` au repos. `base` est déjà pris : c'est le niveau offert.
 - Directions : les hommes ont huit rangées (`dE`), les pièces et les véhicules seize (`dS`).
 - Ambiances : demande de Jérôme, quinze cartes qui ne se ressemblent pas. Changer les couleurs ne suffit pas : chacune a son sol (`sols`, `eau6`, `teinte`), ses arbres, ses objets, sa lumière (`heure`, `fixe`, `clair`, `nuitC`, `brumeC`), son relief (`trace`, lu dans `relief.js`) et un seul effet de jeu (`sable`, `brasier`, nuit et `prete`). `palette()` remet toutes les rampes à zéro : une ambiance ne doit jamais déteindre sur la suivante, un test le vérifie.

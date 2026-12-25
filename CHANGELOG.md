@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.10.0 — 2026-12-25
+- Quinze cartes, quinze ambiances : moissons, neige, ville en ruine, plaine inondée, forêt en feu, dunes, nuit noire, aube rose, craie au couchant
+- Chaque carte a son effet : les blés cachent l’ennemi, le sable freine les véhicules, le feu gagne d’arbre en arbre, les phares éclairent la nuit
+- Après chaque première victoire, choisis un bonus parmi trois. Le reprendre le fait monter, jusqu’au niveau 3
+- Les tirs sont plus rares et plus forts, les mitrailleuses tirent par rafales
+- Les pièces pivotent lentement : le bouton Tourner choisit leur direction, avant ou après les avoir posées
+- La carte de campagne prend les couleurs de chaque mission
+
 ## 0.9.0 — 2026-12-24
 - Chaque assaut d’une vague attaque un autre secteur, avec un autre rôle : ouvrir la voie, harceler, percer
 - Le plan de l’ennemi se lit avant la bataille : flèches numérotées sur le terrain, secteurs et effectifs dans la prévision

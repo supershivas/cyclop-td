@@ -146,3 +146,14 @@ test('rythme : une mitrailleuse tire par rafales, un canon tourne lentement, une
   vrai(demi[0] < 1.2, 'une seconde : ' + demi[0]); vrai(demi[1] > 2.9, 'six secondes : ' + demi[1]); vrai(demi[2] < .1, 'au repos : ' + demi[2]);
   vrai(json("(()=>{const d=pose_('tirailleurs'),a=cible_(d.x-30,d.y-80),b=cible_(d.x+30,d.y-60);viser_(d,[a],1);viser_(d,[a,b],3);return d.cible===a})()"), 'garde sa cible');
 });
+test('bonus : trois propositions différentes, stables, qui montent jusqu’au niveau 3', () => {
+  for (let g = 1; g < 40; g++) { const b = {}; for (let i = 0; i < 15; i++) { const o = json(`offreBonus(${JSON.stringify(b)},${g})`); egal(new Set(o).size, 3); assert.deepEqual(json(`offreBonus(${JSON.stringify(b)},${g})`), o); if (Object.values(b).some(n => n < 3)) vrai(o.some(k => b[k]), 'aucun à monter'); for (const k of o) vrai((b[k] || 0) < 3, k); const k = o[(g + i) % 3]; b[k] = (b[k] || 0) + 1; } }
+  for (const [k, d] of Object.entries(json("Object.fromEntries(Object.entries(BONUS).map(([k,d])=>[k,{ic:!!ATLAS.frames[d.ic],n:d.n,t:d.n.map(d.dit)}]))"))) { vrai(d.ic, k); egal(d.n.length, 3); vrai(d.n[0] < d.n[1] && d.n[1] < d.n[2], k); vrai(d.t.every(t => t.endsWith('.') && !/NaN|undefined/.test(t)), k); }
+  egal(json("bonusDus({lisiere:{e:2},meuse:{e:1},col:{e:0}},{pivot:1})"), 1);
+});
+test('bonus : ils agissent et se sauvent', () => {
+  f("nouvellePartie('meuse',5,[],99,'normal',{mines:2,colis:3})"); egal(f("defs.filter(d=>d.id==='fougasse').length"), 6); egal(f('argent===MISSIONS.meuse.argent+difD().argent'), true);
+  f("moral=10;vague=2;passesV=stats.passes;finVague()"); egal(f('moral'), 13); egal(json('etatPartie().bonus.mines'), 2);
+  f("nouvellePartie('meuse',5,[],99,'normal',{primes:3});argent=0;for(let i=0;i<10;i++){const e={t:'fantassin',x:300,y:300,pv:1,c:0,a:0};toucher(e,99)}"); egal(f('argent'), 39);
+  f("nouvellePartie('meuse',5)"); egal(f("bon('primes')"), 0);
+});
