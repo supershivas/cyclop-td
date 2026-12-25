@@ -73,6 +73,10 @@ Commander une position, pas un soldat. On lit un terrain, on devine par où l'en
 
 - « Fais les réglages pour que mon prochain playtest soit quasi parfait. » : la tension vient des dernières vagues, jamais d'un mur. La contre-attaque donne un sursaut visible, les renforts donnent de quoi reconstruire. Les deux se déclenchent parce que le joueur a souffert, et le jeu le dit : pas d'aide cachée.
 
+## Retours de Jérôme (v0.12.0)
+
+- « La première évolution des unités est masque à gaz. C'est pas fun, surtout qu'on ne sait pas s'il y aura du gaz. » : le niveau 2 apprend une action qui se voit. Le gaz est annoncé, localisé, et les masques deviennent une décision à chaque vague concernée : payer, poser ailleurs, ou risquer.
+
 ## Ce que le jeu refuse
 
 - Un chemin tracé d'avance : c'est le relief qui le trace.

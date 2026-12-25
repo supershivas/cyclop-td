@@ -38,7 +38,7 @@ function choix(){
     return{lieu:fantome,l:[{ic:signe(COCHE),prix:DEFENSES[outil].prix,nom:'Poser',non:fantome.non||argent<DEFENSES[outil].prix,f:valider,rouge:1},{ic:signe(CROIX),nom:'Annuler',f:lacher},...(tournable(outil)&&!enTuto()?[{ic:signe(TOURNE),nom:'Tourner',f:pivote}]:[])]}}
   if(choisie){const d=choisie,q=suite(d),s=st(d),l=[],mob=DEFENSES[d.id].mobile;if(mob)l.push({ic:icone('i_ordre',1.5),nom:'Envoyer',f:()=>commander(d)});
     if(q&&d.niv===1)SPECIALITES[d.id].forEach((o,k)=>l.push({ic:portrait(d.id,2),prix:q,nom:o.nom,niv:2,spe:k,txt:o.txt[0].toUpperCase()+o.txt.slice(1),non:argent<q,f:()=>monter(d,k)}));
-    else if(q)l.push({ic:icone('i_niveau',1.6),prix:q,nom:'Niveau '+(d.niv+2),niv:d.niv+1,spe:d.spe,txt:NIVEAUX[d.niv+1].plus,non:argent<q,f:()=>monter(d,0)});
+    else if(q)l.push({ic:icone('i_niveau',1.6),prix:q,nom:NIVEAU2[d.id].nom,niv:d.niv+1,spe:d.spe,txt:NIVEAU2[d.id].txt[0].toUpperCase()+NIVEAU2[d.id].txt.slice(1),non:argent<q,f:()=>monter(d,0)});
     l.push({ic:icone('i_pelle',1.4),prix:'+'+valeurReprise(d.id,d.niv,d.pv/s.pv,d.base||0),nom:mob?'Renvoyer':'Démonter',f:()=>{demonter(d);lacher()}});if(tournable(d.id)&&!enTuto())l.push({ic:signe(TOURNE),nom:'Tourner',f:pivote});return{lieu:d,l}}
   if(pontChoisi){const c=PONT.prix*MODS.pont,non=refusPont(pontChoisi);return{lieu:pontChoisi,l:[{ic:portrait('fougasse'),prix:c||'0',nom:'Faire sauter',txt:non||'Les vagues passeront ailleurs',non,f:()=>{if(dit(minerPont(pontChoisi)))lacher()},rouge:0}]}}
   if(pointRoue)return{lieu:pointRoue,l:arsenal().map(id=>({ic:portrait(id,0),id,prix:DEFENSES[id].prix,nom:DEFENSES[id].nom,mob:DEFENSES[id].mobile,non:refus(id,pointRoue.x,pointRoue.y),f:()=>choisirDef(id)}))};
@@ -77,17 +77,19 @@ const nomVague=()=>phase==='prep'?(enTuto()?'Vague '+(vague+1)+' sur '+mission.v
 function hud(){
   if(etat!=='jeu'&&etat!=='fini')return;texte('argent',''+argent);texte('moral',''+moral);texte('vag',nomVague());
   const prep=phase==='prep';$('vague').hidden=!prep;const b=$('barrage'),k=tirsPrets/(ARTILLERIE.attente*MODS.attente);b.classList.toggle('non',tirsPrets>0);b.classList.toggle('actif',outil==='artillerie');b.style.setProperty('--reste',Math.round(k*100)+'%');texte('barrageT',tirsPrets>0?''+Math.ceil(tirsPrets):'');texte('vit','x'+vitesse);
+  {const m=$('masques'),v=gazPrevu();m.hidden=!v;if(v){if(!m.querySelector('.ic'))m.prepend(icone('o_masque',1.2));const c=couverts();m.classList.toggle('mis',!!c);m.classList.toggle('non',!c&&argent<prixMasques());texte('masquesT',c?'Masques prêts':'Masques, '+prixMasques())}}
   placer();guider();rencontres();barreGeant();if(!majNec)return;majNec=false;if(unite&&!defs.includes(unite))lacher();
   b.hidden=!acces('artillerie');if(choisie&&!defs.includes(choisie))choisie=null;
-  const pr=$('annonce'),cl=prep?JSON.stringify(prochaine)+dif:'';pr.hidden=!prep;if(!prep)$('detail').hidden=true;if(prep&&cl!==annonceCle){annonceCle=cl;const n=compter(prochaine);
-    pr.replaceChildren(...Object.entries(n).map(([t,k])=>{const e=elem('span');e.append(elem('b','',''+k),vignetteEnnemi(t,34));return e}));
+  const pr=$('annonce'),cl=prep?JSON.stringify(prochaine)+dif+vague+masques:'';pr.hidden=!prep;if(!prep)$('detail').hidden=true;if(prep&&cl!==annonceCle){annonceCle=cl;const n=compter(prochaine),ev=PREVUS[evenement(vague+1)];
+    pr.replaceChildren(...(ev?[(()=>{const e=elem('span','danger');e.append(icone(ev.ic,ev.k,ev.i||0));e.setAttribute('role','img');e.setAttribute('aria-label',ev.nom);return e})()]:[]),...Object.entries(n).map(([t,k])=>{const e=elem('span');e.append(elem('b','',''+k),vignetteEnnemi(t,34));return e}));
     const k=[...new Set(prochaine.map(g=>g.s||0))],rang_=([t,q])=>{const c=ENNEMIS[t],l=elem('div','rang'),m=elem('div','mot');m.append(elem('b','',q+' '+c.nom.toLowerCase()+(q>1&&!/[sx]$/.test(c.nom)?'s':'')),elem('span','',c.txt));l.append(vignetteEnnemi(t,52),m);return l};
     $('detail').classList.toggle('bas_',tailleScene()[1]<600);
-    $('detail').replaceChildren(elem('b','surtitre','Vague '+(vague+1)+(vague+1===mission.vagues?', la dernière':'')+(k.length>1?' : '+k.length+' assauts':'')),...Object.entries(n).map(rang_),
+    $('detail').replaceChildren(elem('b','surtitre','Vague '+(vague+1)+(vague+1===mission.vagues?', la dernière':'')+(k.length>1?' : '+k.length+' assauts':'')),...(ev?[(()=>{const l=elem('div','rang'),m=elem('div','mot'),v=elem('span','tete_');v.style.width=v.style.height='52px';v.style.setProperty('--t','#c6cf3f');v.append(icone(ev.ic,ev.k*1.5,ev.i||0));m.append(elem('b','',ev.nom),elem('span','vu_',ev.txt));l.className='rang large';l.append(v,m);return l})()]:[]),...Object.entries(n).map(rang_),
       ...(k.length>1?k.map(q=>{const l=deLAssaut(q),p=elem('p','ordre'),r=k.length===3?q:q?2:0;p.append(elem('b','num',''+(q+1)),elem('span','',secteur(l)[0].toUpperCase()+secteur(l).slice(1)+', '+ASSAUTS[r].nom+' : '+Object.entries(compter(l)).map(([t,c])=>c+' '+ENNEMIS[t].nom.toLowerCase()+(c>1&&!/[sx]$/.test(ENNEMIS[t].nom)?'s':'')).join(', ')+'.'));return p}):[]))}
   panneau()}
 /* ---------- les ennemis : prévision, fiche de première rencontre, barre du géant ---------- */
 let annonceCle='';
+const PREVUS={gaz:{nom:'Gaz',ic:'o_masque',k:1.3,txt:'Un nuage traversera la zone marquée. Mets les masques, ou pose ailleurs.'},barrage:{nom:'Tir de barrage',ic:'i_barrage',k:1.2,txt:'Des obus viseront tes positions. Ne les serre pas.'},avion:{nom:'Avion',ic:'avion',k:.62,i:4,txt:'Il bombardera une bande entière. Étale tes défenses.'}};
 const compter=l=>{const n={};for(const q of l)n[q.t]=(n[q.t]||0)+q.n;return n};
 function vignetteEnnemi(t,px){const c=ENNEMIS[t],f=F[c.sprite][0],e=elem('span','tete_'),i=F[c.sprite].length>8?(F[c.sprite].length>16?16:8):4;e.style.width=e.style.height=px+'px';e.style.setProperty('--t',c.teinte);e.append(icone(c.sprite,px*.84/Math.max(f[2],f[3])*(c.r?1:1.15),i));e.setAttribute('role','img');e.setAttribute('aria-label',c.nom);return e}
 $('annonce').addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')$('detail').hidden=false});$('annonce').addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')$('detail').hidden=true});
@@ -229,7 +231,7 @@ const K={};
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;K[e.code]=1;if(e.repeat)return;S.init();if(e.code==='KeyF'){pleinEcran();return}if(e.code==='Escape'){if(outil||roue)lacher();else basculerPause();return}
   if(etat!=='jeu'||pause)return;if(/^(Arrow|Space)/.test(e.code)){e.preventDefault()}
   if(/^(Digit|Numpad)[0-9]$/.test(e.code)){changerMode('clavier');const id=arsenal()[(+e.code.slice(-1)+9)%10];if(id)prendre(id)}
-  else if(e.code==='Space')vagueSuivante();else if(e.code==='KeyE'&&choisie)monter(choisie,0);else if(e.code==='KeyR'&&choisie)monter(choisie,1);else if(e.code==='KeyE'&&pontChoisi){if(dit(minerPont(pontChoisi)))lacher()}else if(e.code==='KeyG'&&choisie&&DEFENSES[choisie.id].mobile)commander(choisie);else if(e.code==='KeyX'&&choisie){demonter(choisie);lacher()}else if(e.code==='KeyB')prendre('artillerie');else if(e.code==='KeyT')pivote();else if(e.code==='KeyV')changerVitesse();else if(e.code==='KeyP')basculerPause();else if(e.code==='Equal'||e.code==='NumpadAdd')zoomer(1);else if(e.code==='Minus'||e.code==='NumpadSubtract')zoomer(-1)});
+  else if(e.code==='Space')vagueSuivante();else if(e.code==='KeyE'&&choisie)monter(choisie,0);else if(e.code==='KeyR'&&choisie)monter(choisie,1);else if(e.code==='KeyE'&&pontChoisi){if(dit(minerPont(pontChoisi)))lacher()}else if(e.code==='KeyG'&&choisie&&DEFENSES[choisie.id].mobile)commander(choisie);else if(e.code==='KeyX'&&choisie){demonter(choisie);lacher()}else if(e.code==='KeyB')prendre('artillerie');else if(e.code==='KeyM')dit(mettreMasques());else if(e.code==='KeyT')pivote();else if(e.code==='KeyV')changerVitesse();else if(e.code==='KeyP')basculerPause();else if(e.code==='Equal'||e.code==='NumpadAdd')zoomer(1);else if(e.code==='Minus'||e.code==='NumpadSubtract')zoomer(-1)});
 addEventListener('keyup',e=>{K[e.code]=0});addEventListener('blur',()=>{for(const k in K)K[k]=0;pts.clear();geste=null});
 /* ---------- manette (Backbone, Xbox, DualSense) ---------- */
 let pad=null,avantB=[],navT=0,padErreur='';
@@ -252,7 +254,7 @@ function manette(dt){
     if(outil&&!R&&(l>.18||!fantome))viserFantome(curseur.x,curseur.y);
     if(!R&&(vient(4)||vient(5))){const l=arsenal(),i=l.indexOf(outil),s=vient(5)?1:-1;for(let k=1;k<=l.length;k++){const n=l[((i<0?(s>0?-1:0):i)+s*k+l.length*4)%l.length];if(argent>=DEFENSES[n].prix){prendre(n);break}}if(!outil)dit('Pas assez de matériel.')}
     if(film){if(vient(0)||vient(1))planSuivant();avantB=B;return}if(vient(0)){if(R){const b=roue.l[Math.max(0,roue.sel)].b;tAppui=-1e9;b.click()}else if(outil)valider();else toucherTerrain(curseur)}else if(B[0]&&outil&&DEFENSES[outil]&&DEFENSES[outil].trait&&!refus(outil,curseur.x,curseur.y))poser(outil,curseur.x,curseur.y);
-    if(vient(1))lacher();if(vient(2)&&outil)pivote();else if(vient(2)&&choisie)monter(choisie,0);if(vient(2)&&pontChoisi&&dit(minerPont(pontChoisi)))lacher();if(vient(3))vagueSuivante();if(vient(13))prendre('artillerie');if(vient(12))changerVitesse();if(vient(14)&&!R&&phase==='prep')$('detail').hidden=!$('detail').hidden;if(vient(7))zoomer(1);if(vient(6))zoomer(-1)}
+    if(vient(1))lacher();if(vient(2)&&outil)pivote();else if(vient(2)&&choisie)monter(choisie,0);if(vient(2)&&pontChoisi&&dit(minerPont(pontChoisi)))lacher();if(vient(3))vagueSuivante();if(vient(13))prendre('artillerie');if(vient(12))changerVitesse();if(vient(15)&&!R)dit(mettreMasques());if(vient(14)&&!R&&phase==='prep')$('detail').hidden=!$('detail').hidden;if(vient(7))zoomer(1);if(vient(6))zoomer(-1)}
   avantB=B}
 const boutonsMenu=()=>{const m=document.querySelector('.ecran.vu');return m?[...m.querySelectorAll('button,input,summary')].filter(b=>!b.hidden&&b.offsetParent!==null):[]};
 function viserMenu(){if(mode!=='manette')return;const l=boutonsMenu();if(l.length&&!l.includes(document.activeElement))(l.find(b=>b.matches('.noeud.sel,.comp.sel'))||l.find(b=>b.matches('.gros'))||l[0]).focus({preventScroll:true})}
@@ -310,7 +312,7 @@ $('rdif').onclick=()=>{const l=Object.keys(DIFFICULTES);campagne.dif=l[(l.indexO
 $('rsec').onclick=()=>{sec=!sec;texte('rsec','Secousses : '+(sec?'oui':'non'));pref()};for(const[i,k]of[['volE','effets'],['volA','ambiance']])$(i).addEventListener('input',e=>{S.init();volumes[k]=e.target.value/100;S.vol();if(k==='effets')S.prend();pref()});
 $('continuer').onclick=()=>{S.init();if(enCours&&etat==='jeu')entrer();else ecranCarte()};const effacer=k=>{campagne={etoiles:{},comps:[],bonus:{},graine:Date.now()>>>0,dif:k};enCours=false;etat='titre';missionSel=PREMIERE;vus=vus.voix?{voix:1}:{};oublier();pref();commencer(PREMIERE)};
 function choisirDif(){$('difs').replaceChildren(...Object.entries(DIFFICULTES).map(([k,d])=>{const b=elem('button',k==='normal'?'gros':'sec');b.append(elem('b','',d.nom),elem('span','',d.txt));b.dataset.dif=k;b.onclick=()=>{S.init();effacer(k)};return b}));montrer('diff')}$('nouvelle').onclick=()=>{S.init();if(commencee())demander('La campagne et ses étoiles seront effacées. Recommencer ?','Tout recommencer',choisirDif,titre);else choisirDif()};$('encore').onclick=()=>commencer(mission.id);$('autre').onclick=ecranCarte;
-appui($('vague'),vagueSuivante);appui($('barrage'),()=>prendre('artillerie'));appui($('vit'),changerVitesse);
+appui($('vague'),vagueSuivante);appui($('barrage'),()=>prendre('artillerie'));appui($('vit'),changerVitesse);appui($('masques'),()=>dit(mettreMasques()));
 /* ---------- plein écran ---------- */
 // Safari sur iPhone le refuse aux pages (vérifié le 2026-12-23) : là, on explique l'installation sur l'écran d'accueil
 const racine=document.documentElement,entrerPlein=racine.requestFullscreen||racine.webkitRequestFullscreen,sortirPlein=document.exitFullscreen||document.webkitExitFullscreen,enPlein=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
@@ -340,7 +342,7 @@ document.addEventListener('visibilitychange',()=>{S.vol();if(document.hidden&&et
 let dernier=0,reste=0;const PAS=1/60;
 function avancer(dt){manette(dt);
   if(!pause&&etat==='jeu'&&mode==='clavier'){const x=(K.ArrowRight||K.KeyD?1:0)-(K.ArrowLeft||K.KeyA?1:0),y=(K.ArrowDown||K.KeyS?1:0)-(K.ArrowUp||K.KeyW?1:0);if(x||y){cam.x+=x*360*dt;cam.y+=y*360*dt;borner()}}
-  if((etat==='jeu'||etat==='fini')&&!pause&&!arret){reste=Math.min(reste+dt*vitesse,.2);while(reste>=PAS){reste-=PAS;tick(PAS)}}else if(etat==='titre')T+=dt;
+  if((etat==='jeu'||etat==='fini')&&!pause&&!arret){reste=Math.min(reste+dt*(phase==='prep'?1:vitesse),.2);while(reste>=PAS){reste-=PAS;tick(PAS)}}else if(etat==='titre')T+=dt;   // la pause entre deux vagues dure 35 vraies secondes, même en x2 ou x3
   if(H)rendre(dt);hud()}
 function cadre(t){if(window.TEST){setTimeout(()=>requestAnimationFrame(cadre),200);return}const dt=dernier?Math.min(.05,(t-dernier)/1000):.016;dernier=t;avancer(dt);requestAnimationFrame(cadre)}
 img.onload=async()=>{

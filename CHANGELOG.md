@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.12.0 — 2026-12-25
+- Au niveau 2, chaque unité apprend une nouvelle action : grenades, longues rafales, coup double, char avec mitrailleuse…
+- Le gaz, les tirs de barrage et les avions sont annoncés avant la vague
+- Le gaz ne couvre plus qu’une partie du front, marquée sur le terrain. Un bouton Masques protège toute la ligne pour la vague
+- La pause entre deux vagues dure toujours 35 secondes, même en vitesse x2 ou x3
+
 ## 0.11.0 — 2026-12-25
 - Les quinze missions sont réglées à nouveau : plus tendues, surtout dans les dernières vagues
 - Baïonnette au canon ! Quand le moral tombe à 8, tes hommes sortent et repoussent l’assaut, une fois par mission

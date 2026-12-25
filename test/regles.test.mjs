@@ -165,3 +165,17 @@ test('contre-attaque : une seule fois, elle balaie la ligne et laisse souffler',
   for (const m of ['bourbier', 'fort', 'voie']) { f(`nouvellePartie('${m}',3);phase='vague';vague=4;file=[{t:'fantassin',n:1,x:.5,c:0,d:1e9}];moral=9;ennemis.length=0;var pres=[];for(let i=0;i<10;i++){const x=W/2+i*4-20,y=mission.type==='fort'?FY-70:mission.type==='convoi'?routeC(x)-60:YF-60;const e={t:'fantassin',x,y,pv:50,max:50,a:PI/2,k:.5,c:0,vu:0,p:0,cd:9,v:0};pres.push(e);ennemis.push(e)}perdreMoral(1)`);
     vrai(f('!!charge'), m); f('perdreMoral(5)'); egal(f('moral'), 8); f('for(let i=0;i<60*4;i++)tick(1/60)'); vrai(f('pres.every(e=>e.mort)'), m + ' balayés'); egal(f('charge'), null); f('perdreMoral(1)'); egal(f('charge'), null); }
 });
+test('niveau 2 : chaque unité a son action, et les neuf se vérifient', () => {
+  const ids = json('Object.keys(DEFENSES).filter(k=>!DEFENSES[k].trait)'); for (const k of ids) vrai(json(`!!NIVEAU2['${k}']&&NIVEAU2['${k}'].txt.length<48`), k);
+  egal(f("statsDef('mitrailleuse',1).rafale"), 8); egal(f("statsDef('mitrailleuse',0).rafale"), 5); egal(f("statsDef('canon',1).tour/statsDef('canon',0).tour"), 2); vrai(f("statsDef('auto',1).v>statsDef('auto',0).v*1.7"));
+  const essai = (id, dist, t = 8, lourd = '') => json(`(()=>{nouvellePartie('somme',4);gagnees=99;argent=9999;H.fill(0);arbres.length=0;decor.length=0;heure=12;const d={k:1,id:'${id}',x:W/2,y:640,ox:W/2,oy:640,niv:1,base:0,spe:-1,a:-PI/2,orient:-PI/2,cap:-PI/2,w:0,cd:0,tc:0,tm:0,gr:undefined,gaz:0,pv:300,mal:0,rec:0,ne:-9};delete d.gr;defs.length=0;defs.push(d);ennemis.length=0;ennemis.push({t:'fantassin',x:W/2,y:640-${dist},pv:1e6,max:1e6,a:PI/2,k:.5,c:0,vu:9,p:0,cd:99,v:0});phase='vague';let n=0,b=0;const o_=obus.length;let vus=new Set();for(let i=0;i<60*${t};i++){T+=1/60;const a=balles.length;defenseTick(d,1/60);b+=balles.length-a;for(const o of obus)vus.add(o)}const r={obus:vus.size,balles:b,y:d.y};obus.length=0;balles.length=0;return r})()`);
+  vrai(essai('tirailleurs', 60).obus >= 1, 'grenades'); egal(essai('crapouillot', 100, 4).obus % 2, 0); vrai(essai('crapouillot', 100, 4).obus >= 2, 'coup double'); vrai(essai('schneider', 60).balles >= 4, 'mitrailleuse de caisse'); vrai(essai('section', 70, 3).y < 625, 'la section charge');
+  f("nouvellePartie('somme',4);gagnees=99;argent=9999;for(let i=0;i<60&&!defs.length;i++)poser('sapeurs',X0+60+i*5,640)"); const av = f('argent-prixNiveau("sapeurs",0)'); f('ameliorer(defs[0])'); vrai(f('fils.length') >= 3, 'barbelés'); egal(f('argent'), av);
+});
+test('gaz : annoncé avant la vague, localisé, et les masques couvrent la ligne une vague', () => {
+  f("nouvellePartie('saillant',3);argent=500"); egal(f('evenement(1)'), 'gaz'); egal(f('gazPrevu()'), true); egal(f('mettreMasques()'), ''); egal(f('argent'), 460); vrai(f('mettreMasques()')); egal(json('etatPartie().masques'), 1);
+  f("lancerVague();EVS.gaz()"); vrai(f('(()=>{const z=nuageGaz(1);return gazs.every(q=>Math.abs(q.x-z.x)<=z.l)})()')); f('finVague()'); egal(f('masques'), 0);
+  f("nouvellePartie('meuse',3)"); egal(f('gazPrevu()'), false); vrai(f('mettreMasques()'));
+  f("nouvellePartie('saillant',3,['tireurs','masques'])"); vrai(f('!!couverts()')); 
+  for (const e of json("[...new Set(Object.values(FRONTS).concat(Object.values(AMBIANCES)).flatMap(a=>(a.ev||[]).map(e=>e[1])))]")) vrai(['gaz', 'barrage', 'avion'].includes(e), e);
+});

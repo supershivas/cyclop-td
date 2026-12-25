@@ -17,7 +17,21 @@ const DEFENSES={
  schneider:{nom:'Char Schneider',txt:'Lent, blindé, armé d’un 75. Il écrase les hommes et barre la route aux chars.',prix:320,r:130,cad:4.5,deg:78,tour:.9,R:11,z:2.4,pv:420,armure:1.2,ecart:19,mobile:1,v:14,roues:.4,bloque:6,ecrase:1,max:2}
 };
 // Chaque niveau multiplie dégâts et portée ; prix en part du prix d'achat.
-const NIVEAUX=[{deg:1,r:1,pv:1},{deg:1.55,r:1.1,pv:1.5,prix:.8,plus:'Masques à gaz, plus de feu'},{deg:2.4,r:1.22,pv:2.2,prix:1.35,plus:'Tire plus loin, plus fort'}];
+const NIVEAUX=[{deg:1,r:1,pv:1},{deg:1.45,r:1.1,pv:1.5,prix:.8},{deg:2.4,r:1.22,pv:2.2,prix:1.35,plus:'Tire plus loin, plus fort'}];
+// Au niveau 2, chaque unité apprend une action nouvelle, gardée au niveau 3. Elle doit se voir sur le terrain, pas seulement dans les chiffres.
+const NIVEAU2={
+ tirailleurs:{nom:'Grenades',txt:'lancent aussi des grenades'},
+ mitrailleuse:{nom:'Longues rafales',txt:'huit balles par rafale au lieu de cinq',rafale:3},
+ crapouillot:{nom:'Coup double',txt:'tire deux obus à la suite'},
+ canon:{nom:'Pivot rapide',txt:'tourne deux fois plus vite',tour:2},
+ projecteur:{nom:'Éblouir',txt:'l’ennemi éclairé avance moins vite'},
+ sapeurs:{nom:'Barbelés gratuits',txt:'en posent avant chaque vague'},
+ section:{nom:'À la baïonnette',txt:'court au contact de l’ennemi proche'},
+ auto:{nom:'Plein gaz',txt:'roule presque deux fois plus vite',v:1.8},
+ schneider:{nom:'Mitrailleuse',txt:'fauche aussi les hommes autour de lui'}
+};
+// Masques pour toute la ligne, le temps d'une vague. Plus chers quand le nuage est déjà là.
+const MASQUES={prix:40,urgence:60};
 const REPRISE=.7;                       // part rendue quand on démonte
 const ARTILLERIE={attente:42,obus:8,R:12,deg:26,rayon:46};
 // Au niveau 3, chaque défense prend une spécialité parmi deux. Facteurs appliqués en plus du niveau.

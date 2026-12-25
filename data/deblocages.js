@@ -7,7 +7,7 @@ const DEBLOCAGES=[
  {id:'artillerie',m:0,v:4,nom:'Tir d’artillerie',txt:'Touche le bouton rouge, puis la zone à pilonner. Il recharge tout seul.',ic:'i_barrage'},
  {id:'mitrailleuse',m:1},
  {id:'competences',m:1,nom:'Compétences',txt:'Place tes étoiles dans trois arbres, depuis la carte.',ic:'i_etoile'},
- {id:'niveau2',m:2,nom:'Niveau 2',txt:'Touche une défense pour l’améliorer, même en pleine bataille.',ic:'i_niveau'},
+ {id:'niveau2',m:2,nom:'Niveau 2',txt:'Touche une défense pour lui apprendre une nouvelle action, même en pleine bataille.',ic:'i_niveau'},
  {id:'crapouillot',m:2},
  {id:'section',m:3},
  {id:'canon',m:3},

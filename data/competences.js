@@ -4,7 +4,7 @@ const ARBRES={infanterie:'Infanterie',artillerie:'Artillerie',genie:'Génie'};
 const COMPETENCES={
  tireurs:{arbre:'infanterie',l:0,c:.5,prix:1,nom:'Tireurs d’élite',txt:'Les tirailleurs font 30 % de dégâts en plus.',ic:'o_cartouches',mod:{deg:{tirailleurs:1.3}}},
  bandes:{arbre:'infanterie',l:1,c:0,prix:2,apres:['tireurs'],nom:'Bandes longues',txt:'Les mitrailleuses tirent 20 % plus vite.',ic:'i_tir',mod:{cad:{mitrailleuse:.8}}},
- masques:{arbre:'infanterie',l:1,c:1,prix:2,apres:['tireurs'],nom:'Masques à gaz',txt:'Le gaz ne ralentit plus aucune défense.',ic:'o_masque',mod:{masque:1}},
+ masques:{arbre:'infanterie',l:1,c:1,prix:2,apres:['tireurs'],nom:'Masques à gaz',txt:'Tes hommes ont toujours leur masque. Plus besoin d’en acheter.',ic:'o_masque',mod:{masque:1}},
  croises:{arbre:'infanterie',l:2,c:0,prix:3,apres:['bandes'],nom:'Feux croisés',txt:'Les mitrailleuses portent 10 % plus loin et plaquent deux fois plus d’hommes au sol.',ic:'a_mitrailleuse',mod:{r:{mitrailleuse:1.1},cloue:2}},
  veterans:{arbre:'infanterie',l:2,c:1,prix:3,apres:['masques'],nom:'Vétérans',txt:'Les tirailleurs arrivent directement au niveau 2.',ic:'fr_marche',mod:{niv:{tirailleurs:1}}},
  tenir:{arbre:'infanterie',l:3,c:.5,prix:4,apres:['croises','veterans'],nom:'Tenir bon',txt:'Cinq points de moral en plus à chaque mission.',ic:'i_vie',mod:{moral:5}},

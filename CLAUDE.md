@@ -24,6 +24,7 @@
 | Faire sauter un pont | clic, E | toucher le pont | A dessus |
 | Lancer la vague | Espace | bouton rouge | Y |
 | Artillerie | B puis clic | bouton rouge, puis la zone | croix bas, puis A |
+| Masques à gaz (si du gaz est annoncé) | M | bouton Masques | croix droite |
 | Vitesse | V | bouton x1 | croix haut |
 | Carte, zoom | flèches ou ZQSD, molette | un doigt, deux doigts | stick droit, L2 et R2 |
 | Plein écran | F | bouton du titre ou de la pause | bouton de la pause |
@@ -60,7 +61,7 @@ node outils/ecouter.mjs s.wav 40  # enregistre le son d'une vraie bataille, pour
 node outils/stamp-version.mjs     # après chaque changement de version.json
 ```
 
-**Équilibrage** : le robot soigneux doit gagner environ 8 à 9 parties sur 10, celui qui pose au hasard rarement après les premières missions. Le robot reçoit l'arsenal et deux étoiles par mission déjà franchie. Le robot reçoit aussi un bonus par mission franchie. Mesure 0.11.0, normal, robot soigneux, 6 parties : 5 ou 6 victoires par mission, souvent avec des cœurs perdus. Contrôle en difficile : 8 sur 12 (col, saillant, fort). Un canon et un rythme lents rendent les tirs perdus coûteux : à dégâts par seconde égaux, le jeu devenait injouable, il a fallu monter chaque coup de moitié. Une vague passait de vingt cœurs à zéro d'un coup : `charger()` (contre-attaque, une fois par mission, moral à 8) et `renfort()` (matériel rendu après une vague qui a coûté du moral) amortissent la chute, ce qui permet de monter `dure`. Sans crapouillot dans les ruines d'Ypres, le saillant devient injouable : ne pas le débloquer après la deuxième victoire.
+**Équilibrage** : le robot soigneux doit gagner environ 8 à 9 parties sur 10, celui qui pose au hasard rarement après les premières missions. Le robot reçoit l'arsenal et deux étoiles par mission déjà franchie. Le robot reçoit aussi un bonus par mission franchie. Mesure 0.12.0, normal, robot soigneux, 6 parties : 5 ou 6 victoires par mission, souvent avec des cœurs perdus. Contrôle en difficile : 8 sur 12 (col, saillant, fort). Un canon et un rythme lents rendent les tirs perdus coûteux : à dégâts par seconde égaux, le jeu devenait injouable, il a fallu monter chaque coup de moitié. Une vague passait de vingt cœurs à zéro d'un coup : `charger()` (contre-attaque, une fois par mission, moral à 8) et `renfort()` (matériel rendu après une vague qui a coûté du moral) amortissent la chute, ce qui permet de monter `dure`. Sans crapouillot dans les ruines d'Ypres, le saillant devient injouable : ne pas le débloquer après la deuxième victoire.
 
 ## Règles
 
@@ -95,6 +96,9 @@ node outils/stamp-version.mjs     # après chaque changement de version.json
 
 - Bonus : `bon(id)` rend la valeur au niveau courant, 0 sans le bonus. Fixés au départ de la mission (`bonus`) et sauvés avec elle. `bonusDus()` compte les victoires moins les niveaux pris : une vieille campagne récupère ses choix en retard. Le tirage (`offreBonus`) est pur, déduit de `campagne.graine`.
 - Tests en mode strict : `outils/monde-node.mjs` garde `'use strict'`. Sans lui, une variable oubliée passait les tests et figeait le jeu dans le navigateur.
+- Niveau 2 : une action nouvelle par unité (`NIVEAU2`), jamais une protection contre un danger qui ne viendra peut-être pas. Demande de Jérôme : les masques à gaz comme première amélioration, « c'est pas fun ». `st(d).appris` dit si l'action est là.
+- Événements : `evenement(n)` les donne avant la vague ; tout ce qui frappe doit figurer dans la prévision (`PREVUS`). Le gaz passe dans un tiers du front (`nuageGaz`), dessiné pendant la préparation. `couverts()` dit si la ligne est masquée.
+- Pause entre vagues : 35 vraies secondes, hors vitesse x2 ou x3 (boucle de `interface.js`). La première vague attend le joueur.
 - Rythme de tir : demande de Jérôme, rien ne tire en continu et rien ne se retourne en un instant. Peu de coups qui comptent ; `rafale` et `pause` pour les mitrailleuses, `tour` pour la rotation, `pivoter()` donne l'élan et le freinage, `mire` le temps de visée. Une défense garde sa cible jusqu'au bout (`viser`) et revient à `orient` au repos. `base` est déjà pris : c'est le niveau offert.
 - Directions : les hommes ont huit rangées (`dE`), les pièces et les véhicules seize (`dS`).
 - Ambiances : demande de Jérôme, quinze cartes qui ne se ressemblent pas. Changer les couleurs ne suffit pas : chacune a son sol (`sols`, `eau6`, `teinte`), ses arbres, ses objets, sa lumière (`heure`, `fixe`, `clair`, `nuitC`, `brumeC`), son relief (`trace`, lu dans `relief.js`) et un seul effet de jeu (`sable`, `brasier`, nuit et `prete`). `palette()` remet toutes les rampes à zéro : une ambiance ne doit jamais déteindre sur la suivante, un test le vérifie.
