@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.18.0 — 2026-12-25
+- Trois nouveaux héros à rencontrer en avançant dans la campagne : le dynamiteur, l’infirmière et le costaud
+- Le dynamiteur lance de la dynamite, et son pouvoir pose cinq mines juste devant les ennemis
+- L’infirmière rend un cœur après chaque vague et soigne tout autour d’elle ; son pouvoir rend deux cœurs et répare la ligne
+- Le costaud arrête six ennemis à la fois ; son pouvoir fait reculer et étourdit tout le monde autour de lui
+- Un héros rencontré tard arrive avec la moitié de l’expérience de ton meilleur héros
+- À plus de trois héros, le choix montre les portraits en rang et la fiche du héros choisi en grand
+
 ## 0.17.0 — 2026-12-25
 - Tout le jeu passe au style de l’intro : cartes à éclats d’impact, titres penchés, boutons cernés d’encre, nouveaux portraits des héros
 - Le héros accueille chaque mission et chaque victoire en grand

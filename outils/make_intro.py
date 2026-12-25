@@ -110,6 +110,103 @@ def tireuse(k=1,ox=0,oy=0,w=230,h=215):        # dessinée tournée vers la droi
     # écharpe rouge
     e='M40 140 Q60 122 92 138 Q112 142 130 128 L142 146 Q126 170 92 170 Q56 170 38 156 Z';t.f(e,'#d8301e');t.dans(e,('M34 138 L56 130 L70 172 L34 170 Z','#8a1622'),('M118 136 L132 126 L144 148 L126 160 Z','#ff6a42'));t.l('M50 144 Q78 156 118 146 M60 158 Q90 164 120 156',E,1.2)
     return t.im().transpose(Image.FLIP_LEFT_RIGHT)
+def oeil(t,iris,cils=2.6,h=0):                # la même paire d'yeux, à la même place, pour que le regard en bandeau tombe juste
+    t.f(f'M74 {86-h} L84 {81-h} L93 {81-h} L98 88 L94 94 L80 95 Z','#fffaf0',None);t.f(f'M82 {82-h} L93 {81-h} L94 93 L84 94 Z',iris[0],None);t.f(f'M82 {82-h} L93 {81-h} L93 {86-h} L82 {87-h} Z',iris[1],None);t.f(f'M86 {85-h} L91 {85-h} L91 92 L87 92 Z',E,None);t.f(f'M83 {83-h} L87 {83-h} L87 {87-h} L83 {87-h} Z','#ffffff',None)
+    t.l(f'M71 {88-h} L79 {81-h} L92 {79-h} L99 {86-h}',E,cils);t.l('M79 96 L93 95',E,1)
+    t.f(f'M112 {86-h} L120 {80-h} L128 {80-h} L127 91 L115 94 Z','#fffaf0',None);t.f(f'M114 {82-h} L122 {80-h} L122 92 L115 93 Z',iris[0],None);t.f(f'M114 {82-h} L122 {80-h} L122 {85-h} L114 {86-h} Z',iris[1],None);t.f(f'M117 {84-h} L120 {83-h} L120 90 L117 91 Z',E,None);t.f(f'M114 {83-h} L117 {83-h} L117 {86-h} L114 {86-h} Z','#ffffff',None)
+    t.l(f'M109 {87-h} L116 {80-h} L129 {77-h}',E,cils)
+VIS='M56 62 L57 92 Q59 108 72 120 L90 134 Q100 139 109 132 L122 116 Q130 102 131 86 L130 58 Z'
+def visage(t,pe,po,pc,V=VIS):
+    t.f(V,pe);t.dans(V,('M50 55 L140 50 L140 66 L112 70 L80 76 L70 94 L78 116 L92 140 L50 130 Z',po),('M122 78 L133 74 L132 98 L124 116 L112 132 L118 108 Z',pc))
+    t.f('M80 76 L112 70 L104 100 L90 112 L78 100 Z',pe,None);t.tr(V);t.c.set_source_rgb(*hx(E));t.c.set_line_width(1.8);t.c.stroke()
+def dynamiteur(k=1,ox=0,oy=0,w=230,h=215):
+    t=T(w,h,k,ox,oy)
+    # bâton allumé, tenu haut
+    t.l('M196 60 Q204 44 196 30 Q190 18 200 10','#3a2414',3);t.l('M196 60 Q204 44 196 30 Q190 18 200 10','#d8b070',1.4)
+    t.f('M200 0 L204 8 L213 6 L207 13 L213 21 L204 18 L199 26 L197 17 L188 17 L195 11 L190 3 L198 6 Z','#ffb52e','#8a2a0c',1.2);t.f('M200 7 L204 12 L200 17 L196 12 Z','#fffbe0',None)
+    for x in(0,13,26):
+        t.f(f'M{172+x} 62 L{184+x} 60 L{188+x} 132 L{176+x} 134 Z','#d8301e');t.f(f'M{172+x} 62 L{176+x} 61 L{180+x} 133 L{176+x} 134 Z','#8a1622',None);t.l(f'M{181+x} 64 L{184+x} 130','#ff7a5a',1.2)
+    t.f('M170 92 L212 86 L214 96 L172 102 Z','#e8d8b0');t.l('M172 97 L213 91','#8a7a54',1)
+    t.f('M152 215 L158 172 Q160 150 172 138 L206 128 Q216 132 214 146 L204 160 Q200 190 196 215 Z','#c8762a');t.dans('M152 215 L158 172 Q160 150 172 138 L206 128 Q216 132 214 146 L204 160 Q200 190 196 215 Z',('M150 215 L156 168 L172 140 L176 160 L168 215 Z','#7a3e14'))
+    t.f('M168 116 Q166 104 176 102 L208 96 Q218 100 216 112 L212 130 L176 138 Q168 130 168 116 Z','#6b4526');t.l('M170 112 L214 104 M171 120 L214 113 M173 129 L212 122',E,1.3);t.l('M176 106 L206 100','#a87848',1.6)
+    # salopette, bandoulière de bâtons
+    B='M2 215 L10 176 Q18 154 46 148 L70 140 L112 140 L136 148 Q156 156 162 182 L168 215 Z';t.f(B,'#c8762a');t.dans(B,('M0 215 L8 168 L44 146 L66 142 L58 178 L68 215 Z','#7a3e14'),('M140 148 L162 176 L170 215 L160 215 L150 182 Z','#f0a850'))
+    t.f('M66 148 L70 128 L112 130 L116 150 L94 170 Z','#e8d8b0');t.dans('M66 148 L70 128 L112 130 L116 150 L94 170 Z',('M60 152 L66 124 L86 128 L82 156 L92 172 Z','#a08a5c'))
+    t.f('M34 152 L50 146 L134 215 L108 215 Z','#5a3a1e')
+    for i in range(5):
+        x,y=46+i*15,152+i*13;t.f(f'M{x} {y} L{x+8} {y-7} L{x+20} {y+8} L{x+12} {y+15} Z','#d8301e');t.l(f'M{x+7} {y-3} L{x+16} {y+8}','#ff8a62',1.3);t.l(f'M{x+3} {y+4} L{x+11} {y-3}','#e8d8b0',1.4)
+    t.f('M74 112 L72 136 Q92 148 112 136 L110 114 Z',PO)
+    # cheveux en bataille, derrière
+    H='M46 100 L38 84 L44 78 L30 66 L42 60 L26 42 L44 42 L36 22 L56 30 L58 8 L74 22 L86 2 L96 20 L114 4 L116 24 L136 16 L130 36 L146 40 L134 52 L140 66 L128 66 L60 70 L58 100 Z';t.f(H,'#3a2a5a');t.dans(H,('M100 18 L116 0 L120 22 L140 14 L134 36 L150 40 L130 60 L120 40 L104 34 Z','#7a62b8'),('M24 40 L46 44 L34 20 L56 32 L58 60 L56 104 L36 84 L44 78 L28 66 Z','#1e1436'))
+    t.f('M58 78 Q46 72 47 86 Q49 100 60 100 Z',PO);t.l('M52 82 Q52 90 57 94')
+    visage(t,PE,PO,PC)
+    t.f('M56 62 L68 60 L64 74 L70 84 L60 92 Z','#3a2a5a')
+    oeil(t,('#c8801e','#7a4210'),2.6,2)
+    t.f('M70 74 L84 67 L100 74 L99 78 L84 73 L72 78 Z','#1e1436',None);t.f('M108 74 L118 67 L131 65 L131 69 L118 72 L110 78 Z','#1e1436',None)
+    t.l('M106 84 L112 98 L105 101',E,1.4);t.f('M105 90 L111 98 L106 100 Z',PO,None)
+    # suie, pansement, sourire en coin qui montre les dents
+    t.f('M70 100 L84 97 L82 104 L72 107 Z','#8a5a44',None);t.f('M114 98 L125 94 L122 101 L115 104 Z','#fff3d8',E,1);t.l('M118 97 L120 102',E,.8)
+    t.f('M84 110 Q100 116 121 104 Q120 122 104 127 Q88 124 84 110 Z','#7a1420');t.f('M86 111 Q100 117 120 106 L118 113 Q102 120 88 116 Z','#fffaf0',None);t.tr('M84 110 Q100 116 121 104 Q120 122 104 127 Q88 124 84 110 Z');t.c.set_source_rgb(*hx(E));t.c.set_line_width(1.6);t.c.stroke();t.f('M94 123 Q104 119 112 122 L104 126 Z','#e0604a',None)
+    # lunettes relevées sur le front
+    t.f('M44 56 L132 44 L134 56 L46 70 Z','#5a3a1e')
+    for x,y in((76,54),(112,48)):
+        c=t.c;c.new_path();c.arc(x,y,16,0,7);c.set_source_rgb(*hx('#c8a04a'));c.fill_preserve();c.set_source_rgb(*hx(E));c.set_line_width(1.7);c.stroke();c.new_path();c.arc(x,y,11,0,7);c.set_source_rgb(*hx('#2f9ab8'));c.fill_preserve();c.set_source_rgb(*hx(E));c.set_line_width(1.4);c.stroke()
+        t.f(f'M{x-7} {y-3} L{x+1} {y-9} L{x+5} {y-7} L{x-5} {y+3} Z','#d8faff',None);t.f(f'M{x-1} {y+6} L{x+7} {y-2} L{x+8} {y+1} L{x+2} {y+8} Z','#7ad8e8',None)
+    t.f('M52 34 L66 30 L72 44 L62 46 Z M88 24 L98 40 L84 38 Z','#7a62b8',None)
+    return t.im()
+def infirmiere(k=1,ox=0,oy=0,w=230,h=215):
+    t=T(w,h,k,ox,oy);PE,PO,PC='#a8683c','#6a3a22','#d89a62'
+    # sacoche et bande tenue haut
+    t.f('M150 215 L156 176 Q160 156 174 148 L200 150 Q208 156 204 170 L196 215 Z','#2a5a9c');t.dans('M150 215 L156 176 Q160 156 174 148 L200 150 Q208 156 204 170 L196 215 Z',('M148 215 L154 172 L172 150 L176 176 L168 215 Z','#163a6e'))
+    t.f('M172 152 Q168 140 174 128 L186 122 L204 126 Q212 134 208 148 L200 158 L180 160 Z',PE);t.l('M190 128 L188 146 M199 130 L198 146',E,1.3);t.f('M172 152 Q168 140 174 128 L180 126 L180 158 Z',PO,None)
+    F='M184 66 L200 66 L200 82 Q216 88 216 104 L216 122 Q214 132 192 132 Q170 132 170 122 L170 104 Q170 88 184 82 Z';t.f(F,'#d8f4e8');t.dans(F,('M168 100 L218 96 L218 134 L168 134 Z','#e0342a'),('M168 84 L182 80 L180 134 L166 134 Z','#8a1a28'),('M206 90 L217 98 L217 112 L208 104 Z','#ff8a78'))
+    t.f('M182 56 L202 56 L200 70 L184 70 Z','#a8703a');t.l('M186 60 L198 60','#e0b070',1.4);t.f('M192 124 L182 113 Q178 107 183 104 Q189 102 192 108 Q195 102 201 104 Q206 107 202 113 Z','#fffaf0',E,1.2);t.l('M176 96 L176 116','#ffffff',2)
+    t.f('M222 74 L225 81 L232 84 L225 87 L222 94 L219 87 L212 84 L219 81 Z','#fffbe0',None);t.f('M164 64 L166 69 L171 71 L166 73 L164 78 L162 73 L157 71 L162 69 Z','#fffbe0',None)
+    # cape bleue, tablier
+    B='M0 215 L8 178 Q18 154 48 146 L72 138 L112 138 L138 146 Q160 156 166 182 L172 215 Z';t.f(B,'#2a62b0');t.dans(B,('M0 215 L6 170 L44 144 L68 140 L54 180 L62 215 Z','#163a6e'),('M142 146 L164 176 L174 215 L162 215 L152 182 Z','#62a0e8'))
+    t.f('M60 215 L66 160 L84 146 L108 146 L122 160 L130 215 Z','#fffaf0');t.dans('M60 215 L66 160 L84 146 L108 146 L122 160 L130 215 Z',('M58 215 L64 156 L82 146 L78 180 L84 215 Z','#b8c4d8'))
+    t.f('M97 198 L84 184 Q79 176 86 171 Q93 168 97 176 Q101 168 108 171 Q115 176 110 184 Z','#e0342a');t.f('M88 174 L92 173 L90 178 Z','#ffb0a0',None)
+    t.f('M74 112 L72 138 Q92 150 112 138 L110 114 Z',PO)
+    # voile, boucles
+    V='M50 138 Q28 118 30 76 Q32 22 88 12 Q138 12 144 58 Q146 78 138 96 L128 60 L60 68 L62 128 Z';t.f(V,'#f4f8ff');t.dans(V,('M52 142 Q22 118 24 70 Q28 26 66 14 Q46 44 48 84 Q50 116 64 134 Z','#a8b8d4'),('M110 10 Q146 18 148 62 L138 60 Q132 26 104 14 Z','#ffffff'))
+    for x,y,r in((58,74,11),(54,90,10),(57,105,9),(52,118,8),(64,62,10)):
+        c=t.c;c.new_path();c.arc(x,y,r,0,7);c.set_source_rgb(*hx('#2a1a2e'));c.fill_preserve();c.set_source_rgb(*hx(E));c.set_line_width(1.5);c.stroke();c.new_path();c.arc(x+1,y-1,r*.5,3.6,5.6);c.set_source_rgb(*hx('#7a5a86'));c.set_line_width(1.6);c.stroke()
+    visage(t,PE,PO,PC,'M60 58 L60 90 Q62 106 74 118 L92 131 Q100 135 108 129 L121 113 Q129 100 129 84 L128 54 Z')
+    oeil(t,('#8a4a1e','#4a220e'),2.9,3);t.l('M71 85 L67 82 M73 81 L69 77',E,1.6)
+    t.l('M72 75 L86 69 L99 74','#2a1420',2.4);t.l('M110 74 L119 68 L129 67','#2a1420',2.4)
+    t.l('M105 84 L111 98 L104 100',E,1.4);t.f('M104 90 L110 98 L105 99 Z',PO,None)
+    t.f('M90 113 Q100 107 106 109 Q112 107 117 110 Q108 121 100 120 Q94 119 90 113 Z','#b83a3a',E,1.3);t.l('M91 113 Q103 113 116 110',E,1.2);t.l('M76 102 L83 98 M80 104 L87 100','#d87a5a',1.2)
+    # mèches et bandeau du voile avec un cœur
+    for x,y,r in((74,60,9),(88,55,9),(102,52,9),(115,51,8),(125,55,7)):
+        c=t.c;c.new_path();c.arc(x,y,r,0,7);c.set_source_rgb(*hx('#2a1a2e'));c.fill_preserve();c.set_source_rgb(*hx(E));c.set_line_width(1.5);c.stroke();c.new_path();c.arc(x+1,y,r*.5,3.8,5.8);c.set_source_rgb(*hx('#7a5a86'));c.set_line_width(1.6);c.stroke()
+    t.f('M42 62 Q50 24 92 22 Q132 24 138 52 L134 58 Q112 40 92 42 Q66 44 50 72 Z','#fffaf0');t.dans('M42 62 Q50 24 92 22 Q132 24 138 52 L134 58 Q112 40 92 42 Q66 44 50 72 Z',('M40 66 Q48 30 74 24 L70 48 L50 74 Z','#b8c4d8'))
+    t.f('M100 40 L93 33 Q90 28 94 26 Q98 25 100 29 Q102 25 106 26 Q110 28 107 33 Z','#e0342a')
+    return t.im()
+def costaud(k=1,ox=0,oy=0,w=230,h=215):
+    t=T(w,h,k,ox,oy);PE,PO,PC='#e09a6c','#a05430','#ffcf9c'
+    # carrure et poing levé
+    B='M-12 215 L-8 172 Q0 140 40 134 L66 126 L122 126 L148 134 Q176 142 182 176 L188 215 Z';t.f(B,'#7ab0d0');t.dans(B,('M-12 215 L-12 160 L36 132 L62 128 L44 176 L54 215 Z','#3a6a94'),('M150 134 L180 168 L190 215 L178 215 L164 178 Z','#c0e6f4'))
+    t.f('M150 215 L156 170 Q160 142 178 130 L212 128 Q226 140 224 160 L216 215 Z','#7ab0d0');t.dans('M150 215 L156 170 Q160 142 178 130 L212 128 Q226 140 224 160 L216 215 Z',('M148 215 L154 164 L176 130 L182 162 L172 215 Z','#3a6a94'));t.f('M170 142 L214 134 L220 146 L172 156 Z','#e8d8b0')
+    P='M164 134 Q156 116 160 96 Q164 82 180 82 L214 80 Q228 84 228 102 L224 126 Q218 140 202 142 L180 144 Q168 144 164 134 Z';t.f(P,PE);t.dans(P,('M160 140 Q152 112 160 90 L176 82 L172 112 L182 146 Z',PO),('M212 78 L230 90 L226 126 L216 120 Z',PC))
+    t.l('M178 84 L178 108 M194 82 L195 107 M211 82 L212 106',E,1.8);t.l('M166 110 Q190 104 224 108',E,1.6);t.f('M164 112 Q180 104 196 114 L200 126 Q184 134 168 126 Z',PE);t.l('M170 118 Q182 112 192 118',PC,1.6)
+    # col, écharpe, sangles
+    t.f('M46 150 L58 122 L128 122 L140 150 L94 178 Z','#3a6a94');t.l('M94 148 L94 176',E,1.5);t.f('M-4 160 L14 146 L70 215 L44 215 Z','#6b4526');t.l('M12 150 L64 215','#a87848',1.6)
+    for y in(190,206):t.f(f'M100 {y} L108 {y} L108 {y+8} L100 {y+8} Z','#ffd860')
+    t.f('M64 104 L58 132 Q94 152 126 132 L122 108 Z',PO)
+    V='M46 60 L46 96 Q50 118 64 130 L86 142 Q100 146 114 140 L130 124 Q140 106 140 86 L138 56 Z'
+    t.f('M48 78 Q34 70 35 86 Q37 104 50 104 Z',PO);t.l('M41 82 Q41 92 47 97')
+    visage(t,PE,PO,PC,V)
+    oeil(t,('#4a8a4a','#1e4a2a'),2.8,-1)
+    t.f('M66 80 L82 71 L102 80 L100 86 L82 79 L68 86 Z','#a8441a',None);t.f('M107 81 L118 71 L136 68 L136 75 L119 78 L109 87 Z','#a8441a',None);t.l('M103 76 L104 84',PO,1.4)
+    t.f('M100 88 L112 86 L118 101 L108 106 L98 102 Z',PE);t.f('M99 98 L108 100 L108 106 L98 102 Z',PO,None);t.l('M96 86 L110 88',PO,1.2);t.l('M124 98 L132 90',"#8e2a20",1.8)
+    # grande barbe rousse
+    H='M46 88 Q40 126 62 150 L70 144 L76 164 L86 152 L98 172 L106 154 L120 164 L122 146 L136 138 Q146 112 140 88 L134 104 Q122 112 108 108 Q94 114 78 108 Q60 112 56 92 Z';t.f(H,'#d8641e');t.dans(H,('M40 84 L58 92 Q62 112 78 110 L72 140 L78 168 L56 150 L40 120 Z','#8a3410'),('M130 100 L144 86 L142 124 L124 150 L126 124 Z','#ff9a44'))
+    t.l('M66 122 Q70 136 68 144 M82 128 L84 150 M100 130 L98 160 M114 126 L114 148',E,1.2)
+    t.f('M76 108 Q92 98 107 106 Q120 98 134 104 Q124 116 108 113 Q92 120 76 108 Z','#ff8a34');t.f('M90 118 Q104 123 120 116 L117 126 Q104 131 93 126 Z','#fffaf0');t.l('M92 122 L118 120 M101 120 L101 128 M110 119 L111 127',E,.9)
+    # casque
+    C='M40 58 Q38 14 90 8 Q140 8 146 54 Z';t.f(C,'#5a8ab0');t.dans(C,('M38 60 Q36 20 74 8 Q58 30 60 60 Z','#2a4a6e'),('M112 6 Q148 14 148 56 L134 54 Q132 24 106 12 Z','#a8d8ec'));t.f('M56 16 Q92 -6 134 20 L128 24 Q94 8 62 24 Z','#7ab0d0');t.f('M28 64 Q88 42 154 54 L158 62 Q92 56 34 74 Z','#3a6a94');t.l('M40 64 Q90 48 150 57','#a8d8ec',1.6)
+    t.f('M92 26 L98 34 L107 35 L100 41 L102 50 L93 45 L85 50 L87 41 L80 35 L89 34 Z','#ffd860')
+    return t.im()
 def colosse():                                # vu d'en bas, à contre-jour : tout en ombre, un liseré de feu
     t=T(240,175);S='#2a1530';M='#43203e';L='#ff9a3c';H='#ffd98a'
     for m in(0,1):
@@ -163,7 +260,7 @@ if __name__=='__main__':
     import base64,io,os
     from fontTools.ttLib import TTFont
     ici=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..');ft=TTFont(ici+'/assets/polices/barlow-condensed-latin-700-normal.woff2');ft.flavor=None;ft.save('/tmp/bc7.ttf')
-    I={'capitaine':capitaine(),'tireuse':tireuse(),'colosse':colosse(),'yeuxC':capitaine(4.6,-32,-64,560,126),'yeuxT':tireuse(4.6,-34,-55,560,126)};L={}
+    I={'capitaine':capitaine(),'tireuse':tireuse(),'colosse':colosse(),'yeuxC':capitaine(4.6,-32,-64,560,126),'yeuxT':tireuse(4.6,-34,-55,560,126),'dynamiteur':dynamiteur(),'infirmiere':infirmiere(),'costaud':costaud(),'yeuxD':dynamiteur(4.6,20,-67,800,126),'yeuxI':infirmiere(4.6,20,-67,800,126),'yeuxB':costaud(4.6,20,-68,800,126)};L={}
     for n,t,h in(('haut','ON NE',36),('bas','PASSE PAS',58)):
         l,w=lettres(t,h,'/tmp/bc7.ttf');L[n]={'w':w,'x':[int(a) for a,_ in l]}
         for i,(_,o) in enumerate(l):I[f'{n}{i}']=o

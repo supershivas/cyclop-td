@@ -20,7 +20,7 @@ Commander une position, pas un soldat. On lit un terrain, on devine par où l'en
 ## Choix de Jérôme (v0.1.0)
 
 - Placement libre sur le terrain.
-- Pas de héros, tout se commande d'en haut.
+- Tout se commande d'en haut, les héros aussi.
 - Jeu à part : La traversée reste telle quelle.
 
 ## Choix de Jérôme (v0.2.0)
@@ -84,7 +84,8 @@ Commander une position, pas un soldat. On lit un terrain, on devine par où l'en
 - Un héros ne meurt pas : blessé, il manque la fin de la vague. Perdre un personnage qu'on a fait monter punirait trop un enfant.
 - Deux cartes pouvoir au plus : avec l'artillerie et le héros, cela fait quatre boutons, la limite pour deux pouces.
 - Une leçon par nouveauté, jamais un écran d'explications : une image, une phrase, un geste, au moment où il est utile.
-- Restent à dessiner : le sapeur, l'infirmière, le colosse.
+- Cinq héros, cinq façons de jouer : tirer plus vite (capitaine), viser loin (tireuse), miner (dynamiteur), soigner (infirmière), bloquer (costaud).
+- Au-delà de trois héros, une rangée de portraits et une seule fiche : cinq cartes complètes tombaient à 9 pixels de texte sur un téléphone.
 
 ## Titre et direction artistique (v0.14.0)
 

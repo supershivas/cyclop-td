@@ -106,7 +106,10 @@ function dessinerCharge(){const q=charge.t/CHARGE.duree,r=CHARGE.loin*(q<1?q:Mat
 // Le héros : un cercle d'or à ses pieds pour le retrouver d'un coup d'œil
 function dessinerHeros(d,fantome){const c=DEFENSES[d.id],X=PX(d.x,d.y),Y=PY(d.x,d.y),t=depuis(d.tire),va=d.va||d.m,a=va?d.cap:d.cible?d.a:regard(d.cap??-PI/2,d.k);
   g.fillStyle='rgba(20,14,6,.4)';cercle(X,Y+1,12,30,2);g.fillStyle='#ffd979';cercle(X,Y,12,30,2);
-  if(va)spr(c.sprite+'_marche',dE(d.cap)*4+(Math.floor(d.p)&3),d.x,d.y);else if(d.cible||t<1){spr(c.sprite+'_tir',dE(d.a)*2+(t<.14?1:0),d.x,d.y);if(!fantome)flamme(d.x,d.y,d.a,d.id==='tireuse'?17:13,t)}else spr(c.sprite+'_marche',dE(a)*4,d.x,d.y)}
+  if(va)spr(c.sprite+'_marche',dE(d.cap)*4+(Math.floor(d.p)&3),d.x,d.y);else if(d.cible||t<1){spr(c.sprite+'_tir',dE(d.a)*2+(t<.14?1:0),d.x,d.y);if(!fantome&&!c.courbe&&!c.poings)flamme(d.x,d.y,d.a,d.id==='tireuse'?17:13,t)}else spr(c.sprite+'_marche',dE(a)*4,d.x,d.y)}
+// Coup de tonnerre : un anneau qui s'ouvre d'un trait, et des étoiles qui tournent au-dessus des étourdis
+function dessinerOnde(){const d=leHeros(),t=d?depuis(d.onde):9;if(t<.45){const r=onde(hero.niv)*Math.sqrt(t/.45),X=PX(d.x,d.y),Y=PY(d.x,d.y);g.globalAlpha=1-t/.45;g.lineWidth=5;g.strokeStyle='#140a18';g.beginPath();g.arc(X,Y,r,0,7);g.stroke();g.lineWidth=3;g.strokeStyle='#ffe9a0';g.stroke();g.globalAlpha=1}
+  for(const e of ennemis)if(e.sonne>0&&!e.mort&&enVue(e.x,e.y,20))for(let i=0;i<3;i++){const a=T*4+i*2.1,X=PX(e.x,e.y)+Math.cos(a)*7|0,Y=PY(e.x,e.y)-11-(ENNEMIS[e.t].r||0)*.4+Math.sin(a)*2.5|0;g.fillStyle='#140a18';g.fillRect(X-1,Y-1,4,4);g.fillStyle='#ffe05a';g.fillRect(X,Y,2,2)}}
 // Rassemblement : deux petits chevrons d'or au-dessus de chaque pièce, immobiles, le temps du pouvoir
 function dessinerElan(){if(!hero||hero.actif<=T)return;g.fillStyle='#ffd979';for(const d of defs)if(!DEFENSES[d.id].trait&&enVue(d.x,d.y,20)){const X=PX(d.x,d.y),Y=PY(d.x,d.y)-24;for(const j of[0,4])for(let i=0;i<4;i++){g.fillRect(X-i-1,Y+j+i,2,2);g.fillRect(X+i,Y+j+i,2,2)}}}
 function dessinerVehicule(d,fantome){
@@ -218,7 +221,7 @@ function rendre(dt){
   for(const t of arbres)if(t.feu&&enVue(t.x,t.y))for(let i=0;i<4;i++)spr('feu',(T*9+i*2|0)%6,t.x,t.y,Math.cos(i*1.9+t.x)*i*4,Math.sin(i*1.9+t.x)*i*4-3);
   for(const f of feux)if(enVue(f.x,f.y))spr('feu',(T*9+f.s|0)%6,f.x,f.y,0,-3);
   lueurs();for(const f of fx)if(f.n==='explosion'&&f.t>=0&&enVue(f.x,f.y)){spr(f.n,f.t|0,f.x,f.y);gerbe(f)}
-  if(charge)dessinerCharge();dessinerElan();for(const r of rideaux)if(enVue(r.x,r.y,90)){const k=Math.min(1,r.t,(r.d-r.t)*2+.2),n=nuage(214,218,222);for(let i=0;i<8;i++){const a=i*.785+T*.05,l=i%2?.55:.25,q=r.r*(.8+.1*(i%3)),X=PX(r.x+Math.cos(a)*r.r*l,r.y+Math.sin(a)*r.r*l),Y=PY(r.x+Math.cos(a)*r.r*l,r.y+Math.sin(a)*r.r*l);g.globalAlpha=.55*k;g.drawImage(n,X-q|0,Y-q|0,q*2|0,q*2|0)}g.globalAlpha=1}
+  if(charge)dessinerCharge();dessinerElan();dessinerOnde();for(const r of rideaux)if(enVue(r.x,r.y,90)){const k=Math.min(1,r.t,(r.d-r.t)*2+.2),n=nuage(214,218,222);for(let i=0;i<8;i++){const a=i*.785+T*.05,l=i%2?.55:.25,q=r.r*(.8+.1*(i%3)),X=PX(r.x+Math.cos(a)*r.r*l,r.y+Math.sin(a)*r.r*l),Y=PY(r.x+Math.cos(a)*r.r*l,r.y+Math.sin(a)*r.r*l);g.globalAlpha=.55*k;g.drawImage(n,X-q|0,Y-q|0,q*2|0,q*2|0)}g.globalAlpha=1}
   for(const e of ennemis){const X=PX(e.x,e.y),Y=PY(e.x,e.y),c=ENNEMIS[e.t],h=c.geant?c.r+6:c.r?16:9;if(X<-20||X>vw+20)continue;
     if(e.pv<e.max)jauge(X,Y-h-2,e.pv/e.max,'#ff7a45',c.geant?c.r*1.6:c.lourd?26:8);else if(obscur>.4&&!(e.vu>0)){g.fillStyle='#0c0a09';g.fillRect(X-2,Y-h-1,4,4);g.fillStyle='#ff7a45';g.fillRect(X-1,Y-h,2,2)}if(e.elan){g.fillStyle='#ffd979';g.fillRect(X-1,Y+h-2,3,1)}}
   for(const o of obus){const k=1-o.t/o.d;if(o.o){const x=o.o.x+(o.x-o.o.x)*k,y=o.o.y+(o.y-o.o.y)*k,X=PX(x,y),Y=PY(x,y)-(o.o.droit?0:Math.sin(k*PI)*34)|0;g.fillStyle='#0c0a09';g.fillRect(X-2,Y-2,4,4);g.fillStyle=o.ami?'#ffd979':'#ff7a45';g.fillRect(X-1,Y-1,2,2);continue}

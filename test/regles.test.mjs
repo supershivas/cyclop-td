@@ -186,6 +186,15 @@ test('héros : hors de l’arsenal, blessé puis de retour, aura, pouvoirs, nive
   f("nouvellePartie('meuse',5,[],99,'normal',{},{id:'tireuse',niv:1});phase='vague';ennemis.length=0;for(const t of['fantassin','char','fantassin'])ennemis.push({t,x:leHeros().x,y:leHeros().y-120,pv:ENNEMIS[t].pv,max:ENNEMIS[t].pv,a:PI/2,k:.5,c:0,vu:0,p:0,cd:9,v:0})"); egal(f('pouvoir()'), ''); egal(f("ennemis.find(e=>e.t==='char').mort"), 1);
   egal(json('[0,29,30,100,999].map(niveauHeros)').join(), '1,1,2,3,5'); egal(json('etatPartie().hero.id'), 'tireuse');
 });
+const ATLAS_ = readFileSync(new URL('../js/atlas.js', import.meta.url), 'utf8');
+test('dynamiteur, infirmière, costaud : chacun son pouvoir', () => {
+  const debut = (id, t, dy) => f(`nouvellePartie('meuse',5,[],99,'normal',{},{id:'${id}',niv:2});phase='vague';ennemis.length=0;for(const t of ${JSON.stringify(t)})ennemis.push({t,x:leHeros().x,y:leHeros().y-${dy},pv:900,max:900,a:PI/2,k:.5,c:0,vu:0,p:0,cd:9,v:0})`);
+  debut('dynamiteur', ['fantassin', 'fantassin'], 200); egal(f('pouvoir()'), ''); egal(f("defs.filter(d=>d.id==='fougasse').length"), 5); vrai(f("defs.filter(d=>d.id==='fougasse').every(d=>d.y>ennemis[0].y)"), 'devant eux');
+  debut('infirmiere', ['fantassin'], 200); vrai(f('pouvoir()'), 'refusé si tout va bien'); f('moral=5'); egal(f('pouvoir()'), ''); egal(f('moral'), 7); f('finVague()'); egal(f('moral'), 8);
+  debut('costaud', ['fantassin', 'char', 'colosse'], 30); egal(f('pouvoir()'), ''); egal(json('ennemis.map(e=>e.sonne||0)').join(), '4,4,0'); vrai(f('ennemis[0].y<ennemis[1].y'), 'le char ne recule pas');
+  egal(f('xpRecrue({capitaine:181})'), 90);
+  for (const k of json('Object.keys(HEROS)')) { for (const n of [f(`HEROS.${k}.pouvoir.ic`), `h_${k}_marche`, `h_${k}_tir`]) vrai(ATLAS_.includes('"' + n + '"'), n); }
+});
 test('cartes pouvoir : deux au plus, une proposée tôt, et chacune agit', () => {
   for (let g = 1; g < 60; g++) { const b = {}; for (let i = 0; i < 15; i++) { const o = json(`offreBonus(${JSON.stringify(b)},${g})`); if (i === 1) vrai(o.some(k => json(`!!BONUS['${k}'].p`)), 'graine ' + g); const k = o.find(k => json(`!!BONUS['${k}'].p`) && !b[k]) || o[g % 3]; b[k] = (b[k] || 0) + 1; } vrai(Object.keys(b).filter(k => json(`!!BONUS['${k}'].p`)).length <= 2); }
   f("nouvellePartie('meuse',5,[],99,'normal',{fumee:2,appui:3,ravitaille:1,genie:3})"); vrai(f("jouerCarte('fumee')")); f("lancerVague();argent=0"); egal(f("jouerCarte('ravitaille')"), ''); egal(f('argent'), 50); vrai(f("jouerCarte('ravitaille')"), 'attente');

@@ -165,3 +165,8 @@ h2{transform:skewX(-9deg);transform-origin:0 100%;padding-right:.12em}#evtT{line
 @media(prefers-reduced-motion:reduce){#attente.vu #atNom,#fin.vu #fnom{animation:none}}
 #atBas,#atBas.seul,.debout #atBas:not(.seul){left:calc(34px + var(--g))}.une b{text-shadow:2px 0 0 var(--ink),-2px 0 0 var(--ink),0 2px 0 var(--ink),0 -2px 0 var(--ink),2px 3px 0 var(--ink)}
 #fin .duo{grid-template-columns:minmax(0,350px) minmax(230px,35%);justify-content:space-between;gap:20px}#fnom{font-size:54px}#fcarte dl{font-size:19px}#fcarte dl.email{padding:14px 18px}#fbout{gap:12px}#fbout .gros{padding-inline:22px;white-space:nowrap}#ftxt{text-shadow:0 1px 0 #000,0 0 6px #000}
+/* choix du héros à plus de trois : portraits en rang, fiche en grand */
+#hL.rang{gap:clamp(12px,1.8vw,28px);padding:8px 2px 10px}#hL.rang .tirage{height:calc(var(--u)*66)}#hL.rang .xp_,#hL.rang .dit_{display:none}#hL.rang .mot{padding-top:calc(var(--u)*2.6)}
+#hD{flex:none;display:flex;align-items:center;gap:22px;padding:12px 18px;text-align:left}#hD[hidden]{display:none}#hD>div{flex:1;min-width:0;min-height:88px;align-content:center;display:grid;gap:3px}#hD i{color:var(--or);font-size:17px}#hD p{margin:0;font-size:18px;line-height:1.15;max-width:none}#hD .pv_ .ic{display:inline-block;max-height:26px;vertical-align:-6px;margin-right:6px}#hD .pv_ b{color:var(--or)}#hD .gros{flex:none;font-size:24px}
+@media(min-width:1500px) and (min-height:800px){#hD{padding:20px 30px}#hD>div{min-height:130px}#hD i{font-size:25px}#hD p{font-size:27px}#hD .gros{font-size:34px}}
+@media(min-width:1100px) and (min-height:600px) and (max-width:1499px){#hD p{font-size:23px}#hD i{font-size:21px}#hD .gros{font-size:29px}}

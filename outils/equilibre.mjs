@@ -1,4 +1,4 @@
-// Mesure l'équilibrage : deux robots jouent chaque mission. node outils/equilibre.mjs [parties] [mission,mission… ou tout] [facile|normal|dur] [soin|borne]
+// Mesure l'équilibrage : deux robots jouent chaque mission. node outils/equilibre.mjs [parties] [mission,mission… ou tout] [facile|normal|dur] [soin|borne] [héros imposé]
 //   borne : aussi soigneux, mais concentre tout au centre pendant toute la partie. Il doit perdre nettement plus souvent, sinon les assauts ne demandent aucune stratégie.
 //   La suite de nombres : les cœurs restants à chaque préparation. Une bonne courbe descend jusqu'au bout, pas seulement au début.
 //   Les compétences supposées : deux étoiles par mission déjà franchie sur le chemin le plus court.
@@ -6,13 +6,14 @@
 // Cible : le soigneux gagne environ 8 fois sur 10, le hasard rarement.
 import { creerMonde } from './monde-node.mjs';
 const n = +(process.argv[2] || 6), seul = process.argv[3] === 'tout' ? '' : process.argv[3], dif = process.argv[4] || 'normal', borne = process.argv[5] === 'borne', soins = process.argv[5] ? [1] : [1, 0];
+const heros_ = process.argv[6] || '';
 const m = creerMonde();
 m.faire(`
 const ORDRE=['tireurs','depot','bandes','reglage','beton','explosifs','masques','croises','observateurs','perforants','veterans','tenir'];
   function profondeur(id){let n=0,l=[PREMIERE];while(!l.includes(id)&&n<20){l=l.flatMap(m=>MISSIONS[m].suites);n++}return n}
   function acquises(id){let e=profondeur(id)*2;const c=[];for(const k of ORDRE){if(COMPETENCES[k].prix>e)break;e-=COMPETENCES[k].prix;c.push(k)}return c}
   function robot(front_,g,soin){
-  const b_={};for(let i=0;i<profondeur(front_);i++){const o=offreBonus(b_,g*31);const k=o[(g+i)%o.length];b_[k]=(b_[k]||0)+1}nouvellePartie(front_,g,acquises(front_),profondeur(front_),'${dif}',b_,(()=>{const n=profondeur(front_);return n<1?null:{id:n>=3&&g%2?'tireuse':'capitaine',niv:1+Math.floor(n/2)}})());const coeurs=[];let s=g*7919+13;const al=()=>(s=(s*16807)%2147483647)/2147483647;const f=fr();
+  const b_={};for(let i=0;i<profondeur(front_);i++){const o=offreBonus(b_,g*31);const k=o[(g+i)%o.length];b_[k]=(b_[k]||0)+1}nouvellePartie(front_,g,acquises(front_),profondeur(front_),'${dif}',b_,(()=>{const n=profondeur(front_);return n<1?null:{id:HEROS['${heros_}']?'${heros_}':(l=>l[g%l.length])(Object.keys(HEROS).filter(k=>HEROS[k].m<=n)),niv:Math.min(5,1+Math.floor(n/2))}})());const coeurs=[];let s=g*7919+13;const al=()=>(s=(s*16807)%2147483647)/2147483647;const f=fr();
   const quoi=()=>{const c=id=>defs.filter(d=>d.id===id).length,ok=acces;
     if(!soin)return pris2(arsenal().filter(i=>i!=='projecteur'&&i!=='sapeurs'));
     if(c('tirailleurs')<2)return'tirailleurs';if(!ok('mitrailleuse'))return al()<.2&&ok('barbeles')&&argent>60?'barbeles':'tirailleurs';if(c('mitrailleuse')<1)return'mitrailleuse';if(ok('projecteur')&&c('projecteur')<1&&vague>=2)return'projecteur';if(ok('crapouillot')&&c('crapouillot')<1)return'crapouillot';if(ok('canon')&&c('canon')<1)return'canon';if(ok('section')&&c('section')<1+(vague>5))return'section';if(ok('auto')&&c('auto')<1&&vague>3)return'auto';if(ok('schneider')&&c('schneider')<1&&vague>5)return'schneider';if(c('mitrailleuse')<3)return'mitrailleuse';if(ok('sapeurs')&&c('sapeurs')<1&&vague>4)return'sapeurs';if(ok('canon')&&c('canon')<3)return'canon';if(ok('crapouillot')&&c('crapouillot')<3)return'crapouillot';return al()<.5||!ok('canon')?'mitrailleuse':'canon'};

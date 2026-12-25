@@ -536,6 +536,27 @@ def tireuse(a,ph,tir=0):
     L+=[('l',1+r,3.6,6+r,1.4,1,'#417038'),('l',.6+r,-3.4,4+r,.4,1,'#417038'),('l',.6+r,.9,9+r,.9,.8,'#6b4526'),('l',8+r,.9,15.4+r,.9,.55,'#c9d2da'),('l',4.6+r,.2,8+r,.2,.6,'#15151a'),('e',6+r,1.3,1.1,1.1,('#d8a07a',)*3)]
     L+=[('e',.6+r,0,3.2,3,('#1f3a22','#417038','#7cb860')),('e',2.2+r,0,1.5,1.7,('#8a4a24','#d8a07a','#f0c09a')),('l',-3.4+r,-1.2,-3.4+r,1.2,.7,'#c22e20')]
     return shapes(36,a,L)
+def dynamiteur(a,ph,tir=0):
+    s=math.sin(ph*math.pi/2)*2.6 if ph is not None else 0; b=[0,3.5][tir] if ph is None else 0
+    L=[('e',s,-2,2.5,1.6,('#3a2414','#5a3a1e','#7a5230')),('e',-s,2,2.5,1.6,('#3a2414','#5a3a1e','#7a5230')),('e',-2.8,0,3,4.6,('#5a1410','#9a2418','#d8301e')),('e',0,0,3.2,5.6,('#7a3e14','#c8762a','#f0a850'))]
+    L+=[('l',-2.6,-4,2.6,3.6,1,'#5a3a1e'),('l',.8,-4.6,5,-5,1,'#c8762a'),('e',5.4,-5,1.2,1.2,('#6b4526',)*3)]
+    L+=[('l',.8,4.4,4+b,5.8,1.1,'#c8762a'),('e',4.6+b,5.8,1.3,1.3,('#6b4526',)*3)]
+    if ph is not None or not tir: L+=[('l',5,5.8,9.6,5.8,1.2,'#d8301e'),('l',9.8,5.8,11.6,5,.4,'#e8d8b0'),('e',12,4.8,1.2,1.2,('#ffb52e','#ffd860','#fffbe0'))]
+    L+=[('l',-3.6,-2.6,-1,-1.6,.9,'#3a2a5a'),('l',-4,0,-1,0,.9,'#3a2a5a'),('l',-3.6,2.6,-1,1.6,.9,'#3a2a5a'),('e',.5,0,3.2,3.1,('#2a1c46','#4a3678','#7a62b8')),('l',1.9,-3,1.9,3,.9,'#5a3a1e'),('e',2.5,-1.4,1.2,1.2,('#2f9ab8','#7ad8e8','#d8faff')),('e',2.5,1.4,1.2,1.2,('#2f9ab8','#7ad8e8','#d8faff'))]
+    return shapes(36,a,L)
+def infirmiere(a,ph,tir=0):
+    s=math.sin(ph*math.pi/2)*2.4 if ph is not None else 0; r=[0,-1,0][tir] if tir else 0
+    L=[('e',s,-1.9,2.4,1.5,('#1a1a22','#33333f','#4a4a58')),('e',-s,1.9,2.4,1.5,('#1a1a22','#33333f','#4a4a58')),('e',-2,0,4.4,6,('#163a6e','#2a62b0','#62a0e8')),('e',.8,0,2.6,4,('#b8c4d8','#eef2fa','#ffffff'))]
+    L+=[('e',-2.6,5.4,2.8,2.2,('#b8c4d8','#fffaf0','#ffffff')),('e',-2.6,5.4,1.3,1.1,('#e0342a',)*3)]
+    L+=[('l',1,-4.2,6+r,-2,1,'#2a62b0'),('e',6.4+r,-1.8,1.2,1.2,('#a8683c',)*3),('e',8.2+r,-1.6,1.7,1.9,('#b8c4d8','#eef2fa','#ffffff'))]
+    L+=[('e',-.4+r,0,3.7,3.5,('#a8b8d4','#e8eef8','#ffffff')),('e',2.2+r,0,1.7,2.1,('#4a2a1a','#8a5230','#a8683c')),('l',1.2+r,-2,1.2+r,2,.6,'#2a1a2e'),('l',-1.3+r,-1.1,.2+r,0,.6,'#e0342a'),('l',-1.3+r,1.1,.2+r,0,.6,'#e0342a'),('l',-1.2+r,0,0+r,0,.6,'#e0342a')]
+    return shapes(32,a,L)
+def costaud(a,ph,tir=0):
+    s=math.sin(ph*math.pi/2)*3 if ph is not None else 0; r=0 if ph is not None else (6 if tir else 1.5); q=-s*.5
+    L=[('e',s,-2.8,3.2,2,('#2a1a12','#4a3020','#6b4526')),('e',-s,2.8,3.2,2,('#2a1a12','#4a3020','#6b4526')),('e',-1,0,4.6,8.2,('#3a6a94','#6aa4c8','#a8d8ec')),('l',-3.6,-5,2.4,6,1,'#6b4526')]
+    L+=[('l',1,7,5+r,6.4,2,'#6aa4c8'),('e',7+r,6,2.7,2.7,('#a05430','#e09a6c','#ffcf9c')),('l',1,-7,5+q,-6.6,2,'#6aa4c8'),('e',7+q,-6.4,2.7,2.7,('#a05430','#e09a6c','#ffcf9c'))]
+    L+=[('e',3.6,0,2.6,3.2,('#8a3410','#d8641e','#ff9a44')),('e',.6,0,3.9,3.8,('#2a4a6e','#4a7aa0','#a8d8ec')),('l',-2.4,0,3.2,0,.6,'#a8d8ec'),('e',2.6,0,.9,.9,('#ffd860',)*3)]
+    return shapes(40,a,L)
 def buste(q):                                            # portraits de face, 44 x 48, lumière en haut à gauche
     im=new(44,48); d=ImageDraw.Draw(im); R=d.rectangle; E=d.ellipse; P=d.polygon; L=d.line
     peau,peau2,peau3=('#e2a77c','#c4835a','#f4c79c')
@@ -569,7 +590,7 @@ def objet(q):
     return outline(im)
 for q,l in(('fumigene','Pot fumigène'),('parachute','Colis parachuté'),('cle','Clé du génie')): add('Pouvoirs',q,l,[objet(q)])
 G='Héros'
-for n,l,f in(('capitaine','Le capitaine',capitaine),('tireuse','La tireuse d’élite',tireuse)):
+for n,l,f in(('capitaine','Le capitaine',capitaine),('tireuse','La tireuse d’élite',tireuse),('dynamiteur','Le dynamiteur',dynamiteur),('infirmiere','L’infirmière',infirmiere),('costaud','Le costaud',costaud)):
     add(G,'h_'+n+'_marche',l+' : marche, 8 directions',[f(a,p) for a in D for p in range(4)],8)
     add(G,'h_'+n+'_tir',l+' : visée, tir, 8 directions',[f(a,None,t) for a in D for t in range(2)],3)
 G='Ambiances'
@@ -757,8 +778,9 @@ def i_plein(d):
     for x,y,a,b in((3,3,1,1),(20,3,-1,1),(3,20,1,-1),(20,20,-1,-1)): d.line([(x+6*a,y),(x,y),(x,y+6*b)],fill=w,width=3)
 def i_niveau(d): d.polygon([(12,3),(20,12),(15,12),(15,20),(9,20),(9,12),(4,12)],fill=(63,150,72,255))
 def i_ordre(d): d.line([(6,3),(6,21)],fill=rgb('bois1'),width=2); d.polygon([(8,3),(20,7),(8,12)],fill=rgb('rouge1')); d.ellipse([2,19,11,22],fill=rgb('boue1'))
+def i_poing(d): d.rectangle([5,8,18,18],fill=w); [d.rectangle([x,5,x+2,11],fill=w) for x in(5,9,13,16)]; [d.line([x,6,x,11],fill=rgb('ink')) for x in(8,12,15)]; d.rectangle([3,12,10,15],fill=f2); d.rectangle([8,18,16,21],fill=rgb('bleu3'))
 def i_vag(d): d.polygon([(4,3),(4,20),(12,12)],fill=w); d.polygon([(12,3),(12,20),(20,12)],fill=w)
-for n,l,fn in(('i_debout','Debout',i_deb),('i_couche','À plat ventre',i_cou),('i_pelle','Pelle',i_pel),('i_tir','Tirer',i_tir),('i_grenade','Lancer une grenade',i_gre),('i_barrage','Tir d’artillerie',i_bar),('i_vague','Lancer la vague',i_vag),('i_plein','Plein écran',i_plein),('i_ordre','Envoyer',i_ordre),('i_niveau','Niveau suivant',i_niveau),('i_ligne','Tenir la tranchée',i_ligne),('i_fort','Forteresse',i_fort),('i_pont','Ponts',i_pont),('i_convoi','Convoi',i_convoi),('i_etoile','Étoile',i_etoile),('i_etoile0','Étoile à gagner',i_etoile0),('i_reglages','Réglages',i_eng),('i_vie','Blessures',i_coeur),('i_vie0','Blessure reçue',i_vide)): add(G,n,l,[ico(fn)])
+for n,l,fn in(('i_debout','Debout',i_deb),('i_couche','À plat ventre',i_cou),('i_pelle','Pelle',i_pel),('i_tir','Tirer',i_tir),('i_grenade','Lancer une grenade',i_gre),('i_barrage','Tir d’artillerie',i_bar),('i_vague','Lancer la vague',i_vag),('i_poing','Coup de poing',i_poing),('i_plein','Plein écran',i_plein),('i_ordre','Envoyer',i_ordre),('i_niveau','Niveau suivant',i_niveau),('i_ligne','Tenir la tranchée',i_ligne),('i_fort','Forteresse',i_fort),('i_pont','Ponts',i_pont),('i_convoi','Convoi',i_convoi),('i_etoile','Étoile',i_etoile),('i_etoile0','Étoile à gagner',i_etoile0),('i_reglages','Réglages',i_eng),('i_vie','Blessures',i_coeur),('i_vie0','Blessure reçue',i_vide)): add(G,n,l,[ico(fn)])
 def oeil(k):
     im=new(15,9); d=ImageDraw.Draw(im); c=[rgb('fum3'),rgb('feu3'),rgb('feu2'),rgb('feu1')][k]
     if k==0: d.line([2,4,5,6],fill=c); d.line([5,6,9,6],fill=c); d.line([9,6,12,4],fill=c)
