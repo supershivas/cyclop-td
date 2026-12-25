@@ -1,10 +1,10 @@
 {
-  "version": "0.14.0",
+  "version": "0.14.1",
   "date": "2026-12-25",
   "changes": [
-    "Nouveau titre : On ne passe pas",
-    "Une grande illustration par mission, à l’écran-titre, avant chaque bataille et à la fin",
-    "Les cartes de bonus et de héros ont le format de vraies cartes, s’inclinent et brillent sous le doigt ou la souris",
-    "Sur le terrain, les ombres s’allongent selon l’heure et les explosions éclairent le sol"
+    "Sur ordinateur, les cartes de bonus et de héros ne débordent plus",
+    "Pendant le tuto, l’ombre couvre tout l’écran, même très large",
+    "Installé sur iPhone, le jeu remplit tout l’écran, sans bande au bout",
+    "Le plan de campagne garde la même hauteur quelle que soit la mission choisie"
   ]
 }

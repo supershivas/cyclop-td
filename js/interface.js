@@ -3,7 +3,7 @@
 let pause=false,vitesse=1,mode=TACTILE?'tactile':'clavier',outil=null,fantome=null,choisie=null,pontChoisi=null,unite=null,zone=null,curseur={x:W/2,y:640},vus={},campagne={etoiles:{},comps:[],bonus:{},graine:Date.now()>>>0};
 const CLE='cyclop-td:prefs',horl=()=>performance.now();
 const local=(dx,dy)=>debout_?[dy,-dx]:[dx,dy];
-const versMonde=(cx,cy)=>{const[sx,sy]=debout_?[cy,innerWidth-cx]:[cx,cy];return{x:sy/ech+cam.y,y:HT-1-(sx/ech+cam.x)}};
+const versMonde=(cx,cy)=>{const[sx,sy]=debout_?[cy,fenetre()[0]-cx]:[cx,cy];return{x:sy/ech+cam.y,y:HT-1-(sx/ech+cam.x)}};
 const texte=(id,t)=>{const e=$(id);if(e.textContent!==t)e.textContent=t};
 function icone(n,k=1,i=0){const f=F[n][i],c=document.createElement('canvas');c.className='ic';c.width=f[2];c.height=f[3];c.style.width=f[2]*k+'px';c.getContext('2d').drawImage(img,f[0],f[1],f[2],f[3],0,0,f[2],f[3]);return c}
 function dessinDef(id,niv=0){                    // portrait d'une défense, composé comme sur le terrain
@@ -71,7 +71,7 @@ function plaquer(){                              // la plaque : ce qu'on survole
   const k=t+'|'+x+'|'+(bt?bt[0]:'')+!!al;if(t&&k!==plaqueCle){plaqueCle=k;p.replaceChildren(elem('b','',t),elem('span',al?'alerte':'',x),...(bt?[bouton(...bt)]:[]))}
   placer()}
 function nommer(i){if(!roue)return;roue.sel=i;roue.l.forEach((it,k)=>it.b.classList.toggle('sel',k===i));plaquer()}
-const tailleScene=()=>debout_?[innerHeight,innerWidth]:[innerWidth,innerHeight],ecranDe=p=>[(HT-1-p.y-cam.x)*ech,(p.x-cam.y)*ech];
+const tailleScene=()=>{const[w,h]=fenetre();return debout_?[h,w]:[w,h]},ecranDe=p=>[(HT-1-p.y-cam.x)*ech,(p.x-cam.y)*ech];
 function placer(){                               // suit la caméra, et garde la roue entière à l'écran
   if(!roue)return;const[w,h]=tailleScene(),[X,Y]=ecranDe(roue.lieu),z=$('roue'),m=roue.R+36,mx=Math.max(m,roue.marge),x=clamp(X,mx,Math.max(mx,w-mx)),y=clamp(Y,m,Math.max(m,h-m-8));z.style.left=x+'px';z.style.top=y+'px';
   const p=$('plaque');if(p.classList.contains('bas')){p.style.left=p.style.top=''}else if(!p.hidden){const l=p.offsetWidth,droite=x+m+l+14<w-8?x+m+(choisie?-14:14):x-m-l+(choisie?14:-14);p.style.left=clamp(droite,8,w-l-8)+'px';p.style.top=clamp(choisie?y+30:y-p.offsetHeight/2,60,h-p.offsetHeight-8)+'px'}}
@@ -235,7 +235,7 @@ function guider(){
   else if(e==='carte2'){const q=groupe()||{x:W/2,y:600};[X,Y]=ecranDe(q);R=BONUS[zone].p.zone*ech*.7}
   else if(e==='sous'||e==='coeur'){[X,Y]=centre($(e==='sous'?'icA':'icM'));main=false}
   else main=false;
-  const r=$('tRond');r.hidden=!R;r.style.left=X+'px';r.style.top=Y+'px';r.style.width=r.style.height=R*2+'px';
+  const r=$('tRond');r.hidden=!R;{const z=$('tuto');z.classList.toggle('voile',!!R);z.style.setProperty('--tx',X+'px');z.style.setProperty('--ty',Y+'px');z.style.setProperty('--tr',R+'px')}r.style.left=X+'px';r.style.top=Y+'px';r.style.width=r.style.height=R*2+'px';
   const t=$('tMain');t.toggleAttribute('hidden',!main);t.classList.toggle('glisse',e==='tirer');const bas=Y+80>h;t.classList.toggle('dessus',bas);t.style.left=X+(bas?-22:e==='tirer'?0:14)+'px';t.style.top=Y+(bas?-100:e==='tirer'?0:10)+'px';
   const cp=e.startsWith('carte')?BONUS[cleLecon(e)]:null,d=$('tDit'),l=e==='pouvoir'||e==='heros1'?['p_'+hero.id,...DITS[m]]:cp?[cp.ic,...DITS[m].map(t=>t.replace('§',cp.nom.toLowerCase()))]:DITS[m],phrase=l[mode==='tactile'?1:mode==='clavier'?2:3]||l[1];
   if(messageTuto!==m+mode+phrase){messageTuto=m+mode+phrase;const f=F[l[0]][0],k=Math.min(3,58/Math.max(f[2],f[3])),ic=elem('span','tIm');ic.append(icone(l[0],k,l[0]==='de_marche'?16:cp&&cp.i||0));const b=[ic,elem('span','',phrase)];if(voixFr()){const v=bouton('',()=>{vus.voix=vus.voix?0:1;pref();vus.voix?parler(phrase):speechSynthesis.cancel();v.classList.toggle('non',!vus.voix)},'tVoix',!vus.voix);v.setAttribute('aria-label','Lire à voix haute');v.innerHTML='<svg viewBox="0 0 30 26" width="30" aria-hidden="true"><path d="M3 9h6l7-6v20l-7-6H3z" fill="currentColor"/><path d="M20 8q4 5 0 10M24 4q7 9 0 18" fill="none" stroke="currentColor" stroke-width="3"/></svg>';b.push(v)}d.replaceChildren(...b);if(vus.voix)parler(phrase)}
@@ -310,7 +310,7 @@ function naviguer(dx,dy){const l=boutonsMenu(),c=document.activeElement;if(!l.in
 let toileCle='',issueFin='';
 function decorer(id){const c=$('toile'),m=id==='titre'?'titre':id==='fin'||id==='neuf'&&etat==='fini'?mission.id:/^(carte|herosE|bonus|arbre|attente)$/.test(id)?missionSel:'';c.hidden=!m;if(!m)return;
   const[w,h]=tailleScene(),l=clamp(Math.round(HA*w/h),150,340),qui=id==='titre'?['capitaine','tireuse']:id==='attente'&&campagne.hero&&HEROS[campagne.hero]?[campagne.hero]:[],o={qui,issue:id==='fin'?issueFin:'',centre:id==='fin'?.6:.73},k=[m,l,qui,o.issue].join();if(k===toileCle)return;toileCle=k;affiche(c,m,l,o)}
-const montrer=id=>{decorer(id);for(const e of document.querySelectorAll('.ecran'))e.classList.toggle('vu',e.id===id);scene.classList.toggle('encours',!id);if(id)setTimeout(viserMenu,30)};
+const montrer=id=>{decorer(id);for(const e of document.querySelectorAll('.ecran'))e.classList.toggle('vu',e.id===id);scene.classList.toggle('encours',!id);if(id)setTimeout(viserMenu,30);if(id==='bonus'||id==='herosE')calibrer();if(id==='carte')fixerFiche()};
 let enCours=false,avant='',missionSel=PREMIERE,compSel='tireurs';
 const commencee=()=>enCours||Object.keys(campagne.etoiles).length>0||campagne.comps.length>0;
 function titre(){etat=etat==='jeu'?'jeu':'titre';pause=true;$('continuer').hidden=!commencee();$('nouvelle').className=commencee()?'sec':'gros';montrer('titre')}
@@ -324,14 +324,18 @@ const CIELS={pouvoir:['#7a1c2e','#b8322c','#e06a34','#f8b25a','#ffe2a0'],bonus:[
 function fondCarte(l,h,ciel){const c=document.createElement('canvas');c.width=l;c.height=h;c.className='fondC';const x=c.getContext('2d'),im=x.createImageData(l,h),d=new Uint32Array(im.data.buffer),C=ciel.map(hex),n=C.length-1,cx=l/2,cy=h*.52,R=h*.4;
   for(let j=0;j<h;j++)for(let i=0;i<l;i++){const b=B4[(j&3)*4+(i&3)]+.5,r=Math.hypot(i+.5-cx,j+.5-cy),ray=Math.sin(Math.atan2(j-cy,i-cx)*8)>.25?.09:0,q=Math.min(n-.001,Math.max(0,(j/h*.85+ray)*n)),k=q|0;d[j*l+i]=r<R?hex('#fbf4e2'):r<R+5&&(1-(r-R)/5)>b?hex('#fbf4e2'):C[q-k>b?k+1:k]}
   x.putImageData(im,0,0);return c}
-function carteJeu(classe,ciel,ic,k,balise='button'){const e=elem(balise,'tirage '+classe),b=elem('span','corps'),v=elem('span','vitrine'),m=elem('span','mot');ic.style.width=(k*ic.width/Math.max(ic.width,ic.height)).toFixed(1)+'cqh';ic.style.height='auto';v.append(fondCarte(72,/heros/.test(classe)?38:50,ciel),ic);b.append(v,m,elem('span','reflet'));e.append(b);
+function carteJeu(classe,ciel,ic,k,balise='button'){const e=elem(balise,'tirage '+classe),b=elem('span','corps'),v=elem('span','vitrine'),m=elem('span','mot');ic.style.width='calc(var(--u)*'+(k*ic.width/Math.max(ic.width,ic.height)).toFixed(1)+')';ic.style.height='auto';v.append(fondCarte(72,/heros/.test(classe)?38:50,ciel),ic);b.append(v,m,elem('span','reflet'));e.append(b);
   const pose=(x,y)=>{e.style.setProperty('--x',x.toFixed(3));e.style.setProperty('--y',y.toFixed(3))},suit=a=>{const r=e.getBoundingClientRect(),[dx,dy]=local(a.clientX-r.left-r.width/2,a.clientY-r.top-r.height/2),[l,h]=debout_?[r.height,r.width]:[r.width,r.height];pose(clamp(dx/l*2,-1,1),clamp(dy/h*2,-1,1));e.classList.add('vif')},rend=()=>{pose(0,0);e.classList.remove('vif')};
   e.addEventListener('pointermove',suit);e.addEventListener('pointerdown',suit);for(const t of['pointerleave','pointerup','pointercancel'])e.addEventListener(t,a=>{if(t!=='pointerup'||a.pointerType==='touch')rend()});return[e,v,m]}
+// La carte prend la plus grande taille qui tient en hauteur et en largeur ; tout ce qu'elle contient se mesure en centièmes de sa hauteur (--u)
+function calibrer(){for(const[id,r]of[['bL',5/7],['hL',4/5]]){const z=$(id);if(!z.clientHeight||!z.children.length)continue;const n=z.children.length,g=parseFloat(getComputedStyle(z).columnGap)||20,tous=z.classList.contains('tous'),h=tous?clamp(z.clientHeight*.86,250,340):Math.min(z.clientHeight-24,(z.clientWidth-24-(n-1)*g)/n/r,620);z.style.setProperty('--u',(h/100).toFixed(3)+'px')}}
 function carteBonus(id,n,b){const f=BONUS[id],c=icone(f.ic,1,f.i||0),[e,v,m]=carteJeu(n>2?'or':'',CIELS[f.p?'pouvoir':'bonus'],c,Math.max(c.width,c.height)<20?27:34,b?'button':'div');if(f.p)v.append(elem('b','neuf_h','Pouvoir'));m.append(elem('b','',f.nom),pastilles(n,!!b),elem('span','dit_',f.dit(f.n[n-1])));if(b){e.dataset.id=id;e.setAttribute('aria-label',f.nom+', niveau '+n+'. '+f.dit(f.n[n-1]))}return e}
 function ecranBonus(voir){                      // voir : seulement consulter ceux qu'on a
   pause=true;const b=campagne.bonus,dus=bonusDus(campagne.etoiles,b),l=voir?Object.keys(b):offreBonus(b,campagne.graine);texte('bT',voir?'Tes bonus':'Choisis un bonus');texte('bN',!voir&&dus>1?'Encore '+dus+' à choisir':'');
   $('bL').classList.toggle('tous',!!voir);$('bL').replaceChildren(...l.map((id,i)=>{const e=carteBonus(id,(b[id]||0)+(voir?0:1),!voir);e.style.setProperty('--i',i);if(!voir)e.onclick=()=>{if($('bL').dataset.pris)return;$('bL').dataset.pris=1;b[id]=(b[id]||0)+1;pref();S.prend();e.classList.add('pris');setTimeout(()=>{delete $('bL').dataset.pris;ecranCarte()},650)};return e}));
   $('bR').hidden=!voir;montrer('bonus')}
+// La fiche garde la hauteur du plus long des quinze textes : la carte ne bouge plus quand on change de mission
+function fixerFiche(){const f=$('fiche'),t=$('cTxt'),d=t.textContent;f.style.height='';let h=0;for(const m of Object.values(MISSIONS)){t.textContent=m.txt;h=Math.max(h,f.offsetHeight)}t.textContent=d;f.style.height=h+'px'}
 function ecranCarte(){
   if(bonusDus(campagne.etoiles,campagne.bonus)>0)return ecranBonus();$('versBonus').hidden=!niveauxBonus(campagne.bonus);
   pause=true;const res=campagne.etoiles,l=$('noeuds');
@@ -339,7 +343,7 @@ function ecranCarte(){
   l.replaceChildren(...Object.entries(MISSIONS).map(([id,m])=>{const b=elem('button','noeud'),o=ouverte(id,res);b.dataset.id=id;b.style.left=m.x*100+'%';b.style.top=m.y*100+'%';b.classList.toggle('ferme',!o);b.classList.toggle('encours_',enCours&&mission.id===id);b.setAttribute('aria-label',m.nom+', '+TYPES[m.type].nom+(o?'':', fermée'));b.append(icone(TYPES[m.type].ic,1.25));if(o)b.append(rangee(res[id]&&res[id].e||0));b.onclick=()=>{if(mode==='manette'&&missionSel===id)partir();else choisirMission(id)};b.onfocus=()=>{if(mode==='manette')choisirMission(id)};return b}));
   choisirMission(missionSel);const t=totalEtoiles(res),r=t-depensees(campagne.comps);texte('nbE',t+' sur '+Object.keys(MISSIONS).length*3);$('versArbre').textContent=r>0?'Compétences, '+r+' à placer':'Compétences';$('versArbre').className=r>0?'gros':'sec';$('versArbre').hidden=!debloque('competences',gagneesDe(res));montrer('carte');const c=$('fondcarte'),q=c.getBoundingClientRect(),rw=debout_?q.height:q.width,rh=debout_?q.width:q.height;if(rh>0){c.width=Math.round(rw/3);c.height=Math.round(rh/3)}dessinerCarte(c,res)}
 function choisirMission(id){missionSel=id;const m=MISSIONS[id],o=ouverte(id,campagne.etoiles),ec=enCours&&mission.id===id;for(const b of $('noeuds').children)b.classList.toggle('sel',b.dataset.id===id);
-  texte('cNom',m.nom);texte('cType',TYPES[m.type].nom+', '+(AMBIANCES[id]?AMBIANCES[id].lieu:FRONTS[m.front].nom)+', '+m.date.toLowerCase()+', '+m.vagues+' vagues');texte('cTxt',o?m.txt+' '+TYPES[m.type].but:'Termine une mission reliée à celle-ci pour l’ouvrir.');affiche($('cVue'),id,222,{});decorer('carte');const b=$('partir');b.textContent=ec?'Reprendre':'Partir';b.classList.toggle('non',!o)}
+  texte('cNom',m.nom);texte('cType',TYPES[m.type].nom+', '+(AMBIANCES[id]?AMBIANCES[id].lieu:FRONTS[m.front].nom)+', '+m.date.toLowerCase()+', '+m.vagues+' vagues');texte('cTxt',o?m.txt:'Termine une mission reliée à celle-ci pour l’ouvrir.');affiche($('cVue'),id,222,{});decorer('carte');const b=$('partir');b.textContent=ec?'Reprendre':'Partir';b.classList.toggle('non',!o)}
 function partir(){S.init();const id=missionSel;if(!ouverte(id,campagne.etoiles))return S.vide();if(enCours&&mission.id===id)return entrer();if(enCours)return demander('La bataille « '+mission.nom+' » est en cours. L’abandonner ?','Abandonner et partir',()=>embarquer(id),ecranCarte);embarquer(id)}
 /* --- les héros : qui vient avec toi ? --- */
 const herosOuverts=()=>Object.keys(HEROS).filter(k=>gagneesDe(campagne.etoiles)>=HEROS[k].m);
@@ -364,7 +368,7 @@ function commencer(id,revoir){S.init();if(revoir||id===PREMIERE&&!gagneesDe(camp
 // L'affiche de la mission reste le temps de la lire ; toucher l'écran passe tout de suite
 function annoncer(id){const m=MISSIONS[id];texte('atLieu',m?(AMBIANCES[id]?.lieu||'')+', '+m.date.toLowerCase():'');texte('atNom',m?m.nom:'');texte('atBut',m?TYPES[m.type].but:'');texte('atPret','On prépare le terrain');$('attente').classList.remove('la');$('atBas').classList.toggle('seul',!campagne.hero);$('attente').classList.add('vu');scene.classList.remove('encours');decorer('attente')}
 let suiteAttente=null;
-addEventListener('resize',()=>{const e=$('attente').classList.contains('vu')?'attente':document.querySelector('.ecran.vu')?.id;if(e)decorer(e)});
+addEventListener('resize',()=>{const e=$('attente').classList.contains('vu')?'attente':document.querySelector('.ecran.vu')?.id;if(e)decorer(e);calibrer();if(e==='carte')fixerFiche()});
 function patienter(debut,f){let fait=0;suiteAttente=()=>{if(fait++)return;suiteAttente=null;f()};texte('atPret',mode==='manette'?'Appuie sur A':mode==='tactile'?'Touche pour commencer':'Clique pour commencer');$('attente').classList.add('la');const s=suiteAttente;setTimeout(s,Math.max(900,4200-(performance.now()-debut)))}
 $('attente').onclick=()=>suiteAttente&&suiteAttente();
 function entrer(){$('attente').classList.remove('vu');enCours=true;pause=false;champK='';routesK='';dernier=0;majNec=true;montrer('');lacher()}

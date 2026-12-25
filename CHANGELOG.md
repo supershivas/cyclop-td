@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.14.1 — 2026-12-25
+- Sur ordinateur, les cartes de bonus et de héros ne débordent plus
+- Pendant le tuto, l’ombre couvre tout l’écran, même très large
+- Installé sur iPhone, le jeu remplit tout l’écran, sans bande au bout
+- Le plan de campagne garde la même hauteur quelle que soit la mission choisie
+
 ## 0.14.0 — 2026-12-25
 - Nouveau titre : On ne passe pas
 - Une grande illustration par mission, à l’écran-titre, avant chaque bataille et à la fin

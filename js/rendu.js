@@ -13,10 +13,12 @@ function spr(n,i,x,y,ox=0,oy=0){const q=F[n],f=q[i%q.length];g.drawImage(img,f[0
 const poilu=s=>(fr().tenue||'fr')+'_'+s;
 function borner(){const a=X0-HAUTBAR/ech-4,b=X1-vh+BASBAR/ech+4;cam.x=vw>HT?(HT-vw)/2:clamp(cam.x,0,HT-vw);cam.y=a>b?(a+b)/2:clamp(cam.y,a,b)}
 let lc,lg,lim,ld,lb,lj,lw,lh;const ombre=document.createElement('canvas');lg=ombre.getContext('2d');
+// Taille réelle de l'écran. Installé sur iPhone, innerHeight oublie la barre d'état (47 à 62 points) : une bande restait vide au bout du terrain.
+function fenetre(){let w=innerWidth,h=innerHeight;if(navigator.standalone===true){const a=Math.min(screen.width,screen.height),b=Math.max(screen.width,screen.height),H=h>w?b:a,L=h>w?a:b;if(H>h&&H-h<90&&Math.abs(L-w)<2)h=H}return[w,h]}
 function crans(){                                // échelles possibles : pixels d'écran entiers, du plus large au plus près
-  const iw=innerWidth,ih=innerHeight,h=debout_?iw:ih,w=debout_?ih:iw,dpr=devicePixelRatio||1,l=[];for(let k=1;k<=12;k++){const e=k/dpr;if(w/e<=HT&&h/e<=560&&h/e>=120)l.push(e)}return l.length?l:[Math.max(1/dpr,w/HT)]}
+  const[iw,ih]=fenetre(),h=debout_?iw:ih,w=debout_?ih:iw,dpr=devicePixelRatio||1,l=[];for(let k=1;k<=12;k++){const e=k/dpr;if(w/e<=HT&&h/e<=560&&h/e>=120)l.push(e)}return l.length?l:[Math.max(1/dpr,w/HT)]}
 function tailler(){
-  const iw=innerWidth,ih=innerHeight;debout_=TACTILE&&ih>iw;const w=debout_?ih:iw,h=debout_?iw:ih,cx=cam.x+vw/2,cy=cam.y+vh/2;
+  const[iw,ih]=fenetre();document.documentElement.style.height=document.body.style.height=ih>innerHeight?ih+'px':'';debout_=TACTILE&&ih>iw;const w=debout_?ih:iw,h=debout_?iw:ih,cx=cam.x+vw/2,cy=cam.y+vh/2;
   scene.style.width=w+'px';scene.style.height=h+'px';scene.style.transform=debout_?`translateX(${iw}px) rotate(90deg)`:'';scene.classList.toggle('debout',debout_);
   const l=crans(),but=zoom||h/(TACTILE?305:360);ech=l.reduce((a,b)=>Math.abs(b-but)<Math.abs(a-but)?b:a);
   vw=Math.ceil(w/ech);vh=Math.ceil(h/ech);cv.width=vw;cv.height=vh;cv.style.width=vw*ech+'px';cv.style.height=vh*ech+'px';g.imageSmoothingEnabled=false;

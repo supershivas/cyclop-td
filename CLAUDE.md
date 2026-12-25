@@ -111,8 +111,10 @@ node outils/stamp-version.mjs     # après chaque changement de version.json
 
 - Héros : un par mission (`campagne.hero`), expérience gardée dans `campagne.heros`, gagnée même après une défaite. Ils sont dans `DEFENSES` en propriétés non énumérables : lisibles par `DEFENSES[id]`, absents de l'arsenal et de la roue. Dans la partie, `hero` porte le niveau, l'attente et la blessure ; le corps vit dans `defs`. Un héros blessé revient à la vague suivante, jamais perdu.
 - Cartes pouvoir : `cartesP()` les liste, `jouerCarte(id,x,y)` agit. Deux au plus par campagne (`POUVOIRS_MAX`), une proposée tôt. Celles à zone reprennent l'outil artillerie avec `zone`. L'attente ne baisse que pendant les vagues.
+- Taille de l'écran : toujours `fenetre()`, jamais `innerHeight`, qui oublie la barre d'état quand le jeu est installé sur iPhone.
+- Vérifier aussi dans WebKit, le moteur de Safari (paquet Ubuntu `gir1.2-webkit2-4.1`), à 1280, 1512 et 1728 de large : Chromium ne montre pas ses défauts.
 - Affiches : écran-titre, entrée en mission (`annoncer`, `patienter` : 4 s ou un toucher), carte, fins de bataille (`issue` : `gagne` plante le drapeau, `perdu` assombrit). Une nouvelle mission a son entrée dans `AFFICHES`, un test le vérifie.
-- Cartes à jouer (`carteJeu`) : cinq sur sept, héros quatre sur cinq, textes en `cqh` donc proportionnels à la carte. L'enveloppe ne bouge pas, seul `.corps` s'incline : sinon la carte fuit sous le pointeur et tremble. Bordure d'or au niveau 3.
+- Cartes à jouer (`carteJeu`) : cinq sur sept, héros quatre sur cinq, tout se mesure en `--u`, un centième de la hauteur, posé par `calibrer()`. Ni `cqh` ni `zoom` : Safari les multiplie l'un par l'autre et le texte débordait en 0.14.0. L'enveloppe ne bouge pas, seul `.corps` s'incline : sinon la carte fuit sous le pointeur et tremble. Bordure d'or au niveau 3.
 - Ombres portées (`ombres`) : un seul voile pour toutes, sinon elles noircissent en se croisant ; leur longueur suit l'heure de la mission. Lueurs (`lueurs`) en mode `lighter`, plafonnées, jamais tout l'écran.
 - Leçons : après la première mission, `nouvelleLecon()` montre chaque nouveauté une seule fois, le jour où elle sert (`vus.l_…`). Toute nouvelle action du joueur doit y avoir sa leçon.
 
