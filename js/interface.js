@@ -313,8 +313,8 @@ function naviguer(dx,dy){const l=boutonsMenu(),c=document.activeElement;if(!l.in
 /* ---------- écrans ---------- */
 // L'affiche derrière les menus : on ne la repeint que si la scène ou la taille de l'écran change
 let toileCle='',issueFin='';
-function decorer(id){const c=$('toile'),m=id==='titre'?'titre':id==='fin'||id==='neuf'&&etat==='fini'?mission.id:/^(carte|herosE|bonus|arbre|attente)$/.test(id)?missionSel:'';c.hidden=!m;if(!m)return;
-  const[w,h]=tailleScene(),l=clamp(Math.round(HA*w/h),150,340),qui=id==='titre'?['capitaine','tireuse']:id==='attente'&&campagne.hero&&HEROS[campagne.hero]?[campagne.hero]:[],o={qui,issue:id==='fin'?issueFin:'',centre:id==='fin'?.6:.73},k=[m,l,qui,o.issue].join();if(k===toileCle)return;toileCle=k;affiche(c,m,l,o)}
+function decorer(id){$('intro').hidden=id!=='titre';if(id==='titre')ouvrirIntro();else intro.actif=false;const c=$('toile'),m=id==='fin'||id==='neuf'&&etat==='fini'?mission.id:/^(carte|herosE|bonus|arbre|attente)$/.test(id)?missionSel:'';c.hidden=!m;if(!m)return;
+  const[w,h]=tailleScene(),l=clamp(Math.round(HA*w/h),150,340),qui=id==='attente'&&campagne.hero&&HEROS[campagne.hero]?[campagne.hero]:[],o={qui,issue:id==='fin'?issueFin:'',centre:id==='fin'?.6:.73},k=[m,l,qui,o.issue].join();if(k===toileCle)return;toileCle=k;affiche(c,m,l,o)}
 const montrer=id=>{decorer(id);for(const e of document.querySelectorAll('.ecran'))e.classList.toggle('vu',e.id===id);scene.classList.toggle('encours',!id);if(id)setTimeout(viserMenu,30);if(id==='bonus'||id==='herosE')calibrer();if(id==='carte')fixerFiche()};
 let enCours=false,avant='',missionSel=PREMIERE,compSel='tireurs';
 const commencee=()=>enCours||Object.keys(campagne.etoiles).length>0||campagne.comps.length>0;
@@ -431,7 +431,7 @@ let dernier=0,reste=0;const PAS=1/60;
 function avancer(dt){manette(dt);
   if(!pause&&etat==='jeu'&&mode==='clavier'){const x=(K.ArrowRight||K.KeyD?1:0)-(K.ArrowLeft||K.KeyA?1:0),y=(K.ArrowDown||K.KeyS?1:0)-(K.ArrowUp||K.KeyW?1:0);if(x||y){cam.x+=x*360*dt;cam.y+=y*360*dt;borner()}}
   if((etat==='jeu'||etat==='fini')&&!pause&&!arret){reste=Math.min(reste+dt*(phase==='prep'?1:vitesse),.2);while(reste>=PAS){reste-=PAS;tick(PAS)}}else if(etat==='titre')T+=dt;   // la pause entre deux vagues dure 35 vraies secondes, même en x2 ou x3
-  if(H)rendre(dt);hud()}
+  if(intro.actif){animerIntro(dt);return}if(H)rendre(dt);hud()}
 function cadre(t){if(window.TEST){setTimeout(()=>requestAnimationFrame(cadre),200);return}const dt=dernier?Math.min(.05,(t-dernier)/1000):.016;dernier=t;avancer(dt);requestAnimationFrame(cadre)}
 img.onload=async()=>{
   $('barrage').prepend(icone('i_barrage',1.8));$('gear').append(icone('i_reglages',1.2));$('plein').append(icone('i_plein',1.4));majPlein();$('gear2').append(icone('i_reglages',1.4));$('icE').append(icone('i_etoile',1));$('icA').prepend(icone('caisse',1.3));$('icM').prepend(icone('i_vie',1));
@@ -439,3 +439,4 @@ img.onload=async()=>{
   if(!ok){nouvellePartie('somme',1914);etat='titre'}else enCours=true;if(enCours&&MISSIONS[mission.id])missionSel=mission.id;else missionSel=Object.keys(MISSIONS).filter(m=>ouverte(m,campagne.etoiles)&&!campagne.etoiles[m]?.e)[0]||PREMIERE;peindre(0,0,W,HT);centrer(W/2,560);pause=true;titre();$('chargement').classList.remove('vu');window.pret=1;requestAnimationFrame(cadre)};
 if(new URLSearchParams(location.search).get('debug'))window.__jeu={etat:()=>({etat,phase,vague,argent,moral,ennemis:ennemis.length,defs:defs.length}),poser,lancerVague,tick,donner:n=>{argent+=n;majNec=true}};
 img.src=ATLAS.img;
+$('titre').addEventListener('pointerdown',()=>passerIntro());

@@ -50,6 +50,7 @@
 - `js/regles.js` : règles pures. `js/jeu.js` : simulation à pas fixe, sans écran.
 - `js/rendu.js` : dessin, ne modifie jamais l'état. `js/interface.js` : entrées, menus, sauvegarde. `js/maj.js` : version et mise à jour.
 - `data/affiches.js` et `js/affiche.js` : l'illustration de chaque mission (ciel tramé, horizon, ennemi, tranchée), 130 pixels de haut, peinte une fois par écran. `decorer(id)` la place derrière les menus.
+- `data/intro.js` (images, généré par `python3 outils/make_intro.py apercu.png`, avec cairocffi, Pillow et fonttools) et `js/intro.js` : l'écran-titre animé. Ne pas éditer `data/intro.js` à la main.
 - `js/synthese.js` : fabrique chaque son au chargement, sans fichier. `js/son.js` : le joue (panoramique, voix limitées, limiteur).
 - `js/atlas.js` : généré par `python3 outils/make_atlas.py <dossier>` (écrit atlas.js et atlas.png). Ne pas éditer à la main.
 
@@ -113,7 +114,8 @@ node outils/stamp-version.mjs     # après chaque changement de version.json
 - Cartes pouvoir : `cartesP()` les liste, `jouerCarte(id,x,y)` agit. Deux au plus par campagne (`POUVOIRS_MAX`), une proposée tôt. Celles à zone reprennent l'outil artillerie avec `zone`. L'attente ne baisse que pendant les vagues.
 - Taille de l'écran : toujours `fenetre()`, jamais `innerHeight`, qui oublie la barre d'état quand le jeu est installé sur iPhone.
 - Vérifier aussi dans WebKit, le moteur de Safari (paquet Ubuntu `gir1.2-webkit2-4.1`), à 1280, 1512 et 1728 de large : Chromium ne montre pas ses défauts.
-- Affiches : écran-titre, entrée en mission (`annoncer`, `patienter` : 4 s ou un toucher), carte, fins de bataille (`issue` : `gagne` plante le drapeau, `perdu` assombrit). Une nouvelle mission a son entrée dans `AFFICHES`, un test le vérifie.
+- Intro (`js/intro.js`) : 2,75 s, un toucher la passe ; au retour au titre, on reprend à l'arrivée des héros. Une seule image blanche, jamais deux de suite : pas de clignotement. `peindreIntro(t)` ne dépend que de `t`, donc se capture à n'importe quel instant. Le jeu ne se dessine pas pendant ce temps. Animations réduites : l'image finale, fixe.
+- Affiches : entrée en mission (`annoncer`, `patienter` : 4 s ou un toucher), carte, fins de bataille (`issue` : `gagne` plante le drapeau, `perdu` assombrit). Une nouvelle mission a son entrée dans `AFFICHES`, un test le vérifie.
 - Cartes à jouer (`carteJeu`) : cinq sur sept, héros quatre sur cinq, tout se mesure en `--u`, un centième de la hauteur, posé par `calibrer()`. Ni `cqh` ni `zoom` : Safari les multiplie l'un par l'autre et le texte débordait en 0.14.0. L'enveloppe ne bouge pas, seul `.corps` s'incline : sinon la carte fuit sous le pointeur et tremble. Bordure d'or au niveau 3.
 - Compétences : des médaillons, trois états (`acquise`, à prendre, `fermee`, plus `chere` quand il manque des étoiles), et la carte de celle qu'on regarde. Les textes tiennent en trois lignes environ : au-delà, ils sortent de la carte.
 - Ombres portées (`ombres`) : un seul voile pour toutes, sinon elles noircissent en se croisant ; leur longueur suit l'heure de la mission. Lueurs (`lueurs`) en mode `lighter`, plafonnées, jamais tout l'écran.

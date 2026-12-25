@@ -97,6 +97,12 @@ Commander une position, pas un soldat. On lit un terrain, on devine par où l'en
 - Jérôme : « L'UX des compétences à placer n'est pas terrible. » Dix-huit étiquettes de texte se ressemblaient, et l'effet s'expliquait loin en bas.
 - On choisit une image, on lit une carte, on touche un seul bouton placé dessous. L'état se voit à la couleur avant de lire.
 
+## Intro animée (v0.16.0)
+
+- Demande de Jérôme : refaire l'image d'ouverture avec une animation, sans sous-titre, des effets sur le titre, le style manga des années 90, « rapide et impactante ».
+- Le découpage reprend la grammaire des génériques d'animés : deux regards en bandes, la menace qui ouvre les yeux, une image d'impact à l'encre, puis l'affiche. Le sabre tranche le titre.
+- Personnages et décors originaux, dessinés en aplats, traits d'encre et ombres franches.
+
 ## Ce que le jeu refuse
 
 - Un chemin tracé d'avance : c'est le relief qui le trace.

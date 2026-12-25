@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.16.0 — 2026-12-25
+- Une intro animée ouvre le jeu : le regard des héros, le colosse qui s’éveille, puis le titre qui claque. Touche l’écran pour la passer
+- Le capitaine, la tireuse et le colosse redessinés pour l’écran-titre, dans le goût des animés des années 90
+
 ## 0.15.0 — 2026-12-25
 - Les compétences se choisissent sur des images : dorées quand elles sont apprises, claires avec leur prix quand tu peux les prendre, grises sinon
 - La compétence choisie s’affiche en grande carte, avec le bouton pour l’apprendre ou reprendre ses étoiles
