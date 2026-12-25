@@ -2,7 +2,8 @@
 
 ## 0.18.1 — 2026-12-25
 - Sur iPad, les boutons du haut ne passent plus sous la barre d’état
-- Le bonus « Chasseurs de chars » s’appelle « Antichar » : son texte ne déborde plus de la carte
+- Les textes des cartes sont un peu plus petits, et rapetissent encore s’il le faut : plus rien ne dépasse
+- Après la dernière vague, le compteur n’annonce plus une vague de trop
 
 ## 0.18.0 — 2026-12-25
 - Trois nouveaux héros à rencontrer en avançant dans la campagne : le dynamiteur, l’infirmière et le costaud
