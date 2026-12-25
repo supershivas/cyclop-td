@@ -6,7 +6,7 @@ function modsDe(liste){                               // additionne les effets d
   return m}
 let MODS=modsDe([]);
 const speDe=(id,niv,spe)=>niv>1&&SPECIALITES[id]&&SPECIALITES[id][spe]||{};
-const statsDef=(id,niv,spe=-1)=>{const d=DEFENSES[id],n=NIVEAUX[niv],q=speDe(id,niv,spe);return{r:Math.round((d.r||0)*n.r*(MODS.r[id]||1)*(q.r||1)),deg:(d.deg||0)*n.deg*(MODS.deg[id]||1)*(q.deg||1),pv:Math.round((d.pv||1)*n.pv*MODS.pv*(q.pv||1)),v:(d.v||0)*(q.v||1),gren:q.gren||0,melee:q.melee||1,repare:(d.repare||0)*n.deg*(q.repare||1),cad:(d.cad||0)*(MODS.cad[id]||1)*(q.cad||1),R:(d.R||0)*(q.R||1),cloue:(d.cloue||0)*(id==='mitrailleuse'?MODS.cloue:1)*(q.cloue||1),perce:id==='canon'&&(MODS.perce||q.perce)?1:0,marque:q.marque||0,large:(.24+niv*.08)*(q.large||1)}};
+const statsDef=(id,niv,spe=-1)=>{const d=DEFENSES[id],n=NIVEAUX[niv],q=speDe(id,niv,spe);return{r:Math.round((d.r||0)*n.r*(MODS.r[id]||1)*(q.r||1)),deg:(d.deg||0)*n.deg*(MODS.deg[id]||1)*(q.deg||1),pv:Math.round((d.pv||1)*n.pv*MODS.pv*(q.pv||1)),v:(d.v||0)*(q.v||1),gren:q.gren||0,melee:q.melee||1,repare:(d.repare||0)*n.deg*(q.repare||1),cad:(d.cad||0)*(MODS.cad[id]||1)*(q.cad||1),pause:(d.pause||0)*(MODS.cad[id]||1)*(q.cad||1),R:(d.R||0)*(q.R||1),cloue:(d.cloue||0)*(id==='mitrailleuse'?MODS.cloue:1)*(q.cloue||1),perce:id==='canon'&&(MODS.perce||q.perce)?1:0,marque:q.marque||0,large:(.24+niv*.08)*(q.large||1)}};
 const prixBrut=(id,niv)=>niv+1<NIVEAUX.length&&!DEFENSES[id].trait?Math.round(DEFENSES[id].prix*NIVEAUX[niv+1].prix/5)*5:0;
 const prixNiveau=(id,niv)=>Math.round(prixBrut(id,niv)*MODS.ameli/5)*5;
 const investi=(id,niv,base=0)=>{let s=DEFENSES[id].prix;for(let i=base;i<niv;i++)s+=prixNiveau(id,i);return s};

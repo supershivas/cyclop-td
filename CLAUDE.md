@@ -19,6 +19,7 @@
 | Barbelés, fougasses | glisser | glisser | A maintenu |
 | Annuler | clic droit, Échap | toucher ailleurs | B |
 | Améliorer, spécialité, démonter | clic sur la défense ; E, R, X | toucher la défense | A sur la défense ; X améliore |
+| Tourner une pièce | T | bouton Tourner de la roue | X avant de poser |
 | Envoyer une unité mobile | clic sur l'unité puis sur le sol, ou G | toucher l'unité puis le sol | A sur l'unité, Envoyer, puis A |
 | Faire sauter un pont | clic, E | toucher le pont | A dessus |
 | Lancer la vague | Espace | bouton rouge | Y |
@@ -92,6 +93,8 @@ node outils/stamp-version.mjs     # après chaque changement de version.json
 - Assauts : `assauts()` donne à chacun un secteur différent (haut, centre, bas ; ou un côté du fort) et un rôle (`ROLES`). Demande de Jérôme : ils doivent obliger à une meilleure stratégie, pas faciliter. Preuve à refaire après tout changement de portée ou de secteur : `equilibre.mjs 6 meuse,canal normal soin` doit battre nettement `… borne`, le robot qui entasse tout au centre. En 0.8.1 il gagnait autant, car les portées couvraient tout le champ.
 - Ponts : seulement dans les missions « ponts ». Charge du joueur (`minerPont`) ou gros obus (`userPont`, R de 11 et plus) ; le dernier pont tient toujours.
 
+- Rythme de tir : demande de Jérôme, rien ne tire en continu et rien ne se retourne en un instant. Peu de coups qui comptent ; `rafale` et `pause` pour les mitrailleuses, `tour` pour la rotation, `pivoter()` donne l'élan et le freinage, `mire` le temps de visée. Une défense garde sa cible jusqu'au bout (`viser`) et revient à `orient` au repos. `base` est déjà pris : c'est le niveau offert.
+- Directions : les hommes ont huit rangées (`dE`), les pièces et les véhicules seize (`dS`).
 - Ambiances : demande de Jérôme, quinze cartes qui ne se ressemblent pas. Changer les couleurs ne suffit pas : chacune a son sol (`sols`, `eau6`, `teinte`), ses arbres, ses objets, sa lumière (`heure`, `fixe`, `clair`, `nuitC`, `brumeC`), son relief (`trace`, lu dans `relief.js`) et un seul effet de jeu (`sable`, `brasier`, nuit et `prete`). `palette()` remet toutes les rampes à zéro : une ambiance ne doit jamais déteindre sur la suivante, un test le vérifie.
 - Trame : une brume au-dessus de .15 en plein jour pose une grille de points visible sur le sable et l'eau. Le vent de sable reste à .12.
 - Forêt en feu : en préparation, les arbres allumés ne se consument pas. Un houppier roux se lit comme l'automne ; il faut du noir, des braises et de vraies flammes.

@@ -136,3 +136,12 @@ test('forêt en feu : les arbres attendent le combat, puis le feu se propage', (
   f("lancerVague();for(let i=0;i<60*14;i++)tick(1/60)"); vrai(f('arbres.filter(t=>t.brule).length') > n);
 });
 test('nuit de lune : on voit moins loin, le projecteur est prêté', () => { f("nouvellePartie('redoute',2,[],0);for(let i=0;i<60;i++)tick(1/60)"); vrai(f('obscur>.3')); vrai(f("acces('projecteur')")); f("nouvellePartie('fort',2,[],0)"); vrai(!f("acces('projecteur')")); });
+test('rythme : une mitrailleuse tire par rafales, un canon tourne lentement, une défense garde sa cible et revient à sa place', () => {
+  f("nouvellePartie('somme',4);argent=9999;H.fill(0);arbres.length=0;ennemis.length=0;decor.length=0;gagnees=99;heure=12;phase='vague';prochaine=[];file=[{t:'fantassin',x:.5,d:1e9}]");
+  f("var pose_=(id,o)=>{defs.length=0;argent=9999;for(let x=X0+150;x<X1-60;x+=4)if(!refus(id,x,640)){poser(id,x,640,o);break}const d=defs[0];d.ne=-9;return d}; var cible_=(x,y)=>({t:'fantassin',x,y,pv:1e9,max:1e9,a:PI/2,k:.5,c:0,vu:0,p:0,cd:9,v:0}); var viser_=(d,l,s)=>{const o=[];ennemis=l;for(let i=0;i<60*s;i++){T+=1/60;chemins&&0;const t=d.tire;defenseTick(d,1/60);if(d.tire!==t)o.push(T)}return o}");
+  const tirs = json("(()=>{const d=pose_('mitrailleuse');return viser_(d,[cible_(d.x,d.y-90)],8)})()"), ecarts = tirs.slice(1).map((t, i) => t - tirs[i]);
+  vrai(ecarts.some(e => e > 1.2), 'pause'); vrai(tirs.length < 25, tirs.length + ' coups en 8 s');
+  const demi = json("(()=>{const d=pose_('canon'),a=d.a;viser_(d,[cible_(d.x+1,d.y+90)],1);const u=Math.abs(ecartA(d.a,a));viser_(d,[cible_(d.x+1,d.y+90)],5);const v=Math.abs(ecartA(d.a,a));viser_(d,[],12);return[u,v,Math.abs(ecartA(d.a,a))]})()");
+  vrai(demi[0] < 1.2, 'une seconde : ' + demi[0]); vrai(demi[1] > 2.9, 'six secondes : ' + demi[1]); vrai(demi[2] < .1, 'au repos : ' + demi[2]);
+  vrai(json("(()=>{const d=pose_('tirailleurs'),a=cible_(d.x-30,d.y-80),b=cible_(d.x+30,d.y-60);viser_(d,[a],1);viser_(d,[a,b],3);return d.cible===a})()"), 'garde sa cible');
+});

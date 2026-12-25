@@ -77,6 +77,7 @@ def mort(u, ang, v):
        ('e',0,0,3.8,2.7,(U['coat'][0],U['coat'][0],U['coat'][1])),('e',.8,.6,1.3,1.1,('sang',)*3),
        ('e',5,.3,1.7,1.6,('cuir0','cuir1','peau')),('e',8.6,-3 if v else 3,2.3,2.1,(U['helm'][0],U['helm'][0],U['helm'][1]))])
 D=[k*math.pi/4 for k in range(8)]
+D16=[k*math.pi/8 for k in range(16)]   # ce qui est lourd tourne lentement : seize positions, sinon il saute de l'une à l'autre
 G='Le poilu'
 add(G,'fr_marche','Marche et course, 8 directions',[debout('fr',a,p) for a in D for p in range(4)],8)
 add(G,'fr_rampe','Ramper, 8 directions',[couche('fr',a,p) for a in D for p in range(4)],6)
@@ -492,7 +493,7 @@ def a_mitr(a): return shapes(34,a,[('l',-6,-4,0,0,.8,'fer0'),('l',-6,4,0,0,.8,'f
 def a_canon(a): return shapes(50,a,[('l',-19,-2,-2,-1,1,'bleu0'),('l',-19,2,-2,1,1,'bleu0'),('l',-4,-8,4,-8,2,'bois1'),('l',-3,-8.6,3,-8.6,.8,'bois3'),('l',-4,8,4,8,2,'bois1'),('l',-3,7.4,3,7.4,.8,'bois3'),('l',2,-6.5,2,6.5,1.4,'bleu1'),('l',-6,0,9,0,2,'fer1'),('l',2,-.6,19,-.6,1.2,'fer3'),('l',2,.6,19,.6,1.1,'fer1')])
 def a_crap(a): return shapes(30,a,[('e',-2,0,6,6,('bois0','bois1','bois2')),('l',-4,0,6,0,3,'fer0'),('l',-3,-.8,6,-.8,1.8,'fer2'),('e',6.5,0,1.8,2.2,('noir',)*3)])
 def a_proj(a): return shapes(30,a,[('e',-2,0,4,4,('fer0','fer1','fer1')),('l',-3,-5,-3,5,1,'fer0'),('l',-1,0,4,0,4.6,'fer1'),('l',5.5,-3.6,5.5,3.6,1.5,'feu3'),('l',5.8,-2,5.8,2,1,'feu4')])
-for n,l,f in(('a_mitrailleuse','Mitrailleuse Hotchkiss',a_mitr),('a_canon','Canon de 75',a_canon),('a_crapouillot','Crapouillot',a_crap),('a_projecteur','Projecteur',a_proj)): add(G,n,l+', 8 directions',[f(a) for a in D])
+for n,l,f in(('a_mitrailleuse','Mitrailleuse Hotchkiss',a_mitr),('a_canon','Canon de 75',a_canon),('a_crapouillot','Crapouillot',a_crap),('a_projecteur','Projecteur',a_proj)): add(G,n,l+', 16 directions',[f(a) for a in D16])
 add(G,'a_poste','Sacs de terre, trois niveaux',[poste(v) for v in range(3)])
 def fougasse():
     im=new(18,14); d=ImageDraw.Draw(im); d.ellipse([2,3,15,12],fill=rgb('boue2')); d.ellipse([4,3,12,9],fill=rgb('boue3')); d.rectangle([7,2,10,6],fill=rgb('fer1')); d.point([8,2],fill=rgb('feu2')); return outline(im)
@@ -526,7 +527,7 @@ def tank(a,p):
         for k in range(-5,6): L.append(('l',k*3.2+o,y,k*3.2+o,y,.8,'fer2'))
     L+=[('l',-13,0,13,0,8.6,'gris0'),('l',-12,-1.4,12,-1.4,6.6,'gris1'),('l',-8,-3,8,-3,3,'gris2'),('l',14,0,25,0,1.5,'fer1'),('l',14,-.6,25,-.6,.6,'fer3'),('e',0,0,5,4.4,('gris0','gris1','gris3')),('l',-10,3,-6,3,1.1,'blanc'),('l',-8,1.4,-8,4.6,1.1,'blanc'),('l',4,-8,9,-10,.8,'fer2'),('l',4,8,9,10,.8,'fer2')]
     return shapes(62,a,L)
-add(G,'e_char','Char d’assaut, 8 directions',[tank(a,p) for a in D for p in range(2)],4)
+add(G,'e_char','Char d’assaut, 16 directions',[tank(a,p) for a in D16 for p in range(2)],4)
 # ---- les géants, un par fin de grande mission
 def chenille(L,x0,x1,y,w,o,c0='fer0',c1='fer2',pas=3.4):
     L.append(('l',x0,y,x1,y,w,c0)); n=int((x1-x0)/pas)
@@ -555,10 +556,10 @@ def colosse(a):
     for y in(-11,0,11): L+=[('e',-42,y,4.6,4.4,('noir','fer0','fer2')),('e',-42,y,2.6,2.4,('noir',)*3)]
     L+=[('l',-20,-24,-20,24,1.3,'ver1'),('l',-23,-24,-23,24,.8,'blanc')]+croix_(33,0,8)
     return shapes(150,a,L)
-add(G,'e_beute','Mark V capturé, 8 directions',[markv(a,p) for a in D for p in range(2)],4)
-add(G,'e_kwagen','K-Wagen, 8 directions',[kwagen(a,p) for a in D for p in range(2)],4)
-add(G,'e_colosse','Le Colosse, 8 directions',[colosse(a) for a in D])
-add(G,'e_colosse_t','Tourelle du Colosse',[shapes(84,a,[('l',10,-4,38,-4,2.6,'fer0'),('l',10,4,38,4,2.6,'fer0'),('l',10,-4.6,38,-4.6,1,'fer3'),('l',10,3.4,38,3.4,1,'fer3'),('e',0,0,17,15,('fer0','gris0','gris2')),('e',-2,-1,11,9.6,('gris0','gris1','gris3')),('e',-5,-3,4,3.6,('noir','fer1','fer3')),('l',8,-9,8,9,1.2,'ver1')]) for a in D])
+add(G,'e_beute','Mark V capturé, 16 directions',[markv(a,p) for a in D16 for p in range(2)],4)
+add(G,'e_kwagen','K-Wagen, 16 directions',[kwagen(a,p) for a in D16 for p in range(2)],4)
+add(G,'e_colosse','Le Colosse, 16 directions',[colosse(a) for a in D16])
+add(G,'e_colosse_t','Tourelle du Colosse',[shapes(84,a,[('l',10,-4,38,-4,2.6,'fer0'),('l',10,4,38,4,2.6,'fer0'),('l',10,-4.6,38,-4.6,1,'fer3'),('l',10,3.4,38,3.4,1,'fer3'),('e',0,0,17,15,('fer0','gris0','gris2')),('e',-2,-1,11,9.6,('gris0','gris1','gris3')),('e',-5,-3,4,3.6,('noir','fer1','fer3')),('l',8,-9,8,9,1.2,'ver1')]) for a in D16])
 def camion(a): return shapes(44,a,[('l',-9,-6,-6,-6,1.6,'fer0'),('l',-9,6,-6,6,1.6,'fer0'),('l',8,-6,11,-6,1.6,'fer0'),('l',8,6,11,6,1.6,'fer0'),('l',-11,0,3,0,6.4,'toile0'),('l',-10,-1,2,-1,5.2,'toile1'),('l',-10,-2.6,2,-2.6,2.2,'toile2'),('l',-8,-5,-8,5,.6,'toile0'),('l',-3,-5,-3,5,.6,'toile0'),('l',6,0,9,0,5,'bleu0'),('l',6,-.8,9,-.8,4,'bleu1'),('l',10,-3.6,10,3.6,.8,'bleu3'),('l',12,0,14.5,0,3,'bleu0'),('l',15,-2.4,15.6,-2.4,1,'feu4'),('l',15,2.4,15.6,2.4,1,'feu4')])
 add('Défenses','camion','Camion, 8 directions',[camion(a) for a in D])
 
@@ -569,8 +570,8 @@ def brule_(im):
             r,g_,b_,a_=q[x,y]
             if a_: m=(r+g_+b_)/3; q[x,y]=(int(8+m*.34),int(7+m*.29),int(6+m*.25),a_)
     return o
-for n in('beute','kwagen'): add(G,'ep_'+n,'Épave, 8 directions',[brule_(im) for im in frames['e_'+n][::2]])
-add(G,'ep_colosse','Épave, 8 directions',[brule_(im) for im in frames['e_colosse']])
+for n in('beute','kwagen'): add(G,'ep_'+n,'Épave, 8 directions',[brule_(im) for im in frames['e_'+n][::4]])
+add(G,'ep_colosse','Épave, 8 directions',[brule_(im) for im in frames['e_colosse'][::2]])
 # ---- animations : en joue, tir, recharge, lancer, chute
 def tireur(u,a,p):
     U=UNI[u]; G_=U.get('leg',('ink','cuir0','cuir1')); r=[0,-1.3,0][p]
@@ -606,8 +607,8 @@ def m_auto(a,p):
         for y in(-7,7): L+=[('l',x-2.6,y,x+2.6,y,1.7,'ink'),('l',x-1.6+o,y,x-1+o,y,1.5,'fer1')]
     L+=[('l',-10,0,6,0,6,'bleu0'),('l',-10,-1,5,-1,4.8,'bleu1'),('l',-9,-3,3,-3,1.8,'bleu2'),('l',7,0,14,0,4,'bleu0'),('l',7,-.8,13,-.8,3,'bleu1'),('l',8,-2,12,-2,.7,'bleu3'),('l',15,-3.6,15.6,-3.6,1,'feu4'),('l',15,3.6,15.6,3.6,1,'feu4'),('l',-12,0,-12,0,3,'cuir1')]
     return shapes(44,a,L)
-add(G,'m_auto','Auto-mitrailleuse, 8 directions',[m_auto(a,p) for a in D for p in range(2)],6)
-add(G,'m_tourelle','Tourelle de l’auto-mitrailleuse',[shapes(32,a,[('l',4,0,12.5,0,1,'fer1'),('l',4,-.5,12.5,-.5,.5,'fer3'),('e',0,0,5,4.8,('bleu0','bleu1','bleu3')),('e',-1.4,-.6,1.8,1.7,('ink','bleu0','bleu0'))]) for a in D])
+add(G,'m_auto','Auto-mitrailleuse, 16 directions',[m_auto(a,p) for a in D16 for p in range(2)],6)
+add(G,'m_tourelle','Tourelle de l’auto-mitrailleuse',[shapes(32,a,[('l',4,0,12.5,0,1,'fer1'),('l',4,-.5,12.5,-.5,.5,'fer3'),('e',0,0,5,4.8,('bleu0','bleu1','bleu3')),('e',-1.4,-.6,1.8,1.7,('ink','bleu0','bleu0'))]) for a in D16])
 def m_char(a,p):
     o=p*1.5; L=[('l',-15,-8,13,-8,3,'fer0'),('l',-15,8,13,8,3,'fer0')]
     for y in(-9.6,9.6):
@@ -615,7 +616,7 @@ def m_char(a,p):
     L+=[('l',-13,0,11,0,7.6,'bleu0'),('l',-12,-1.2,10,-1.2,6,'bleu1'),('l',-9,-3.4,6,-3.4,2.2,'bleu2'),('l',13,0,19,0,1.6,'bleu0'),('l',18,0,22,0,.8,'fer2'),
         ('e',-3,0,3.4,3,('ink','bleu0','bleu2')),('l',4,6,15,8,1.4,'fer0'),('l',5,5.6,16,7.6,.7,'fer3'),('l',-3,-8,1,-10.5,.8,'fer3'),('l',-10,2.4,-6,2.4,1.2,'blanc'),('l',-10,3.4,-6,3.4,.6,'rouge1'),('l',-10,1.4,-6,1.4,.6,'bleu2')]
     return shapes(54,a,L)
-add(G,'m_char','Char Schneider, 8 directions',[m_char(a,p) for a in D for p in range(2)],4)
+add(G,'m_char','Char Schneider, 16 directions',[m_char(a,p) for a in D16 for p in range(2)],4)
 # ---- icônes 24 px
 def ico(fn):
     im=new(24); fn(ImageDraw.Draw(im)); return outline(im)

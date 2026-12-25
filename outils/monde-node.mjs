@@ -7,6 +7,6 @@ export function creerMonde() {
   const w = {}; w.window = w;
   Object.assign(w, { console, Math, Date, document: { createElement: () => ({ getContext: () => ctx }), hidden: false }, setTimeout: () => 0, performance });
   const c = vm.createContext(w);
-  for (const f of FICHIERS) vm.runInContext(readFileSync(f, 'utf8').replace("'use strict';", ''), c, { filename: f });
+  for (const f of FICHIERS) vm.runInContext(readFileSync(f, 'utf8'), c, { filename: f });
   return { faire: code => vm.runInContext(code, c), c };
 }
