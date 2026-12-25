@@ -92,6 +92,11 @@ Commander une position, pas un soldat. On lit un terrain, on devine par où l'en
 - Principe : pendant la bataille on voit de dessus, entre les batailles on voit depuis la tranchée. Les affiches montrent ce qu'on affronte à hauteur d'homme.
 - Demande de Jérôme : des cartes mieux proportionnées, avec un effet 3D au survol. Format de vraies cartes, soleil crème derrière l'objet pour qu'il se lise, relief et reflet qui suivent le doigt ou la souris.
 
+## Compétences (v0.15.0)
+
+- Jérôme : « L'UX des compétences à placer n'est pas terrible. » Dix-huit étiquettes de texte se ressemblaient, et l'effet s'expliquait loin en bas.
+- On choisit une image, on lit une carte, on touche un seul bouton placé dessous. L'état se voit à la couleur avant de lire.
+
 ## Ce que le jeu refuse
 
 - Un chemin tracé d'avance : c'est le relief qui le trace.

@@ -79,7 +79,7 @@ function monter(d,k){if(!d||!defs.includes(d))return;if(dit(ameliorer(d,k)))vus.
 /* ---------- affichage ---------- */
 const nomVague=()=>phase==='prep'?(enTuto()?'Vague '+(vague+1)+' sur '+mission.vagues:vague===0?'Prends ton temps':compte>0?'Vague '+(vague+1)+' dans '+Math.ceil(compte)+' s':'Vague '+(vague+1)+' sur '+mission.vagues):departs[assaut()]-tVague<=ALERTE?'Assaut '+(assaut()+1)+' '+secteur(deLAssaut(assaut()))+' dans '+Math.ceil(departs[assaut()]-tVague)+' s':'Vague '+vague+' sur '+mission.vagues+(departs.length>1?', assaut '+assaut()+' sur '+departs.length:'');
 function hud(){
-  if(etat!=='jeu'&&etat!=='fini')return;texte('argent',''+argent);texte('moral',''+moral);texte('vag',nomVague());
+  if(etat!=='jeu'&&etat!=='fini'){guider();return}texte('argent',''+argent);texte('moral',''+moral);texte('vag',nomVague());
   const prep=phase==='prep';$('vague').hidden=!prep;const b=$('barrage'),k=tirsPrets/(ARTILLERIE.attente*MODS.attente);b.classList.toggle('non',tirsPrets>0);b.classList.toggle('actif',outil==='artillerie'&&!zone);majCartesP();b.style.setProperty('--reste',Math.round(k*100)+'%');texte('barrageT',tirsPrets>0?''+Math.ceil(tirsPrets):'');texte('vit','x'+vitesse);
   {const m=$('masques'),v=gazPrevu();m.hidden=!v;if(v){if(!m.querySelector('.ic'))m.prepend(icone('o_masque',1.2));const c=couverts();m.classList.toggle('mis',!!c);m.classList.toggle('non',!c&&argent<prixMasques());texte('masquesT',c?'Masques prêts':'Masques, '+prixMasques())}}
   {const h=$('heros');h.hidden=!hero;if(hero){if(h.dataset.id!==hero.id){h.dataset.id=hero.id;h.querySelector('.ic')?.remove();h.prepend(portrait(hero.id));h.setAttribute('aria-label',HEROS[hero.id].nom+' : '+HEROS[hero.id].pouvoir.nom)}const k=hero.t/(HEROS[hero.id].pouvoir.attente*(1-.06*(hero.niv-1)));h.classList.toggle('blesse',!!hero.blesse);h.classList.toggle('pret',phase==='vague'&&hero.t<=0&&!hero.blesse);h.style.setProperty('--reste',Math.round(k*100)+'%');texte('herosT',hero.blesse?'+':hero.t>0?''+Math.ceil(hero.t):'')}}
@@ -165,6 +165,9 @@ const DITS={
  sous:['caisse','Un ennemi arrêté te donne des caisses. Elles servent à construire.'],
  coeur:['i_vie','Aïe, un ennemi est entré. Quand tu n’as plus de cœur, c’est perdu.'],
  obus1:['i_barrage','Ils sont trop nombreux ! Touche les obus.','Ils sont trop nombreux ! Clique les obus.','Ils sont trop nombreux ! Appuie sur la croix, en bas.'],
+ comps0:['i_etoile','Tu as gagné des étoiles ! Touche ici.','Tu as gagné des étoiles ! Clique ici.','Tu as gagné des étoiles ! Va sur Compétences.'],
+ comps1:['i_etoile','Choisis ce que tes hommes vont apprendre.'],
+ comps2:['i_etoile','Touche Apprendre !','Clique Apprendre !','Appuie sur A !'],
  heros1:['Voici ton héros. Touche-le.','Voici ton héros. Clique-le.','Voici ton héros. Vise-le et appuie sur A.'],
  heros2:['i_ordre','Touche l’endroit où l’envoyer.','Clique l’endroit où l’envoyer.','Choisis Envoyer, vise l’endroit, puis appuie sur A.'],
  pouvoir:['Son pouvoir est prêt. Touche son portrait !','Son pouvoir est prêt. Clique son portrait !','Son pouvoir est prêt. Appuie sur le stick droit !'],
@@ -193,6 +196,7 @@ let messageTuto='',leconA='';
 // Après la première mission, chaque nouveauté a sa leçon, une seule fois, le jour où elle sert vraiment. Rend [étape, clé].
 const appris=k=>{if(!vus['l_'+k]){vus['l_'+k]=1;pref()}};
 function nouvelleLecon(){
+  if(!vus.l_comps&&document.querySelector('#carte.vu,#arbre.vu')){const e=document.querySelector('.ecran.vu')?.id;if((e==='carte'&&!$('versArbre').hidden||e==='arbre')&&prenable())return e==='carte'?'comps0':vuA.comp&&!refusComp(compSel,campagne.comps,campagne.etoiles)?'comps2':'comps1'}
   if(etat!=='jeu'||pause||enTuto()||!enCours||document.querySelector('.ecran.vu')||!gagneesDe(campagne.etoiles))return '';const prep=phase==='prep',h=leHeros(),v=k=>!vus['l_'+k];
   if(prep){
     if(h&&v('heros')){if(vuA.hx===undefined){vuA.hx=h.ox;vuA.hy=h.oy}if(h.ox!==vuA.hx||h.oy!==vuA.hy)appris('heros');else return choisie===h||outil==='ordre'?'heros2':'heros1'}
@@ -204,10 +208,10 @@ function nouvelleLecon(){
   if(hero&&v('pouvoir')){if(hero.t>0)appris('pouvoir');else if(!refusPouvoir()&&(hero.id!=='capitaine'||ennemis.some(e=>e.y>420)))return 'pouvoir'}
   for(const id of cartesP())if(v(id)){if(attentes[id]>0)appris(id);else if(zone===id)return groupe()?'carte2':'';else if(!refusCarte(id)&&groupe()&&(id!=='genie'||defs.some(d=>d.pv<st(d).pv*.7)))return 'carte1'}
   return ''}
-const cleLecon=e=>e.startsWith('heros')?'heros':e.startsWith('monter')?'niveau2':e.startsWith('carte')?zone||cartesP().find(k=>!vus['l_'+k]):e;
+const cleLecon=e=>e.startsWith('comps')?'comps':e.startsWith('heros')?'heros':e.startsWith('monter')?'niveau2':e.startsWith('carte')?zone||cartesP().find(k=>!vus['l_'+k]):e;
 function guider(){
   const z=$('tuto'),nl=nouvelleLecon();if(!enTuto()&&!nl){leconA='';if(!z.hidden){z.hidden=true;scene.classList.remove('apprend','apprend1');arret=false;figurants=[];film=null;camBut=null}return}
-  let e=nl||tuto();leconA=nl;arret=['obus1','obus2','pouvoir','carte1','carte2'].includes(e);z.hidden=!e;scene.classList.toggle('apprend',GESTES.includes(e));scene.classList.toggle('apprend1',GESTES.includes(e)&&!e.startsWith('obus'));
+  let e=nl||tuto();leconA=nl;z.classList.toggle('menus',e.startsWith('comps'));arret=['obus1','obus2','pouvoir','carte1','carte2'].includes(e);z.hidden=!e;scene.classList.toggle('apprend',GESTES.includes(e));scene.classList.toggle('apprend1',GESTES.includes(e)&&!e.startsWith('obus'));
   if(camBut&&!pause){const x=HT-1-camBut.y-vw/2-cam.x,y=camBut.x-vh/2-cam.y;cam.x+=x*.09;cam.y+=y*.09;borner();if(Math.abs(x)+Math.abs(y)<3)camBut=null}
   if(!nl&&outil==='barbeles'&&phase==='prep'&&vague===1&&e!=='tirer'&&!vuA.fils){vuA.fils=1;lacher();return}   // assez de fil : on range l'outil pour lui
   if(!e){messageTuto='';return}
@@ -217,7 +221,7 @@ function guider(){
   if(e==='obus1'&&(vuA.o===undefined||vuA.o!==vague)){vuA.o=vague;const q=groupe();if(q)camBut=q}
   const[w,h]=tailleScene(),centre=b=>{const r=b.getBoundingClientRect();return debout_?[r.top+r.height/2,innerWidth-r.left-r.width/2]:[r.left+r.width/2,r.top+r.height/2]};
   if(e==='carte2'&&vuA.cz!==zone){vuA.cz=zone;const q=groupe();if(q){camBut=q;if(mode==='manette')viserFantome(q.x,q.y)}}
-  let X=0,Y=0,R=0,main=mode!=='manette';const bout=id=>roue&&roue.l.find(i=>i.id===id);
+  let X=0,Y=0,R=0,RY=0,main=mode!=='manette';const bout=id=>roue&&roue.l.find(i=>i.id===id);
   if(e==='ici'||e==='iciB'){[X,Y]=ecranDe(cible);R=62}
   else if(e==='choisir'||e==='choisirB'){const b=bout(e==='choisir'?'tirailleurs':'barbeles');if(!b){lacher();return}[X,Y]=centre(b.b);R=42}
   else if(e==='valider'){const b=roue&&roue.l[0];if(b){[X,Y]=centre(b.b);R=42}else{[X,Y]=ecranDe(fantome||cible);R=60}}
@@ -227,6 +231,7 @@ function guider(){
   else if(e==='obus2'){const q=groupe()||{x:W/2,y:600};[X,Y]=ecranDe(q);R=ARTILLERIE.rayon*ech+8}
   else if(e==='heros1'){[X,Y]=ecranDe(leHeros());R=46;if(vuA.cam!==1){vuA.cam=1;camBut={x:leHeros().ox,y:leHeros().oy-60}}}
   else if(e==='heros2'){const d=leHeros();if(!vuA.but)vuA.but=(()=>{const l=135/ech;for(let k=0;k<40;k++){const a=(k%2?1:-1)*(k>>1)*.13,x=d.ox+Math.sin(a)*l,y=d.oy-Math.cos(a)*l;if(x>X0+20&&x<X1-20&&!defs.some(q=>q!==d&&dst(q,{x,y})<34)&&!refusOrdre(d.id,x,y,d))return{x,y}}return{x:d.ox,y:d.oy-l}})();[X,Y]=ecranDe(vuA.but);R=40}
+  else if(e.startsWith('comps')){const b=e==='comps0'?$('versArbre'):e==='comps2'?$('aOk'):document.querySelector('.comp[data-id="'+prenable()+'"]');if(b){[X,Y]=centre(b);const r=b.getBoundingClientRect(),[l,h_]=debout_?[r.height,r.width]:[r.width,r.height];R=l*(e==='comps1'?.66:.6);RY=e==='comps1'?R:h_*.92}}
   else if(e==='masques'){[X,Y]=centre($('masques'));R=66}
   else if(e==='monter1'){const d=defs.find(d=>d.niv===0&&suite(d)&&suite(d)<=argent);if(vuA.mt!==d){vuA.mt=d;camBut={x:d.x,y:d.y-40}}[X,Y]=ecranDe(d);R=46}
   else if(e==='monter2'||e==='tourner'){const b=roue&&roue.l.find(i=>e==='tourner'?i.nom==='Tourner':i.niv===1);if(b){[X,Y]=centre(b.b);R=42}else main=false}
@@ -235,12 +240,12 @@ function guider(){
   else if(e==='carte2'){const q=groupe()||{x:W/2,y:600};[X,Y]=ecranDe(q);R=BONUS[zone].p.zone*ech*.7}
   else if(e==='sous'||e==='coeur'){[X,Y]=centre($(e==='sous'?'icA':'icM'));main=false}
   else main=false;
-  const r=$('tRond');r.hidden=!R;{const z=$('tuto');z.classList.toggle('voile',!!R);z.style.setProperty('--tx',X+'px');z.style.setProperty('--ty',Y+'px');z.style.setProperty('--tr',R+'px')}r.style.left=X+'px';r.style.top=Y+'px';r.style.width=r.style.height=R*2+'px';
+  const r=$('tRond');r.hidden=!R;{const z=$('tuto');z.classList.toggle('voile',!!R);z.style.setProperty('--tx',X+'px');z.style.setProperty('--ty',Y+'px');z.style.setProperty('--tr',R+'px');z.style.setProperty('--try',(RY||R)+'px')}r.style.left=X+'px';r.style.top=Y+'px';r.style.width=R*2+'px';r.style.height=(RY||R)*2+'px';
   const t=$('tMain');t.toggleAttribute('hidden',!main);t.classList.toggle('glisse',e==='tirer');const bas=Y+80>h;t.classList.toggle('dessus',bas);t.style.left=X+(bas?-22:e==='tirer'?0:14)+'px';t.style.top=Y+(bas?-100:e==='tirer'?0:10)+'px';
   const cp=e.startsWith('carte')?BONUS[cleLecon(e)]:null,d=$('tDit'),l=e==='pouvoir'||e==='heros1'?['p_'+hero.id,...DITS[m]]:cp?[cp.ic,...DITS[m].map(t=>t.replace('§',cp.nom.toLowerCase()))]:DITS[m],phrase=l[mode==='tactile'?1:mode==='clavier'?2:3]||l[1];
   if(messageTuto!==m+mode+phrase){messageTuto=m+mode+phrase;const f=F[l[0]][0],k=Math.min(3,58/Math.max(f[2],f[3])),ic=elem('span','tIm');ic.append(icone(l[0],k,l[0]==='de_marche'?16:cp&&cp.i||0));const b=[ic,elem('span','',phrase)];if(voixFr()){const v=bouton('',()=>{vus.voix=vus.voix?0:1;pref();vus.voix?parler(phrase):speechSynthesis.cancel();v.classList.toggle('non',!vus.voix)},'tVoix',!vus.voix);v.setAttribute('aria-label','Lire à voix haute');v.innerHTML='<svg viewBox="0 0 30 26" width="30" aria-hidden="true"><path d="M3 9h6l7-6v20l-7-6H3z" fill="currentColor"/><path d="M20 8q4 5 0 10M24 4q7 9 0 18" fill="none" stroke="currentColor" stroke-width="3"/></svg>';b.push(v)}d.replaceChildren(...b);if(vus.voix)parler(phrase)}
   // la bulle se tient loin du doigt : en haut, ou en bas quand le geste est en haut
-  const a=d.offsetHeight,haut=e==='film'?h-a-26:e==='sous'||e==='coeur'?74:Y&&Y-R-a-20<62&&Y<h*.62?Math.min(h-a-14,Y+Math.max(R,60)+(e==='valider'||e==='choisir'||e==='choisirB'?52:26)):68,L=d.offsetWidth,cote=e==='film'||!X?w/2-L/2:e==='sous'||e==='coeur'?24:X-L/2;
+  const a=d.offsetHeight,haut=e==='film'?h-a-26:e==='sous'||e==='coeur'?74:Y&&Y-(RY||R)-a-20<62&&Y<h*.62?Math.min(h-a-14,Y+Math.max(RY||R,60)+(e==='valider'||e==='choisir'||e==='choisirB'?52:26)):68,L=d.offsetWidth,cote=e==='film'||!X?w/2-L/2:e==='sous'||e==='coeur'?24:X-L/2;
   d.style.left=clamp(cote,14,w-L-14)+'px';d.style.top=clamp(haut,62,h-a-12)+'px'}
 appui($('tPasser'),()=>{if(leconA){appris(cleLecon(leconA));leconA='';lacher();arret=false;majNec=true;return}vus.tuto=vus.passe=1;try{speechSynthesis.cancel()}catch(e){}pref();lacher();arret=false});
 /* ---------- nouvelles défenses ---------- */
@@ -320,7 +325,7 @@ const rangee=e=>{const d=elem('span','etoiles');for(let i=0;i<3;i++)d.append(ico
 // --- les bonus : une image, un nom, une phrase, trois crans
 const pastilles=(n,neuf)=>{const d=elem('span','crans');for(let i=0;i<3;i++)d.append(elem('i',i<n?(neuf&&i===n-1?'neuf_':'plein_'):''));return d};
 // Une carte à jouer : illustration tramée, nom, crans, une phrase. L'enveloppe ne bouge pas, c'est le corps qui s'incline : le doigt ne perd jamais la carte.
-const CIELS={pouvoir:['#7a1c2e','#b8322c','#e06a34','#f8b25a','#ffe2a0'],bonus:['#1d3f7a','#2f64a4','#5c97c4','#a6cfd8','#f0ecd0'],capitaine:['#3a1a3e','#8a2a3a','#d2502c','#f29a44','#ffdc90'],tireuse:['#143a3c','#23685a','#5a9c70','#b0cc88','#f4f0c0']};
+const CIELS={pouvoir:['#7a1c2e','#b8322c','#e06a34','#f8b25a','#ffe2a0'],infanterie:['#1d3f7a','#2f64a4','#5c97c4','#a6cfd8','#f0ecd0'],artillerie:['#7a1c2e','#b8322c','#e06a34','#f8b25a','#ffe2a0'],genie:['#143a3c','#23685a','#5a9c70','#b0cc88','#f4f0c0'],bonus:['#1d3f7a','#2f64a4','#5c97c4','#a6cfd8','#f0ecd0'],capitaine:['#3a1a3e','#8a2a3a','#d2502c','#f29a44','#ffdc90'],tireuse:['#143a3c','#23685a','#5a9c70','#b0cc88','#f4f0c0']};
 function fondCarte(l,h,ciel){const c=document.createElement('canvas');c.width=l;c.height=h;c.className='fondC';const x=c.getContext('2d'),im=x.createImageData(l,h),d=new Uint32Array(im.data.buffer),C=ciel.map(hex),n=C.length-1,cx=l/2,cy=h*.52,R=h*.4;
   for(let j=0;j<h;j++)for(let i=0;i<l;i++){const b=B4[(j&3)*4+(i&3)]+.5,r=Math.hypot(i+.5-cx,j+.5-cy),ray=Math.sin(Math.atan2(j-cy,i-cx)*8)>.25?.09:0,q=Math.min(n-.001,Math.max(0,(j/h*.85+ray)*n)),k=q|0;d[j*l+i]=r<R?hex('#fbf4e2'):r<R+5&&(1-(r-R)/5)>b?hex('#fbf4e2'):C[q-k>b?k+1:k]}
   x.putImageData(im,0,0);return c}
@@ -341,7 +346,7 @@ function ecranCarte(){
   pause=true;const res=campagne.etoiles,l=$('noeuds');
   if(!ouverte(missionSel,res))missionSel=PREMIERE;
   l.replaceChildren(...Object.entries(MISSIONS).map(([id,m])=>{const b=elem('button','noeud'),o=ouverte(id,res);b.dataset.id=id;b.style.left=m.x*100+'%';b.style.top=m.y*100+'%';b.classList.toggle('ferme',!o);b.classList.toggle('encours_',enCours&&mission.id===id);b.setAttribute('aria-label',m.nom+', '+TYPES[m.type].nom+(o?'':', fermée'));b.append(icone(TYPES[m.type].ic,1.25));if(o)b.append(rangee(res[id]&&res[id].e||0));b.onclick=()=>{if(mode==='manette'&&missionSel===id)partir();else choisirMission(id)};b.onfocus=()=>{if(mode==='manette')choisirMission(id)};return b}));
-  choisirMission(missionSel);const t=totalEtoiles(res),r=t-depensees(campagne.comps);texte('nbE',t+' sur '+Object.keys(MISSIONS).length*3);$('versArbre').textContent=r>0?'Compétences, '+r+' à placer':'Compétences';$('versArbre').className=r>0?'gros':'sec';$('versArbre').hidden=!debloque('competences',gagneesDe(res));montrer('carte');const c=$('fondcarte'),q=c.getBoundingClientRect(),rw=debout_?q.height:q.width,rh=debout_?q.width:q.height;if(rh>0){c.width=Math.round(rw/3);c.height=Math.round(rh/3)}dessinerCarte(c,res)}
+  choisirMission(missionSel);const t=totalEtoiles(res),r=t-depensees(campagne.comps);texte('nbE',t+' sur '+Object.keys(MISSIONS).length*3);$('versArbre').replaceChildren(...(r>0?etoileEt('Compétences','*',''+r):['Compétences']));$('versArbre').className=r>0?'gros':'sec';$('versArbre').hidden=!debloque('competences',gagneesDe(res));montrer('carte');const c=$('fondcarte'),q=c.getBoundingClientRect(),rw=debout_?q.height:q.width,rh=debout_?q.width:q.height;if(rh>0){c.width=Math.round(rw/3);c.height=Math.round(rh/3)}dessinerCarte(c,res)}
 function choisirMission(id){missionSel=id;const m=MISSIONS[id],o=ouverte(id,campagne.etoiles),ec=enCours&&mission.id===id;for(const b of $('noeuds').children)b.classList.toggle('sel',b.dataset.id===id);
   texte('cNom',m.nom);texte('cType',TYPES[m.type].nom+', '+(AMBIANCES[id]?AMBIANCES[id].lieu:FRONTS[m.front].nom)+', '+m.date.toLowerCase()+', '+m.vagues+' vagues');texte('cTxt',o?m.txt:'Termine une mission reliée à celle-ci pour l’ouvrir.');affiche($('cVue'),id,222,{});decorer('carte');const b=$('partir');b.textContent=ec?'Reprendre':'Partir';b.classList.toggle('non',!o)}
 function partir(){S.init();const id=missionSel;if(!ouverte(id,campagne.etoiles))return S.vide();if(enCours&&mission.id===id)return entrer();if(enCours)return demander('La bataille « '+mission.nom+' » est en cours. L’abandonner ?','Abandonner et partir',()=>embarquer(id),ecranCarte);embarquer(id)}
@@ -355,20 +360,27 @@ function ecranHeros(id){const l=herosOuverts(),neufs=l.filter(k=>!vus['h_'+k]);p
 // Un seul héros déjà rencontré : pas de question. Rejouer garde le même.
 function embarquer(id){const l=herosOuverts();if(!l.length)return commencer(id);if(l.length===1&&vus['h_'+l[0]]){campagne.hero=l[0];return commencer(id)}ecranHeros(id)}
 /* --- les compétences --- */
+// Dix-huit médaillons en trois branches, et la compétence choisie en grande carte. Trois états : dorée (apprise), claire avec son prix (à prendre), grise (fermée).
+const etoileEt=(...m)=>m.map(x=>x==='*'?icone('i_etoile',1.15):x);
+const ouverteC=(id,k)=>!COMPETENCES[id].apres||COMPETENCES[id].apres.some(a=>k.includes(a)),prenable=()=>Object.keys(COMPETENCES).find(id=>!refusComp(id,campagne.comps,campagne.etoiles));
 function ecranArbre(){const l=$('arbres');if(!l.childElementCount)l.replaceChildren(...Object.entries(ARBRES).map(([a,n])=>{const d=elem('div','tronc'),v=document.createElementNS('http://www.w3.org/2000/svg','svg'),z=elem('div','branches');v.setAttribute('viewBox','0 0 100 100');v.setAttribute('preserveAspectRatio','none');
-      z.append(v);for(const[id,c]of Object.entries(COMPETENCES)){if(c.arbre!==a)continue;for(const p of c.apres||[]){const q=COMPETENCES[p],t=document.createElementNS('http://www.w3.org/2000/svg','path');t.setAttribute('d',`M${25+q.c*50} ${12.5+q.l*25}L${25+c.c*50} ${12.5+c.l*25}`);t.dataset.de=p;v.append(t)}
-        const b=elem('button','comp');b.dataset.id=id;b.style.left=25+c.c*50+'%';b.style.top=12.5+c.l*25+'%';const f=F[c.ic][0],k=Math.min(1,20/Math.max(f[2],f[3]));b.append(icone(c.ic,k,c.i||0),elem('span','',c.nom));b.onclick=()=>{if(mode==='manette'&&compSel===id)apprendre();else choisirComp(id)};b.onfocus=()=>{if(mode==='manette')choisirComp(id)};z.append(b)}
-      d.append(elem('h3','',n),z);return d}));choisirComp(compSel);montrer('arbre')}
-function choisirComp(id){compSel=id;const c=COMPETENCES[id],k=campagne.comps,res=campagne.etoiles,reste=totalEtoiles(res)-depensees(k),a=k.includes(id),non=a?(rendable(id,k)?'':'Une autre compétence en dépend.'):refusComp(id,k,res);
-  texte('aReste',reste+(reste>1?' étoiles à placer':' étoile à placer'));$('aRaz').hidden=!k.length;texte('aNom',c.nom);texte('aTxt',c.txt);texte('aNon',a?(non||'Apprise.'):non);const b=$('aOk');b.textContent=a?'Rendre '+c.prix:'Apprendre, '+c.prix+(c.prix>1?' étoiles':' étoile');b.className=(a?'sec':'gros')+(non?' non':'');
-  for(const b of document.querySelectorAll('.comp')){const i=b.dataset.id;b.classList.toggle('sel',i===id);b.classList.toggle('acquise',k.includes(i));b.classList.toggle('fermee',!k.includes(i)&&!!refusComp(i,k,res))}for(const t of document.querySelectorAll('.branches path'))t.classList.toggle('vif',k.includes(t.dataset.de))}
-function apprendre(){S.init();const id=compSel,k=campagne.comps;if(k.includes(id)){if(!rendable(id,k))return S.vide();campagne.comps=k.filter(c=>c!==id)}else{if(refusComp(id,k,campagne.etoiles))return S.vide();k.push(id);S.prend()}pref();choisirComp(id)}
+      z.append(v);for(const[id,c]of Object.entries(COMPETENCES)){if(c.arbre!==a)continue;for(const p of c.apres||[]){const q=COMPETENCES[p],t=document.createElementNS('http://www.w3.org/2000/svg','path');t.setAttribute('d',`M${25+q.c*50} ${12.5+q.l*25}L${25+c.c*50} ${12.5+c.l*25}`);t.dataset.de=p;t.dataset.a=id;v.append(t)}
+        const b=elem('button','comp');b.dataset.id=id;b.style.left=25+c.c*50+'%';b.style.top=12.5+c.l*25+'%';const f=F[c.ic][c.i||0],ic=icone(c.ic,1,c.i||0);ic.style.width='calc(var(--m)*'+(Math.min(.66,.034*Math.max(f[2],f[3]))*f[2]/Math.max(f[2],f[3])).toFixed(3)+')';ic.style.height='auto';b.append(ic,elem('span','prix_',''+c.prix));b.onclick=()=>{vuA.comp=1;if(mode==='manette'&&compSel===id)apprendre();else choisirComp(id)};b.onfocus=()=>{if(mode==='manette')choisirComp(id)};z.append(b)}
+      d.append(elem('h3','',n),z);return d}));vuA.comp=0;const p=prenable();choisirComp(p&&refusComp(compSel,campagne.comps,campagne.etoiles)?p:compSel);montrer('arbre');mesurerArbre()}
+function mesurerArbre(){const z=document.querySelector('.branches'),f=$('aFiche');if(!z||!z.clientHeight)return;$('arbres').style.setProperty('--m',Math.min(z.clientHeight/4*.8,z.clientWidth/2*.76,104).toFixed(1)+'px');$('aCarte').style.setProperty('--u',(Math.min(f.clientHeight-$('aOk').offsetHeight-22,(f.clientWidth-8)*1.4,560)/100).toFixed(3)+'px')}
+function choisirComp(id){const change=compSel!==id||!$('aCarte').firstChild;compSel=id;const c=COMPETENCES[id],k=campagne.comps,res=campagne.etoiles,reste=totalEtoiles(res)-depensees(k),a=k.includes(id),non=a?(rendable(id,k)?'':'Une autre en dépend'):!ouverteC(id,k)?'D’abord : '+COMPETENCES[c.apres[0]].nom:refusComp(id,k,res).replace(/\.$/,'');
+  $('aReste').replaceChildren(icone('i_etoile',1.7),elem('span','',reste+' à dépenser'));$('aRaz').hidden=!k.length;
+  if(change){const f=F[c.ic][c.i||0],[e,,m]=carteJeu('',CIELS[c.arbre],icone(c.ic,1,c.i||0),Math.max(f[2],f[3])<20?28:36,'div');m.append(elem('b','',c.nom),elem('span','dit_',c.txt));$('aCarte').replaceChildren(e)}$('aCarte').firstChild.classList.toggle('or',a);
+  const b=$('aOk');b.className=(a||non?'sec':'gros')+(non?' non':'');b.replaceChildren(...(non?[non]:etoileEt(a?'Reprendre':'Apprendre','*',''+c.prix)));
+  for(const b of document.querySelectorAll('.comp')){const i=b.dataset.id,su=k.includes(i),ou=ouverteC(i,k),r=refusComp(i,k,res);b.classList.toggle('sel',i===id);b.classList.toggle('acquise',su);b.classList.toggle('fermee',!su&&!ou);b.classList.toggle('chere',!su&&ou&&!!r);const p=b.querySelector('.prix_');p.textContent=su?'✓':''+COMPETENCES[i].prix;b.setAttribute('aria-label',COMPETENCES[i].nom+(su?', apprise':', '+COMPETENCES[i].prix+(COMPETENCES[i].prix>1?' étoiles':' étoile')+(ou?'':', fermée')))}
+  for(const t of document.querySelectorAll('.branches path'))t.classList.toggle('vif',k.includes(t.dataset.de)&&k.includes(t.dataset.a))}
+function apprendre(){S.init();const id=compSel,k=campagne.comps;if(k.includes(id)){if(!rendable(id,k))return S.vide();campagne.comps=k.filter(c=>c!==id);S.pelle()}else{if(refusComp(id,k,campagne.etoiles))return S.vide();k.push(id);S.prend();appris('comps');const b=document.querySelector('.comp[data-id="'+id+'"]');b.classList.remove('gagne');void b.offsetWidth;b.classList.add('gagne')}pref();choisirComp(id)}
 $('aOk').onclick=apprendre;$('aRaz').onclick=()=>{campagne.comps=[];S.pelle();pref();choisirComp(compSel)};$('partir').onclick=partir;$('versArbre').onclick=()=>{S.init();ecranArbre()};$('retCarte').onclick=ecranCarte;$('bR').onclick=ecranCarte;$('hR').onclick=ecranCarte;$('versBonus').onclick=()=>{S.init();ecranBonus(1)};$('retTitre').onclick=titre;
 function commencer(id,revoir){S.init();if(revoir||id===PREMIERE&&!gagneesDe(campagne.etoiles)&&!vus.passe)for(const k of['tuto','passe','obus','sous','coeur'])delete vus[k];if(revoir)for(const k in vus)if(k.startsWith('l_')||k==='monter')delete vus[k];vuA={};filsBase=-1;cible=film=camBut=null;arret=false;montrer('');missionSel=id;annoncer(id);const debut=performance.now();setTimeout(()=>{nouvellePartie(id,revoir?7:undefined,revoir?[]:campagne.comps,revoir?0:gagneesDe(campagne.etoiles),campagne.dif||'normal',revoir?{}:campagne.bonus,revoir?null:avecHeros());missionSel=id;pause=true;peindre(0,0,W,HT);patienter(debut,()=>{entrer();centrer(W/2,mission.type==='fort'?560:mission.type==='convoi'?610:mission.type==='ponts'?620:650);if(enTuto())lancerFilm();else ui.bandeau(mission.nom,TYPES[mission.type].but);ui.sauver()})},60)}
 // L'affiche de la mission reste le temps de la lire ; toucher l'écran passe tout de suite
 function annoncer(id){const m=MISSIONS[id];texte('atLieu',m?(AMBIANCES[id]?.lieu||'')+', '+m.date.toLowerCase():'');texte('atNom',m?m.nom:'');texte('atBut',m?TYPES[m.type].but:'');texte('atPret','On prépare le terrain');$('attente').classList.remove('la');$('atBas').classList.toggle('seul',!campagne.hero);$('attente').classList.add('vu');scene.classList.remove('encours');decorer('attente')}
 let suiteAttente=null;
-addEventListener('resize',()=>{const e=$('attente').classList.contains('vu')?'attente':document.querySelector('.ecran.vu')?.id;if(e)decorer(e);calibrer();if(e==='carte')fixerFiche()});
+addEventListener('resize',()=>{const e=$('attente').classList.contains('vu')?'attente':document.querySelector('.ecran.vu')?.id;if(e)decorer(e);calibrer();if(e==='carte')fixerFiche();if(e==='arbre')mesurerArbre()});
 function patienter(debut,f){let fait=0;suiteAttente=()=>{if(fait++)return;suiteAttente=null;f()};texte('atPret',mode==='manette'?'Appuie sur A':mode==='tactile'?'Touche pour commencer':'Clique pour commencer');$('attente').classList.add('la');const s=suiteAttente;setTimeout(s,Math.max(900,4200-(performance.now()-debut)))}
 $('attente').onclick=()=>suiteAttente&&suiteAttente();
 function entrer(){$('attente').classList.remove('vu');enCours=true;pause=false;champK='';routesK='';dernier=0;majNec=true;montrer('');lacher()}

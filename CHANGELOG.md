@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.15.0 — 2026-12-25
+- Les compétences se choisissent sur des images : dorées quand elles sont apprises, claires avec leur prix quand tu peux les prendre, grises sinon
+- La compétence choisie s’affiche en grande carte, avec le bouton pour l’apprendre ou reprendre ses étoiles
+- Le tuto montre où dépenser ses premières étoiles, et chaque leçon peut être passée
+
 ## 0.14.1 — 2026-12-25
 - Sur ordinateur, les cartes de bonus et de héros ne débordent plus
 - Pendant le tuto, l’ombre couvre tout l’écran, même très large

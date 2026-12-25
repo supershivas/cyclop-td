@@ -115,6 +115,7 @@ node outils/stamp-version.mjs     # après chaque changement de version.json
 - Vérifier aussi dans WebKit, le moteur de Safari (paquet Ubuntu `gir1.2-webkit2-4.1`), à 1280, 1512 et 1728 de large : Chromium ne montre pas ses défauts.
 - Affiches : écran-titre, entrée en mission (`annoncer`, `patienter` : 4 s ou un toucher), carte, fins de bataille (`issue` : `gagne` plante le drapeau, `perdu` assombrit). Une nouvelle mission a son entrée dans `AFFICHES`, un test le vérifie.
 - Cartes à jouer (`carteJeu`) : cinq sur sept, héros quatre sur cinq, tout se mesure en `--u`, un centième de la hauteur, posé par `calibrer()`. Ni `cqh` ni `zoom` : Safari les multiplie l'un par l'autre et le texte débordait en 0.14.0. L'enveloppe ne bouge pas, seul `.corps` s'incline : sinon la carte fuit sous le pointeur et tremble. Bordure d'or au niveau 3.
+- Compétences : des médaillons, trois états (`acquise`, à prendre, `fermee`, plus `chere` quand il manque des étoiles), et la carte de celle qu'on regarde. Les textes tiennent en trois lignes environ : au-delà, ils sortent de la carte.
 - Ombres portées (`ombres`) : un seul voile pour toutes, sinon elles noircissent en se croisant ; leur longueur suit l'heure de la mission. Lueurs (`lueurs`) en mode `lighter`, plafonnées, jamais tout l'écran.
 - Leçons : après la première mission, `nouvelleLecon()` montre chaque nouveauté une seule fois, le jour où elle sert (`vus.l_…`). Toute nouvelle action du joueur doit y avoir sa leçon.
 
