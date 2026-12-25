@@ -74,7 +74,7 @@ def mort(u, ang, v):
     return shapes(26,ang,[('l',-2,-1,-8.6,a,1.1,U.get('leg',U['coat'])[0]),('l',-2,1,-8,b,1.1,U.get('leg',U['coat'])[1 if 'leg' in U else 0]),
        ('e',-8.8,a,1.5,1.2,('ink','cuir0','cuir0')),('e',-8.2,b,1.5,1.2,('ink','cuir0','cuir0')),
        ('l',2,-2,6,c,.9,U['coat'][1]),('l',2,2,5,d+2,.9,U['coat'][1]),
-       ('e',0,0,3.8,2.7,(U['coat'][0],U['coat'][0],U['coat'][1])),('e',.8,.6,1.3,1.1,('sang',)*3),
+       ('e',0,0,3.8,2.7,(U['coat'][0],U['coat'][0],U['coat'][1])),('e',.8,.6,1.3,1.1,(U['coat'][1],)*3),
        ('e',5,.3,1.7,1.6,('cuir0','cuir1','peau')),('e',8.6,-3 if v else 3,2.3,2.1,(U['helm'][0],U['helm'][0],U['helm'][1]))])
 D=[k*math.pi/4 for k in range(8)]
 D16=[k*math.pi/8 for k in range(16)]   # ce qui est lourd tourne lentement : seize positions, sinon il saute de l'une à l'autre

@@ -5,20 +5,20 @@
 const POUVOIRS_MAX=2;
 const pc=v=>Math.round(v*100)+' %';
 const BONUS={
- primes:{nom:'Butin',ic:'caisse',n:[.1,.2,.3],dit:v=>'Chaque ennemi abattu rapporte '+pc(v)+' de matériel en plus.'},
- colis:{nom:'Colis de l’arrière',ic:'i_vie',n:[1,2,3],dit:v=>'Quand personne ne passe pendant une vague, le moral remonte de '+v+'.'},
+ primes:{nom:'Butin',ic:'caisse',n:[.1,.2,.3],dit:v=>'Chaque ennemi abattu rapporte '+pc(v)+' de caisses en plus.'},
+ colis:{nom:'Colis de l’arrière',ic:'i_vie',n:[1,2,3],dit:v=>'Quand personne ne passe pendant une vague, tu gagnes '+v+(v>1?' cœurs.':' cœur.')},
  premier:{nom:'Premier coup',ic:'i_tir',n:[.3,.6,1],dit:v=>'Le premier tir sur une nouvelle cible fait '+pc(v)+' de dégâts en plus.'},
  pivot:{nom:'Bien huilé',ic:'a_canon',n:[.3,.6,1],dit:v=>'Tes pièces tournent et visent '+pc(v)+' plus vite.'},
  seul:{nom:'Avant-poste',ic:'a_poste',i:1,n:[.15,.3,.45],dit:v=>'Une défense sans voisine proche fait '+pc(v)+' de dégâts en plus.'},
  soin:{nom:'Infirmiers',ic:'o_pansement',n:[.006,.012,.02],dit:v=>'Tes défenses se réparent même pendant la bataille : '+pc(v*10)+' toutes les dix secondes.'},
- carre:{nom:'Dernier carré',ic:'drapeau',n:[.15,.3,.45],dit:v=>'Quand le moral est à moitié ou moins, tout tire '+pc(v)+' plus vite.'},
+ carre:{nom:'Dernier carré',ic:'drapeau',n:[.15,.3,.45],dit:v=>'Quand il te reste la moitié de tes cœurs, tout tire '+pc(v)+' plus vite.'},
  sauve:{nom:'Rien ne se perd',ic:'o_cisailles',n:[.4,.7,1],dit:v=>'Une défense détruite rend '+pc(v)+' de son prix.'},
  fusees:{nom:'Observateur',ic:'i_barrage',n:[.15,.3,.5],dit:v=>'Chaque ennemi abattu avance le tir d’artillerie de '+String(v).replace('.',',')+' s.'},
- mines:{nom:'Travail de nuit',ic:'a_mine',m:2,n:[3,6,9],dit:v=>v+' fougasses gratuites t’attendent sur le chemin de l’ennemi.'},
+ mines:{nom:'Travail de nuit',ic:'a_mine',m:2,n:[3,6,9],dit:v=>v+' mines gratuites sur le chemin de l’ennemi.'},
  // Cartes pouvoir (p) : un bouton de plus pendant la bataille. zone : rayon de l'endroit à toucher ; sans zone, l'effet est immédiat. Deux au plus par campagne.
  fumee:{nom:'Écran de fumée',ic:'fumigene',m:2,p:{attente:50,zone:54},n:[8,11,14],dit:v=>'Là où tu touches, pendant '+v+' s, l’ennemi ralentit et ne tire plus.'},
  appui:{nom:'Avion d’appui',ic:'avion_fr',m:2,p:{attente:60,zone:62},n:[5,7,9],dit:v=>'Un avion lâche '+v+' bombes là où tu touches.'},
- ravitaille:{nom:'Ravitaillement',ic:'parachute',m:2,p:{attente:75},n:[50,80,120],dit:v=>'Donne '+v+' de matériel, en pleine bataille.'},
+ ravitaille:{nom:'Ravitaillement',ic:'parachute',m:2,p:{attente:75},n:[50,80,120],dit:v=>'Donne '+v+' caisses, en pleine bataille.'},
  genie:{nom:'Équipe du génie',ic:'cle',m:2,p:{attente:55},n:[.35,.6,1],dit:v=>'Répare d’un coup toutes tes défenses de '+pc(v)+'.'},
  chasse:{nom:'Antichar',ic:'e_char',m:4,n:[.2,.4,.6],dit:v=>'Tous tes tirs font '+pc(v)+' de dégâts en plus aux blindés.'}
 };

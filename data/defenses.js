@@ -3,18 +3,18 @@
 // rafale : coups d'affilée, séparés par cad, puis une pause ; tour : vitesse de rotation en radians par seconde.
 // z : hauteur de tir au-dessus du sol ; courbe : tir en cloche, qui passe par-dessus le relief ; min : portée minimale.
 const DEFENSES={
- tirailleurs:{nom:'Tirailleurs',txt:'Trois hommes dans un trou. Peu chers, solides, tir précis.',prix:45,r:115,cad:1.4,deg:13.5,tour:3.6,z:1.6,pv:60,ecart:15,camp:'poste'},
- mitrailleuse:{nom:'Mitrailleuse',txt:'Fauche les groupes et les plaque au sol. Il lui faut une vue dégagée.',prix:115,r:138,cad:.13,rafale:5,pause:1.4,deg:10,tour:1.8,z:1.8,pv:80,ecart:17,cloue:.4,arme:'a_mitrailleuse',camp:'poste'},
- crapouillot:{nom:'Crapouillot',txt:'Tire en cloche par-dessus les murs et les bosses. Creuse des cratères.',prix:130,r:185,min:55,cad:5,deg:36,tour:1.3,R:13,z:3,pv:70,ecart:17,courbe:1,arme:'a_crapouillot',camp:'poste'},
- canon:{nom:'Canon de 75',txt:'Longue portée, perce les blindages. Tir tendu : dégage-lui la vue.',prix:185,r:235,min:40,cad:4,deg:66,tour:1,R:11,z:1.9,pv:110,ecart:21,arme:'a_canon'},
- projecteur:{nom:'Projecteur',txt:'De nuit ou dans la brume, éclaire l’ennemi pour toutes les autres défenses.',prix:60,r:225,tour:1.2,z:2.6,pv:50,ecart:15,lampe:1,arme:'a_projecteur'},
- sapeurs:{nom:'Abri des sapeurs',txt:'Répare les défenses et les barbelés autour de lui.',prix:90,r:95,z:1.5,pv:140,ecart:22,repare:4},
- barbeles:{nom:'Barbelés',txt:'Ralentissent et détournent les vagues. Glisse le doigt pour en dérouler.',prix:8,ecart:9,trait:1,icone:'barbele'},
- fougasse:{nom:'Fougasse',txt:'Explose sous le premier qui passe. Bonne contre les blindés.',prix:30,ecart:9,trait:1,deg:70,R:13,icone:'a_mine'},
+ tirailleurs:{nom:'Tirailleurs',txt:'Trois soldats. Pas chers et précis.',prix:45,r:115,cad:1.4,deg:13.5,tour:3.6,z:1.6,pv:60,ecart:15,camp:'poste'},
+ mitrailleuse:{nom:'Mitrailleuse',txt:'Tire en rafales sur les groupes. Il lui faut une vue dégagée.',prix:115,r:138,cad:.13,rafale:5,pause:1.4,deg:10,tour:1.8,z:1.8,pv:80,ecart:17,cloue:.4,arme:'a_mitrailleuse',camp:'poste'},
+ crapouillot:{nom:'Crapouillot',txt:'Tire par-dessus les murs.',prix:130,r:185,min:55,cad:5,deg:36,tour:1.3,R:13,z:3,pv:70,ecart:17,courbe:1,arme:'a_crapouillot',camp:'poste'},
+ canon:{nom:'Canon de 75',txt:'Tire très loin et perce les chars.',prix:185,r:235,min:40,cad:4,deg:66,tour:1,R:11,z:1.9,pv:110,ecart:21,arme:'a_canon'},
+ projecteur:{nom:'Projecteur',txt:'Éclaire l’ennemi la nuit et dans la brume.',prix:60,r:225,tour:1.2,z:2.6,pv:50,ecart:15,lampe:1,arme:'a_projecteur'},
+ sapeurs:{nom:'Abri des sapeurs',txt:'Répare tout autour de lui.',prix:90,r:95,z:1.5,pv:140,ecart:22,repare:4},
+ barbeles:{nom:'Barbelés',txt:'Ralentissent l’ennemi. Glisse le doigt pour en poser.',prix:8,ecart:9,trait:1,icone:'barbele'},
+ fougasse:{nom:'Mine',txt:'Une mine : elle explose quand on marche dessus.',prix:30,ecart:9,trait:1,deg:70,R:13,icone:'a_mine'},
  // Unités mobiles : elles sortent de la tranchée et vont où on les envoie. v : vitesse ; bloque : hommes retenus au contact ; max : combien à la fois.
- section:{nom:'Section',txt:'Quatre poilus qui vont où tu les envoies, et arrêtent l’ennemi au corps à corps.',prix:80,r:80,cad:1.2,deg:11.5,tour:4,z:1.6,pv:110,ecart:12,mobile:1,v:27,bloque:4,max:4},
- auto:{nom:'Auto-mitrailleuse',txt:'Rapide, elle court boucher les trous. La boue la ralentit beaucoup.',prix:160,r:115,cad:.13,rafale:5,pause:1.4,deg:8.5,tour:2,z:2.2,pv:130,ecart:15,cloue:.3,mobile:1,v:48,roues:1.7,max:2},
- schneider:{nom:'Char Schneider',txt:'Lent, blindé, armé d’un 75. Il écrase les hommes et barre la route aux chars.',prix:320,r:130,cad:4.5,deg:78,tour:.9,R:11,z:2.4,pv:420,armure:1.2,ecart:19,mobile:1,v:14,roues:.4,bloque:6,ecrase:1,max:2}
+ section:{nom:'Section',txt:'Quatre soldats qui vont où tu veux et bloquent l’ennemi.',prix:80,r:80,cad:1.2,deg:11.5,tour:4,z:1.6,pv:110,ecart:12,mobile:1,v:27,bloque:4,max:4},
+ auto:{nom:'Auto-mitrailleuse',txt:'Très rapide. Attention à la boue.',prix:160,r:115,cad:.13,rafale:5,pause:1.4,deg:8.5,tour:2,z:2.2,pv:130,ecart:15,cloue:.3,mobile:1,v:48,roues:1.7,max:2},
+ schneider:{nom:'Char Schneider',txt:'Ton char ! Lent, solide, il écrase tout.',prix:320,r:130,cad:4.5,deg:78,tour:.9,R:11,z:2.4,pv:420,armure:1.2,ecart:19,mobile:1,v:14,roues:.4,bloque:6,ecrase:1,max:2}
 };
 // Chaque niveau multiplie dégâts et portée ; prix en part du prix d'achat.
 const NIVEAUX=[{deg:1,r:1,pv:1},{deg:1.45,r:1.1,pv:1.5,prix:.8},{deg:2.4,r:1.22,pv:2.2,prix:1.35,plus:'Tire plus loin, plus fort'}];

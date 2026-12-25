@@ -59,6 +59,7 @@
 ```bash
 node outils/test-run.mjs          # règles, données, chemins, sauvegarde
 node outils/equilibre.mjs 4 tout normal soin   # les cœurs vague par vague ; environ 15 min
+node outils/enfants.mjs 5 meuse,fort 6 facile   # trois façons d'enfant de jouer
 node outils/regler.mjs fort,oise  # cherche le durcissement d'une mission
 node outils/captures.mjs --cibles paysage,bureau
 node outils/audit-ecran.mjs
@@ -111,6 +112,10 @@ node outils/stamp-version.mjs     # après chaque changement de version.json
 - Forêt en feu : en préparation, les arbres allumés ne se consument pas. Un houppier roux se lit comme l'automne ; il faut du noir, des braises et de vraies flammes.
 
 - Héros : un par mission (`campagne.hero`), expérience gardée dans `campagne.heros`, gagnée même après une défaite. Ils sont dans `DEFENSES` en propriétés non énumérables : lisibles par `DEFENSES[id]`, absents de l'arsenal et de la roue. Dans la partie, `hero` porte le niveau, l'attente et la blessure ; le corps vit dans `defs`. Un héros blessé revient à la vague suivante, jamais perdu. `f:1` accorde les textes au féminin. Cinq héros (victoires 1, 3, 4, 6, 8) ; une recrue arrive avec `xpRecrue`. Un nouveau héros demande : `HEROS`, un bloc dans `pouvoir()` et `refusPouvoir()`, ses silhouettes dans `make_atlas.py`, son buste et ses yeux dans `make_intro.py`, `CADRES`, `CIELS` et `REGARDS`. L'unité `sapeurs` existe : le héros s'appelle le dynamiteur. Le grand ennemi est le colosse : le héros s'appelle le costaud. L'infirmière porte un cœur, jamais la croix rouge (emblème protégé), et ne tire pas. `e.sonne` : ennemi étourdi, il ne fait plus rien.
+- Auras (`AURAS`, `dessinerAuras`) : demande de Jérôme, le pouvoir d'un héros doit se voir. Halo sous chaque unité aidée, cerné d'encre (l'or seul se perd sur les blés) ; la zone entière seulement quand on choisit ou déplace le héros, ou qu'on pose une défense. `flammes()` : l'aura d'animé pendant le Cri de guerre.
+- Mots : « cœurs » et « caisses » partout à l'écran, jamais « moral » ni « matériel » (gardés dans le code). Une fiche tient en deux phrases courtes. `dureeLue()` règle la durée d'un message, `hautParleur()` et `lire()` la voix. Un test compte les mots.
+- Enfants : `node outils/enfants.mjs 5 meuse,fort 6 facile` simule trois âges. Mesure 0.18.0 : facile 29 et 31 sur 35 ; normal 14 et 16 sur 35, un mur dès la quatrième mission, d'où « Plus facile » après deux défaites (`campagne.echecs`).
+- Corps : `fin` les efface après 2,6 s dans un nuage. En 0.18, plus de cent s'entassaient sur le terrain.
 - Cartes pouvoir : `cartesP()` les liste, `jouerCarte(id,x,y)` agit. Deux au plus par campagne (`POUVOIRS_MAX`), une proposée tôt. Celles à zone reprennent l'outil artillerie avec `zone`. L'attente ne baisse que pendant les vagues.
 - Bords de l'écran : `--g`, `--d`, `--b` et `--h` (haut : la barre d'état de l'iPad, vue en 0.18.0 par-dessus les boutons). Tout ce qui se colle en haut ajoute `var(--h)`. Se simule dans Chromium par `Emulation.setSafeAreaInsetsOverride`.
 - Taille de l'écran : toujours `fenetre()`, jamais `innerHeight`, qui oublie la barre d'état quand le jeu est installé sur iPhone.

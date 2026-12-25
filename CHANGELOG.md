@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.19.0 — 2026-12-25
+- Le capitaine a une aura : un halo doré entoure les soldats qu’il aide, et sa portée s’affiche quand tu le choisis ou le déplaces
+- Son pouvoir devient le Cri de guerre : toute la ligne s’enflamme et tire bien plus vite
+- L’infirmière a aussi son halo, rose, autour de ceux qu’elle soigne
+- Après deux défaites sur une mission, le jeu propose de continuer en plus facile
+- Les ennemis tombés disparaissent dans un petit nuage
+- Les textes sont plus courts et parlent partout de cœurs et de caisses ; les annonces restent plus longtemps
+- Un haut-parleur lit les textes à voix haute sur les fiches, la carte, les héros et les bonus
+- Pour quitter le tuto, il faut garder le doigt sur « Passer »
+
 ## 0.18.1 — 2026-12-25
 - Sur iPad, les boutons du haut ne passent plus sous la barre d’état
 - Les textes des cartes sont un peu plus petits, et rapetissent encore s’il le faut : plus rien ne dépasse

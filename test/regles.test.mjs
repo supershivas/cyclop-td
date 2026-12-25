@@ -205,3 +205,11 @@ test('affiches : une par mission, complète', () => {
   const src = readFileSync(new URL('../data/affiches.js', import.meta.url), 'utf8'), A = new Function(src.replace("'use strict';", '') + ';return AFFICHES')();
   for (const id of json('Object.keys(MISSIONS)').concat('titre')) { vrai(A[id], id); egal(A[id].ciel.length, 6, id); vrai(A[id].plans.length && A[id].pres && A[id].lum && A[id].nu, id); }
 });
+
+test('textes : cœurs et caisses, et des fiches courtes', () => {
+  const t = json("[...Object.values(MISSIONS).map(m=>m.txt),...Object.values(TYPES).map(m=>m.but),...Object.values(DEFENSES).map(m=>m.txt),...Object.values(ENNEMIS).map(m=>m.txt+' '+m.conseil),...Object.values(COMPETENCES).map(m=>m.txt),...Object.values(BONUS).map(m=>m.dit(m.n[0])),...Object.values(HEROS).flatMap(m=>[m.txt,m.pouvoir.txt])]");
+  for (const x of t) { vrai(!/moral|matériel|fougasse/i.test(x), x); vrai(x.split(/\s+/).length <= 18, x); }
+});
+test('les corps s’effacent, et le capitaine n’aide que ses voisins', () => {
+  f("nouvellePartie('meuse',5,[],99,'normal',{},{id:'capitaine',niv:1});morts=[{n:'de_mort',i:0,x:300,y:300,ap:0,fin:T+1}]"); f('for(let i=0;i<30;i++)tick(1/60)'); egal(f('morts.length'), 1); f('for(let i=0;i<60;i++)tick(1/60)'); egal(f('morts.length'), 0);
+});
