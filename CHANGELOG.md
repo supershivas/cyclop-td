@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.18.1 — 2026-12-25
+- Sur iPad, les boutons du haut ne passent plus sous la barre d’état
+- Le bonus « Chasseurs de chars » s’appelle « Antichar » : son texte ne déborde plus de la carte
+
 ## 0.18.0 — 2026-12-25
 - Trois nouveaux héros à rencontrer en avançant dans la campagne : le dynamiteur, l’infirmière et le costaud
 - Le dynamiteur lance de la dynamite, et son pouvoir pose cinq mines juste devant les ennemis

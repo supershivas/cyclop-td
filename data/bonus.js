@@ -20,5 +20,5 @@ const BONUS={
  appui:{nom:'Avion d’appui',ic:'avion_fr',m:2,p:{attente:60,zone:62},n:[5,7,9],dit:v=>'Un avion lâche '+v+' bombes là où tu touches.'},
  ravitaille:{nom:'Ravitaillement',ic:'parachute',m:2,p:{attente:75},n:[50,80,120],dit:v=>'Donne '+v+' de matériel, en pleine bataille.'},
  genie:{nom:'Équipe du génie',ic:'cle',m:2,p:{attente:55},n:[.35,.6,1],dit:v=>'Répare d’un coup toutes tes défenses de '+pc(v)+'.'},
- chasse:{nom:'Chasseurs de chars',ic:'e_char',m:4,n:[.2,.4,.6],dit:v=>'Tous tes tirs font '+pc(v)+' de dégâts en plus aux blindés.'}
+ chasse:{nom:'Antichar',ic:'e_char',m:4,n:[.2,.4,.6],dit:v=>'Tous tes tirs font '+pc(v)+' de dégâts en plus aux blindés.'}
 };

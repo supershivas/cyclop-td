@@ -1,12 +1,8 @@
 {
-  "version": "0.18.0",
+  "version": "0.18.1",
   "date": "2026-12-25",
   "changes": [
-    "Trois nouveaux héros à rencontrer en avançant dans la campagne : le dynamiteur, l’infirmière et le costaud",
-    "Le dynamiteur lance de la dynamite, et son pouvoir pose cinq mines juste devant les ennemis",
-    "L’infirmière rend un cœur après chaque vague et soigne tout autour d’elle ; son pouvoir rend deux cœurs et répare la ligne",
-    "Le costaud arrête six ennemis à la fois ; son pouvoir fait reculer et étourdit tout le monde autour de lui",
-    "Un héros rencontré tard arrive avec la moitié de l’expérience de ton meilleur héros",
-    "À plus de trois héros, le choix montre les portraits en rang et la fiche du héros choisi en grand"
+    "Sur iPad, les boutons du haut ne passent plus sous la barre d’état",
+    "Le bonus « Chasseurs de chars » s’appelle « Antichar » : son texte ne déborde plus de la carte"
   ]
 }
