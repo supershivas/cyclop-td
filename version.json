@@ -1,11 +1,10 @@
 {
-  "version": "0.13.0",
+  "version": "0.14.0",
   "date": "2026-12-25",
   "changes": [
-    "Deux héros à emmener au combat : le capitaine, qui fait tirer plus vite autour de lui, et la tireuse d’élite, qui vise de très loin",
-    "Chaque héros a son pouvoir, gagne de l’expérience à chaque mission et monte jusqu’au niveau 5",
-    "Quatre cartes pouvoir à gagner entre les missions : écran de fumée, avion d’appui, ravitaillement, équipe du génie",
-    "Chaque nouveauté est montrée du doigt la première fois qu’elle sert",
-    "Les missions sont réglées à nouveau pour rester tendues"
+    "Nouveau titre : On ne passe pas",
+    "Une grande illustration par mission, à l’écran-titre, avant chaque bataille et à la fin",
+    "Les cartes de bonus et de héros ont le format de vraies cartes, s’inclinent et brillent sous le doigt ou la souris",
+    "Sur le terrain, les ombres s’allongent selon l’heure et les explosions éclairent le sol"
   ]
 }

@@ -1,6 +1,6 @@
 @.claude/conventions-jeu.md
 
-# Cyclopéen : tenir la ligne
+# On ne passe pas
 
 ## Description
 
@@ -9,6 +9,7 @@
 - **Genre** : tower defense à placement libre, campagne de quinze missions (4 à 11 min chacune) sur six fronts, trois arbres de compétences.
 - **Vue et rendu** : de dessus, pixel 2D canvas, monde couché (l'ennemi arrive de la droite).
 - **Cible** : téléphone en paysage d'abord (tenu droit, la scène pivote), puis bureau. Manette Backbone.
+- **Titre** : « On ne passe pas » depuis la 0.14.0, avant « Cyclopéen : tenir la ligne ». Le dépôt, l'adresse et les clés de stockage gardent `cyclop-td` : les changer ferait perdre les parties.
 - Jeu à part de « Cyclopéen : la traversée » : même moteur de terrain, mêmes sprites, aucun code partagé à l'exécution.
 
 ### Commandes
@@ -48,6 +49,7 @@
 - `js/chemins.js` : champ de distances vers la tranchée, cases de 8 px.
 - `js/regles.js` : règles pures. `js/jeu.js` : simulation à pas fixe, sans écran.
 - `js/rendu.js` : dessin, ne modifie jamais l'état. `js/interface.js` : entrées, menus, sauvegarde. `js/maj.js` : version et mise à jour.
+- `data/affiches.js` et `js/affiche.js` : l'illustration de chaque mission (ciel tramé, horizon, ennemi, tranchée), 130 pixels de haut, peinte une fois par écran. `decorer(id)` la place derrière les menus.
 - `js/synthese.js` : fabrique chaque son au chargement, sans fichier. `js/son.js` : le joue (panoramique, voix limitées, limiteur).
 - `js/atlas.js` : généré par `python3 outils/make_atlas.py <dossier>` (écrit atlas.js et atlas.png). Ne pas éditer à la main.
 
@@ -109,6 +111,9 @@ node outils/stamp-version.mjs     # après chaque changement de version.json
 
 - Héros : un par mission (`campagne.hero`), expérience gardée dans `campagne.heros`, gagnée même après une défaite. Ils sont dans `DEFENSES` en propriétés non énumérables : lisibles par `DEFENSES[id]`, absents de l'arsenal et de la roue. Dans la partie, `hero` porte le niveau, l'attente et la blessure ; le corps vit dans `defs`. Un héros blessé revient à la vague suivante, jamais perdu.
 - Cartes pouvoir : `cartesP()` les liste, `jouerCarte(id,x,y)` agit. Deux au plus par campagne (`POUVOIRS_MAX`), une proposée tôt. Celles à zone reprennent l'outil artillerie avec `zone`. L'attente ne baisse que pendant les vagues.
+- Affiches : écran-titre, entrée en mission (`annoncer`, `patienter` : 4 s ou un toucher), carte, fins de bataille (`issue` : `gagne` plante le drapeau, `perdu` assombrit). Une nouvelle mission a son entrée dans `AFFICHES`, un test le vérifie.
+- Cartes à jouer (`carteJeu`) : cinq sur sept, héros quatre sur cinq, textes en `cqh` donc proportionnels à la carte. L'enveloppe ne bouge pas, seul `.corps` s'incline : sinon la carte fuit sous le pointeur et tremble. Bordure d'or au niveau 3.
+- Ombres portées (`ombres`) : un seul voile pour toutes, sinon elles noircissent en se croisant ; leur longueur suit l'heure de la mission. Lueurs (`lueurs`) en mode `lighter`, plafonnées, jamais tout l'écran.
 - Leçons : après la première mission, `nouvelleLecon()` montre chaque nouveauté une seule fois, le jour où elle sert (`vus.l_…`). Toute nouvelle action du joueur doit y avoir sa leçon.
 
 ## Exceptions aux conventions

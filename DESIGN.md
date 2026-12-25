@@ -1,4 +1,4 @@
-# Cyclopéen : tenir la ligne, bible du jeu
+# On ne passe pas, bible du jeu
 
 ## Intention
 
@@ -85,6 +85,12 @@ Commander une position, pas un soldat. On lit un terrain, on devine par où l'en
 - Deux cartes pouvoir au plus : avec l'artillerie et le héros, cela fait quatre boutons, la limite pour deux pouces.
 - Une leçon par nouveauté, jamais un écran d'explications : une image, une phrase, un geste, au moment où il est utile.
 - Restent à dessiner : le sapeur, l'infirmière, le colosse.
+
+## Titre et direction artistique (v0.14.0)
+
+- Demande de Jérôme : un titre plus vendeur, une direction artistique plus forte. Trois maquettes proposées, « On ne passe pas » en rouge couchant retenu : un cri d'époque qui dit ce qu'on fait.
+- Principe : pendant la bataille on voit de dessus, entre les batailles on voit depuis la tranchée. Les affiches montrent ce qu'on affronte à hauteur d'homme.
+- Demande de Jérôme : des cartes mieux proportionnées, avec un effet 3D au survol. Format de vraies cartes, soleil crème derrière l'objet pour qu'il se lise, relief et reflet qui suivent le doigt ou la souris.
 
 ## Ce que le jeu refuse
 

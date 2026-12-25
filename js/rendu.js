@@ -79,6 +79,25 @@ function dessinerGazPrevu(){const z=nuageGaz(vague+1),bas=z.y+z.h+260,X=PX(0,bas
   g.globalAlpha=sur?.16:.42;for(let i=0;i<20;i++)spr('gaz',i%4,z.x-z.l+10+(i*61)%(z.l*2-20),z.y+(i*37)%z.h);g.globalAlpha=1;
   const x=PX(z.x,z.y+z.h/2),y=PY(z.x,z.y);g.fillStyle='#0c0a09';g.beginPath();g.arc(x,y,15,0,7);g.fill();g.fillStyle='#fbf4e2';g.beginPath();g.arc(x,y,13,0,7);g.fill();spr('o_masque',0,z.x,z.y+z.h/2)}
 // La contre-attaque : les hommes sortent en ligne, puis reviennent
+// Ombres portées : la silhouette de chacun, étirée à l'opposé du soleil, longue le matin et le soir. Un seul voile, donc deux ombres qui se croisent ne noircissent pas.
+let atlasNoir=null;const voileO=document.createElement('canvas'),go=voileO.getContext('2d');
+function ombres(){
+  if(!atlasNoir){atlasNoir=document.createElement('canvas');atlasNoir.width=img.width;atlasNoir.height=img.height;const x=atlasNoir.getContext('2d');x.drawImage(img,0,0);x.globalCompositeOperation='source-in';x.fillStyle='#120c1c';x.fillRect(0,0,img.width,img.height)}
+  if(voileO.width!==vw||voileO.height!==vh){voileO.width=vw;voileO.height=vh}else go.clearRect(0,0,vw,vh);
+  const h=heure,haut=h>5.5&&h<20.5?Math.sin((h-5.5)/15*PI):.45,l=clamp(1/Math.max(.2,haut)-.35,.6,2.6),nu=nuit(),jette=(n,i,x,y,k)=>{const q=F[n],f=q[i%q.length],X=Math.round(HT-1-y-cam.x-f[2]/2),Y=Math.round(x-cam.y-f[3]/2),m=Math.max(2,Math.round(k*l));for(let j=2;j<=m;j+=2)go.drawImage(atlasNoir,f[0],f[1],f[2],f[3],X+j,Y+Math.round(j*.62),f[2],f[3])};
+  const a=fr().arbre;for(const t of arbres)if(enVue(t.x,t.y,60)&&!t.feu)jette(t.brule?'arbre_brule':a,t.v,t.x,t.y,t.brule?8:12);
+  for(const e of ennemis)if(!e.mort&&enVue(e.x,e.y)){const c=ENNEMIS[e.t],i=c.lourd?(e.t==='colosse'?dS(e.a):dS(e.a)*2):dE(e.a)*4+(e.stop||e.c>0?0:Math.floor(e.p)&3);if(!(e.c>0))jette(c.sprite,i,e.x,e.y,c.geant?11:c.lourd?7:5)}
+  const d=leHeros();if(d)jette(DEFENSES[d.id].sprite+'_marche',dE(d.m?d.cap:d.a)*4,d.x,d.y,5);
+  for(const c of camions)if(enVue(c.x,c.y))jette('camion',dE(c.a),c.x,c.y,7);
+  g.globalAlpha=.34*(1-nu*.55)*(1-Math.min(.7,brume));g.drawImage(voileO,0,0);g.globalAlpha=1}
+// Chaque coup éclaire le sol autour de lui, un court instant
+let halo_=null;
+function lueurs(){if(!eclairs.length&&!feux.length)return;
+  if(!halo_){halo_=document.createElement('canvas');halo_.width=halo_.height=64;const x=halo_.getContext('2d'),r=x.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'#fff0b8');r.addColorStop(.25,'#ffb84a');r.addColorStop(.6,'#8a2c0c');r.addColorStop(1,'#000');x.fillStyle=r;x.fillRect(0,0,64,64)}
+  g.globalCompositeOperation='lighter';const un=(x,y,r,a)=>{if(!enVue(x,y,r))return;g.globalAlpha=a;g.drawImage(halo_,PX(x,y)-r|0,PY(x,y)-r|0,r*2|0,r*2|0)};
+  for(const e of eclairs)un(e.x,e.y,e.r*.9,Math.min(.62,e.t*2.1)*(e.r>60?1:.6));for(const f of feux)un(f.x,f.y,24,.26+.05*Math.sin(T*7+f.s*2));g.globalAlpha=1;g.globalCompositeOperation='source-over'}
+// Des mottes et des braises jaillissent de l'explosion et retombent
+function gerbe(f){const k=f.t/8;if(k>1)return;const X=PX(f.x,f.y),Y=PY(f.x,f.y);for(let i=0;i<9;i++){const a=i*.7+f.x,r=(10+i%3*8)*Math.sqrt(k),h=Math.sin(k*PI)*(8+i%4*5);g.fillStyle=i%3?'#3a2718':k<.5?'#fff0b8':'#ff8a3a';const q=i%3===1&&k<.7?2:1;g.fillRect(X+Math.cos(a)*r|0,Y+Math.sin(a)*r*.7-h|0,q,q)}}
 function dessinerCharge(){const q=charge.t/CHARGE.duree,r=CHARGE.loin*(q<1?q:Math.max(0,1-(q-1)*1.9)),un=(x,y,a,i)=>{spr('ombre',0,x,y,2,3);spr(poilu('marche'),dE(q<1?a:a+PI)*4+((T*9+i)&3),x,y)};
   if(mission.type==='fort')for(let i=0;i<26;i++){const a=i*PI/13,R=16+r+Math.sin(i*5)*7;un(FX+Math.cos(a)*R,FY+Math.sin(a)*R,a,i)}
   else for(let x=X0+6,i=0;x<X1;x+=12,i++){const R=r+Math.sin(i*4.3)*8;if(mission.type==='convoi'){un(x,routeC(x)-R,-PI/2,i);if(i%2)un(x,routeC(x)+R,PI/2,i)}else un(x,YF-R,-PI/2,i)}}
@@ -175,6 +194,7 @@ function rendre(dt){
   if(mission.type!=='fort')for(let i=0;i<13;i++){const q=i%3===1,k=(T*.11+i*.37)%1,x=32+i*58+(q?(k<.5?k:1-k)*60-15:0);if(enVue(x,yTr(x)))q?spr(poilu('marche'),dE(k<.5?0:PI)*4+((T*5|0)&3),x,yTr(x)-3):spr(poilu('marche'),dE(regard(-PI/2,i))*4,x,yTr(x)-3)}
   if(fr().trace==='dunes')ecume();
   for(const f of fils)if(enVue(f.x,f.y,14))spr(f.pv<.5?'barbele_bas':'barbele',f.v,f.x,f.y);
+  ombres();
   for(const p of ponts)if(p.vif&&enVue(p.x,p.y,50)){const X=PX(p.x,p.y),Y=PY(p.x,p.y);if(p.mine>0){if(T*8&1)spr('a_mine',0,p.x,p.y)}else if(etat==='jeu'&&!pause){cadre4(X,Y,15,p===pontChoisi?'#ffd979':'#ece6d8',4);if(phase==='prep'&&!pontChoisi&&!refusPont(p))spr('a_mine',0,p.x,p.y,0,Math.round(Math.sin(T*3)*1.5)-22);if(p.pv<PONT.pv)jauge(X,Y-20,p.pv/PONT.pv,'#ffd979',24)}}
   for(const c of camions)if(enVue(c.x,c.y)){spr('camion',dE(c.a),c.x,c.y);jauge(PX(c.x,c.y),PY(c.x,c.y)-19,c.pv/CAMION.pv,'#a5bcd4',18)}
   for(const d of defs)if(enVue(d.x,d.y))dessinerDef(d);
@@ -195,7 +215,7 @@ function rendre(dt){
   if(etat==='jeu'&&phase==='prep'&&evenement(vague+1)==='gaz')dessinerGazPrevu();
   for(const t of arbres)if(t.feu&&enVue(t.x,t.y))for(let i=0;i<4;i++)spr('feu',(T*9+i*2|0)%6,t.x,t.y,Math.cos(i*1.9+t.x)*i*4,Math.sin(i*1.9+t.x)*i*4-3);
   for(const f of feux)if(enVue(f.x,f.y))spr('feu',(T*9+f.s|0)%6,f.x,f.y,0,-3);
-  for(const f of fx)if(f.n==='explosion'&&f.t>=0&&enVue(f.x,f.y))spr(f.n,f.t|0,f.x,f.y);
+  lueurs();for(const f of fx)if(f.n==='explosion'&&f.t>=0&&enVue(f.x,f.y)){spr(f.n,f.t|0,f.x,f.y);gerbe(f)}
   if(charge)dessinerCharge();dessinerElan();for(const r of rideaux)if(enVue(r.x,r.y,90)){const k=Math.min(1,r.t,(r.d-r.t)*2+.2),n=nuage(214,218,222);for(let i=0;i<8;i++){const a=i*.785+T*.05,l=i%2?.55:.25,q=r.r*(.8+.1*(i%3)),X=PX(r.x+Math.cos(a)*r.r*l,r.y+Math.sin(a)*r.r*l),Y=PY(r.x+Math.cos(a)*r.r*l,r.y+Math.sin(a)*r.r*l);g.globalAlpha=.55*k;g.drawImage(n,X-q|0,Y-q|0,q*2|0,q*2|0)}g.globalAlpha=1}
   for(const e of ennemis){const X=PX(e.x,e.y),Y=PY(e.x,e.y),c=ENNEMIS[e.t],h=c.geant?c.r+6:c.r?16:9;if(X<-20||X>vw+20)continue;
     if(e.pv<e.max)jauge(X,Y-h-2,e.pv/e.max,'#ff7a45',c.geant?c.r*1.6:c.lourd?26:8);else if(obscur>.4&&!(e.vu>0)){g.fillStyle='#0c0a09';g.fillRect(X-2,Y-h-1,4,4);g.fillStyle='#ff7a45';g.fillRect(X-1,Y-h,2,2)}if(e.elan){g.fillStyle='#ffd979';g.fillRect(X-1,Y+h-2,3,1)}}

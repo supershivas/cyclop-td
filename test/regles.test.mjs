@@ -192,3 +192,7 @@ test('cartes pouvoir : deux au plus, une proposée tôt, et chacune agit', () =>
   f("jouerCarte('fumee',300,500);ennemis.push({t:'fantassin',x:300,y:500,pv:9,max:9,a:0,k:.5,c:0,vu:0,p:0,cd:0,v:0});ennemiTick(ennemis[ennemis.length-1],1/60)"); egal(f('ennemis[ennemis.length-1].fumee'), true); vrai(f('ennemis[ennemis.length-1].cd>0')); const n = f('obus.length'); f("jouerCarte('appui',300,400)"); egal(f('obus.length') - n, 9);
   f("argent=999;for(let i=0;i<60&&!defs.length;i++)poser('tirailleurs',X0+60+i*5,660);defs[0].pv=1;jouerCarte('genie')"); egal(f('defs[0].pv'), f('st(defs[0]).pv')); egal(f("refusCarte('genie').includes('encore')"), true);
 });
+test('affiches : une par mission, complète', () => {
+  const src = readFileSync(new URL('../data/affiches.js', import.meta.url), 'utf8'), A = new Function(src.replace("'use strict';", '') + ';return AFFICHES')();
+  for (const id of json('Object.keys(MISSIONS)').concat('titre')) { vrai(A[id], id); egal(A[id].ciel.length, 6, id); vrai(A[id].plans.length && A[id].pres && A[id].lum && A[id].nu, id); }
+});

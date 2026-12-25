@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.14.0 — 2026-12-25
+- Nouveau titre : On ne passe pas
+- Une grande illustration par mission, à l’écran-titre, avant chaque bataille et à la fin
+- Les cartes de bonus et de héros ont le format de vraies cartes, s’inclinent et brillent sous le doigt ou la souris
+- Sur le terrain, les ombres s’allongent selon l’heure et les explosions éclairent le sol
+
 ## 0.13.0 — 2026-12-25
 - Deux héros à emmener au combat : le capitaine, qui fait tirer plus vite autour de lui, et la tireuse d’élite, qui vise de très loin
 - Chaque héros a son pouvoir, gagne de l’expérience à chaque mission et monte jusqu’au niveau 5
