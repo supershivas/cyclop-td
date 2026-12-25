@@ -77,6 +77,15 @@ Commander une position, pas un soldat. On lit un terrain, on devine par où l'en
 
 - « La première évolution des unités est masque à gaz. C'est pas fun, surtout qu'on ne sait pas s'il y aura du gaz. » : le niveau 2 apprend une action qui se voit. Le gaz est annoncé, localisé, et les masques deviennent une décision à chaque vague concernée : payer, poser ailleurs, ou risquer.
 
+## Héros et pouvoirs (v0.13.0)
+
+- Demandes de Jérôme : recruter des héros, qui montent de niveau et gagnent de l'expérience ; des pouvoirs à débloquer par les cartes ; un tuto qui couvre chaque nouveauté.
+- Un seul héros par mission, choisi avant de partir : c'est une façon de jouer, pas une unité de plus. Le capitaine se place au milieu des siens, la tireuse derrière.
+- Un héros ne meurt pas : blessé, il manque la fin de la vague. Perdre un personnage qu'on a fait monter punirait trop un enfant.
+- Deux cartes pouvoir au plus : avec l'artillerie et le héros, cela fait quatre boutons, la limite pour deux pouces.
+- Une leçon par nouveauté, jamais un écran d'explications : une image, une phrase, un geste, au moment où il est utile.
+- Restent à dessiner : le sapeur, l'infirmière, le colosse.
+
 ## Ce que le jeu refuse
 
 - Un chemin tracé d'avance : c'est le relief qui le trace.

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.13.0 — 2026-12-25
+- Deux héros à emmener au combat : le capitaine, qui fait tirer plus vite autour de lui, et la tireuse d’élite, qui vise de très loin
+- Chaque héros a son pouvoir, gagne de l’expérience à chaque mission et monte jusqu’au niveau 5
+- Quatre cartes pouvoir à gagner entre les missions : écran de fumée, avion d’appui, ravitaillement, équipe du génie
+- Chaque nouveauté est montrée du doigt la première fois qu’elle sert
+- Les missions sont réglées à nouveau pour rester tendues
+
 ## 0.12.0 — 2026-12-25
 - Au niveau 2, chaque unité apprend une nouvelle action : grenades, longues rafales, coup double, char avec mitrailleuse…
 - Le gaz, les tirs de barrage et les avions sont annoncés avant la vague

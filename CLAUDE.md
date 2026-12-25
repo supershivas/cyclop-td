@@ -24,6 +24,8 @@
 | Faire sauter un pont | clic, E | toucher le pont | A dessus |
 | Lancer la vague | Espace | bouton rouge | Y |
 | Artillerie | B puis clic | bouton rouge, puis la zone | croix bas, puis A |
+| Pouvoir du héros | H | toucher son portrait | R3 |
+| Cartes pouvoir | J, K | rond, puis la zone | croix gauche, croix droite (sans gaz) |
 | Masques à gaz (si du gaz est annoncé) | M | bouton Masques | croix droite |
 | Vitesse | V | bouton x1 | croix haut |
 | Carte, zoom | flèches ou ZQSD, molette | un doigt, deux doigts | stick droit, L2 et R2 |
@@ -39,7 +41,7 @@
 ## Structure
 
 - `data/` : tout le réglage. `defenses.js` (prix, portée, cadence, niveaux), `ennemis.js`, `fronts.js` (terrain, troupes, événements, budget des vagues).
-- `data/ennemis.js` : aussi les trois difficultés. `data/campagne.js` : les quinze missions, les quatre types, camions et ponts. `data/competences.js` : les trois arbres. `data/bonus.js` : les onze bonus à trois niveaux. `data/deblocages.js` : ce que chaque victoire donne.
+- `data/ennemis.js` : aussi les trois difficultés. `data/campagne.js` : les quinze missions, les quatre types, camions et ponts. `data/competences.js` : les trois arbres. `data/bonus.js` : les quinze bonus à trois niveaux, dont quatre cartes pouvoir (`p`). `data/heros.js` : les héros et leurs niveaux. `data/deblocages.js` : ce que chaque victoire donne.
 - `data/ambiances.js` : une ambiance par mission (couleurs, arbres, objets, heure, relief, effet de jeu). Elle complète le front : `fr()` rend les deux fondus.
 - `js/terrain.js` : relief au pixel (`H`), matières, eau, cratères, ligne de vue (`vue`).
 - `js/relief.js` : fabrique les six champs de bataille, puis `ouvrages()` ajoute ce que la mission demande (fort, rivière et ponts, route).
@@ -104,6 +106,10 @@ node outils/stamp-version.mjs     # après chaque changement de version.json
 - Ambiances : demande de Jérôme, quinze cartes qui ne se ressemblent pas. Changer les couleurs ne suffit pas : chacune a son sol (`sols`, `eau6`, `teinte`), ses arbres, ses objets, sa lumière (`heure`, `fixe`, `clair`, `nuitC`, `brumeC`), son relief (`trace`, lu dans `relief.js`) et un seul effet de jeu (`sable`, `brasier`, nuit et `prete`). `palette()` remet toutes les rampes à zéro : une ambiance ne doit jamais déteindre sur la suivante, un test le vérifie.
 - Trame : une brume au-dessus de .15 en plein jour pose une grille de points visible sur le sable et l'eau. Le vent de sable reste à .12.
 - Forêt en feu : en préparation, les arbres allumés ne se consument pas. Un houppier roux se lit comme l'automne ; il faut du noir, des braises et de vraies flammes.
+
+- Héros : un par mission (`campagne.hero`), expérience gardée dans `campagne.heros`, gagnée même après une défaite. Ils sont dans `DEFENSES` en propriétés non énumérables : lisibles par `DEFENSES[id]`, absents de l'arsenal et de la roue. Dans la partie, `hero` porte le niveau, l'attente et la blessure ; le corps vit dans `defs`. Un héros blessé revient à la vague suivante, jamais perdu.
+- Cartes pouvoir : `cartesP()` les liste, `jouerCarte(id,x,y)` agit. Deux au plus par campagne (`POUVOIRS_MAX`), une proposée tôt. Celles à zone reprennent l'outil artillerie avec `zone`. L'attente ne baisse que pendant les vagues.
+- Leçons : après la première mission, `nouvelleLecon()` montre chaque nouveauté une seule fois, le jour où elle sert (`vus.l_…`). Toute nouvelle action du joueur doit y avoir sa leçon.
 
 ## Exceptions aux conventions
 
