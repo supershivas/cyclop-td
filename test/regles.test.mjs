@@ -122,11 +122,12 @@ test('les obus font tomber un pont, jamais le dernier', () => {
   egal(f('ponts.filter(p=>p.vif).length'), 1); f('for(let i=0;i<99;i++)userPont(ponts.find(p=>p.vif).x,ponts.find(p=>p.vif).y,13,60);for(let i=0;i<5;i++)tick(1/60)'); egal(f('ponts.filter(p=>p.vif).length'), 1);
 });
 test('chaque ambiance a ses couleurs, ses arbres, et ne déteint pas sur la mission suivante', () => {
-  for (const id of json('Object.keys(AMBIANCES)')) { const a = json(`AMBIANCES['${id}']`); vrai(json(`!!MISSIONS['${id}']`), id); vrai(json(`!!ATLAS.frames['${a.arbre}']`), a.arbre);
+  for (const id of json('Object.keys(AMBIANCES)')) { const a = json(`AMBIANCES['${id}']`); vrai(json(`!!MISSIONS['${id}']`), id); vrai(json(`!!ATLAS.frames['${a.arbre || json(`FRONTS[MISSIONS['${id}'].front].arbre`)}']`), id);
     for (const n of Object.keys({ ...a.lourds, ...a.petits })) vrai(json(`!!ATLAS.frames['${n}']`), n); for (const s of Object.values(a.sols)) egal(s.length, 7); egal(a.eau6.length, 6); }
   f("nouvellePartie('bourbier',3)"); const avant = f('RAMP.map(r=>r.join()).join()+EAU.join()'); for (const id of json('Object.keys(AMBIANCES)')) f(`nouvellePartie('${id}',3)`);
   f("nouvellePartie('bourbier',3)"); egal(f('RAMP.map(r=>r.join()).join()+EAU.join()'), avant);
 });
+test('quinze missions, quinze ambiances', () => { egal(json('Object.keys(MISSIONS).filter(m=>!AMBIANCES[m]).length'), 0); egal(json("new Set(Object.values(AMBIANCES).map(a=>JSON.stringify(a.sols))).size"), 15); });
 test('dunes : le sable freine un blindé, les planches non', () => {
   const v = sol => f(`(()=>{nouvellePartie('caillebotis',4);argent=9999;ennemis.length=0;let o=null;for(let y=640;y<700&&!o;y+=5)for(let x=X0+60;x<X1-60&&!o;x+=5)if(!refusLieu('auto',x,y)){poser('auto',x,y);o=defs.find(d=>d.id==='auto')}for(let i=0;i<M.length;i++)M[i]=${sol};H.fill(0);wat.fill(0);arbres.length=0;decor.length=0;o.x=W/2;o.y=700;const x0=o.x;ordonner(o,o.x+90,o.y);for(let i=0;i<90;i++)tick(1/60);return Math.hypot(o.x-x0,o.y-700)})()`);
   const sable = v('BOUE'), bois = v('BOIS'); vrai(bois > sable * 1.5, bois + ' contre ' + sable);

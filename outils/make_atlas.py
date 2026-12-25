@@ -473,7 +473,58 @@ def petit_(v,g):
         for _ in range(9): d.point([r.randint(1,14),r.randint(1,14)],fill=r.choice(['#0a0605','#8d8076','#c8bdb0','#ff8a2e']))
         for _ in range(3): x,y=r.randint(2,11),r.randint(2,11); d.rectangle([x,y,x+2,y+1],fill='#ff6a1e'); d.point([x+1,y],fill='#ffd36a')
     return im
+def boule(v,cols,R,graine,ombre=(20,14,6,120)):         # un houppier rond et serré : peuplier, saule, platane de nuit
+    r=random.Random(graine+v); n=R*2+14; im=new(n); d=ImageDraw.Draw(im); c=R+3
+    d.ellipse([c-R+7,c-R+8,c+R+7,c+R+8],fill=ombre); d.ellipse([c-R,c-R,c+R,c+R],fill=cols[0])
+    for i in range(R*9):
+        a,l=r.uniform(0,6.283),R*math.sqrt(r.random())*.95; x,y=c+math.cos(a)*l,c+math.sin(a)*l; t=(c-x+c-y)/R*.5+r.uniform(-.3,.3)
+        q=r.choice([1,1.6]); d.ellipse([x-q,y-q,x+q,y+q],fill=cols[2] if t>.42 else cols[1] if t>-.15 else cols[0])
+    return im
+def saule(v):                                             # un têtard : une tête d'où partent les rejets
+    r=random.Random(300+v); im=new(44); d=ImageDraw.Draw(im); d.ellipse([12,13,42,42],fill=(20,24,20,90))
+    for i in range(22): a=i*.2856+r.uniform(-.1,.1); l=r.uniform(11,17); d.line([20,20,20+math.cos(a)*l,20+math.sin(a)*l],fill=r.choice(['#4f5b3c','#6e7a4e','#8f9a66']),width=r.choice([1,2]))
+    d.ellipse([15,15,25,25],fill='#3d3022'); d.ellipse([16,16,22,22],fill='#7a6247'); return im
+def moyette(v):                                           # des gerbes dressées en faisceau
+    r=random.Random(320+v); im=new(30); d=ImageDraw.Draw(im); d.ellipse([6,8,29,29],fill=(50,30,8,110))
+    for i in range(34): a=r.uniform(0,6.283); l=r.uniform(7,11.5); d.line([14,14,14+math.cos(a)*l,14+math.sin(a)*l],fill=r.choice(['#8a5a1c','#c08a2e','#e6b950','#f7dc86']),width=1)
+    d.ellipse([10,10,18,18],fill='#f2cf6e'); d.ellipse([12,12,16,16],fill='#a8742a'); return outline(im)
+def beton_(v):
+    im=new(34,30); d=ImageDraw.Draw(im); d.rectangle([5,7,33,29],fill=(10,12,16,110)); d.polygon([(2,4),(26,2),(29,22),(6,25)],fill='#5d6470'); d.polygon([(3,4),(25,3),(27,17),(6,20)],fill='#9aa3b0'); d.line([3,4,25,3],fill='#dfe7f0')
+    d.line([10,4,14,12,11,19],fill='#4a505c'); 
+    for i in range(3): d.line([27,8+i*5,32,6+i*6],fill='#7a3d24')
+    return outline(im)
+def petit2(v,g):
+    r=random.Random(400+v+len(g)*13); im=new(18); d=ImageDraw.Draw(im); R=r.randint
+    if g=='epi':
+        for i in range(11): x=R(2,15); y=R(8,16); h=R(5,8); d.line([x,y,x+R(-1,1),y-h],fill=r.choice(['#a8742a','#d6a53e','#f0cd6c'])); d.point([x,y-h],fill='#fff0b0')
+    if g=='bleuet':
+        for i in range(4+v): x,y=R(2,14),R(2,14); d.line([x,y+1,x,y+3],fill='#3f5a2a'); d.rectangle([x-1,y-1,x+1,y+1],fill=r.choice(['#4a6fd8','#f4f0e0','#e8c83a'])); d.point([x,y],fill='#22306a')
+    if g=='pavot':
+        for i in range(7+v%3): x,y=R(2,15),R(2,15); d.point([x+1,y+2],fill='#2f4a1e'); d.rectangle([x-1,y-1,x+1,y+1],fill=r.choice(['#e0261a','#f4452c','#b81612'])); d.point([x-1,y-1],fill='#ff8a66'); d.point([x,y],fill='#2a0a08')
+    if g=='feuille':
+        for i in range(12): x,y=R(1,15),R(1,15); d.rectangle([x,y,x+R(0,1),y+1],fill=r.choice(['#c8541c','#e88a2a','#f2b843','#8f3214']))
+    if g=='roseau':
+        for i in range(11): x=R(2,15); h=R(7,13); d.line([x,16,x+R(-2,2),16-h],fill=r.choice(['#54623a','#7d8a50','#a9ad6e'])); 
+        for i in range(4): x=R(3,14); y=R(2,7); d.rectangle([x,y,x+1,y+3],fill='#6b3d22')
+    if g=='nenuphar':
+        for i in range(3): x,y=R(1,11),R(1,11); d.pieslice([x,y,x+6,y+5],30,330,fill=r.choice(['#3f6a4a','#5a8a5e'])); 
+        x,y=R(4,12),R(4,12); d.rectangle([x,y,x+2,y+2],fill='#ffd0dc'); d.point([x+1,y+1],fill='#fff6c0')
+    if g=='brique':
+        for i in range(6): x,y=R(1,13),R(1,14); d.rectangle([x,y,x+3,y+1],fill=r.choice(['#a4482c','#7c3322','#c9704a','#b9a98c'])); d.point([x+3,y+2],fill='#3a2018')
+    if g=='givre':
+        for i in range(9): x,y=R(1,15),R(1,15); d.point([x,y],fill='#ffffff'); d.point([x+1,y],fill='#cfe0ee')
+        for i in range(3): x,y=R(3,13),R(3,13); d.line([x-2,y,x+2,y],fill='#e8f2fa'); d.line([x,y-2,x,y+2],fill='#e8f2fa')
+    if g=='piquet': d.line([1,9,16,8+v%2],fill='#8a8478'); [d.rectangle([x,6,x+1,12],fill='#5a4630') for x in(2,8,14)]; [d.point([x,6],fill='#c0a988') for x in(2,8,14)]
+    if g=='craie':
+        for i in range(5): x,y=R(1,12),R(1,13); d.rectangle([x,y,x+3,y+2],fill='#fffaf0'); d.line([x,y+3,x+3,y+3],fill='#a89aa8')
+    if g=='flaque': d.ellipse([1,4,16,13],fill='#241a14'); d.ellipse([2,5,14,11],fill='#4a4038'); d.line([5,7,10,6],fill='#a09a94')
+    if g=='fanion': d.line([8,3,8,15],fill='#3a2d20'); d.polygon([(9,3),(15,5),(9,8)],fill='#f0e8d0' if v%2 else '#c8302a')
+    return im
 G='Ambiances'
+for n,l,f in(('peuplier','Peupliers du soir',[boule(v,('#5a5220','#8f8330','#e0bd58'),[10,11,9][v],500) for v in range(3)]),('saule','Saules têtards',[saule(v) for v in range(3)]),('roux','Hêtres d’automne',[feuillage_(v,[('#7a2c10','#b84a18','#ee8a34'),('#8a3a10','#cf6a1c','#f6b04a'),('#6a1f12','#a03218','#dc6232')][v],520) for v in range(3)]),
+ ('platane','Platanes de nuit',[boule(v,('#06090f','#0f1722','#223244'),[13,14,12][v],540,(0,0,4,150)) for v in range(3)]),('ete','Chênes d’été',[feuillage_(v,[('#1f4a1c','#3f7f2c','#8cc652'),('#24521f','#4c8c30','#a6d45e'),('#1c4424','#347436','#74b45a')][v],560) for v in range(3)]),
+ ('moyette','Moyettes de blé',[moyette(v) for v in range(3)]),('bloc_beton','Blocs de béton',[beton_(0),beton_(1)])): add(G,n,l,f)
+for n in('epi','bleuet','pavot','feuille','roseau','nenuphar','brique','givre','piquet','craie','flaque','fanion'): add(G,n,'Sol : '+n,[petit2(v,n) for v in range(4)])
 for n,l,f in(('sapin_nuit','Sapins au clair de lune',[sapin_nuit(v) for v in range(3)]),('roussi','Arbres roussis',[feuillage_(v,('#0d0908','#1f1511','#33221a'),60,1) for v in range(3)]),('pin','Pins couchés par le vent',[pin(v) for v in range(3)]),('barque','Barques',[barque(0),barque(1)]),('oyat','Oyats',[oyat(v) for v in range(4)]),
  ('fougere','Fougères de nuit',[petit_(v,'fougere') for v in range(3)]),('coquillage','Coquillages',[petit_(v,'coquillage') for v in range(3)]),('bois_flotte','Bois flotté',[petit_(v,'bois_flotte') for v in range(3)]),('cendre','Cendres et braises',[petit_(v,'cendre') for v in range(4)])): add(G,n,l,f)
 G='Missions'

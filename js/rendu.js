@@ -42,7 +42,7 @@ function eclairer(){
   for(let j=0;j<lh;j++)for(let i=0;i<lw;i++){const p=j*lw+i,b=B4[((j+oy)&3)*4+((i+ox)&3)],n=clamp(Math.floor((1-lb[p])*5+b*.95+.5),0,5);let c=n?((n*pas|0)<<24)|fond:0;
     if(lj[p]>.3)c=((lj[p]>.55+b*.3?58:32)<<24)|(120<<16)|(205<<8)|255;
     if(n<4&&lc[p]>0){const q=Math.floor(lc[p]*3+b);if(q>0)c=((q*26)<<24)|(28<<16)|(110<<8)|230}
-    if(bn>.04&&lj[p]<.3&&bn*(1-lb[p]*.7)*.62>b+.5)c=(96<<24)|gris;
+    if(bn>.04&&!f_.doux&&lj[p]<.3&&bn*(1-lb[p]*.7)*.62>b+.5)c=(96<<24)|gris;
     ld[p]=c}
   lg.putImageData(lim,0,0);g.drawImage(ombre,-(cam.x&1),-(cam.y&1),lw*2,lh*2)}
 /* ---------- petites formes ---------- */
@@ -188,7 +188,12 @@ function rendre(dt){
   if(bombier){g.globalAlpha=.3;spr('ombre',0,bombier.x,bombier.y,26,34);g.globalAlpha=1;spr('avion',bombier.vx>0?2:6,bombier.x,bombier.y)}
   dessinerOutil();
   g.fillStyle=nuit()>.4?'rgba(150,172,180,.42)':'rgba(214,226,230,.42)';const np=Math.min(pluie.length,160*pluieF|0),ve=pluieF>1.3?.45:.22;for(let i=0;i<np;i++){const p=pluie[i];p.y+=p.v*dt;p.x-=p.v*ve*dt;if(p.y>vh||p.x<-4){p.y=-8;p.x=alea2()*vw*1.3}g.fillRect(p.x|0,p.y|0,1,4);g.fillRect((p.x|0)-1,(p.y|0)+4,1,3)}
-  const A=fr();if(A.braises){for(let i=0;i<70;i++){const p=neiges[i];p.y-=p.v*.8*dt;p.x+=(Math.sin(T*2+i)*14+10)*dt;if(p.y<0){p.y=vh;p.x=alea2()*vw}if(p.x>vw)p.x=0;g.fillStyle=(T*3+i|0)%5?'#ff7a22':'#ffd36a';g.fillRect(p.x%vw|0,p.y%vh|0,i%5?1:2,i%5?1:2)}}
+  const A=fr();if(craie>.03){g.fillStyle='rgba(255,244,234,'+(craie*.55).toFixed(2)+')';g.fillRect(0,0,vw,vh)}
+  if(A.doux&&brume>.02){const[r,v,b]=A.brumeC;g.fillStyle=`rgba(${r},${v},${b},${(brume*.3).toFixed(3)})`;g.fillRect(0,0,vw,vh);for(let i=0;i<9;i++){const x=((i*173+T*(5+i%3*2))%(W+260))-130,y=120+(i*271)%720+Math.sin(T*.12+i)*30,X=PX(x,y),Y=PY(x,y),R=70+i%4*22;if(X<-R*2||X>vw+R*2||Y<-R*2||Y>vh+R*2)continue;g.globalAlpha=brume*.34;g.drawImage(nuage(r,v,b),X-R*1.5|0,Y-R*1.5|0,R*3,R*3);g.globalAlpha=1}}
+  if(A.voile){g.globalCompositeOperation='multiply';g.globalAlpha=A.voile[1];g.fillStyle=A.voile[0];g.fillRect(0,0,vw,vh);g.globalAlpha=1;g.globalCompositeOperation='source-over'}
+  if(A.pollen){g.fillStyle='rgba(255,250,210,.55)';for(let i=0;i<34;i++){const x=((i*97+T*7+Math.sin(T*.5+i)*14)%(vw+20))-10,y=(i*61+Math.cos(T*.4+i*1.7)*16)%vh;g.fillRect(x-cam.x*.3%1|0,y|0,1,1)}}
+  if(A.phares)for(const c of camions)if(enVue(c.x,c.y,130)){const X=PX(c.x,c.y),Y=PY(c.x,c.y),q=c.s>0?1:-1;for(const[l,k,a]of[[120,.42,.10],[84,.36,.12],[46,.3,.16]]){g.fillStyle='rgba(255,226,150,'+a+')';g.beginPath();g.moveTo(X,Y+q*12);g.lineTo(X-l*k,Y+q*(12+l));g.lineTo(X+l*k,Y+q*(12+l));g.fill()}}
+  if(A.braises){for(let i=0;i<70;i++){const p=neiges[i];p.y-=p.v*.8*dt;p.x+=(Math.sin(T*2+i)*14+10)*dt;if(p.y<0){p.y=vh;p.x=alea2()*vw}if(p.x>vw)p.x=0;g.fillStyle=(T*3+i|0)%5?'#ff7a22':'#ffd36a';g.fillRect(p.x%vw|0,p.y%vh|0,i%5?1:2,i%5?1:2)}}
   if(A.vent&&brume>.05){g.fillStyle='rgba(255,240,205,.5)';const n=110*Math.min(1,brume*8)|0;for(let i=0;i<n;i++){const p=pluie[i];p.x-=p.v*.9*dt;p.y+=Math.sin(T*2+i)*10*dt;if(p.x<-12){p.x=vw+8;p.y=alea2()*vh}g.fillRect(p.x%(vw+12)|0,((p.y%vh)+vh)%vh|0,6+i%5,1)}}
   if(A.lucioles)for(let i=0;i<26;i++){const x=(i*137.5+Math.sin(T*.3+i)*26)%W,y=150+(i*211)%620+Math.cos(T*.24+i*2)*22,k=Math.sin(T*1.7+i*2.3);if(k<.1||!enVue(x,y,4))continue;const X=PX(x,y),Y=PY(x,y);g.fillStyle='rgba(214,255,150,.25)';g.fillRect(X-2,Y-2,5,5);g.fillStyle=k>.6?'#f4ffc0':'#b9e070';g.fillRect(X-(k>.8?1:0),Y,k>.8?2:1,k>.8?2:1)}
   if(flocons>.05){g.fillStyle='#eef1f0';for(let i=0;i<neiges.length*flocons;i++){const p=neiges[i];p.y+=p.v*dt;p.x+=Math.sin(T*1.3+i)*9*dt-5*dt;if(p.y>vh)p.y=-2;if(p.x<0)p.x=vw;if(p.x>vw)p.x=0;g.fillRect(p.x|0,p.y|0,i%4?1:2,i%4?1:2)}}
@@ -205,6 +210,9 @@ function dessinerOutil(){
     const ok=!f.non;dessinerPortee(outil,f.x,f.y,0,ok);g.globalAlpha=ok?.95:.5;dessinerDef({id:outil,niv:0,x:f.x,y:f.y,a:f.a??orientDe(f.x,f.y),rec:0},1);if(tournable(outil)&&!f.non){const a=f.a??orientDe(f.x,f.y),[u,v]=coin(a,DEFENSES[outil].ecart+13,0),X=PX(f.x+u,f.y+v),Y=PY(f.x+u,f.y+v),q=Math.atan2(PY(f.x+u,f.y+v)-PY(f.x,f.y),PX(f.x+u,f.y+v)-PX(f.x,f.y));g.fillStyle='#fff3cf';for(let i=0;i<6;i++)for(const c of[-1,1])g.fillRect(Math.round(X+Math.cos(q)*(5-i)-Math.sin(q)*c*i),Math.round(Y+Math.sin(q)*(5-i)+Math.cos(q)*c*i),2,2)};g.globalAlpha=1;cadre4(X,Y,Math.max(10,DEFENSES[outil].ecart+2),ok?'#a5d0ff':'#ff5a3c',6)}
   else if(choisie){if(DEFENSES[choisie.id].mobile){g.globalAlpha=.45;g.fillStyle='#cfe4ff';cercle(PX(choisie.x,choisie.y),PY(choisie.x,choisie.y),porteeDe(choisie),60,1);g.globalAlpha=1}else dessinerPortee(choisie.id,choisie.x,choisie.y,ap&&ap.niv||choisie.niv,true,ap&&ap.niv?ap.spe:choisie.spe);cadre4(PX(choisie.x,choisie.y),PY(choisie.x,choisie.y),DEFENSES[choisie.id].ecart+4,'#ffd979',6)}
   if(mode==='manette'&&etat==='jeu'&&!pause&&!outil&&!pointRoue&&!choisie&&!pontChoisi){const X=PX(curseur.x,curseur.y),Y=PY(curseur.x,curseur.y);g.fillStyle='#0c0a09';g.fillRect(X-8,Y-1,17,3);g.fillRect(X-1,Y-8,3,17);g.fillStyle='#ffd979';g.fillRect(X-7,Y,15,1);g.fillRect(X,Y-7,1,15)}}
+// Une nappe de brume, dessinée une fois par couleur puis recopiée : un dégradé par image coûtait trop cher
+const nuages={};
+function nuage(r,v,b){const k=r+','+v+','+b;if(nuages[k])return nuages[k];const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),d=x.createRadialGradient(32,32,0,32,32,32);d.addColorStop(0,`rgba(${k},1)`);d.addColorStop(1,`rgba(${k},0)`);x.fillStyle=d;x.fillRect(0,0,64,64);return nuages[k]=c}
 // L'écume va et vient sur la plage, derrière la tranchée
 function ecume(){for(let r=0;r<3;r++){const k=(T*.13+r/3)%1;g.fillStyle='rgba(248,255,250,'+(.75*Math.sin(k*PI)).toFixed(2)+')';for(let x=Math.max(0,cam.y|0)&~1;x<Math.min(W,cam.y+vh);x+=2){const y=YF+58+Math.sin(x/38+(plan.ph||0))*7+Math.sin(x/13)*2+40-k*28+Math.sin(x/9+r*2+T)*1.6,X=HT-1-y-cam.x|0;if(X>-4&&X<vw&&Math.sin(x*.7+r*5)>-.75)g.fillRect(X,x-cam.y|0,r===1?1:2,2)}
   for(let X=0;X<vw;X+=2){const y=HT-1-(X+cam.x),x=rive(y)-34+k*26+Math.sin(y/9+r*2+T)*1.6,Y=x-cam.y|0;if(y<YF-70&&y>0&&Y>-4&&Y<vh&&Math.sin(y*.7+r*5)>-.75)g.fillRect(X,Y,2,r===1?1:2)}}}

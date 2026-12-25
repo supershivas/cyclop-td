@@ -82,7 +82,7 @@ let quart=0;
 function eauTick(){                    // les creux se remplissent, l'eau s'écoule vers le plus bas
   nappe=Math.min(nappeMax,nappe+.00011);const y0=quart*(CHh>>2)|0,y1=quart===3?CHh:y0+(CHh>>2);quart=(quart+1)&3;
   for(let y=y0;y<y1;y++)for(let x=0;x<CW;x++){const c=y*CW+x,s=ch[c]+wat[c];
-    if(s<nappe)wat[c]+=Math.min(.006,nappe-s);else if(wat[c]>0)wat[c]=Math.max(0,wat[c]-.0012);
+    if(s<nappe)wat[c]+=Math.min(.006,nappe-s);else if(wat[c]>0&&!fr().mares)wat[c]=Math.max(0,wat[c]-.0012);
     if(wat[c]>.004){let w0=wat[c];
       for(const q of [x>0?c-1:-1,x<CW-1?c+1:-1,y>0?c-CW:-1,y<CHh-1?c+CW:-1]){if(q<0)continue;
         const f=ch[c]+w0-ch[q]-wat[q];if(f>.01){const m=Math.min(w0,f*.22);w0-=m;wat[q]+=m}}
