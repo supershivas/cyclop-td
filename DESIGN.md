@@ -103,6 +103,12 @@ Commander une position, pas un soldat. On lit un terrain, on devine par où l'en
 - Le découpage reprend la grammaire des génériques d'animés : deux regards en bandes, la menace qui ouvre les yeux, une image d'impact à l'encre, puis l'affiche. Le sabre tranche le titre.
 - Personnages et décors originaux, dessinés en aplats, traits d'encre et ombres franches.
 
+## Style manga 90 partout (v0.17.0)
+
+- Demande de Jérôme : réadapter les éléments du jeu avec l'effet de l'intro.
+- Entre les batailles, tout reprend l'encre, les aplats et les lignes de vitesse. Sur le terrain, les unités gardent leur dessin vu de dessus : c'est lui qui rend la bataille lisible.
+- Les regards qui traversent l'écran restent courts et rares : un pouvoir, un géant.
+
 ## Ce que le jeu refuse
 
 - Un chemin tracé d'avance : c'est le relief qui le trace.

@@ -1,6 +1,9 @@
 # Changelog
 
-## 0.16.1 — 2026-12-25
+## 0.17.0 — 2026-12-25
+- Tout le jeu passe au style de l’intro : cartes à éclats d’impact, titres penchés, boutons cernés d’encre, nouveaux portraits des héros
+- Le héros accueille chaque mission et chaque victoire en grand
+- Quand tu déclenches le pouvoir d’un héros, ou quand le colosse arrive, son regard traverse l’écran
 - Sur ordinateur, les boutons de l’écran-titre sont bien centrés
 
 ## 0.16.0 — 2026-12-25

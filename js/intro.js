@@ -81,6 +81,21 @@ function peindreIntro(t){const x=intro.x,l=intro.l,pas=Math.floor(t*12),neuf=pas
   const v=entre(t,1.68,1.8);if(v<1){x.fillStyle='#fff4d6';for(let y=0;y<HI;y++)for(let X=0;X<l;X+=1)if((1-v)*1.05>B4[(y&3)*4+(X&3)]+.55)x.fillRect(X,y,1,1)}}
 /* ---- la boucle ---- */
 const calmeI=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
-function ouvrirIntro(){if(!intro.actif){intro.actif=true;intro.t=calmeI()?FIN_INTRO+.9:intro.vu?1.68:0;intro.soir=0;intro.dernier=0}intro.vu=1;$('titre').classList.toggle('attend',intro.t<FIN_INTRO-.2);tailleIntro()}
+function ouvrirIntro(){if(!intro.actif||intro.scene){intro.scene=null;intro.actif=true;intro.t=calmeI()?FIN_INTRO+.9:intro.vu?1.68:0;intro.soir=0;intro.dernier=0}intro.vu=1;$('titre').classList.toggle('attend',intro.t<FIN_INTRO-.2);tailleIntro()}
 function passerIntro(){if(intro.actif&&intro.t<FIN_INTRO-.2){intro.t=Math.max(intro.t,2.42);return true}return false}
-function animerIntro(dt){if(!intro.actif||!intro.img)return;if(calmeI()&&intro.dernier)return;intro.dernier=1;tailleIntro();peindreIntro(intro.t);intro.t+=dt;$('titre').classList.toggle('attend',intro.t<FIN_INTRO-.2)}
+function animerIntro(dt){if(!intro.actif||!intro.img)return;if(calmeI()&&intro.dernier)return;intro.dernier=1;tailleIntro();if(intro.scene){peindreScene(intro.t);intro.t+=dt;return}peindreIntro(intro.t);intro.t+=dt;$('titre').classList.toggle('attend',intro.t<FIN_INTRO-.2)}
+/* ---- les scènes : entrée en mission, victoire, défaite. L'affiche de la mission, le héros en grand, des lignes de vitesse au démarrage ---- */
+function ouvrirScene(genre,id,qui){const k=[genre,id,qui].join();if(intro.scene?.k!==k||!intro.actif){intro.scene={k,genre,id,qui};intro.t=calmeI()?2:0;intro.dernier=0;intro.soir=0}intro.actif=true;tailleIntro()}
+function peindreScene(t){const x=intro.x,l=intro.l,s=intro.scene,pas=Math.floor(t*12);if(s.l!==l||s.h!==HI){s.l=l;s.h=HI;s.c=document.createElement('canvas');affiche(s.c,s.id,Math.ceil(l/2)+1,{issue:s.genre==='mission'?'':s.genre,centre:s.genre==='mission'?(s.qui?.4:.62):.6})}
+  x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;const A=AFFICHES[s.id]||AFFICHES.titre;x.fillStyle=A.ciel[0];x.fillRect(0,0,l,HI);x.drawImage(s.c,0,HI-260,s.c.width*2,260);
+  if(t<.9){const{u,ang,ray}=intro,n=pas,cr=s.genre==='perdu'?u32(20,10,24):u32(255,244,214),en=u32(20,10,24),b0=50+t*330;for(let i=0;i<u.length;i++){const a=ang[i]*170,k=a|0,h=bruitI(k+n*17),b=b0+bruitI(k*3+n*7)*80,p=Math.abs(a-k-.5)*2;u[i]=ray[i]>b&&h>.4&&p<(ray[i]-b)/80?(h>.72?en:cr):0}intro.fx.putImageData(intro.d,0,0);x.drawImage(intro.fond,0,0)}
+  if(s.qui&&s.genre!=='perdu'){const c=s.qui==='capitaine',e=sortie(entre(t,.08,.3)),so=Math.floor(t*6)%10<5?0:1,Y=HI-212+so,D=s.genre==='mission',X=D?l-(c?212:204)+(1-e)*240:l*.635-(c?138:196)-(1-e)*l*.8;
+    if(!c)ruban(X+148,Y+150,1,Math.max(20,l-X-148|0),13,'#d8301e','#8a1622',pas,0);if(c&&D){x.save();x.translate(X+230|0,0);x.scale(-1,1);spI('capitaine',0,Y);x.restore()}else spI(s.qui,X,Y)}
+  }
+/* ---- un regard qui traverse l'écran : pouvoir d'un héros, arrivée du colosse. Le jeu continue dessous ---- */
+let coupe_=null;
+function bandeau_(qui){if(calmeI()||!intro.img)return;tailleIntro();const c=$('regard');c.width=intro.l;c.height=92;coupe_={qui,t:0};c.hidden=false}
+function animerRegard(dt){if(!coupe_)return;const c=$('regard'),x=c.getContext('2d'),l=c.width,t=coupe_.t,pas=Math.floor(t*12),q=coupe_.qui,a=sortie(entre(t,0,.16)),z=entre(t,.72,.9),dx=(a-1)*l*1.15+z*z*l*1.2|0;coupe_.t+=dt;if(t>.92){coupe_=null;c.hidden=true;return}
+  x.imageSmoothingEnabled=false;x.clearRect(0,0,l,92);x.save();x.beginPath();x.moveTo(dx-20,12);x.lineTo(dx+l+20,2);x.lineTo(dx+l+20,80);x.lineTo(dx-20,90);x.closePath();x.clip();fondI(q==='tireuse'?'vert':'rouge',pas);x.drawImage(intro.fond,0,0);
+  if(q==='colosse'){const p=INTRO.p.colosse,k=2.1;x.drawImage(intro.img,p[0],p[1]+66-p[5],p[2],44,dx+l/2-p[2]*k/2|0,0,p[2]*k|0,44*k|0)}else spI(q==='tireuse'?'yeuxT':'yeuxC',dx+l/2-(q==='tireuse'?250:240)+t*22,q==='tireuse'?-34:-32,x);x.restore();
+  x.fillStyle='#140a18';for(let X=Math.max(0,dx-20);X<Math.min(l,dx+l+20);X++){const y=12-(X-dx+20)/(l+40)*10;x.fillRect(X,y-2|0,1,5);x.fillRect(X,y+76|0,1,5)}}

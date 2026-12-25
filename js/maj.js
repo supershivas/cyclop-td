@@ -1,5 +1,5 @@
 // Version affichée et mise à jour automatique (conventions, sections 2 et 4).
-import { startUpdateCheck, loadChangelog } from './lib/app-update.js?v=0.16.1';
+import { startUpdateCheck, loadChangelog } from './lib/app-update.js?v=0.17.0';
 const $ = i => document.getElementById(i);
 try {
   const r = await fetch('version.json', { cache: 'no-store' });
