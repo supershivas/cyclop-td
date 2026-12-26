@@ -75,6 +75,18 @@ def homme(sp,pose,f,r):                            # r : rangée sur huit
     if pose=='pelle':
         if pr: a,b=[((4,12),(12,3)),((5,9),(14,13)),((6,9),(15,16))][f]; trait(d,q(*a),q(*b),bois); X,Y=q(*b); d.rectangle([X,Y-1,X+2,Y+1],fill=rgb('#9aa8b4')); trait(d,q(7,8),q(9,9),M,2);main(9,10)
         else: a,b=[((3,12),(11,4)),((6,8),(7,15)),((6,8),(7,17))][f]; trait(d,q(*a),q(*b),bois); X,Y=q(*b); d.rectangle([X-1,Y,X+1,Y+1],fill=rgb('#9aa8b4'))
+    if pose=='joie':                               # les bras en l'air, il saute
+        h=[0,-1][f]; [(trait(d,q(a,8),q(b,2+h),M,2),main(b,1+h)) for a,b in(((4,2),(9,11)) if not pr else((5,3),(8,11)))]
+    if pose=='salue':
+        trait(d,q(8 if pr else 9,8),q(11,6),M,2); trait(d,q(11,6),q(9 if pr else 8,3),M); main(8 if pr else 8,3)
+        if pr: trait(d,q(5,9),q(5,11),M)
+    if pose=='fume':                               # la main monte à la bouche, redescend, et la fumée part
+        x,y=((10,6) if f in(1,2) else(10,9)) if pr else((7,6) if f in(1,2) else(5,10)); trait(d,q(6 if pr else 5,8),q(x,y+1),M,2); main(x,y); d.point(q(x+1,y),fill=rgb('#f4f0e4')); d.point(q(x+2,y),fill=rgb('#ff7a2a' if f==2 else '#c8401c'))
+        if f==3: [d.point(q(11+i,3-i),fill=rgb('#c8ccd4')) for i in(0,1,2)]
+    if pose=='mange':
+        d.rectangle([q(9,9) if pr else q(5,9),q(12,11) if pr else q(9,11)],fill=rgb('#9aa8b4')); d.line([q(9,9) if pr else q(5,9),q(12,9) if pr else q(9,9)],fill=rgb('#c07a3a')); trait(d,q(7,8),q(9,10),M); X,Y=(9,6) if f in(1,2) else(10,8)
+        if not pr: X-=3
+        main(X,Y); d.point(q(X+1,Y-1),fill=rgb('#e0e8ee'))
     if pose=='abri':                               # il se baisse et se bouche les oreilles
         if pr: trait(d,q(6,9),q(4,5),M,2);main(4,5)
         else: trait(d,q(4,8),q(3,5),M,2);trait(d,q(9,8),q(10,5),M,2);main(3,5);main(10,5)
@@ -270,6 +282,7 @@ A={}
 def hommes():
     for n in('f14','fr','f15','de','d16'):
         s=SP[n]; A[n+'_marche']=[homme(s,'marche',f,r) for r in range(8) for f in range(4)]; A[n+'_tir']=[homme(s,'tir',f,r) for r in range(8) for f in range(3)]; A[n+'_lance']=[homme(s,'lance',f,r) for r in range(8) for f in range(2)]; A[n+'_mort']=[couche(s,v) for v in range(8)]
+        for p_,k_ in(('joie',2),('salue',1),('fume',4),('mange',4)): A[n+'_'+p_]=[homme(s,p_,f,r) for r in(0,2) for f in range(k_)]
         if n[0]!='d': A[n+'_pelle']=[homme(s,'pelle',f,r) for r in range(8) for f in range(3)]; A[n+'_rampe']=[homme(s,'abri',f,r) for r in range(8) for f in range(4)]
     [A.update({n+'_rampe':[rampe(SP[n],f,r) for r in range(8) for f in range(4)],n+'_chute':[chute(SP[n],f,r) for r in range(8) for f in range(3)]}) for n in('de','d16')]
     for n in('sapeur','grenadier','officier','flamme','mitrailleur','cuirasse'): A['e_'+n]=[homme(SP['e_'+n],'marche',f,r) for r in range(8) for f in range(4)]
