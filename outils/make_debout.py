@@ -311,6 +311,7 @@ def decor():
     def anime(n,b,pts): A[n]=[luit(*b,pts,f) for f in range(4)]; VAR[n]=1
     anime('caisse',boite_(6,5,8,BO,lambda s:s.lig(s.p(-5,5,1),s.p(5,5,7),1,('#5a3a24',)*3,0)),[(28,32)]); anime('tonneau',tonneau(),[(6,12),(6,16)]); vent('charrette',[charrette()]); vent('tente',[tente()])
     A['barbele']=[barbele(i) for i in range(4)];A['barbele_bas']=[barbele(i,1) for i in range(3)]
+    import debout_vie; debout_vie.ajouter(A,VAR,PLAT,feuille)
     A['t_rail']=[rail(0)];A['t_rail_bas']=[rail(1)]
 if __name__=='__main__':
     hommes();pieces();decor(); vus={}; L=[]

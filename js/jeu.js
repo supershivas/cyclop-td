@@ -7,6 +7,7 @@ let masques=0;                                  // la ligne porte ses masques ju
 let charge=null,chargee=0;                      // contre-attaque : en cours, et déjà faite dans cette mission
 let bonus={},resteP=0,passesV=0,moralV=0;                  // bonus : {id: niveau}, fixés au départ de la mission ; resteP : fraction de prime en attente
 const bon=id=>bonus[id]?BONUS[id].n[bonus[id]-1]:0;
+let cadeaux={};                                 // ce que les missions secrètes ont donné : {bonnet, robot}, fixé au départ de la mission
 let craie=0;                                     // poussière en suspension, sur la craie de Champagne
 let T=0,etat='titre',argent=0,moral=0,vague=0,phase='prep',compte=-1,file=[],prochaine=[],tVague=0,evVague=null,tirsPrets=0;
 let ennemis=[],defs=[],obus=[],feux=[],fumees=[],fx=[],balles=[],eclairs=[],gazs=[],bombier=null,barrage=0,morts=[],secousse=0,stats={tues:0,passes:0,perdues:0};

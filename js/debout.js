@@ -32,10 +32,10 @@ function teinter(){const s=fr().sombre;if(!s){sombreK='';imgS=null;return}const 
 // Le décor respire : quatre images par variante, chacun à son rythme
 const LENT={meule:.8,rocher:.8,souche:.8,croix:2.4,fanion:5,feu:8,flaque:2.6,cendre:3,casque:.7,fusil:.7,caisse:.5,tonneau:.5,douilles:.6,craie:.6,coquillage:.6,bloc_beton:.6,barque:1.2,peniche:1,nenuphar:1.2,tourelle:.7,drapeau:6,canon:.9,char:2};
 const PLATS=new Set(DEBOUT.plat),VIF=/^(feu|cendre|drapeau|reverbere|ar_.*_brule)$/;
-const hauteurDe=t=>({cavalier:34,char:26,beute:34,kwagen:46,colosse:98}[t]||19);
+const hauteurDe=t=>({cavalier:34,char:26,beute:34,kwagen:46,colosse:98,bonhomme:94,robot:36,bobine:22,fourneau:74}[t]||19);
 const BIAIS={t_fond:-15,t_devant:15,bouche:4,t_rail:-3,t_rail_bas:3,caisse:-4};
 // demi-largeur de l'ombre au sol, par famille
-const OMBRES=[[/^(f14|f15|fr|de|d16)_(marche|tir|lance|pelle)|^e_(sap|gre|off|fla|mit)/,6],[/^e_cuirasse/,7],[/^h_/,8],[/^e_cavalier/,15],[/^e_char/,24],[/^e_beute/,31],[/^e_kwagen/,46],[/^e_colosse$/,40],[/^m_char/,21],[/^m_auto/,16],[/^camion/,18],[/^a_canon/,16],[/^a_(mit|cra|pro)/,9],[/^cagna/,24],[/^ar_.*_jeune/,8],[/^ar_(sapin|bouleau|peuplier).*(adulte|vieux)/,12],[/^ar_.*(adulte|vieux)/,18],[/^ar_/,7],[/^moyette/,8],[/^meule/,15],[/^(rocher|bloc_beton|buisson)/,11],[/^char$/,22],[/^canon$/,14],[/^puits/,12],[/^tourelle/,28],[/^(reverbere|croix|souche|fanion|fusil)/,4],[/^(tente)/,20],[/^charrette/,16],[/^(caisse|tonneau)/,7]],ombreDe={};
+const OMBRES=[[/^(f14|f15|fr|de|d16)_(marche|tir|lance|pelle)|^e_(sap|gre|off|fla|mit)/,6],[/^e_cuirasse/,7],[/^h_/,8],[/^e_cavalier/,15],[/^e_char/,24],[/^e_beute/,31],[/^e_kwagen/,46],[/^e_colosse$/,40],[/^m_char/,21],[/^m_auto/,16],[/^camion/,18],[/^a_canon/,16],[/^a_(mit|cra|pro)/,9],[/^cagna/,24],[/^ar_.*_jeune/,8],[/^ar_(sapin|bouleau|peuplier).*(adulte|vieux)/,12],[/^ar_.*(adulte|vieux)/,18],[/^ar_/,7],[/^moyette/,8],[/^meule/,15],[/^(rocher|bloc_beton|buisson)/,11],[/^char$/,22],[/^canon$/,14],[/^puits/,12],[/^tourelle/,28],[/^(reverbere|croix|souche|fanion|fusil)/,4],[/^(tente)/,20],[/^(corbeau|mouette|pigeon|rat|lapin)$/,4],[/^(chien|chien_assis)$/,7],[/^(e|m)_(robot|bobine)$/,8],[/^e_bonhomme/,28],[/^bonhomme/,9],[/^(cadeau|lanterne)/,6],[/^sapin_fete/,18],[/^fourneau/,28],[/^(engrenage|caisson|bras|tuyau)/,12],[/^charrette/,16],[/^(caisse|tonneau)/,7]],ombreDe={};
 const rayonO=n=>ombreDe[n]??(ombreDe[n]=(OMBRES.find(([r])=>r.test(n))||[0,0])[1]);
 function debout(n,i,x,y,ox,oy){
   if(n==='ombre'||n==='e_colosse_t')return true;
