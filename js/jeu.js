@@ -179,7 +179,7 @@ function perdreMoral(n){if(charge&&charge.t<CHARGE.duree)return;moral=Math.max(0
 /* ---------- explosions ---------- */
 function boum(x,y,R,deg,ami,perce){                    // ami : un tir français épargne les Français
   const mouille=eauAt(x,y)>.12;cratere(x,y,R,.3+R*.04);userPont(x,y,R,deg);if(mouille)fx.push({n:'gerbe',x,y,t:0,v:10,k:5});
-  fx.push({n:'explosion',x,y,t:mouille?1.5:R<10?1:0,v:14,k:8});eclairs.push({x,y,r:R*7,t:.3});for(let i=0;i<3;i++)fumees.push({n:'fumee',x:x+rnd(-R,R),y:y+rnd(-R,R),t:-i*.12,d:rnd(2,4)});
+  fx.push({n:'explosion',x,y,t:mouille?1.5:R<10?1:0,v:14,k:8,R});eclairs.push({x,y,r:R*7,t:.3});for(let i=0;i<3;i++)fumees.push({n:'fumee',x:x+rnd(-R,R),y:y+rnd(-R,R),t:-i*.12,d:rnd(2,4)});
   for(const f of fils){const q=Math.hypot(f.x-x,f.y-y);if(q<R*1.1)f.pv-=ami?.34:1}fils=fils.filter(f=>f.pv>0);
   decor=decor.filter(d=>{const q=Math.hypot(d.x-x,d.y-y);if(d.anime||d.fixe)return true;if(d.lourd){if(q<R*.8){cratere(d.x,d.y,9,.4);return false}return true}return q>R*.8});
   for(const t of[...arbres]){const q=Math.hypot(t.x-x,t.y-y);if(q<R*.8)tomber(t,Math.atan2(t.y-y,t.x-x));else if(q<R+12&&!t.feu&&!t.brule){if(rnd()<.4&&pluieF<.5)t.feu=rnd(9,17);else if(rnd()<.4)tomber(t,Math.atan2(t.y-y,t.x-x))}}
@@ -214,22 +214,22 @@ function defenseTick(d,dt){
   if(d.tc<0||d.cible&&d.cible.mort){d.tc=.22;const n=viser(d,s);if(n!==d.cible){d.cible=n;d.neuf=1;d.mire=(c.rafale?.15:.35)/(1+bon('pivot'))}}
   const e=d.cible;if(!e){if((d.repos=(d.repos||0)-dt)<0){if(c.rafale)d.raf=0;pivoter(d,(c.mobile?d.cap:d.orient??-PI/2)+(c.lampe?Math.sin(T*.4+d.k)*.5:0),dt,c.tour*.7)}return}
   d.repos=1.6;
-  if(s.appris&&d.id==='tirailleurs'&&!ENNEMIS[e.t].geant&&(d.gr=(d.gr??1.5)-dt)<0&&dst(d,e)<100){d.gr=5.5;tirer(e.x+rnd(-5,5),e.y+rnd(-5,5),8,17*NIVEAUX[d.niv].deg/1.45,true,.8,{x:d.x,y:d.y})}
-  if(s.gren&&(d.gr-=dt)<0){d.gr=3.2;d.lance=T;tirer(e.x+rnd(-4,4),e.y+rnd(-4,4),8,15*NIVEAUX[d.niv].deg/2,true,.8,{x:d.x,y:d.y})}
+  if(s.appris&&d.id==='tirailleurs'&&!ENNEMIS[e.t].geant&&(d.gr=(d.gr??1.5)-dt)<0&&dst(d,e)<100){d.gr=5.5;tirer(e.x+rnd(-5,5),e.y+rnd(-5,5),8,17*NIVEAUX[d.niv].deg/1.45,true,.8,{x:d.x,y:d.y,n:'oeuf'})}
+  if(s.gren&&(d.gr-=dt)<0){d.gr=3.2;d.lance=T;tirer(e.x+rnd(-4,4),e.y+rnd(-4,4),8,15*NIVEAUX[d.niv].deg/2,true,.8,{x:d.x,y:d.y,n:'oeuf'})}
   const but=Math.atan2(e.y-d.y,e.x-d.x),reste=pivoter(d,but,dt,s.tour*(1+bon('pivot'))),juste=reste<(c.rafale?.3:.16);if(juste)d.mire=(d.mire||0)-dt;   // il aligne, prend sa visée, puis tire
   if(c.lampe||d.cd>0||!juste||d.mire>0)return;
   let att=s.cad;if(c.rafale&&(d.raf=(d.raf||0)+1)>=s.rafale){d.raf=0;att=s.pause}
   d.cd=att*(d.gaz>0&&!couverts()?2.6:1)*rnd(.9,1.1)/(moral<=moralMax/2?1+bon('carre'):1)/elanDe(d);if(d.neuf){s.deg*=1+bon('premier');d.neuf=0}if(bon('seul')&&!defs.some(q=>q!==d&&!DEFENSES[q.id].trait&&dst(q,d)<70))s.deg*=1+bon('seul');d.rec=1;d.tire=T;
-  if(c.courbe){const v=1.25,k=e.c>0||e.stop?0:v*.8*ENNEMIS[e.t].v*.7,tx=e.x+Math.cos(e.a)*k+rnd(-6,6),ty=e.y+Math.sin(e.a)*k+rnd(-6,6);tirer(tx,ty,s.R,s.deg*(s.appris?.7:1),true,v,{x:d.x,y:d.y});if(s.appris)tirer(tx+rnd(-13,13),ty+rnd(-13,13),s.R,s.deg*.7,true,v+.4,{x:d.x,y:d.y});S.fusee(d.x,d.y);return}
-  if(c.R){const v=.1+dst(d,e)/900;tirer(e.x+Math.cos(e.a)*3+rnd(-3,3),e.y+Math.sin(e.a)*3+rnd(-3,3),s.R,s.deg,true,v,{x:d.x,y:d.y,droit:1},s.perce);eclairs.push({x:d.x+Math.cos(d.a)*18,y:d.y+Math.sin(d.a)*18,r:40,t:.12});S.canon(d.x,d.y);return}
+  if(c.courbe){const v=1.25,k=e.c>0||e.stop?0:v*.8*ENNEMIS[e.t].v*.7,tx=e.x+Math.cos(e.a)*k+rnd(-6,6),ty=e.y+Math.sin(e.a)*k+rnd(-6,6);tirer(tx,ty,s.R,s.deg*(s.appris?.7:1),true,v,{x:d.x,y:d.y,n:c.heros?'dynamite':'bombe'});if(s.appris)tirer(tx+rnd(-13,13),ty+rnd(-13,13),s.R,s.deg*.7,true,v+.4,{x:d.x,y:d.y,n:'bombe'});S.fusee(d.x,d.y);return}
+  if(c.R){const v=.1+dst(d,e)/900;tirer(e.x+Math.cos(e.a)*3+rnd(-3,3),e.y+Math.sin(e.a)*3+rnd(-3,3),s.R,s.deg,true,v,{x:d.x,y:d.y,droit:1,n:'obus'},s.perce);eclairs.push({x:d.x+Math.cos(d.a)*18,y:d.y+Math.sin(d.a)*18,r:40,t:.12});S.canon(d.x,d.y);return}
   if(c.poings){toucher(e,s.deg);fx.push({n:'impact',x:e.x,y:e.y,t:0,v:12,k:3});S.fusil(d.x,d.y);return}
   const p=e.c>0?.42:fr().bles&&!ENNEMIS[e.t].lourd&&mAt(e.x,e.y)===HERBE?.62:.86,ok=rnd()<(d.id==='tireuse'?1:p),x=e.x+(ok?0:rnd(-9,9)),y=e.y+(ok?0:rnd(-9,9)),nh=d.id==='tirailleurs'?3:d.id==='section'?debouts(d.pv,s.pv):0,i=nh?(d.homme=((d.homme||0)+1)%nh):0;if(nh){(d.tirs=d.tirs||[])[i]=T}const mel=d.id==='section'&&dst(e,d)<18?1.6*s.melee:1;
-  balles.push({x0:d.x+(i?(i===1?-7:7):0),y0:d.y-3,x,y,t:.07});if(ok)toucher(e,s.deg*mel);else fx.push({n:'impact',x,y,t:0,v:12,k:3});
+  balles.push({x0:d.x+(i?(i===1?-7:7):0),y0:d.y-3,x,y,t:.07,n:c.rafale?'mitr':'fusil'});if(ok)toucher(e,s.deg*mel);else fx.push({n:'impact',x,y,t:0,v:12,k:3});
   if(c.cloue)for(const q of ennemis)if(!q.elan&&!ENNEMIS[q.t].armure&&q.c<=0&&Math.abs(q.x-x)<16&&Math.abs(q.y-y)<16&&rnd()<s.cloue)q.c=rnd(.5,1.3);
   c.cloue?S.balle(d.x,d.y):S.fusil(d.x,d.y)}
 // Char Schneider de niveau 2 : sa mitrailleuse de caisse vise seule l'homme le plus proche, par rafales de quatre
 function caisseMitr(d,dt){if((d.mg=(d.mg||0)-dt)>0)return;let q=96,e=null;for(const o of ennemis)if(!o.mort&&!ENNEMIS[o.t].lourd&&dst(o,d)<q&&vue(d.x,d.y,zDe(d.id,d.x,d.y),o.x,o.y,hAt(o.x,o.y)+1.5)){q=dst(o,d);e=o}
-  if(!e){d.mg=.3;return}d.mgn=((d.mgn||0)+1)%4;d.mg=d.mgn?.13:1.7;balles.push({x0:d.x,y0:d.y,x:e.x,y:e.y,t:.07});if(rnd()<.8)toucher(e,9);S.balle(d.x,d.y)}
+  if(!e){d.mg=.3;return}d.mgn=((d.mgn||0)+1)%4;d.mg=d.mgn?.13:1.7;balles.push({x0:d.x,y0:d.y,x:e.x,y:e.y,t:.07,n:'mitr'});if(rnd()<.8)toucher(e,9);S.balle(d.x,d.y)}
 // Sapeurs de niveau 2 : quelques barbelés neufs devant leur abri, tant qu'il n'y en a pas déjà assez
 function derouler(d){if(!acces('barbeles'))return;const a=orientDe(d.x,d.y);let n=fils.filter(f=>dst(f,d)<100).length;const m=argent;argent=1e6;for(let k=0;k<7&&n<9;k++){const u=(k-3)*11,x=d.x+Math.cos(a)*58-Math.sin(a)*u,y=d.y+Math.sin(a)*58+Math.cos(a)*u;if(!refus('barbeles',x,y)){poser('barbeles',x,y);n++}}argent=m}
 // Le capitaine : ses voisins tirent plus vite, et toute la ligne pendant le Rassemblement
@@ -249,10 +249,10 @@ function ennemiTick(e,dt){
   const pt=c.tir||c.grenade||c.feu||c.canon||14;e.ct=(e.ct||0)-dt;if(e.ct<0){e.ct=.4;e.but=null;let q=pt;for(const d of camions.length?[...camions,...defs]:defs){if(d.id==='fougasse')continue;const l=dst(d,e);if(l<q&&(c.grenade||l<16||vue(e.x,e.y,hAt(e.x,e.y)+(c.r?2.2:1.5),d.x,d.y,hAt(d.x,d.y)+1.3))){q=l;e.but=d}}}
   if(e.but&&e.but.pv>0&&e.y>70){const d=e.but,l=dst(d,e);if(c.arret)e.stop=1;
     if(e.cd<0){e.tire=T;if(e.tenu>0&&l<20&&!c.canon&&!c.feu&&!c.arret){e.cd=.7;blesserDef(d,c.armure?5:3)}else if(c.canon){e.cd=c.cad||3.6;const[R,deg]=c.obus||[9,26],l=c.canons?defs.filter(q=>q.id!=='fougasse'&&q!==d&&dst(q,e)<c.canon).sort((a,b)=>dst(a,e)-dst(b,e)).slice(0,c.canons-1):[];
-        for(const[i,q]of[d,...l].entries()){const a=Math.atan2(q.y-e.y,q.x-e.x);tirer(q.x+rnd(-6,6),q.y+rnd(-6,6),R,deg,false,.35+i*.12,{x:e.x+Math.cos(a)*c.r*.6,y:e.y+Math.sin(a)*c.r*.6,droit:1})}e.cap=Math.atan2(d.y-e.y,d.x-e.x);S.canon(e.x,e.y)}
-      else if(c.grenade){e.cd=3.4;tirer(d.x+rnd(-7,7),d.y+rnd(-7,7),7,15,false,.9,{x:e.x,y:e.y})}
+        for(const[i,q]of[d,...l].entries()){const a=Math.atan2(q.y-e.y,q.x-e.x);tirer(q.x+rnd(-6,6),q.y+rnd(-6,6),R,deg,false,.35+i*.12,{x:e.x+Math.cos(a)*c.r*.6,y:e.y+Math.sin(a)*c.r*.6,droit:1,n:c.geant?'gros':'obus'})}e.cap=Math.atan2(d.y-e.y,d.x-e.x);S.canon(e.x,e.y)}
+      else if(c.grenade){e.cd=3.4;tirer(d.x+rnd(-7,7),d.y+rnd(-7,7),7,15,false,.9,{x:e.x,y:e.y,n:'manche'})}
       else if(c.feu){e.cd=.12;blesserDef(d,2.3);const k=rnd();feuFx(e.x+(d.x-e.x)*k,e.y+(d.y-e.y)*k)}
-      else if(c.tir){if(c.arret&&(e.raf=(e.raf||0)+1)>=5){e.raf=0;e.cd=1.5}else e.cd=c.arret?.13:1.7;balles.push({x0:e.x,y0:e.y,x:d.x+rnd(-5,5),y:d.y+rnd(-5,5),t:.07,e:1});blesserDef(d,c.deg);if(c.arret)S.balle(e.x,e.y)}
+      else if(c.tir){if(c.arret&&(e.raf=(e.raf||0)+1)>=5){e.raf=0;e.cd=1.5}else e.cd=c.arret?.13:1.7;balles.push({x0:e.x,y0:e.y,x:d.x+rnd(-5,5),y:d.y+rnd(-5,5),t:.07,e:1,n:c.arret?'mitr':'fusil'});blesserDef(d,c.deg);if(c.arret)S.balle(e.x,e.y)}
       else if(l<15){e.cd=.6;blesserDef(d,c.r?6:3)}}}
   if(e.cap!==undefined)e.vise=(e.vise??e.a)+clamp(ecartA(e.cap,e.vise??e.a),-dt*.7,dt*.7);   // la tourelle du Colosse suit lentement
   if(e.c>0&&fr().gue&&eauAt(e.x,e.y)>.15)e.c=0;   // dans l'eau, personne ne se couche

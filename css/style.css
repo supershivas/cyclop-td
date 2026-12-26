@@ -62,7 +62,7 @@ dl{display:grid;grid-template-columns:auto auto;justify-content:start;gap:4px 24
 .tete{display:flex;align-items:center;gap:14px}.tete h2{margin:0;flex:1}.tete button{min-height:46px!important;font-size:20px!important;padding-block:4px}
 .ecran>.plein{max-width:1240px;height:100%;min-height:336px;display:flex;flex-direction:column;gap:10px}#carte,#arbre{padding:calc(10px + var(--h)) calc(20px + var(--d)) calc(14px + var(--b)) calc(20px + var(--g));align-content:stretch}
 #icE{display:flex;align-items:center;gap:6px;color:var(--or);font-size:22px}#aReste{color:var(--or);font-size:21px}
-#plan{position:relative;flex:1;min-height:170px}#fondcarte{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;border-radius:10px;box-shadow:0 0 0 3px var(--creme),0 0 0 5px var(--b3)}#noeuds{position:absolute;inset:0 8px}
+#plan{position:relative;flex:1;min-height:170px}#fondcarte{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;}#noeuds{position:absolute;inset:0 8px}
 .noeud{position:absolute;width:56px;height:56px;margin:-28px 0 0 -28px;display:grid;place-items:center;align-content:center;border-radius:14px}.noeud .etoiles{display:flex;margin-top:-3px}.noeud .etoiles .ic{width:15px!important}
 .noeud.ferme{filter:grayscale(.85) brightness(.62)}.noeud.sel{outline:4px solid var(--or);outline-offset:1px;z-index:1;filter:none}.noeud.ferme.sel{filter:grayscale(.85) brightness(.75)}.noeud.encours_::after{content:'';position:absolute;right:-5px;top:-5px;width:16px;height:16px;border-radius:50%;background:var(--r1);box-shadow:0 0 0 3px var(--creme)}
 #fiche{display:flex;gap:16px;align-items:center;min-height:86px}#cVue{width:150px;height:80px;object-fit:cover;image-rendering:pixelated;flex:none;border-radius:8px;box-shadow:0 0 0 3px var(--creme)}#cType{display:block;font-style:normal;color:var(--or);font-size:18px}#fiche .gros{flex:none;min-width:134px}
@@ -175,3 +175,14 @@ h2{transform:skewX(-9deg);transform-origin:0 100%;padding-right:.12em}#evtT{line
 button.tVoix{flex:none}.neuf>.tVoix{position:absolute;right:10px;top:10px;z-index:2}.neuf{position:relative}
 #tPasser{background:linear-gradient(90deg,var(--r1) 50%,#0c0a09d9 50%) 100% 0/200% 100%;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#tPasser.tenu{background-position:0 0;transition:background-position .9s linear}
 #fbout{flex-wrap:wrap}#fbout:has(#aider:not([hidden])){gap:10px}#fbout:has(#aider:not([hidden])) button{padding-inline:14px;font-size:21px}
+
+/* La carte de campagne : le paysage remplit l'écran (js/carte.js), les menus se posent dessus */
+#carte{background:#0d1626}#carte .plein{position:relative;z-index:1}#carte::before{content:'';position:absolute;z-index:1;inset:0 0 auto;height:calc(104px + var(--h));background:linear-gradient(#0a0c18e6,#0a0c1800);pointer-events:none}
+#fondcarte{inset:0;width:100%;height:100%;border-radius:0}
+.noeud{width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:linear-gradient(#ff8a6a 0,#e8452f 46%,#c42a1e 47%,#8e1a18);box-shadow:inset 0 0 0 3px var(--creme),0 0 0 3px var(--ink),0 5px 0 2px var(--ink);transition:transform .16s}
+.noeud .ic{filter:drop-shadow(0 2px 0 #0008)}.noeud.gagne_{background:linear-gradient(#6aa6ec 0,#3f7cc8 46%,#2f64ae 47%,#1f4684)}.noeud.ferme{filter:none;background:linear-gradient(#5a6274 0,#444b5e 46%,#363c4e 47%,#262b3a);box-shadow:inset 0 0 0 3px #8e94a4,0 0 0 3px var(--ink),0 4px 0 2px var(--ink)}.noeud.ferme .ic{opacity:.5}
+.noeud.sel,.noeud.ferme.sel{outline:0;filter:none;transform:scale(1.16);box-shadow:inset 0 0 0 3px var(--creme),0 0 0 3px var(--ink),0 0 0 7px var(--or),0 0 0 10px var(--ink)}.noeud:focus-visible{outline:4px solid #fff;outline-offset:10px}
+.noeud .etoiles{position:absolute;left:50%;top:calc(100% - 9px);translate:-50% 0;margin:0;padding:1px 6px 2px;background:var(--ink);border-radius:9px;z-index:1}
+#fiche{background:linear-gradient(#24487a,#17305a);box-shadow:inset 0 0 0 3px var(--creme),0 0 0 3px var(--ink),4px 7px 0 2px #0009;border-radius:8px;padding:10px 16px 10px 12px}
+@media(prefers-reduced-motion:reduce){.noeud{transition:none}}
+@media(max-height:460px){#fiche{padding:7px 14px 7px 9px;min-height:0}#fiche #cVue{width:124px;height:62px}#fiche .gros{min-height:52px}#carte .plein{gap:4px}}

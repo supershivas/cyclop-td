@@ -189,10 +189,9 @@ def barque(g,f):
 def coquillage(g,f): p=toile(18,14,9,9); [(p.ell(0,-2,4,3,('#c89a80','#f0ccb0','#fff4e4')),[D_(p).line([(9,9),(9+x,5)],fill=rgb('#c89a80')) for x in(-2,0,2)]) if g%3==0 else p.lig([(-4,0),(4,-2)],2.4,('#a8a0b0','#e0d8e4','#ffffff')) if g%3==1 else [p.lig([(0,-1),(math.cos(a)*4,-1+math.sin(a)*3)],1.6,('#c8562a','#f08a4a','#ffc08a')) for a in(0,1.26,2.5,3.8,5)]]; eclat(D_(p),[(8,5)],f); return fin(p)
 def bois_flotte(g,f): p=toile(34,20,17,14); C=('#7a6a58','#b0a08a','#dcd0bc'); p.lig([(-11,0),(10,-3)],3,C); p.lig([(1,-2),(7,-8)],1.6,C); brins(D_(p),9,15,f,['#8aa06a','#b0bc84'],3,5,g); return fin(p)
 def bloc_beton(g,f): p=toile(56,48,28,38); p.poly([(-16,0),(-17,-12),(-3,-20),(15,-15),(18,-2),(12,2)],BE,omb=3,lum=2); p.poly([(-17,-12),(-3,-20),(15,-15),(2,-8)],('#b8bcc0','#d8dadc','#f4f6f8'),ink=0); d=D_(p); [d.line([(28+x,38-14),(28+x+q,38-24+abs(q))],fill=rgb('#8a4a2c'),width=1) for x,q in((-4,-3),(2,1),(8,4))]; d.line([(18,30),(24,26),(26,34)],fill=rgb('#6a6e74')); eclat(d,[(14,24)],f); return fin(p)
-def foyer(g,f):
-    p=toile(34,44,17,36); [p.lig([(-8,0),(7,-4)],2.4,EC['noir']),p.lig([(8,0),(-6,-5)],2.4,EC['noir'])]; d=D_(p); R=random.Random(f*5+g)
-    for c,k in(('#c8401c',1),('#ff8a2a',.7),('#ffe07a',.4)):
-        for x in range(-6,7,2): h=(16-abs(x)*1.6)*k*R.uniform(.7,1.2); d.polygon([(17+x-2,34),(17+x+2,34),(17+x+R.uniform(-2,2),34-h)],fill=rgb(c))
+def foyer(g,f):                                    # des bûches et des braises ; les flammes, de plusieurs tailles, se posent dessus (js/feux.js)
+    p=toile(34,24,17,17); N=EC['noir']; p.lig([(-9,1),(8,-4)],2.6,N); p.lig([(9,1),(-7,-4)],2.6,N); p.lig([(-4,3),(6,2)],2.2,N); d=D_(p); R=random.Random(g+2)
+    for i in range(14): x,y=17+R.randint(-8,8),16+R.randint(-3,3); d.point((x,y),fill=rgb(('#ff7a22','#ffcb3c','#c8401c','#5a2418')[(i+f)%4]))
     return fin(p)
 def epave_canon(g,f): p=toile(64,48,32,36); p.lig([(-22,2),(4,-8)],2.6,CAN); p.lig([(-2,-10),(22,-3)],4.4,FER,omb=2); p.ell(2,-6,9,9,BO,omb=2); p.ell(2,-6,6,6,('#2a1810','#3a2416','#4a3020'),ink=0); [p.lig([(2,-6),(2+math.cos(a)*8,-6+math.sin(a)*8)],1.2,BO,ink=0) for a in(.3,1.5,2.7,4.2)]; p.poly([(5,-22),(13,-18),(12,-6),(6,-8)],CAN); d=D_(p); brins(d,16,37,f,SEC,5,7,g); brins(d,46,38,f,SEC,4,6,g+1); return fin(p)
 def epave_char(g,f):

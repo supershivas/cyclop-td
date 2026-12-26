@@ -40,7 +40,7 @@ const rayonO=n=>ombreDe[n]??(ombreDe[n]=(OMBRES.find(([r])=>r.test(n))||[0,0])[1
 function debout(n,i,x,y,ox,oy){
   if(n==='ombre'||n==='e_colosse_t')return true;
   if(n==='a_poste'){debout('t_fond',i,x,y,0,0);debout('t_devant',i,x,y,0,0);return true}
-  if(n==='feu'&&!pileD)return false;               // les flammes posées sur un arbre restent petites
+  if(n==='feu'){if(!pileD)return false;foyerDebout(x,y)}
   if(n.startsWith('de_')&&(fr().tenue||'fr')==='fr')n='d16'+n.slice(2);     // casque d'acier à partir de 1916
   const q=D[n];if(!q)return false;const va=DEBOUT.var[n],deco=va||n==='drapeau';
   if(va)i=((i|0)%va)*4+((T*(LENT[n]||1.7)+x*.37+y*.61|0)&3);

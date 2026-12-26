@@ -34,6 +34,18 @@ def grille(rows,sp,dx=0,dy=0,w=44,h=42,ox=17,oy=33):
     top=oy-len(L)+dy
     return im,ImageDraw.Draw(im),lambda x,y:(ox-6+x+dx,top+y),ox,oy
 def trait(d,a,b,c,w=1): d.line([a,b],fill=rgb(c),width=w)
+def equiper(sp,d,q,pose,vue):                      # ce que chacun porte : couverture roulée, gamelle, bidon, cartouchières, boîte à masque, boutons
+    P=lambda c,*l:[d.point(q(*a),fill=rgb(c)) for a in l]
+    if sp.tete in('kepi','adrian'):
+        col='#e8c050' if sp.tete=='kepi' and sp.coat==BL else '#e04434'
+        if vue==0: P('#c8b48c',(2,6),(3,6));P('#8e7a58',(4,6));P('#d4dce4',(2,8));P(col,(7,7));P('#f4dc84',(8,8),(8,12));P('#5a3218',(8,10));P('#9aa8c0',(5,11));P('#56647c',(5,12))
+        elif vue==1: P(col,(5,7),(8,7));P('#f4dc84',(7,8),(7,12));P('#5a3218',(5,10),(8,10));P('#8a5a34',(4,11))
+        else: P('#c8b48c',*[(x,7) for x in range(4,9)]);P('#8e7a58',(4,7),(8,7));P('#d4dce4',(6,8));P('#8a96a4',(6,9),(7,9));P('#9aa8c0',(4,11))
+    elif sp.tete in('pique','stahl') and sp.coat==VE:
+        if vue==0: P('#c83a2c',(7,7));P('#e8d890',(8,8),(8,12));P('#4a5644',(3,11),(4,11),(3,12),(4,12));P('#8e9c84',(3,11));P('#5a3a24',(7,10),(8,10));P('#c0a878',(5,11))
+        elif vue==1: P('#c83a2c',(5,7),(8,7));P('#e8d890',(7,8),(7,12));P('#5a3a24',(5,10),(8,10));P('#4a5644',(4,11),(4,12))
+        else: P('#b0a484',(5,7),(6,7),(7,7));P('#4a5644',(8,11),(8,12));P('#8e9c84',(8,11))
+        if sp.tete=='stahl': P('#8a6a44',(5,2),(8,3));P('#4a5442',(7,2))
 def homme(sp,pose,f,r):                            # r : rangée sur huit
     if r in(3,4,5): return mir(homme(sp,pose,f,{3:1,4:0,5:7}[r]))
     vue={2:1,6:2}.get(r,0); pr=vue==0; t=TETES[sp.tete][vue]; c=CORPS[vue]; P='d' if pr else 'f'; inc={0:0,1:4,7:-4}.get(r,0); dx=dy=0
@@ -66,6 +78,7 @@ def homme(sp,pose,f,r):                            # r : rangée sur huit
     if pose=='abri':                               # il se baisse et se bouche les oreilles
         if pr: trait(d,q(6,9),q(4,5),M,2);main(4,5)
         else: trait(d,q(4,8),q(3,5),M,2);trait(d,q(9,8),q(10,5),M,2);main(3,5);main(10,5)
+    equiper(sp,d,q,pose,vue)
     if sp.plus: sp.plus(d,q,pose,f,vue,inc)
     return cerne(im),ox,oy
 def couche(sp,v):                                  # à terre
@@ -227,22 +240,25 @@ def heros(id,pose,f,r):
     return cerne(im),ox,oy
 # ---- les hommes, puis tout ce qui porte un nom dans l'atlas
 def foulard(c): return lambda d,q,p,f,v,i:d.rectangle([q(4,7),q(8,7)],fill=rgb(c))
-def p_sapeur(d,q,p,f,v,i): d.rectangle([q(5,9),q(8,12)],fill=rgb('#c8a050')); (trait(d,q(10,9),q(15,6),'#667280',2),trait(d,q(15,6),q(17,4),'#d4dce4'),trait(d,q(15,6),q(18,7),'#d4dce4')) if v==0 else None
+def p_sapeur(d,q,p,f,v,i):
+    if v==0: trait(d,q(2,4),q(2,11),'#b08450'); trait(d,q(3,5),q(3,11),'#6a4628'); d.point(q(2,4),fill=rgb('#d4dce4'))
+    if v==2: [trait(d,q(x,5),q(x+1,12),'#b08450') for x in(4,7)]
+    d.rectangle([q(5,9),q(8,12)],fill=rgb('#c8a050')); (trait(d,q(10,9),q(15,6),'#667280',2),trait(d,q(15,6),q(17,4),'#d4dce4'),trait(d,q(15,6),q(18,7),'#d4dce4')) if v==0 else None
 def p_gren(d,q,p,f,v,i):
-    d.rectangle([q(4,7),q(8,7)],fill=rgb('#8a5ac8')); d.rectangle([q(3,10),q(5,12)],fill=rgb('#6b43a0'))
+    d.rectangle([q(4,7),q(8,7)],fill=rgb('#8a5ac8')); d.rectangle([q(3,10),q(5,12)],fill=rgb('#6b43a0')); [(d.rectangle([q(x,9),q(x+1,10)],fill=rgb('#3a3a34')),d.point(q(x,9),fill=rgb('#8a8a7c')),trait(d,q(x,11),q(x,12),'#d8a868')) for x in((3,6) if v==0 else(4,7))]
     if p!='lance' and v==0: trait(d,q(8,9),q(11,8),VE[0],2); d.point(q(12,8),fill=rgb(PAL['S'])); trait(d,q(12,7),q(12,4),'#9a6a3c'); d.rectangle([q(11,2),q(13,4)],fill=rgb('#4a4a40'))
 def p_off(d,q,p,f,v,i):
-    trait(d,q(8,8),q(11,5),'#e8dcb8',2);d.point(q(12,4),fill=rgb(PAL['S'])); k=1 if f%2 else 0; trait(d,q(12,3),q(15+k,-5),'#d4dce4');d.point(q(12,3),fill=rgb('#e0b040')); d.rectangle([q(4,7),q(4,7)],fill=rgb('#e0b040'))
+    trait(d,q(8,8),q(11,5),'#e8dcb8',2);d.point(q(12,4),fill=rgb(PAL['S'])); k=1 if f%2 else 0; trait(d,q(12,3),q(15+k,-5),'#d4dce4');d.point(q(12,3),fill=rgb('#e0b040')); d.rectangle([q(4,7),q(4,7)],fill=rgb('#e0b040')); d.point(q(8 if v==0 else 7,8),fill=rgb('#e04434')); d.point(q(8 if v==0 else 7,9),fill=rgb('#f4d060')); trait(d,q(4,11),q(5,11),'#5a3a24'); d.point(q(5,12),fill=rgb('#3a2418'))
 def p_flam(d,q,p,f,v,i):
-    if v!=1: d.rectangle([q(1 if v==0 else 5,6),q(3 if v==0 else 8,12)],fill=rgb('#d0a030')); trait(d,q(1 if v==0 else 5,6),q(1 if v==0 else 5,12),'#f0d070')
-    if v==0: trait(d,q(7,10),q(16,9),'#565060',2); d.rectangle([q(17,8),q(18,9)],fill=rgb('#ffb040' if f%2 else '#ff7a2a'))
+    if v!=1: d.rectangle([q(1 if v==0 else 5,6),q(3 if v==0 else 8,12)],fill=rgb('#d0a030')); trait(d,q(1 if v==0 else 5,6),q(1 if v==0 else 5,12),'#f8e08a'); trait(d,q(1 if v==0 else 5,9),q(3 if v==0 else 8,9),'#22181c'); d.point(q(2 if v==0 else 6,7),fill=rgb('#ffffff')); d.point(q(3 if v==0 else 8,11),fill=rgb('#c83a2c')); trait(d,q(1 if v==0 else 5,5),q(3 if v==0 else 8,5),'#6a6470')
+    if v==0: trait(d,q(3,12),q(6,12),'#38323c'); trait(d,q(7,10),q(16,9),'#6a6474',2); trait(d,q(9,9),q(9,10),'#d0a030'); trait(d,q(14,8),q(16,8),'#c83a2c'); d.rectangle([q(17,8),q(18,9)],fill=rgb('#ffcb3c' if f%2 else '#ff8a1e')); d.point(q(19,8 if f%2 else 9),fill=rgb('#fff6c4')); d.point(q(18,7),fill=rgb('#e8480f'))
     if v==1: trait(d,q(7,10),q(7,15),'#565060',2); d.rectangle([q(7,16),q(8,17)],fill=rgb('#ffb040'))
 def p_mit(d,q,p,f,v,i):
     d.rectangle([q(4,7),q(8,7)],fill=rgb('#34b8b0'))
-    if v==0: trait(d,q(5,10),q(13,10),'#38323c',3);trait(d,q(13,10),q(19,10),'#667280',2);trait(d,q(10,11),q(9,14),'#e0b040')
+    if v==0: trait(d,q(5,10),q(13,10),'#38323c',3);trait(d,q(13,10),q(19,10),'#667280',2);trait(d,q(10,11),q(9,14),'#e0b040'); [d.point(q(x,y),fill=rgb('#ffe08a' if x%2 else '#c88a2c')) for x,y in((5,7),(6,8),(7,9),(8,11),(8,12),(9,13))]
     if v==1: trait(d,q(7,9),q(7,16),'#38323c',3)
 def p_cui(d,q,p,f,v,i):
-    d.rectangle([q(3,7),q(9,11)],fill=rgb('#97a5b2')); trait(d,q(3,7),q(9,7),'#dfe8ee'); trait(d,q(3,11),q(9,11),'#5c6874'); trait(d,q(6,8),q(6,10),'#5c6874')
+    d.rectangle([q(3,7),q(9,11)],fill=rgb('#97a5b2')); trait(d,q(3,7),q(9,7),'#dfe8ee'); trait(d,q(3,11),q(9,11),'#5c6874'); trait(d,q(6,8),q(6,10),'#5c6874'); [d.point(q(x,y),fill=rgb('#f4f8fa')) for x,y in((3,8),(9,8),(3,10),(9,10))]; (trait(d,q(7,8),q(7,10),'#22181c'),trait(d,q(6,9),q(8,9),'#22181c')) if v!=2 else None
     if v==0: trait(d,q(6,9),q(17,9),'#565060',1)
 DE=('#93a07c','#66754e'); SP={
  'f14':Spec(),'fr':Spec('adrian',('#7a98c0','#56749c','#a8c4e4'),('#7a98c0','#56749c')),'d16':Spec('stahl',VE,('#93a07c','#66754e'),mous=0),'f15':Spec(coat=('#7a98c0','#56749c','#a8c0dc'),pant=('#7a98c0','#56749c')),
@@ -260,6 +276,7 @@ def hommes():
     A['e_grenadier_lance']=[homme(SP['e_grenadier'],'lance',0,r) for r in range(8)]; A['e_cavalier']=[cavalier(f,r) for r in range(8) for f in range(4)]
     for h in('capitaine','tireuse','dynamiteur','infirmiere','costaud'): A['h_'+h+'_marche']=[heros(h,'marche',f,r) for r in range(8) for f in range(4)]; A['h_'+h+'_tir']=[heros(h,'tir',f,r) for r in range(8) for f in range(2)]
 def pieces():
+    from debout_feux import feux; feux(A)
     A['a_mitrailleuse']=[mitr(r) for r in range(16)];A['a_canon']=[canon75(r) for r in range(16)];A['a_crapouillot']=[crap(r) for r in range(16)];A['a_projecteur']=[projo(r) for r in range(16)]
     A['t_fond']=[muret(n,False) for n in range(3)];A['t_devant']=[muret(n,True) for n in range(3)];A['cagna']=[cagna(0),cagna(1),cagna(1)]
     for n,f in(('e_char',a7v),('e_beute',beute),('e_kwagen',kwagen),('m_char',schneider),('m_auto',auto)): A[n]=[f(r,k) for r in range(16) for k in range(2)]
@@ -286,7 +303,7 @@ if __name__=='__main__':
     hommes();pieces();decor(); vus={}; L=[]
     for n,l in A.items():
         for i,(im,ox,oy) in enumerate(l):
-            b=im.getbbox(); c=im.crop(b); k=(c.size,c.tobytes()); 
+            b=im.getbbox() or (0,0,1,1); c=im.crop(b); k=(c.size,c.tobytes()); 
             if k not in vus: vus[k]=len(L); L.append(c)
             l[i]=(vus[k],ox-b[0],oy-b[1])
     W=2048; pos=[None]*len(L); x=y=h=0
