@@ -36,10 +36,10 @@ function faisceau(n){const ox=cam.x>>1,oy=cam.y>>1,hw=st(n).large-.04,port=porte
       if((h+.34-z)/d>=max){const i=(xe>>1)-ox,j=(x>>1)-oy;if(i>=0&&j>=0&&i<lw-1&&j<lh-1){const v=(1-u*u*.4)*(1-d/port*.25),q=j*lw+i;if(v>lb[q])lb[q]=v;if(v>lb[q+1])lb[q+1]=v;if(v>lb[q+lw])lb[q+lw]=v}}
       if(p>max)max=p}}}
 function eclairer(){
-  const nu=nuit(),bn=brume*.8+flocons*.15;if(nu<.04&&bn<.04&&!eclairs.length&&!feux.length&&!arbres.some(t=>t.feu)&&!fr().brasier)return;const f_=fr(),bc=f_.brumeC;
+  const nu=Math.max(nuit(),fr().noir||0),bn=brume*.8+flocons*.15;if(nu<.04&&bn<.04&&!eclairs.length&&!feux.length&&!arbres.some(t=>t.feu)&&!fr().brasier)return;const f_=fr(),bc=f_.brumeC;
   lb.fill(0);lc.fill(0);lj.fill(0);if(obscur>.12)for(const d of defs)if(d.id==='projecteur')faisceau(d);lj.set(lb);
   for(const d of defs)if(!DEFENSES[d.id].trait&&enVue(d.x,d.y,60))halo(lb,d.x,d.y,64,.6,.3);
-  for(const t of arbres)if(t.feu){const q=f_.brasier?30:0;halo(lb,t.x,t.y,56+q,.9,.2);halo(lc,t.x,t.y,46+q,1,.1)}for(const d of decor)if(d.foyer&&enVue(d.x,d.y,60)){halo(lb,d.x,d.y,60,.9,.2);halo(lc,d.x,d.y,50,1,.1)}for(const f of feux){halo(lb,f.x,f.y,34,.8,.2);halo(lc,f.x,f.y,28,.9,.1)}
+  for(const t of arbres)if(t.feu){const q=f_.brasier?30:0;halo(lb,t.x,t.y,56+q,.9,.2);halo(lc,t.x,t.y,46+q,1,.1)}for(const d of decor)if((d.foyer||d.n==='feu')&&enVue(d.x,d.y,60)){halo(lb,d.x,d.y,60,.9,.2);halo(lc,d.x,d.y,50,1,.1)}for(const f of feux){halo(lb,f.x,f.y,34,.8,.2);halo(lc,f.x,f.y,28,.9,.1)}
   for(const e of eclairs){halo(lb,e.x,e.y,e.r,Math.min(1,e.t/.3),.3);halo(lc,e.x,e.y,e.r*.7,Math.min(1,e.t/.3),.1)}
   const ox=cam.x>>1,oy=cam.y>>1,cr=clamp(1-Math.abs(nu-.3)/.3,0,1),fond=f_.nuitC?(f_.nuitC[2]<<16)|(f_.nuitC[1]<<8)|f_.nuitC[0]:((22+cr*10|0)<<16)|((14+cr*14|0)<<8)|(10+cr*62|0),pas=20*nu*(f_.clair??1)*(1-flash*.8),gris=bc?(bc[2]<<16)|(bc[1]<<8)|bc[0]:nu>.5?(92<<16)|(84<<8)|78:(168<<16)|(166<<8)|160;
   for(let j=0;j<lh;j++)for(let i=0;i<lw;i++){const p=j*lw+i,b=B4[((j+oy)&3)*4+((i+ox)&3)],n=clamp(Math.floor((1-lb[p])*5+b*.95+.5),0,5);let c=n?((n*pas|0)<<24)|fond:0;
@@ -206,7 +206,7 @@ let tGoutte=0;
 function rendre(dt){
   const sx=sec&&secousse?Math.round((alea2()-.5)*2*secousse):0,sy=sec&&secousse?Math.round((alea2()-.5)*2*secousse):0,gc={x:cam.x,y:cam.y};cam.x=Math.round(cam.x)+sx;cam.y=Math.round(cam.y)+sy;
   dtR=pause?0:Math.min(.05,dt)*(vitesse||1);repeindre(90);dessinerSol();
-  tq=deboutPour(mission.id);if(tq){pileD=[];dessus=[]}
+  tq=deboutPour();if(tq){teinter();pileD=[];dessus=[]}
   for(const d of decor){if(enVue(d.x,d.y,40))spr(d.n,d.anime?T*6|0:d.i,d.x,d.y);if(!d.anime)voisins(d,(x,y)=>spr(d.n,d.i,x,y))}
   for(const[i,q]of figurants.entries())if(enVue(q.x,q.y)){spr('ombre',0,q.x,q.y,2,3);spr('de_marche',dE(regard(PI/2,i))*4,q.x,q.y)}
   for(const m of morts)if(enVue(m.x,m.y,14)&&!(m.ap>T&&m.ap<T+1))spr(m.n,m.i,m.x,m.y);
@@ -226,8 +226,8 @@ function rendre(dt){
       else spr(c.sprite,i*4+(e.stop?(c.r?(T*6|0)&1:0):Math.floor(e.p)&3),e.x+a,e.y+b);
       if(c.tir&&!tenu&&e.but)flamme(e.x,e.y,Math.atan2(e.but.y-e.y,e.but.x-e.x),12,t)}
     if(c.canon&&e.but)flamme(e.x,e.y,Math.atan2(e.but.y-e.y,e.but.x-e.x),c.geant?c.r*1.2:24,depuis(e.tire)*.7)}
-  for(const t of arbres)voisins(t,(x,y)=>spr(t.brule?'arbre_brule':fr().arbre,t.v,x,y));
-  for(const t of arbres)if(enVue(t.x,t.y,40)){const pres=fr().epais&&(defs.some(d=>Math.abs(d.x-t.x)<26&&Math.abs(d.y-t.y)<26)||ennemis.some(e=>Math.abs(e.x-t.x)<18&&Math.abs(e.y-t.y)<18));if(pres)g.globalAlpha=.5;spr(t.brule?'arbre_brule':fr().arbre,t.v,t.x,t.y);g.globalAlpha=1}
+  for(const t of arbres)voisins(t,(x,y)=>spr(tq?nomArbre(t):t.brule?'arbre_brule':fr().arbre,t.v,x,y));
+  for(const t of arbres)if(enVue(t.x,t.y,40)){const pres=!tq&&fr().epais&&(defs.some(d=>Math.abs(d.x-t.x)<26&&Math.abs(d.y-t.y)<26)||ennemis.some(e=>Math.abs(e.x-t.x)<18&&Math.abs(e.y-t.y)<18));if(pres)g.globalAlpha=.5;spr(tq?nomArbre(t):t.brule?'arbre_brule':fr().arbre,t.v,t.x,t.y);g.globalAlpha=1}
   if(tq)poserDebout();
   tGoutte-=dt;if(tGoutte<0&&pluieF>.3&&!pause){tGoutte=.03;const x=cam.y+alea2()*vh,y=HT-cam.x-alea2()*vw;if(inb(x,y))fx.push(eauAt(x,y)>.05?{n:'goutte',x,y,t:0,v:8,k:3}:{n:'impact',x,y,t:2,v:14,k:3})}
   for(const f of fx)if(f.n!=='explosion'&&enVue(f.x,f.y))spr(f.n,(f.i||0)+(f.t|0),f.x,f.y);
@@ -235,7 +235,7 @@ function rendre(dt){
   eclairer();assombrir();
   g.globalAlpha=.8;for(const z of gazs)if(enVue(z.x,z.y))spr('gaz',(T*2+z.f|0)%4,z.x,z.y);g.globalAlpha=1;
   if(etat==='jeu'&&phase==='prep'&&evenement(vague+1)==='gaz')dessinerGazPrevu();
-  for(const t of arbres)if(t.feu&&enVue(t.x,t.y))for(let i=0;i<4;i++)spr('feu',(T*9+i*2|0)%6,t.x,t.y,Math.cos(i*1.9+t.x)*i*4,Math.sin(i*1.9+t.x)*i*4-3);
+  for(const t of arbres)if(t.feu&&enVue(t.x,t.y))for(let i=0;i<4;i++)spr('feu',(T*9+i*2|0)%6,t.x,t.y,Math.cos(i*1.9+t.x)*i*4,Math.sin(i*1.9+t.x)*i*4-(tq?12+i*7:3));
   for(const f of feux)if(enVue(f.x,f.y))spr('feu',(T*9+f.s|0)%6,f.x,f.y,0,-3);
   lueurs();for(const f of fx)if(f.n==='explosion'&&f.t>=0&&enVue(f.x,f.y)){spr(f.n,f.t|0,f.x,f.y);gerbe(f)}
   if(charge)dessinerCharge();dessinerElan();dessinerOnde();for(const r of rideaux)if(enVue(r.x,r.y,90)){const k=Math.min(1,r.t,(r.d-r.t)*2+.2),n=nuage(214,218,222);for(let i=0;i<8;i++){const a=i*.785+T*.05,l=i%2?.55:.25,q=r.r*(.8+.1*(i%3)),X=PX(r.x+Math.cos(a)*r.r*l,r.y+Math.sin(a)*r.r*l),Y=PY(r.x+Math.cos(a)*r.r*l,r.y+Math.sin(a)*r.r*l);g.globalAlpha=.55*k;g.drawImage(n,X-q|0,Y-q|0,q*2|0,q*2|0)}g.globalAlpha=1}
@@ -247,14 +247,14 @@ function rendre(dt){
   if(allie){g.globalAlpha=.3;spr('ombre',0,allie.x,allie.y,26,34);g.globalAlpha=1;spr('avion_fr',0,allie.x,allie.y)}
   if(bombier){g.globalAlpha=.3;spr('ombre',0,bombier.x,bombier.y,26,34);g.globalAlpha=1;spr('avion',bombier.vx>0?2:6,bombier.x,bombier.y)}
   dessinerOutil();
-  g.fillStyle=nuit()>.4?'rgba(150,172,180,.42)':'rgba(214,226,230,.42)';const np=Math.min(pluie.length,160*pluieF|0),ve=pluieF>1.3?.45:.22;for(let i=0;i<np;i++){const p=pluie[i];p.y+=p.v*dt;p.x-=p.v*ve*dt;if(p.y>vh||p.x<-4){p.y=-8;p.x=alea2()*vw*1.3}g.fillRect(p.x|0,p.y|0,1,4);g.fillRect((p.x|0)-1,(p.y|0)+4,1,3)}
-  const A=fr();if(craie>.03){g.fillStyle='rgba(255,244,234,'+(craie*.55).toFixed(2)+')';g.fillRect(0,0,vw,vh)}
+  g.fillStyle=nuit()>.4?'rgba(150,172,180,.42)':'rgba(214,226,230,.42)';const np=Math.min(pluie.length,160*Math.max(pluieF,fr().averse||0)|0),ve=fr().averse?1:pluieF>1.3?.45:.22;for(let i=0;i<np;i++){const p=pluie[i];p.y+=p.v*dt;p.x-=p.v*ve*dt;if(p.y>vh||p.x<-4){p.y=-8;p.x=alea2()*vw*1.3}g.fillRect(p.x|0,p.y|0,1,4);g.fillRect((p.x|0)-1,(p.y|0)+4,1,3)}
+  const A=fr();if(craie>.03){g.fillStyle=(A.sombre?'rgba(74,40,34,':'rgba(255,244,234,')+(craie*.55).toFixed(2)+')';g.fillRect(0,0,vw,vh)}
   if(A.doux&&brume>.02){const[r,v,b]=A.brumeC;g.fillStyle=`rgba(${r},${v},${b},${(brume*.3).toFixed(3)})`;g.fillRect(0,0,vw,vh);for(let i=0;i<9;i++){const x=((i*173+T*(5+i%3*2))%(W+260))-130,y=120+(i*271)%720+Math.sin(T*.12+i)*30,X=PX(x,y),Y=PY(x,y),R=70+i%4*22;if(X<-R*2||X>vw+R*2||Y<-R*2||Y>vh+R*2)continue;g.globalAlpha=brume*.34;g.drawImage(nuage(r,v,b),X-R*1.5|0,Y-R*1.5|0,R*3,R*3);g.globalAlpha=1}}
   if(A.voile){g.globalCompositeOperation='multiply';g.globalAlpha=A.voile[1];g.fillStyle=A.voile[0];g.fillRect(0,0,vw,vh);g.globalAlpha=1;g.globalCompositeOperation='source-over'}
   if(A.pollen){g.fillStyle='rgba(255,250,210,.55)';for(let i=0;i<34;i++){const x=((i*97+T*7+Math.sin(T*.5+i)*14)%(vw+20))-10,y=(i*61+Math.cos(T*.4+i*1.7)*16)%vh;g.fillRect(x-cam.x*.3%1|0,y|0,1,1)}}
   if(A.phares)for(const c of camions)if(enVue(c.x,c.y,130)){const X=PX(c.x,c.y),Y=PY(c.x,c.y),q=c.s>0?1:-1;for(const[l,k,a]of[[120,.42,.10],[84,.36,.12],[46,.3,.16]]){g.fillStyle='rgba(255,226,150,'+a+')';g.beginPath();g.moveTo(X,Y+q*12);g.lineTo(X-l*k,Y+q*(12+l));g.lineTo(X+l*k,Y+q*(12+l));g.fill()}}
   if(A.braises){for(let i=0;i<70;i++){const p=neiges[i];p.y-=p.v*.8*dt;p.x+=(Math.sin(T*2+i)*14+10)*dt;if(p.y<0){p.y=vh;p.x=alea2()*vw}if(p.x>vw)p.x=0;g.fillStyle=(T*3+i|0)%5?'#ff7a22':'#ffd36a';g.fillRect(p.x%vw|0,p.y%vh|0,i%5?1:2,i%5?1:2)}}
-  if(A.vent&&brume>.05){g.fillStyle='rgba(255,240,205,.5)';const n=110*Math.min(1,brume*8)|0;for(let i=0;i<n;i++){const p=pluie[i];p.x-=p.v*.9*dt;p.y+=Math.sin(T*2+i)*10*dt;if(p.x<-12){p.x=vw+8;p.y=alea2()*vh}g.fillRect(p.x%(vw+12)|0,((p.y%vh)+vh)%vh|0,6+i%5,1)}}
+  if(A.vent&&!A.averse&&brume>.05){g.fillStyle='rgba(255,240,205,.5)';const n=110*Math.min(1,brume*8)|0;for(let i=0;i<n;i++){const p=pluie[i];p.x-=p.v*.9*dt;p.y+=Math.sin(T*2+i)*10*dt;if(p.x<-12){p.x=vw+8;p.y=alea2()*vh}g.fillRect(p.x%(vw+12)|0,((p.y%vh)+vh)%vh|0,6+i%5,1)}}
   if(A.lucioles)for(let i=0;i<26;i++){const x=(i*137.5+Math.sin(T*.3+i)*26)%W,y=150+(i*211)%620+Math.cos(T*.24+i*2)*22,k=Math.sin(T*1.7+i*2.3);if(k<.1||!enVue(x,y,4))continue;const X=PX(x,y),Y=PY(x,y);g.fillStyle='rgba(214,255,150,.25)';g.fillRect(X-2,Y-2,5,5);g.fillStyle=k>.6?'#f4ffc0':'#b9e070';g.fillRect(X-(k>.8?1:0),Y,k>.8?2:1,k>.8?2:1)}
   if(flocons>.05){g.fillStyle='#eef1f0';for(let i=0;i<neiges.length*flocons;i++){const p=neiges[i];p.y+=p.v*dt;p.x+=Math.sin(T*1.3+i)*9*dt-5*dt;if(p.y>vh)p.y=-2;if(p.x<0)p.x=vw;if(p.x>vw)p.x=0;g.fillRect(p.x|0,p.y|0,i%4?1:2,i%4?1:2)}}
   cam.x=gc.x;cam.y=gc.y}

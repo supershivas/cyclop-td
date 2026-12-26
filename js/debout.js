@@ -3,27 +3,66 @@
 // Les images portent les mêmes noms et les mêmes rangées que l'atlas : spr() est détourné vers debout(), le reste du dessin ne change pas.
 // Pendant la scène, les images attendent dans pileD, puis sont posées de l'arrière vers l'avant ; dessus : jauges et flèches, par-dessus tout.
 const D=DEBOUT.frames,imgD=new Image();imgD.src=DEBOUT.img;
-const TROIS_QUARTS=['meuse'];                    // les missions déjà redessinées
-const deboutPour=id=>TROIS_QUARTS.includes(id)&&imgD.complete;
+const deboutPour=()=>imgD.complete&&imgD.naturalWidth>0;
+// Les essences de chaque mission, avec leur part ; l'âge se tire de la place de l'arbre, donc jamais deux fois le même bois.
+const AGES_={vert:[['jeune',2],['adulte',5],['vieux',2],['mort',.4]],vieux:[['adulte',3],['vieux',3],['mort',2]],blesse:[['adulte',1],['vieux',1],['mort',5],['brule',2]],mort:[['mort',5],['brule',2]],brule:[['brule',4],['mort',1]]};
+const BOIS_DE={
+ lisiere:[[['chene',5],['hetre',4],['bouleau',3]],'vert'],
+ meuse:[[['peuplier',5],['pommier',3],['saule',1]],'vert'],
+ col:[[['sapin_neige',1]],'vert'],
+ saillant:[[['platane',2],['peuplier',1]],'blesse'],
+ redoute:[[['sapin',4],['pin',1]],'vert'],
+ canal:[[['saule',4],['peuplier',2]],'vieux'],
+ cretes:[[['hetre_automne',4],['chene_automne',3],['bouleau_automne',3],['sapin',2]],'vert'],
+ fort:[[['chene',2],['hetre',2],['bouleau',1]],'mort'],
+ voie:[[['platane',4],['peuplier',1]],'vieux'],
+ coquelicots:[[['chene',2],['peuplier',2],['pommier',3]],'vert'],
+ casemates:[[['chene_automne',2],['hetre_automne',2],['sapin',2]],'mort'],
+ oise:[[['saule',4],['peuplier',1],['bouleau',1]],'blesse'],
+ bourbier:[[['chene',2],['hetre',2],['peuplier',1],['saule',1]],'brule'],
+ caillebotis:[[['pin',1]],'vieux'],
+ crete:[[['pin',2],['chene',1]],'brule']};
+const parPart=(l,k)=>{let s=0;for(const q of l)s+=q[1];k*=s;for(const q of l)if((k-=q[1])<0)return q[0];return l[0][0]};
+const hasard=(x,y,n)=>{const v=Math.sin(x*12.9898+y*78.233+n*37.7)*43758.5453;return v-Math.floor(v)};
+const nu_=e=>e.replace(/_(automne|neige)$/,'');           // mort ou brûlé, un arbre n'a plus de feuillage
+function nomArbre(t,x=t.x,y=t.y){const[E,a]=BOIS_DE[mission.id]||BOIS_DE.lisiere;let e=parPart(E,hasard(x,y,1)),q=t.feu?'mort':t.brule?'brule':parPart(AGES_[a],hasard(x,y,2));if(q==='mort'||q==='brule')e=nu_(e);return'ar_'+e+'_'+q}
+// Le décor sombre : une copie de l'atlas teintée pour la mission. Les hommes gardent leurs couleurs, donc on les voit.
+let imgS=null,sombreK='';
+function teinter(){const s=fr().sombre;if(!s){sombreK='';imgS=null;return}const k=s.join();if(k===sombreK)return;sombreK=k;imgS=document.createElement('canvas');imgS.width=imgD.width;imgS.height=imgD.height;const c=imgS.getContext('2d');c.drawImage(imgD,0,0);c.globalCompositeOperation='source-atop';c.globalAlpha=s[1];c.fillStyle=s[0];c.fillRect(0,0,imgS.width,imgS.height)}
+// Le décor respire : quatre images par variante, chacun à son rythme
+const LENT={meule:.8,rocher:.8,souche:.8,croix:2.4,fanion:5,feu:8,flaque:2.6,cendre:3,casque:.7,fusil:.7,caisse:.5,tonneau:.5,douilles:.6,craie:.6,coquillage:.6,bloc_beton:.6,barque:1.2,peniche:1,nenuphar:1.2,tourelle:.7,drapeau:6,canon:.9,char:2};
+const PLATS=new Set(DEBOUT.plat),VIF=/^(feu|cendre|drapeau|reverbere|ar_.*_brule)$/;
 const hauteurDe=t=>({cavalier:34,char:26,beute:34,kwagen:46,colosse:98}[t]||19);
 const BIAIS={t_fond:-15,t_devant:15,bouche:4,t_rail:-3,t_rail_bas:3,caisse:-4};
 // demi-largeur de l'ombre au sol, par famille
-const OMBRES=[[/^(f14|f15|fr|de)_(marche|tir|lance|pelle)|^e_(sap|gre|off|fla|mit)/,6],[/^e_cuirasse/,7],[/^h_/,8],[/^e_cavalier/,15],[/^e_char/,24],[/^e_beute/,31],[/^e_kwagen/,46],[/^e_colosse$/,40],[/^m_char/,21],[/^m_auto/,16],[/^camion/,18],[/^a_canon/,16],[/^a_(mit|cra|pro)/,9],[/^cagna/,24],[/^(peuplier|arbre)/,15],[/^moyette/,8],[/^(tente)/,20],[/^charrette/,16],[/^(caisse|tonneau)/,7]],ombreDe={};
+const OMBRES=[[/^(f14|f15|fr|de|d16)_(marche|tir|lance|pelle)|^e_(sap|gre|off|fla|mit)/,6],[/^e_cuirasse/,7],[/^h_/,8],[/^e_cavalier/,15],[/^e_char/,24],[/^e_beute/,31],[/^e_kwagen/,46],[/^e_colosse$/,40],[/^m_char/,21],[/^m_auto/,16],[/^camion/,18],[/^a_canon/,16],[/^a_(mit|cra|pro)/,9],[/^cagna/,24],[/^ar_.*_jeune/,8],[/^ar_(sapin|bouleau|peuplier).*(adulte|vieux)/,12],[/^ar_.*(adulte|vieux)/,18],[/^ar_/,7],[/^moyette/,8],[/^meule/,15],[/^(rocher|bloc_beton|buisson)/,11],[/^char$/,22],[/^canon$/,14],[/^puits/,12],[/^tourelle/,28],[/^(reverbere|croix|souche|fanion|fusil)/,4],[/^(tente)/,20],[/^charrette/,16],[/^(caisse|tonneau)/,7]],ombreDe={};
 const rayonO=n=>ombreDe[n]??(ombreDe[n]=(OMBRES.find(([r])=>r.test(n))||[0,0])[1]);
 function debout(n,i,x,y,ox,oy){
   if(n==='ombre'||n==='e_colosse_t')return true;
   if(n==='a_poste'){debout('t_fond',i,x,y,0,0);debout('t_devant',i,x,y,0,0);return true}
-  const q=D[n];if(!q)return false;
+  if(n==='feu'&&!pileD)return false;               // les flammes posées sur un arbre restent petites
+  if(n.startsWith('de_')&&(fr().tenue||'fr')==='fr')n='d16'+n.slice(2);     // casque d'acier à partir de 1916
+  const q=D[n];if(!q)return false;const va=DEBOUT.var[n],deco=va||n==='drapeau';
+  if(va)i=((i|0)%va)*4+((T*(LENT[n]||1.7)+x*.37+y*.61|0)&3);
   if(n==='e_colosse'){const e=ennemis.find(e=>e.t==='colosse');i=i*4+(e&&!e.stop&&!pause?(T*2.4|0)&3:0)}
   const f=q[((i|0)%q.length+q.length)%q.length],X=Math.round(HT-1-y-cam.x+ox),sol=Math.round(x-cam.y),Y=sol+Math.round(oy)+(n.startsWith('t_rail')?0:4),h=f[3]-(coupe&&!DECOR_.test(n)?Math.max(0,coupe-(f[3]-f[5])):0);
-  if(!pileD){g.drawImage(imgD,f[0],f[1],f[2],h,X-f[4],Y-f[5],f[2],h);return true}
+  const src=imgS&&deco&&!VIF.test(n)?imgS:imgD;if(!pileD||PLATS.has(n)){g.drawImage(src,f[0],f[1],f[2],h,X-f[4],Y-f[5],f[2],h);return true}
   // un arbre qui cache quelqu'un devient transparent
-  const a=/^(peuplier|arbre)/.test(n)&&(ennemis.some(e=>!e.mort&&Math.abs(PX(e.x,e.y)-X)<15&&sol-PY(e.x,e.y)>-2&&sol-PY(e.x,e.y)<36)||defs.some(d=>Math.abs(PX(d.x,d.y)-X)<18&&sol-PY(d.x,d.y)>-2&&sol-PY(d.x,d.y)<36))?.45:g.globalAlpha;
-  pileD.push([sol+(BIAIS[n]||0),f,X-f[4],Y-f[5],a,h,coupe?0:rayonO(n),X,Y]);return true}
+  const hq=f[5]-2,cache=(o,m)=>Math.abs(PX(o.x,o.y)-X)<f[2]/2+m&&sol-PY(o.x,o.y)>-2&&sol-PY(o.x,o.y)<hq,a=n.startsWith('ar_')&&!/(mort|brule)$/.test(n)&&(ennemis.some(e=>!e.mort&&cache(e,-3))||defs.some(d=>cache(d,2)))?.4:g.globalAlpha;
+  pileD.push([sol+(BIAIS[n]||0),f,X-f[4],Y-f[5],a,h,coupe?0:rayonO(n),X,Y,src]);return true}
 const DECOR_=/^(caisse|t_)/;
-function poserDebout(){const l=pileD;pileD=null;l.sort((a,b)=>a[0]-b[0]);
+// Les murs montent de huit pixels : le dessus glisse vers le haut, la face du bas apparaît. Rangés par bandes de quatre lignes pour passer devant ou derrière les hommes.
+const HM=8,mursC=document.createElement('canvas'),murT=new Uint8Array(64*64);mursC.width=HT;mursC.height=W/4*(HM+4);const mursG=mursC.getContext('2d');
+const estMur=(x,y)=>{if(x<0||y<0||x>=W||y>=HT)return false;const k=y*W+x;return M[k]===PIERRE&&H[k]>1.15&&H[k]<2.6};
+function monterMurs(x0,y0,w,h,d){if(w>16||h>16){for(let i=0;i<w;i+=16)for(let j=0;j<h;j+=16){const l=Math.min(16,w-i),m=Math.min(16,h-j),q=new Uint32Array(l*m);for(let a=0;a<l;a++)for(let b=0;b<m;b++)q[a*m+m-1-b]=d[(i+a)*h+h-1-j-b];monterMurs(x0+i,y0+j,l,m,q)}return}
+  const lourds=decor.filter(q=>q.lourd||q.n==='tourelle').filter(q=>q.x>x0-34&&q.x<x0+w+34&&q.y>y0-34&&q.y<y0+h+34),mur=(x,y)=>estMur(x,y)&&!lourds.some(q=>{const[a,b]=LOURD[q.n]||(q.n==='peniche'?[33,11]:[19,19]);return Math.abs(q.x-x)<=a+1&&Math.abs(q.y-y)<=b+1});
+  let o=null,im=null;const L=HM+4;for(let i=0;i<w;i++)for(let j=0;j<h;j++){if(!mur(x0+i,y0+j))continue;if(!o){im=mursG.createImageData(h,w/4*L);o=new Uint32Array(im.data.buffer)}
+    const r=i&3,b=(i>>2)*L,X=h-1-j;o[(b+r)*h+X]=d[i*h+h-1-j];if(!mur(x0+i+1,y0+j))for(let z=1;z<=HM;z++){const joint=z%4===0||(X+((z>>2)&1)*4)%8===0,k=joint?.55:.8-z*.018,c=RAMP[PIERRE][3];o[(b+r+z)*h+X]=(255<<24)|(((c>>16)&255)*k<<16)|(((c>>8)&255)*k<<8)|((c&255)*k)}}
+  const t=(y0>>4)*64+(x0>>4);murT[t]=o?1:0;if(o)mursG.putImageData(im,HT-y0-h,(x0>>2)*L)}
+function poserMurs(){const L=HM+4;for(let bx=Math.max(0,cam.y>>4);bx<=(cam.y+vh+HM)>>4&&bx<W>>4;bx++)for(let by=0;by<HT>>4;by++)if(murT[by*64+bx]){const sx=HT-(by<<4)-16,X=sx-cam.x|0;if(X>vw||X<-16)continue;for(let b=0;b<4;b++){const x=bx*16+b*4,Y=x-cam.y-HM|0;pileD.push([x-cam.y+3,[sx,(bx*4+b)*L,16,L],X,Y,1,L,0,X,Y,mursC])}}}
+function poserDebout(){poserMurs();const l=pileD;pileD=null;l.sort((a,b)=>a[0]-b[0]);
   g.fillStyle='rgba(44,20,46,.34)';g.beginPath();for(const q of l){const r=q[6];if(!r)continue;const X=q[7]+r*.45,Y=q[8]+1;g.moveTo(X+r,Y);g.ellipse(X,Y,r,Math.max(2.4,r*.34),0,0,7)}g.fill();
-  for(const[,f,X,Y,a,h]of l){g.globalAlpha=a;g.drawImage(imgD,f[0],f[1],f[2],h,X,Y,f[2],h)}g.globalAlpha=1;for(const f of dessus)f();dessus=[]}
+  for(const[,f,X,Y,a,h,,,,src]of l){g.globalAlpha=a;g.drawImage(src,f[0],f[1],f[2],h,X,Y,f[2],h)}g.globalAlpha=1;for(const f of dessus)f();dessus=[]}
 // Les portraits de la roue, debout eux aussi
 function portraitDebout(c,n,i,X,Y){const q=D[n==='a_poste'?'t_fond':n];if(!q)return false;const f=q[i%q.length];c.drawImage(imgD,f[0],f[1],f[2],f[3],X-f[4]|0,Y+7-f[5]|0,f[2],f[3]);return true}
 function iconeDebout(n,i,px){const f=D[n][i],k=Math.min(3.4,px/Math.max(f[2],f[3])),c=document.createElement('canvas');c.className='ic';c.width=f[2];c.height=f[3];c.style.width=f[2]*k+'px';c.style.height=f[3]*k+'px';c.getContext('2d').drawImage(imgD,f[0],f[1],f[2],f[3],0,0,f[2],f[3]);return c}

@@ -19,10 +19,10 @@ const MISSIONS={
  voie:{nom:'La route de Verdun',front:'verdun',type:'convoi',date:'Mars 1916',txt:'Nuit noire. Les phares des camions éclairent l’ennemi.',vagues:9,depart:3,k:.8,dure:.18,argent:540,x:.61,y:.76,suites:['casemates','oise']},
  coquelicots:{nom:'Les coquelicots',front:'somme',type:'ligne',date:'Juillet 1916',txt:'Grand soleil. Tes défenses tirent plus loin.',vagues:10,boss:'beute',depart:2,k:1.45,dure:.24,argent:420,x:.61,y:.24,suites:['oise']},
  casemates:{nom:'Les casemates',front:'verdun',type:'fort',date:'Juin 1916',txt:'La forêt brûle ! Reste loin des arbres.',vagues:10,boss:'beute',depart:3,k:.9,dure:.19,argent:480,x:.72,y:.76,suites:['bourbier']},
- oise:{nom:'Les ponts de la Somme',front:'somme',type:'ponts',date:'Septembre 1916',txt:'Il y a de la brume. Elle se lève peu à peu.',vagues:10,boss:'kwagen',depart:3,k:.83,dure:.1,argent:450,x:.72,y:.24,suites:['bourbier','caillebotis']},
- bourbier:{nom:'Le bourbier',front:'passchendaele',type:'ligne',date:'Août 1917',txt:'De la boue partout. Elle ralentit les hommes, pas les chars.',vagues:10,boss:'kwagen',depart:2,k:1.22,dure:.25,argent:450,x:.835,y:.72,suites:['crete']},
- caillebotis:{nom:'Les caillebotis',front:'passchendaele',type:'convoi',date:'Septembre 1917',txt:'La plage. Le sable ralentit les véhicules.',vagues:10,boss:'kwagen',depart:3,k:1.28,dure:.29,argent:480,x:.835,y:.28,suites:['crete']},
- crete:{nom:'La dernière crête',front:'passchendaele',type:'fort',date:'Novembre 1917',txt:'La dernière bataille. Douze vagues, puis c’est fini !',vagues:12,boss:'colosse',depart:2,k:1.82,dure:.325,argent:540,x:.95,y:.5,suites:[]}
+ oise:{nom:'Les ponts de la Somme',front:'somme',type:'ponts',date:'Septembre 1916',txt:'La nuit finit. La brume se lève peu à peu.',vagues:10,boss:'kwagen',depart:3,k:.83,dure:.1,argent:450,x:.72,y:.24,suites:['bourbier','caillebotis']},
+ bourbier:{nom:'Le bourbier',front:'passchendaele',type:'ligne',date:'Août 1917',txt:'Orage de nuit. La boue ralentit les hommes, pas les chars.',vagues:10,boss:'kwagen',depart:2,k:1.22,dure:.25,argent:450,x:.835,y:.72,suites:['crete']},
+ caillebotis:{nom:'Les caillebotis',front:'passchendaele',type:'convoi',date:'Septembre 1917',txt:'Tempête sur la plage. Le sable ralentit les véhicules.',vagues:10,boss:'kwagen',depart:3,k:1.28,dure:.29,argent:480,x:.835,y:.28,suites:['crete']},
+ crete:{nom:'La dernière crête',front:'passchendaele',type:'fort',date:'Novembre 1917',txt:'La dernière nuit. Douze vagues, puis c’est fini !',vagues:12,boss:'colosse',depart:2,k:1.82,dure:.325,argent:540,x:.95,y:.5,suites:[]}
 };
 const PREMIERE='lisiere';
 // Les vagues du tuto (première mission, aucune victoire) : toujours les mêmes, un seul chemin d'abord, une idée par vague.

@@ -330,9 +330,9 @@ function decorer(id){const sc=id==='titre'?'titre':id==='attente'?'mission':id==
 const montrer=id=>{decorer(id);for(const e of document.querySelectorAll('.ecran'))e.classList.toggle('vu',e.id===id);scene.classList.toggle('encours',!id);if(id)setTimeout(viserMenu,30);if(id==='bonus'||id==='herosE')calibrer();if(id==='carte')fixerFiche()};
 let enCours=false,avant='',missionSel=PREMIERE,compSel='tireurs';
 const commencee=()=>enCours||Object.keys(campagne.etoiles).length>0||campagne.comps.length>0;
-// La mission d'essai en trois quarts : cinq victoires d'avance, rien n'est enregistré, et la vraie campagne revient en rechargeant
+// L'essai : les quinze missions ouvertes, rien n'est enregistré, et la vraie campagne revient quand on repasse par le titre
 let essai_=0;
-$('essai').onclick=()=>{S.init();essai_=1;enCours=false;vus={...vus,tuto:1,passe:1,obus:1,sous:1,coeur:1,monter:1};for(const h in HEROS)vus['h_'+h]=1;for(const k of['heros','masques','niveau2','tourner','pouvoir','comps','fumee','appui','ravitaille','genie'])vus['l_'+k]=1;campagne={etoiles:Object.fromEntries(Object.keys(MISSIONS).slice(0,5).map(k=>[k,{e:2,v:6}])),comps:['tireurs'],bonus:{fumee:1,seul:1,mines:1,colis:1,prime:1},graine:42,hero:'capitaine',heros:{capitaine:190},dif:'normal'};commencer('meuse')};
+$('essai').onclick=()=>{S.init();essai_=1;enCours=false;vus={...vus,tuto:1,passe:1,obus:1,sous:1,coeur:1,monter:1};for(const h in HEROS)vus['h_'+h]=1;for(const k of['heros','masques','niveau2','tourner','pouvoir','comps','fumee','appui','ravitaille','genie'])vus['l_'+k]=1;campagne={etoiles:Object.fromEntries(Object.keys(MISSIONS).map(k=>[k,{e:2,v:6}])),comps:['tireurs'],bonus:{fumee:1,appui:1,seul:2,mines:2,colis:2,primes:2,soin:2,pivot:2,carre:1},graine:42,hero:'capitaine',heros:{capitaine:190},dif:'normal'};missionSel=PREMIERE;ecranCarte()};
 function titre(){if(essai_){location.reload();return}etat=etat==='jeu'?'jeu':'titre';pause=true;$('continuer').hidden=!commencee();$('nouvelle').className=commencee()?'sec':'gros';montrer('titre')}
 function demander(t,oui,f,retour){$('confT').textContent=t;$('confO').textContent=oui;$('confO').onclick=f;$('confN').onclick=retour;montrer('conf')}
 /* --- la carte --- */
@@ -361,7 +361,7 @@ function ecranBonus(voir){                      // voir : seulement consulter ce
   $('bR').hidden=!voir;$('bonus').querySelector('.tVoix')?.remove();const dits=(voir?'':'Choisis un bonus. ')+l.map(id=>BONUS[id].nom+'. '+BONUS[id].dit(BONUS[id].n[(b[id]||0)+(voir?-1:0)])).join(' ');$('bN').after(hautParleur(()=>dits));if(!voir)lire(dits);montrer('bonus')}
 // La fiche garde la hauteur du plus long des quinze textes : la carte ne bouge plus quand on change de mission
 function fixerFiche(){const f=$('fiche'),t=$('cTxt'),d=t.textContent;f.style.height='';let h=0;for(const m of Object.values(MISSIONS)){t.textContent=m.txt;h=Math.max(h,f.offsetHeight)}t.textContent=d;f.style.height=h+'px'}
-function ecranCarte(){if(essai_){location.reload();return}
+function ecranCarte(){
   if(bonusDus(campagne.etoiles,campagne.bonus)>0)return ecranBonus();$('versBonus').hidden=!niveauxBonus(campagne.bonus);
   pause=true;const res=campagne.etoiles,l=$('noeuds');
   if(!ouverte(missionSel,res))missionSel=PREMIERE;

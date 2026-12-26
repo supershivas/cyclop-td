@@ -71,7 +71,7 @@ function peindre(x0,y0,w,h){
       else if(m===BOUE&&mud[cy*CW+cx]>.55&&n>.16&&n<.24)v+=1.8;   // reflets de boue
       if(neige>.02&&m!==BRULE&&n*.7+.5+b*.3-Math.abs(a-c)*.35<neige*1.25-.12){v+=1.3;m=NEIGE}
       d[i*h+h-1-j]=RAMP[m][clamp(Math.floor(v),0,6)]}}
-  sg.putImageData(im,HT-y0-h,x0);
+  sg.putImageData(im,HT-y0-h,x0);if(typeof monterMurs==='function')monterMurs(x0,y0,w,h,d);
 }
 function repeindre(max){
   const hy=HT-cam.x,gx=Math.max(0,cam.y);

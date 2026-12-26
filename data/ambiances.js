@@ -4,6 +4,7 @@
 // trace : relief et plantation (relief.js) ; fixe : l'heure ne tourne pas ; clair : part de la nuit qui assombrit vraiment ; nuitC : couleur de l'ombre [r,v,b].
 // Effets de jeu : sable (frein des roues et des chenilles hors des planches), brasier (le feu gagne d'arbre en arbre et brûle les positions voisines).
 // bois : [x, y, rayon, combien] ; semis : arbres dispersés ; voile : [couleur, part] posée en multiplication sur toute l'image, hommes compris.
+// sombre : [couleur, part] qui teinte arbres et objets, jamais les hommes ; noir : pénombre dessinée autour des lanternes, sans effet sur la vue ; averse : pluie dessinée seulement.
 // Autres effets : bles (les blés cachent l'infanterie), poudreuse, gazLong, gue (impossible de se coucher dans l'eau), bancs (brouillard qui va et vient), beton (le fort encaisse), phares, clarte, aube (la brume se lève), poussiere (la craie aveugle).
 const AMBIANCES={
  lisiere:{lieu:'Les Ardennes, un matin d’été',heure:8.5,fixe:1,meteos:['accalmie'],pollen:1,arbre:'ete',voile:['#fff6d8',.5],
@@ -27,28 +28,29 @@ const AMBIANCES={
  fort:{lieu:'Verdun sous le givre',trace:'beton',heure:9,fixe:1,meteos:['accalmie','neige','accalmie'],beton:1,voile:['#d5dfec',.5],arbre:'arbre',relief:.36,
   sols:{0:['#23262c','#363a42','#4b505a','#646a75','#808792','#a0a7b1','#c6ccd4'],1:['#4a525c','#636d78','#7f8a96','#9da8b3','#bbc5cf','#d6dee6','#f2f6fa'],4:['#3c4048','#565b64','#717781','#8d939d','#aab0b9','#c7ccd4','#e6eaef']},eau6:['#3c4c5c','#546878','#718798','#98adba','#c6d5dd','#ffffff'],teinte:['#8a94a4',.35],
   semis:22,lourds:{bloc_beton:12,canon:2},petits:{givre:230,souche:10,croix:12,debris:30,douilles:8},ev:[[2,'barrage'],[3,'barrage'],[5,'barrage'],[6,'gaz'],[7,'barrage'],[9,'barrage']]},
- voie:{lieu:'La Voie sacrée, de nuit',trace:'voie',heure:0,fixe:1,clair:.5,nuitC:[3,5,18],meteos:['accalmie'],phares:1,prete:['projecteur'],arbre:'platane',relief:.24,herbe:.1,
+ voie:{lieu:'La Voie sacrée, de nuit',trace:'voie',heure:0,fixe:1,clair:.5,nuitC:[3,5,18],sombre:['#0a1226',.58],meteos:['accalmie'],phares:1,prete:['projecteur'],arbre:'platane',relief:.24,herbe:.1,
   sols:{0:['#07080b','#101217','#1b1e25','#292d36','#3b404b','#545a66','#7d848f'],1:['#070c0c','#0f1817','#192725','#263834','#374c46','#4e655c','#76897d']},eau6:['#05080f','#0c1420','#182536','#2b3d52','#5a7088','#c9dcec'],teinte:['#1a2030',.5],
   semis:14,lourds:{charrette:4,canon:1},petits:{debris:40,croix:6,caisse:14,tonneau:8,douilles:8}},
  coquelicots:{lieu:'La Somme en plein soleil',trace:'pavots',heure:12,fixe:1,meteos:['accalmie'],clarte:1.1,pollen:1,voile:['#fffbe6',.3],arbre:'ete',relief:.3,herbe:-.5,
   sols:{0:['#7a6a48','#99875f','#b5a278','#cdbb92','#e0d1ac','#efe4c6','#fcf6e2'],1:['#33561a','#4a7424','#659230','#82ad40','#a0c456','#bfd978','#deeca4']},eau6:['#1f6a8c','#2f86a8','#4da5c0','#83c6d4','#c2e6e6','#ffffff'],
   bois:[[50,300,50,8],[W-60,600,50,8]],semis:4,lourds:{canon:1,meule:4},petits:{pavot:620,bleuet:70,touffe:40,croix:4}},
- redoute:{lieu:'Les Vosges, une nuit de lune',trace:'lune',heure:1,fixe:1,clair:.56,nuitC:[10,20,62],meteos:['accalmie','brouillard','accalmie'],froid:0,brumeC:[120,140,190],lucioles:1,
+ redoute:{lieu:'Les Vosges, une nuit de lune',trace:'lune',heure:1,fixe:1,clair:.56,nuitC:[10,20,62],sombre:['#142058',.32],meteos:['accalmie','brouillard','accalmie'],froid:0,brumeC:[120,140,190],lucioles:1,
   sols:{0:['#0d1226','#161d38','#212b4c','#2f3b61','#435179','#5f6e96','#8794b8'],1:['#0a1a26','#112737','#1a3849','#254b5b','#356371','#4d7e88','#78a5a8']},eau6:['#14234a','#1c3263','#284683','#4268a8','#8fb2df','#eef4ff'],teinte:['#2c3f7a',.42],
   herbe:-.25,relief:.42,arbre:'sapin_nuit',epais:1,lourds:{rocher:5},petits:{fougere:80,souche:8,croix:4,buisson:0}},
- oise:{lieu:'La Somme, l’aube aux étangs',trace:'etangs',heure:7,fixe:1,meteos:['aube'],aube:1,mares:1,voile:['#ffd6cc',.5],doux:1,brumeC:[255,214,204],arbre:'saule',epais:0,relief:.26,herbe:-.2,
-  sols:{0:['#3a3022','#564833','#746347','#927f5e','#ae9b78','#c9b795','#e3d5b8'],1:['#1f3a2c','#2f543c','#456f4e','#608a62','#80a57a','#a4bf96','#cbd9b6']},eau6:['#7f86a0','#a194a4','#c4a6a8','#e2bdae','#f8dcc0','#fffbf0'],
+ // Les quatre dernières missions sont très sombres : sols presque noirs, décor teinté par sombre, noir pour la lumière des lanternes (dessin seul, la vue des défenses ne change pas).
+ oise:{lieu:'La Somme, avant l’aube',trace:'etangs',heure:7,fixe:1,meteos:['aube'],aube:1,mares:1,noir:.75,nuitC:[4,12,24],voile:['#b8c8e8',.2],doux:1,brumeC:[62,86,110],arbre:'saule',epais:0,relief:.26,herbe:-.2,sombre:['#0a1c2c',.6],
+  sols:{0:['#0a0e12','#12191e','#1b252b','#27343a','#36464b','#495c5f','#647876'],1:['#081412','#0f201c','#172e28','#213e35','#2e5145','#406858','#5c8672']},eau6:['#05090f','#0a121b','#101d29','#1a2d3c','#32505f','#9cc4c8'],teinte:['#0c1a26',.6],
   semis:16,lourds:{barque:4},petits:{roseau:230,nenuphar:70,touffe:40}},
- bourbier:{lieu:'Passchendaele sous l’orage',trace:'bourbier',heure:19,fixe:1,clair:.3,nuitC:[14,18,34],meteos:['orage'],glu:.32,voile:['#c8c4c8',.4],arbre:'arbre_brule',herbe:9,
-  sols:{0:['#1a110b','#2c1d12','#43301f','#5d442d','#785b3e','#977855','#bb9c78'],1:['#171109','#271d10','#3a2d1a','#504126','#695735','#857048','#a68f66']},eau6:['#3f4446','#545a5b','#6d7371','#8d918b','#b7b8ad','#f2f1e6'],
+ bourbier:{lieu:'Passchendaele, l’orage de nuit',trace:'bourbier',heure:19,fixe:1,clair:.3,noir:1,nuitC:[4,5,14],meteos:['orage'],glu:.32,voile:['#b4b8d0',.2],arbre:'arbre_brule',herbe:9,sombre:['#0c0a14',.55],
+  sols:{0:['#0a0706','#140e0b','#1f1712','#2c211a','#3b2e24','#4e3f32','#6a5846'],1:['#0a0906','#13110b','#1d1a12','#29251a','#373225','#4a4433','#635c46']},eau6:['#0a0d12','#11161d','#1a212a','#29333e','#485661','#c4d4dc'],teinte:['#140e10',.6],
   semis:14,lourds:{char:3,charrette:2,canon:1},petits:{flaque:120,souche:16,debris:44,croix:14,tonneau:4}},
- crete:{lieu:'La Champagne, craie et couchant',trace:'craie',heure:17.6,fixe:1,clair:.4,nuitC:[60,24,70],meteos:['accalmie'],poussiere:1,voile:['#ffcf9c',.5],brumeC:[246,226,214],arbre:'pin',relief:.4,herbe:.32,glu:.14,eau:[-1.3,-1],
-  sols:{0:['#8c7c8a','#aa9aa2','#c6b8b8','#ddd1cb','#eee5dc','#f8f2ea','#fffdf8'],1:['#5c5648','#787058','#948a6c','#b0a484','#c9be9e','#dfd6bc','#f2ecd9'],4:['#94848e','#b2a4a8','#cdc1bf','#e2d8d2','#f1eae2','#faf5ee','#ffffff']},eau6:['#5a5a8a','#7a76a0','#a096b4','#ccbcc8','#eedcd8','#fffaf2'],
-  semis:12,lourds:{rocher:3,canon:1,char:1},petits:{craie:70,touffe:30,croix:8,debris:18}},
- casemates:{lieu:'Verdun, le bois en feu',trace:'brasier',heure:21.5,fixe:1,clair:.5,nuitC:[58,10,4],meteos:['fumee','accalmie','fumee'],brumeC:[96,52,34],brasier:1,braises:1,
+ crete:{lieu:'La dernière nuit',trace:'craie',heure:17.6,fixe:1,clair:.4,noir:1,nuitC:[10,2,6],meteos:['accalmie'],poussiere:1,voile:['#ffb09c',.25],brumeC:[70,34,34],arbre:'pin',relief:.4,herbe:.32,glu:.14,eau:[-1.3,-1],braises:1,sombre:['#12060a',.6],
+  sols:{0:['#0a0708','#141012','#1f191c','#2c2427','#3c3134','#514246','#74585a'],1:['#0d0807','#19100e','#261815','#36211c','#4b2c24','#683a2c','#9a5236'],4:['#0f0c10','#1a161b','#272127','#363037','#48414a','#5e5660','#7e747e']},eau6:['#0a0406','#160809','#290e0d','#4a1712','#8a2c1a','#ff9a4a'],teinte:['#160a0c',.6],
+  semis:12,lourds:{rocher:3,canon:1,char:1},petits:{feu:9,cendre:70,touffe:6,croix:14,debris:30,souche:14}},
+ casemates:{lieu:'Verdun, le bois en feu',trace:'brasier',heure:21.5,fixe:1,clair:.5,nuitC:[58,10,4],sombre:['#2c0e08',.42],meteos:['fumee','accalmie','fumee'],brumeC:[96,52,34],brasier:1,braises:1,
   sols:{0:['#080504','#120b09','#1f1310','#331d16','#4f2a1c','#7c4226','#b8683a'],1:['#0f0908','#1c1210','#2e1c17','#4a2a1f','#6d3a24','#9a5530','#cf8147']},eau6:['#1c1210','#2c1b16','#43291f','#6b3d28','#b0683a','#ffb765'],teinte:['#4a1a0c',.4],
   herbe:-.05,relief:.36,arbre:'roussi',epais:0,lourds:{canon:1,rocher:2},petits:{souche:26,cendre:70,debris:14,croix:6,douilles:5}},
- caillebotis:{lieu:'Nieuport, les dunes',trace:'dunes',heure:12.5,fixe:1,meteos:['vent','accalmie','vent'],brumeC:[214,184,128],vent:1,sable:1,
-  sols:{0:['#6e5530','#8d7043','#ab8b57','#c6a76f','#dcc08a','#edd7a8','#fbeccb'],1:['#4a5230','#626b3e','#7f864f','#9d9f66','#b9b782','#d2cc9f','#e8e2be']},eau6:['#16404f','#1f5767','#2f7480','#4f979a','#8ec4bb','#f3fbf4'],teinte:['#c9a56a',.34],
+ caillebotis:{lieu:'Nieuport, la tempête',trace:'dunes',heure:12.5,fixe:1,meteos:['vent','accalmie','vent'],brumeC:[60,64,84],vent:1,sable:1,averse:.8,doux:1,noir:.8,nuitC:[8,6,26],voile:['#b8b4dc',.2],sombre:['#141028',.55],
+  sols:{0:['#14101a','#211b27','#302834','#413743','#554854','#6d5d66','#8f7c80'],1:['#0f1218','#181d23','#232a30','#30393e','#41494c','#565f5e','#747c76']},eau6:['#04080f','#08101b','#0e1a29','#182a3d','#34506a','#d4e4f0'],teinte:['#1a1426',.6],
   eau:[-.72,-.7],pf:-.58,herbe:.5,relief:.14,glu:.1,arbre:'pin',epais:0,lourds:{barque:3},petits:{oyat:150,coquillage:44,bois_flotte:16,tonneau:4,debris:8}}
 };

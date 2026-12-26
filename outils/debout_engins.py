@@ -1,0 +1,295 @@
+# Les engins de la vue de trois quarts : des boîtes tournées en seize directions, avec camouflage, rivets, trappes, boue et pièces mobiles.
+import math,random
+from PIL import Image,ImageDraw,ImageChops
+from debout_outils import *
+R1=random.Random(5); TACHES=[(R1.uniform(0,1),R1.uniform(0,1)) for _ in range(400)]
+def camo(tons,taille=9,trait=None,graine=0):       # taches de Voronoï, cernées si trait
+    P=[(R.uniform(-80,80),R.uniform(-80,80),R.randrange(len(tons))) for R in[random.Random(graine)] for _ in range(int(25600/(taille*taille)))]
+    def f(a,b,k):
+        l=sorted((((a-x)**2+(b*1.3-y)**2)**.5,c) for x,y,c in P)[:2]
+        if trait and l[0][1]!=l[1][1] and l[1][0]-l[0][0]<1.1: return trait
+        return tons[l[0][1]]
+    return f
+class Engin(Sol):
+    # caisse détaillée : tex(a,b,face) donne la couleur, det(face) dessine dessus. Les coordonnées sont celles du monde de l'engin.
+    def caisse(s,u0,u1,v0,v1,z0,z1,c,a=0,b=0,e=0,tex=None,det=None,boue=2): s.l.append((s.cle((u0+u1)/2,(v0+v1)/2,z0*60),lambda:s._c(u0,u1,v0,v1,z0,z1,c,a,b,e,tex,det,boue)))
+    def _c(s,u0,u1,v0,v1,z0,z1,c,a,b,e,tex,det,boue):
+        L,H=u1-u0,z1-z0; F={'droite':([(u0,v1,z0),(u1,v1,z0),(u1-b,v1-e,z1),(u0+a,v1-e,z1)],s.c),'gauche':([(u1,v0,z0),(u0,v0,z0),(u0+a,v0+e,z1),(u1-b,v0+e,z1)],-s.c),'avant':([(u1,v1,z0),(u1,v0,z0),(u1-b,v0+e,z1),(u1-b,v1-e,z1)],s.s),'arriere':([(u0,v0,z0),(u0,v1,z0),(u0+a,v1-e,z1),(u0+a,v0+e,z1)],-s.s)}
+        nx={'droite':-s.s,'gauche':s.s,'avant':s.c,'arriere':-s.c}
+        for n,(q,ny) in sorted(F.items(),key=lambda t:t[1][1]):
+            if ny<.06: continue
+            k=c[1] if nx[n]<.35 else c[0]; pts=[s.p(*x) for x in q]; m=s.poly(pts,k); s.peau(m,pts,q,k,tex,n,boue,.82 if nx[n]<.35 else .62)
+            if det: det(s,n)
+        q=[(u0+a,v0+e,z1),(u1-b,v0+e,z1),(u1-b,v1-e,z1),(u0+a,v1-e,z1)]; pts=[s.p(*x) for x in q]; m=s.poly(pts,c[2]); s.peau(m,pts,q,c[2],tex,'dessus',0,1.08)
+        if det: det(s,'dessus')
+    def peau(s,m,pts,q,k,tex,face,boue,lum):
+        (x0,y0),(x1,y1),_,(x3,y3)=pts; ux,uy,vx,vy=x1-x0,y1-y0,x3-x0,y3-y0; D=ux*vy-uy*vx
+        if abs(D)<4: return
+        M=m.load(); I=s.im.load(); bb=m.getbbox()
+        if not bb: return
+        P=lambda a,b:[q[0][i]+a*(q[1][i]-q[0][i])+b*(q[3][i]-q[0][i]) for i in range(3)]
+        for y in range(bb[1],bb[3]):
+            for x in range(bb[0],bb[2]):
+                if not M[x,y]: continue
+                a=((x+.5-x0)*vy-(y+.5-y0)*vx)/D; b=(ux*(y+.5-y0)-uy*(x+.5-x0))/D; u,v,z=P(max(0,min(1,a)),max(0,min(1,b))); col=k; f=1
+                if tex: t=tex(u if face!='avant' and face!='arriere' else u+v*1.7,v if face=='dessus' else z*1.4+(17 if face=='gauche' else 0),face); col=t; f=lum
+                haut=not(y>0 and M[x,y-1]); bas=not(y+1<s.h and M[x,y+1])
+                if haut: f*=1.18
+                elif bas and face!='dessus': f*=.78
+                r,g,b_=[min(255,int(w*f)) for w in rgb(col)[:3]]
+                if boue and z-min(p[2] for p in q)<boue+((x*7+y*3)%3) and (x+y)%2==0: r,g,b_=(r+92)//2,(g+66)//2,(b_+40)//2
+                I[x,y]=(r,g,b_,255)
+    def visible(s,n): return{'droite':s.c,'gauche':-s.c,'avant':s.s,'arriere':-s.s,'dessus':1}[n]>.1
+    def pt(s,u,v,z,c,w=1,h=1):
+        x,y=s.p(u,v,z); x,y=int(x),int(y)
+        for j in range(h):
+            for i in range(w):
+                if 0<=x+i<s.w and 0<=y+j<s.h and s.im.getpixel((x+i,y+j))[3]: s.im.putpixel((x+i,y+j),rgb(c))
+    def tr(s,a,b,c,w=1): s.lig(s.p(*a),s.p(*b),w,(c,)*3,0)
+    def rivets(s,a,b,n,c):
+        for i in range(n): t=(i+.5)/n; s.pt(*[a[k]+(b[k]-a[k])*t for k in range(3)],c)
+def train(s,u0,u1,v0,v1,z1,f,n,c=NO,jupe=None):    # chenille : maillons qui défilent, galets, boue
+    def d(q,face):
+        if face in('droite','gauche') and q.visible(face):
+            v=v1 if face=='droite' else v0
+            for i in range(n):
+                u=u0+(i+.5)*(u1-u0)/n; x,y=q.p(u,v,z1*.42); r=max(1.2,z1*.27); ImageDraw.Draw(q.im).ellipse([x-r,y-r,x+r,y+r],fill=rgb('#6a6670'),outline=rgb('#1c1820')); q.pt(u,v,z1*.42,'#c0bcc8' if (i+f)%2 else '#8a8490')
+            for i in range(int((u1-u0)/3)): u=u0+(i+.5*f)*3+1; q.pt(u,v,.6,'#8a8490' if i%2 else '#4a4450'); q.pt(u,v,z1-.8,'#8a8490' if i%2 else '#4a4450')
+            if jupe: q.tr((u0+4,v,z1-1),(u1-4,v,z1-1),jupe)
+        if face=='dessus':
+            for i in range(int((u1-u0)/3)): u=u0+(i+.5*f)*3+1; q.tr((u,v0+1,z1),(u,v1-1,z1),'#1c1820'); q.pt(u+1,(v0+v1)/2,z1,'#8a8490')
+    s.caisse(u0,u1,v0,v1,0,z1,c,z1*.45,z1*.45,0,None,d,3)
+def tube(s,u0,v0,z0,u1,v1,z1,w,c,bague=1):         # un canon : fût, frettes, bouche noire
+    def f():
+        a,b=s.p(u0,v0,z0),s.p(u1,v1,z1); s.lig(a,b,w,c); t=lambda k:(a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k)
+        if bague and math.hypot(b[0]-a[0],b[1]-a[1])>5: s.lig(t(.0),t(.38),w+1.4,c); s.lig(t(.9),t(1),w+1.2,c); s.lig(t(.38),t(.42),w+1,('#22202a',)*3,0)
+        x,y=b; ImageDraw.Draw(s.im).ellipse([x-w*.28,y-w*.28,x+w*.28,y+w*.28],fill=rgb('#100c14'))
+    s.l.append((s.cle(u1*.6+u0*.4,v1*.6+v0*.4,z0*60),f))
+def croix_(s,u,v,z,k,plan='dessus'):
+    P=(lambda a,b:(u+a,v+b,z)) if plan=='dessus' else(lambda a,b:(u+a,v,z+b))
+    for w,c,l in((3.4,'#f4f0e0',k+1),(1.6,'#141018',k)): s.lig(s.p(*P(-l,0)),s.p(*P(l,0)),w,(c,)*3,0); s.lig(s.p(*P(0,-l)),s.p(*P(0,l)),w,(c,)*3,0)
+FUM=('#2a2428','#4a4246','#70666a')
+ALL=camo(['#7a8450','#a08648','#74563c'],15,None,3); PRIS=camo(['#8a7a4c','#7c6c40','#96885a'],10,None,8); LOZ=camo(['#5c6e58','#8a9268','#4a5a5c','#79704c'],12,'#343c38',11); FRA=camo(['#6c8aa4','#8c9a5c','#a87a4c','#54708c'],14,None,21)
+def a7v(r,f):
+    s=Engin(78,70,39,44,r*math.pi/8)
+    for v in(-12,5): train(s,-22,22,v,v+7,6,f,6)
+    def d(q,n):
+        if n in('droite','gauche') and q.visible(n):
+            v=11.2 if n=='droite' else -11.2
+            for u in(-14,-5,4,13): q.tr((u,v,6),(u,v-(2.4 if v>0 else -2.4),17),'#3a3a28')
+            q.rivets((-21,v*1.03,7),(21,v*1.03,7),13,'#c4c49a'); q.rivets((-18,v*.82,16.4),(18,v*.82,16.4),11,'#dcdcb4')
+            for u in(-9,9): q.tr((u-2,v*.94,12),(u+2,v*.94,12),'#14101a',2); q.pt(u+3,v*.94,12,'#9aa8b4',2,1)
+            croix_(q,0,v*.95,11.5,3,'cote'); q.tr((-19,v,8),(-15,v,8),'#5a3a24',2)
+        if n=='avant' and q.visible(n): q.tr((23,-6,9),(23,6,9),'#14101a'); q.rivets((22.6,-9,7),(22.6,9,7),7,'#c4c49a'); q.pt(21,-5,13,'#ffe08a',1,1); q.pt(21,5,13,'#ffe08a',1,1)
+        if n=='arriere' and q.visible(n): q.rivets((-22.6,-9,7),(-22.6,9,7),7,'#c4c49a'); q.tr((-22,-4,9),(-22,4,9),'#5a3a24',2)
+        if n=='dessus':
+            for u in(-15,-10): q.tr((u,-5,17),(u,5,17),'#22202a'); q.tr((u+1.6,-5,17),(u+1.6,5,17),'#565060')
+            q.rivets((-17,-8,17),(17,-8,17),10,'#dcdcb4'); q.rivets((-17,8,17),(17,8,17),10,'#dcdcb4'); q.tr((11,-4,17),(11,4,17),'#3a3a28'); q.tr((15,-4,17),(15,4,17),'#3a3a28')
+    s.caisse(-23,23,-12,12,5,17,A7,5,5,3,ALL,d)
+    def d2(q,n):
+        if n!='dessus' and q.visible(n):
+            if n in('droite','gauche'): v=6*(1 if n=='droite' else -1); q.tr((-3,v*.93,21),(3,v*.93,21),'#14101a',2); q.pt(1,v*.93,21,'#ffb040')
+            else: u=6*(1 if n=='avant' else -1); q.tr((u*.93,-3,21),(u*.93,3,21),'#14101a',2)
+        if n=='dessus': q.tr((-2,-2,24),(2,-2,24),'#3a3a28'); q.tr((-2,2,24),(2,2,24),'#3a3a28'); q.pt(3,0,24,'#dcdcb4')
+    s.caisse(-6,6,-6,6,17,24,A7,1,1,1,ALL,d2,0)
+    for v in(-6,6): tube(s,-18,v,17,-22,v,20,2,FUM,0)
+    tube(s,17,0,11,33,0,12,3.4,FER); 
+    for u in(-8,10):
+        for v in(-12,12): s.canon(u,v*.9,11,u+3,v*1.35,11,1.2,FER)
+    return s.fin()
+def beute(r,f):
+    s=Engin(96,88,48,54,r*math.pi/8)
+    for v in(-16,8): train(s,-31,31,v,v+8,18,f,9,GB,'#5a5030')
+    def d(q,n):
+        if n=='dessus':
+            q.rivets((-20,-6,19),(16,-6,19),11,'#d0c290'); q.rivets((-20,6,19),(16,6,19),11,'#d0c290'); croix_(q,-10,0,19,4); 
+            for u in(-19,-17): q.tr((u,-5,19),(u,5,19),'#2a2620')
+        if n=='avant' and q.visible(n): q.rivets((19,-6,9),(19,6,9),5,'#d0c290')
+    s.caisse(-24,20,-8,8,6,19,GB,3,4,0,PRIS,d)
+    def cab(q,n):
+        if n!='dessus' and q.visible(n) and n!='arriere':
+            if n=='avant': q.tr((15.6,-4,23),(15.6,-1,23),'#14101a',2); q.tr((15.6,1,23),(15.6,4,23),'#14101a',2)
+            else: v=7*(1 if n=='droite' else -1); q.tr((8,v*.95,23),(12,v*.95,23),'#14101a',2)
+        if n=='dessus': q.tr((7,-3,27),(7,3,27),'#5a5030'); q.tr((12,-3,27),(12,3,27),'#5a5030'); q.rivets((5,-5,27),(15,-5,27),5,'#d0c290')
+    s.caisse(4,16,-7,7,19,27,GB,1,1,1,PRIS,cab,0)
+    for v in(-1,1):
+        def sp(q,n,v=v):
+            if n==('droite' if v>0 else 'gauche') and q.visible(n): q.rivets((-6,21*v,5),(11,21*v,5),7,'#d0c290'); q.rivets((-6,21*v,14),(11,21*v,14),7,'#d0c290'); croix_(q,-2,21*v,9.5,3,'cote'); q.tr((6,21*v,4.5),(6,21*v,14),'#5a5030')
+        s.caisse(-8,12,min(16*v,21*v),max(16*v,21*v),4,15,GB,1,3,0,PRIS,sp); tube(s,9,20*v,10,27,20*v,11,3,FER)
+    tube(s,-14,0,19,-14,0,27,2.6,FUM,0); s.caisse(-26,-20,-7,7,17,21,BO,0,0,0,camo(['#8a6038','#6e4a2a'],3,None,4),None,0); return s.fin()
+def kwagen(r,f):
+    s=Engin(136,124,68,74,r*math.pi/8)
+    for v in(-24,14): train(s,-46,46,v,v+10,11,f,13)
+    def d(q,n):
+        if n in('droite','gauche') and q.visible(n):
+            v=22*(1 if n=='droite' else -1)
+            for u in(-36,-24,24,36): q.tr((u,v,12),(u*.96,v*.84,26),'#2c342e')
+            q.rivets((-44,v,13),(44,v,13),22,'#b8c4a0'); q.rivets((-37,v*.84,25.4),(35,v*.84,25.4),19,'#ccd8b4')
+            for u in(-30,30): q.tr((u-3,v*.92,19),(u+3,v*.92,19),'#14101a',2); q.pt(u,v*.92,19,'#ffb040')
+        if n in('avant','arriere') and q.visible(n):
+            k=1 if n=='avant' else -1; q.rivets((45*k,-20,13),(45*k,20,13),11,'#b8c4a0')
+            if k>0: q.tr((42,-12,18),(42,-7,18),'#14101a',2); q.tr((42,7,18),(42,12,18),'#14101a',2); q.pt(42,-9,18,'#ffb040',2,1); q.pt(42,9,18,'#ffb040',2,1)
+            else:
+                for v in(-12,-8,-4,0,4,8,12): q.tr((-43,v,15),(-41,v,21),'#1c2420')
+        if n=='dessus':
+            q.rivets((-37,-17,27),(35,-17,27),20,'#ccd8b4'); q.rivets((-37,17,27),(35,17,27),20,'#ccd8b4'); croix_(q,-29,0,27,6)
+            for u in(-16,-13,-10): q.tr((u,-9,27),(u,9,27),'#1c2420'); q.tr((u+1.2,-9,27),(u+1.2,9,27),'#8a9478')
+            for v in(-11,11): q.tr((26,v-3,27),(26,v+3,27),'#2c342e'); q.tr((32,v-3,27),(32,v+3,27),'#2c342e'); q.pt(29,v,27,'#ccd8b4',2,1)
+    s.caisse(-46,46,-22,22,11,27,KG,8,10,4,LOZ,d)
+    for v in(-1,1):
+        def sp(q,n,v=v):
+            if n==('droite' if v>0 else 'gauche') and q.visible(n): q.rivets((-10,29*v,10),(12,29*v,10),9,'#b8c4a0'); q.rivets((-10,29*v,20),(12,29*v,20),9,'#b8c4a0'); croix_(q,-5,29*v,15,4,'cote')
+        s.caisse(-14,14,min(20*v,29*v),max(20*v,29*v),8,22,KG,2,3,0,LOZ,sp); tube(s,10,27*v,15,34,28*v,16,4.6,FER)
+    def cab(q,n):
+        if n!='dessus' and q.visible(n):
+            if n in('avant','arriere'): u=(22 if n=='avant' else 4); q.tr((u,-6,33),(u,-2,33),'#14101a',2); q.tr((u,2,33),(u,6,33),'#14101a',2); q.pt(u,-4,33,'#ffb040',2,1); q.pt(u,4,33,'#ffb040',2,1)
+            else: v=9*(1 if n=='droite' else -1); q.tr((9,v*.9,33),(17,v*.9,33),'#14101a',2)
+        if n=='dessus': q.tr((8,-5,38),(18,-5,38),'#2c342e'); q.tr((8,5,38),(18,5,38),'#2c342e'); q.rivets((7,0,38),(19,0,38),5,'#ccd8b4')
+    s.caisse(4,22,-9,9,27,38,KG,2,2,2,LOZ,cab,0)
+    for v in(-8,8): tube(s,-26,v,27,-26,v,38,4,FUM,0)
+    tube(s,38,0,19,62,0,21,5.4,FER); return s.fin()
+def schneider(r,f):
+    s=Engin(72,66,36,42,r*math.pi/8)
+    for v in(-10,4): train(s,-18,17,v,v+6,6,f,5)
+    def d(q,n):
+        if n in('droite','gauche') and q.visible(n):
+            v=9*(1 if n=='droite' else -1); q.rivets((-18,v,7),(17,v,7),10,'#d8e4f0'); q.rivets((-15,v*.8,15.4),(12,v*.8,15.4),8,'#e4eef8')
+            for u in(-6,5): q.tr((u,v,6),(u,v*.8,16),'#1e2430')
+            for rr,c in((3.2,'#c83a2c'),(2.1,'#f4f0e8'),(1.1,'#2f55a0')): x,y=q.p(-11,v*.9,11); ImageDraw.Draw(q.im).ellipse([x-rr,y-rr,x+rr,y+rr],fill=rgb(c))
+            q.tr((0,v*.9,11),(3,v*.9,11),'#14101a',2); q.pt(4,v*.9,11,'#9aa8b4',3,1)
+        if n=='avant' and q.visible(n): q.tr((18,-4,10),(18,-1,10),'#14101a',2); q.tr((18,1,10),(18,4,10),'#14101a',2)
+        if n=='dessus':
+            q.rivets((-15,-6,16),(12,-6,16),8,'#e4eef8'); q.rivets((-15,6,16),(12,6,16),8,'#e4eef8'); q.tr((-14,-5,16),(-14,5,16),'#1e2430'); q.tr((-12,-5,16),(-12,5,16),'#1e2430'); q.tr((6,-3,16),(11,-3,16),'#1e2430'); q.tr((6,3,16),(11,3,16),'#1e2430')
+    s.caisse(-19,20,-9,9,5,16,SCH,3,7,2,FRA,d); s.caisse(-9,0,-4,4,16,21,SCH,1,1,1,FRA,lambda q,n:q.tr((-8,4,19),(-2,4,19),'#14101a') if n=='droite' and q.visible(n) else None,0)
+    tube(s,-13,5,16,-15,5,20,1.8,FUM,0); s.caisse(-24,-19,-6,6,7,11,BO,0,0,0,camo(['#8a6038','#6e4a2a'],3,None,4),None,0); tube(s,6,8,10,25,9,11,3,FER)
+    for v in(-3,3): s.canon(18,v,8,26,v,11,1.2,FER)
+    return s.fin()
+def auto(r,f):
+    s=Engin(58,54,29,35,r*math.pi/8)
+    for u in(-9,10):
+        for v in(-7,7): s.roue(u,v,4.4,4.6,('#2a2428','#57505a','#c8c4d0'))
+    def d(q,n):
+        if n in('droite','gauche') and q.visible(n):
+            v=6.4*(1 if n=='droite' else -1); q.rivets((-13,v,5),(8,v,5),6,'#d8e4f0'); q.tr((-3,v,5),(-3,v*.85,12),'#1e2430'); q.tr((3,v,5),(3,v*.85,12),'#1e2430'); q.pt(1,v*.92,9,'#e8c860')
+            for rr,c in((2.6,'#c83a2c'),(1.7,'#f4f0e8'),(.8,'#2f55a0')): x,y=q.p(-8,v*.92,9); ImageDraw.Draw(q.im).ellipse([x-rr,y-rr,x+rr,y+rr],fill=rgb(c))
+        if n=='dessus': q.rivets((-11,-4,13),(6,-4,13),5,'#e4eef8'); q.rivets((-11,4,13),(6,4,13),5,'#e4eef8')
+    s.caisse(-14,9,-6.4,6.4,4,13,SCH,1,4,1,FRA,d)
+    def m(q,n):
+        if n=='avant' and q.visible(n): [q.tr((16.5,v,5),(16.2,v,9),'#1e2430') for v in(-3,-1,1,3)]; q.pt(16.4,-4,8,'#fff0b0',2,2); q.pt(16.4,4,8,'#fff0b0',2,2)
+        if n=='dessus': q.tr((9,0,9.6),(15,0,9.6),'#1e2430')
+    s.caisse(8,16.6,-4.4,4.4,4,9.6,SCH,0,1.4,1,FRA,m); s.roue(-14.5,0,8,3,('#2a2428','#57505a','#c8c4d0')); return s.fin()
+def tourelle(r):
+    s=Engin(48,48,24,34,r*math.pi/8); s.caisse(-5,5,-5,5,13,19,SCH,1,1,1,FRA,lambda q,n:(q.tr((-2,5,16),(3,5,16),'#14101a') if n=='droite' and q.visible(n) else q.tr((-2,-2,19),(2,-2,19),'#1e2430') if n=='dessus' else None),0); tube(s,4,0,16,15,0,16,2.2,FER,0); return s.fin()
+def camion(r):
+    s=Engin(64,60,32,40,r*math.pi/4); T=('#7a7458','#aca680','#d0caa4')
+    for u in(-10,11):
+        for v in(-7,7): s.roue(u,v,4.6,4.8,('#2a2428','#57505a','#c8c4d0'))
+    def b(q,n):
+        if n in('droite','gauche') and q.visible(n):
+            v=7*(1 if n=='droite' else -1)
+            for u in(-12,-6,0): q.tr((u,v,6),(u,v*.75,20),'#8a845e')
+            q.tr((-16,v,7),(3,v,7),'#6e4a2a',2)
+            if n: q.pt(-7,v*.88,14,'#d83a34',2,2); q.pt(-4,v*.88,14,'#d83a34',2,2); q.pt(-6,v*.88,13,'#d83a34',3,2)
+        if n=='dessus': [q.tr((u,-5,20),(u,5,20),'#8a845e') for u in(-12,-6,0)]
+    s.caisse(-17,4,-7,7,6,20,T,1,1,2,camo(['#b8b28c','#aca680','#c4be98'],6,None,2),b); s.caisse(5,11,-6,6,5,15,BO,0,1,1,None,lambda q,n:q.tr((11,-4,12),(11,4,12),'#a8d4e0',2) if n=='avant' and q.visible(n) else(q.tr((6,6 if n=='droite' else -6,12),(9,6 if n=='droite' else -6,12),'#a8d4e0',2) if n in('droite','gauche') and q.visible(n) else None))
+    s.caisse(11,19,-4,4,5,11,CAN,0,1,1,None,lambda q,n:([q.tr((19,v,6),(18.4,v,10),'#22202a') for v in(-2,0,2)],q.pt(19,-4,9,'#fff0b0',2,2),q.pt(19,4,9,'#fff0b0',2,2)) if n=='avant' and q.visible(n) else None); return s.fin()
+def canon75(r):
+    s=Engin(72,64,36,42,r*math.pi/8); s.canon(-4,0,6,-21,0,1,2.6,CAN); s.canon(-20,-3,1,-20,3,1,1.6,FER); s.roue(0,-6,7,7,BO); s.roue(0,6,7,7,BO)
+    s.caisse(3,5,-7,7,4,16,CAN,0,0,0,camo(['#7e9470','#94a878','#6a7e5c'],5,None,6),lambda q,n:([q.rivets((5,-6,z),(5,6,z),5,'#c4d4b0') for z in(6,14)],q.tr((5,2,12),(5,4,12),'#14101a')) if n=='avant' and q.visible(n) else None,1); tube(s,-7,0,9,24,0,11,3.2,FER); s.caisse(-7,-3,-1.6,1.6,7,11,FER,0,0,0,None,None,0); return s.fin()
+def mitr(r):
+    s=Engin(50,46,25,32,r*math.pi/8)
+    for u,v in((6,-5),(6,5),(-6,0)): s.canon(0,0,7,u,v,0,1,FER)
+    s.caisse(-6,4,-2,2,7,10.4,NO,0,0,0,None,lambda q,n:q.tr((-4,0,10.4),(3,0,10.4),'#8a8490') if n=='dessus' else None,0)
+    def f():
+        a,b=s.p(4,0,9),s.p(17,0,9); s.lig(a,b,2.4,FER)
+        for k in(.25,.45,.65): x=a[0]+(b[0]-a[0])*k; y=a[1]+(b[1]-a[1])*k; s.lig((x-(b[1]-a[1])*.1,y+(b[0]-a[0])*.1),(x+(b[1]-a[1])*.1,y-(b[0]-a[0])*.1),1,('#e0b850',)*3,0)
+    s.l.append((s.cle(12,0,540),f)); s.canon(-1,2,8,-1,6,6,1.4,('#a87a28','#e0b040','#f8dc80')); return s.fin()
+def crap(r):
+    s=Engin(48,50,24,36,r*math.pi/8); s.caisse(-7,7,-6,6,0,2.4,BO,0,0,0,camo(['#8a6038','#7a5230'],4,None,4),None,0); s.canon(5,-3,2,4,0,9,1.2,FER); s.canon(5,3,2,4,0,9,1.2,FER)
+    def f():
+        a,b=s.p(-3,0,2),s.p(5,0,15); s.lig(a,b,5.4,FER); s.lig((a[0]+(b[0]-a[0])*.8,a[1]+(b[1]-a[1])*.8),b,6.4,FER); x,y=b; ImageDraw.Draw(s.im).ellipse([x-2,y-1.8,x+2,y+.8],fill=rgb('#100c14'))
+    s.l.append((s.cle(0,0,200),f)); return s.fin()
+def projo(r,f=0):
+    s=Engin(48,50,24,36,r*math.pi/8)
+    for u,v in((6,-5),(6,5),(-6,0)): s.canon(0,0,8,u,v,0,1.2,FER)
+    def g():
+        a,b=s.p(-4,0,12),s.p(3,0,12); s.lig(a,b,10,FER); s.lig(s.p(-5,0,12),s.p(-4,0,12),5,NO)
+        if s.s>-.35:
+            x,y=s.p(4,0,12); w=2+abs(s.s)*2.4; ImageDraw.Draw(s.im).ellipse([x-w,y-4,x+w,y+4],fill=rgb('#fff6c0'),outline=rgb('#e8b850')); ImageDraw.Draw(s.im).line([x-w+1,y-1,x+w-1,y-1],fill=rgb('#ffffff'))
+    s.l.append((s.cle(0,0,500),g)); return s.fin()
+# ---- le colosse : une machine de tôle rivetée, vue de profil, de face et de dos
+def colosse(f,vue=0):
+    W,H=164,140; p=Pt(W,H,74,128,1.0); A=('#4c5648','#76806c','#a4ae92'); F=('#333c38','#525e54','#7a8674'); f0=('#232a2c','#3a4442','#5a665e'); CU=('#6a3c1c','#a8683a','#e0a868'); AC=('#5a6470','#98a4b0','#dce6ee')
+    b=[0,-2,0,-2][f]; j=[(5,-5),(0,0),(-5,5),(0,0)][f]; l=[(0,0),(0,6),(0,0),(6,0)][f]; d=lambda:ImageDraw.Draw(p.im)
+    def riv(pts,c='#c4ccac'):
+        for x,y in pts: p.pt(x,y,'#1c2020',2,2); p.pt(x,y,c)
+    def ligne(a,q,c='#232a26',w=1): d().line([(a[0]+p.ox,a[1]+p.oy),(q[0]+p.ox,q[1]+p.oy)],fill=rgb(c),width=w)
+    def trame(x0,y0,x1,y1,tex):                     # camouflage posé seulement sur la tôle claire
+        I=p.im.load()
+        for y in range(int(y0+p.oy),int(y1+p.oy)):
+            for x in range(int(x0+p.ox),int(x1+p.ox)):
+                if 0<=x<W and 0<=y<H and I[x,y][:3]==rgb(A[1])[:3]: I[x,y]=rgb(tex(x-p.ox,y-p.oy,'dessus'))
+    def verin(x0,y0,x1,y1): p.lig([(x0,y0),(x1,y1)],3.6,f0); p.lig([((x0+x1)/2,(y0+y1)/2),(x1,y1)],1.8,AC,ink=0)
+    # cheminées, qui fument et rougeoient
+    for x,k in((-22,0),(22,-2)):
+        p.poly([(x-6,-76+b),(x+6,-76+b),(x+5,-108+k+b),(x-5,-108+k+b)],f0); 
+        for y in(-84,-92,-100): ligne((x-5,y+b),(x+5,y+b),'#5a665e')
+        p.ell(x,-108+k+b,6,2.4,NO); p.ell(x,-108+k+b,3.4,1.2,'#ff8a2a' if f%2 else '#ffb850',ink=0); p.pt(x-5,-104+k+b,'#c83a2c',10,2)
+    # jambes : cuisse, genou, vérin, tibia, pied chenillé
+    def jambe(x0,dx,lv,c,g):
+        px=x0+dx*1.6; kx=(x0*.75+px)/2+(3 if x0>0 else -3); ky=-22+b*.5-lv*.6; p.lig([(x0*.8,-38+b),(kx,ky)],13,c,omb=2); p.lig([(kx,ky),(px,-8-lv)],11,c,omb=2); verin(x0*.8+6,-36+b,px+5,-12-lv); p.ell(kx,ky,6,6,F if g else f0); p.ell(kx,ky,2.4,2.4,CU,ink=0)
+        p.poly([(px-14,-9-lv),(px+12,-9-lv),(px+17,1-lv),(px-18,1-lv)],c,omb=2); ligne((px-15,-4-lv),(px+14,-4-lv)); riv([(px-11+i*6,-7-lv) for i in range(4)])
+        for i in range(8): p.pt(px-16+i*4,-1-lv,'#1c1820',2,2)
+        p.lig([(px-3,-16-lv),(px+3,-16-lv)],2,('#8a2a1c','#c83a2c','#f07050'),ink=0)
+    jambe(-14,j[0],l[0],f0,0); 
+    # bras arrière
+    X=-40+j[1]
+    if vue==0: p.lig([(-32,-68+b),(-44,-52+b),(X,-34+b)],12,f0,omb=2); verin(-36,-60+b,X-2,-36+b); p.ell(-44,-52+b,5,5,F); p.ell(X,-27+b,9,9,F,omb=2); [ligne((X-6+i*4,-24+b),(X-7+i*4,-18+b),'#1c2020',2) for i in range(4)]
+    jambe(17,j[1],l[1],F,1)
+    # bassin et torse
+    p.poly([(-20,-42+b),(20,-42+b),(15,-32+b),(-15,-32+b)],f0,omb=2); [ligne((x,-41+b),(x,-33+b),'#1c2020') for x in range(-14,16,5)]
+    p.poly([(-34,-80+b),(32,-80+b),(30,-58+b),(20,-38+b),(-20,-38+b),(-32,-58+b)],A,omb=3,lum=2); trame(-36,-82+b,34,-36+b,TANK)
+    ligne((-32,-58+b),(30,-58+b)); ligne((-14,-79+b),(-18,-39+b)); ligne((20,-79+b),(18,-39+b)); riv([(-31+i*7,-77+b) for i in range(9)]); riv([(-29+i*7,-55+b) for i in range(4)]); riv([(-17+i*7,-41+b) for i in range(6)])
+    if vue!=2:
+        c=('#c84a14','#ff8a2a','#ffd860') if f%2==0 else('#a83a10','#f07420','#ffc050'); p.ell(3,-57+b,14,14,F,omb=2,lum=2); riv([(3+math.cos(k*.785)*11.4,-57.5+b+math.sin(k*.785)*11.4) for k in range(8)]); p.ell(3,-57+b,8.6,8.6,c); [d().line([(x+p.ox,-65+b+p.oy),(x+p.ox,-49+b+p.oy)],fill=rgb('#2a1c1c'),width=2) for x in(-1,3,7)]; ligne((-5,-57+b),(11,-57+b),'#2a1c1c',2)
+        p.lig([(-29,-49+b),(-23,-49+b)],3,FER); p.lig([(-29,-49+b),(-38,-48+b)],2.4,FER); p.lig([(24,-49+b),(31,-48+b)],3,FER)
+        for i in range(4): ligne((-28,-72+b+i*3),(-19,-72+b+i*3),'#1c2020',2)
+        p.lig([(16,-66+b),(24,-70+b),(26,-78+b)],2.4,CU); p.lig([(-10,-66+b),(-17,-63+b),(-20,-56+b)],2.2,CU); croix_p(p,25,-65+b,4)
+        for i in range(5): p.pt(-13+i*2,-44+b,'#ffd860' if i%2 else '#1c1820',2,3)
+    else:
+        for i in range(6): ligne((-12,-74+b+i*5),(14,-74+b+i*5),'#1c2020',2); ligne((-12,-72+b+i*5),(14,-72+b+i*5),'#a4ae92')
+        p.lig([(-20,-76+b),(-22,-46+b)],3.4,CU);p.lig([(22,-76+b),(21,-46+b)],3.4,CU); croix_p(p,1,-46+b,4)
+    # épaulières
+    for x,k in((-34,0),(34,1)):
+        p.ell(x,-76+b,14,11.4,A,omb=3,lum=2); trame(x-15,-90+b,x+15,-62+b,TANK); d().arc([x-10+p.ox,-84+b+p.oy,x+10+p.ox,-66+b+p.oy],20,160,fill=rgb('#232a26')); riv([(x+math.cos(a)*10.6,-76.5+b+math.sin(a)*8.2) for a in(.3,.9,1.6,2.2,2.8)])
+        if k or vue: croix_p(p,x-1,-79+b,4)
+        p.poly([(x-3,-88+b),(x,-95+b),(x+3,-88+b)],AC)
+    # tête
+    p.poly([(-15,-80+b),(-15,-95+b),(-8,-105+b),(10,-105+b),(18,-95+b),(18,-80+b)],A,omb=3,lum=2); trame(-16,-106+b,19,-79+b,TANK); ligne((1,-104+b),(1,-97+b),'#e0e8c8'); riv([(-12+i*5,-82+b) for i in range(6)])
+    if vue!=2:
+        x0=-10 if vue else -9; p.poly([(x0,-96+b),(19 if not vue else 13,-96+b),(18 if not vue else 13,-87+b),(x0+1,-87+b)],'#14101a')
+        for x in((-4,8) if vue==0 else(-6,6)): p.pt(x,-94+b,'#ffe890',6,2); p.pt(x,-92+b,'#ff8a2a',6,2); p.pt(x+2,-94+b,'#ffffff',2,1)
+        [ligne((-4+i*4,-85+b),(-4+i*4,-81+b),'#14101a',2) for i in range(5)]
+    else: [ligne((-8,-98+b+i*4),(11,-98+b+i*4),'#232a26',2) for i in range(4)]
+    p.lig([(10,-105+b),(13,-116+b)],1.4,FER); p.pt(12,-118+b,'#ff5a3c' if f%2 else '#8a2a1c',3,2)
+    # bras canon
+    if vue==0:
+        p.lig([(37,-68+b),(50,-55+b),(54,-47+b)],13,A,omb=2); p.ell(50,-55+b,6,6,F); p.ell(50,-55+b,2.4,2.4,CU,ink=0); verin(40,-62+b,52,-46+b)
+        p.lig([(50,-46+b),(62,-46+b)],14,F,omb=2); p.lig([(62,-46+b),(76,-46+b)],8,FER,omb=2)
+        for x in(64,69): ligne((x,-50+b),(x,-42+b),'#22202a')
+        p.ell(77,-46+b,2.4,5,NO); p.pt(77,-48+b,'#0c0a10',2,5); [p.pt(52+i*4,-51+b,'#ffd860' if i%2 else '#1c1820',3,2) for i in range(4)]
+    else:
+        for sx in(-1,1):
+            p.lig([(37*sx,-68+b),(45*sx,-50+b),(43*sx+j[0 if sx<0 else 1]*.6,-34+b)],12,A if sx>0 else F,omb=2); p.ell(45*sx,-51+b,5,5,F); p.ell(43*sx+j[0 if sx<0 else 1]*.6,-27+b,9,9,F,omb=2)
+            if vue==1 and sx>0: p.ell(43+j[1]*.6,-27+b,4.6,4.6,NO)
+    # rouille et boue
+    I=p.im.load(); R=random.Random(9)
+    for _ in range(46):
+        x,y=R.randint(-34,34)+p.ox,R.randint(-78,-36)+p.oy+b
+        for i in range(R.randint(1,4)):
+            if 0<=y+i<H and I[x,y+i][3] and sum(I[x,y+i][:3])>260: q=I[x,y+i]; I[x,y+i]=((q[0]+140)//2,(q[1]+76)//2,(q[2]+40)//2,255)
+    return p.im,p.ox,p.oy
+def croix_p(p,x,y,k):
+    D=ImageDraw.Draw(p.im); X,Y=round(x+p.ox),round(y+p.oy)
+    for w,c,l in((4,'#f4f0e0',k+1),(2,'#141018',k)): D.rectangle([X-l,Y-w//2,X+l,Y-w//2+w-1],fill=rgb(c)); D.rectangle([X-w//2,Y-l,X-w//2+w-1,Y+l],fill=rgb(c))
+TANK=camo(['#76806c','#8c8a5e','#5c6a68','#7e6c50'],11,'#3a423a',17)

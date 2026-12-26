@@ -206,6 +206,13 @@ test('affiches : une par mission, complète', () => {
   for (const id of json('Object.keys(MISSIONS)').concat('titre')) { vrai(A[id], id); egal(A[id].ciel.length, 6, id); vrai(A[id].plans.length && A[id].pres && A[id].lum && A[id].nu, id); }
 });
 
+test('vue debout : neuf essences à cinq états, et quatre images par objet', () => {
+  const src = readFileSync(new URL('../js/debout-atlas.js', import.meta.url), 'utf8'), D = new Function(src.replace("'use strict';", '') + ';return DEBOUT')();
+  for (const e of ['chene', 'hetre', 'bouleau', 'peuplier', 'saule', 'platane', 'pommier', 'sapin', 'pin']) for (const a of ['jeune', 'adulte', 'vieux', 'mort', 'brule']) vrai(D.frames['ar_' + e + '_' + a], e + ' ' + a);
+  for (const n in D.var) egal(D.frames[n].length, D.var[n] * 4, n);
+  for (const id of json('Object.keys(MISSIONS)')) for (const n of json(`(()=>{nouvellePartie('${id}',3,[],99,'normal',{},{id:'capitaine',niv:1});return [...new Set(decor.map(d=>d.n))]})()`)) vrai(D.frames[n], id + ' ' + n);
+});
+
 test('textes : cœurs et caisses, et des fiches courtes', () => {
   const t = json("[...Object.values(MISSIONS).map(m=>m.txt),...Object.values(TYPES).map(m=>m.but),...Object.values(DEFENSES).map(m=>m.txt),...Object.values(ENNEMIS).map(m=>m.txt+' '+m.conseil),...Object.values(COMPETENCES).map(m=>m.txt),...Object.values(BONUS).map(m=>m.dit(m.n[0])),...Object.values(HEROS).flatMap(m=>[m.txt,m.pouvoir.txt])]");
   for (const x of t) { vrai(!/moral|matériel|fougasse/i.test(x), x); vrai(x.split(/\s+/).length <= 18, x); }
