@@ -9,10 +9,10 @@ const texte=(id,t)=>{const e=$(id);if(e.textContent!==t)e.textContent=t};
 const CADRES={p_capitaine:['capitaine',34,2,122,132],p_tireuse:['tireuse',84,2,128,132],p_dynamiteur:['dynamiteur',26,0,128,138],p_infirmiere:['infirmiere',26,8,122,132],p_costaud:['costaud',20,2,140,150]};
 function icone(n,k=1,i=0){if(CADRES[n]&&intro.img){const[s,X,Y,w,h]=CADRES[n],p=INTRO.p[s],c=document.createElement('canvas');c.className='ic manga_';c.width=w;c.height=h;c.style.width=46*k+'px';c.getContext('2d').drawImage(intro.img,p[0],p[1],p[2],p[3],p[4]-X,p[5]-Y,p[2],p[3]);return c}const f=F[n][i],c=document.createElement('canvas');c.className='ic';c.width=f[2];c.height=f[3];c.style.width=f[2]*k+'px';c.getContext('2d').drawImage(img,f[0],f[1],f[2],f[3],0,0,f[2],f[3]);return c}
 function dessinDef(id,niv=0){                    // portrait d'une défense, composé comme sur le terrain
-  const c=document.createElement('canvas');c.className='ic';c.width=c.height=46;const x=c.getContext('2d'),p=(n,i,X,Y)=>{const f=F[n][i%F[n].length];x.drawImage(img,f[0],f[1],f[2],f[3],23+X-f[2]/2|0,23+Y-f[3]/2|0,f[2],f[3])},d=DEFENSES[id];
+  const c=document.createElement('canvas');c.className='ic';c.width=c.height=46;const x=c.getContext('2d'),p=(n,i,X,Y)=>{if(tq&&portraitDebout(x,n,i,23+X,23+Y))return;const f=F[n][i%F[n].length];x.drawImage(img,f[0],f[1],f[2],f[3],23+X-f[2]/2|0,23+Y-f[3]/2|0,f[2],f[3])},d=DEFENSES[id];
   if(d.heros){p(d.sprite+'_tir',0,0,0);return c}
   if(d.icone){if(id==='barbeles'){p('barbele',0,-9,0);p('barbele',1,4,-2)}else p('a_mine',0,0,0);return c}
-  if(id==='sapeurs')p('cagna',0,0,0);if(d.camp)p('a_poste',niv,0,0);if(id==='section')for(const[X,Y]of[[6,-6],[6,6],[-6,-10],[-6,10]])p('fr_tir',0,X,Y);if(id==='auto'){p('m_auto',0,0,0);p('m_tourelle',0,-3,0)}if(id==='schneider')p('m_char',0,0,0);if(id==='tirailleurs')for(const[X,Y]of[[3,0],[-4,-7],[-4,7]])p('fr_marche',0,X,Y);if(d.arme)p(d.arme,0,0,0);return c}
+  if(id==='sapeurs')p('cagna',0,0,0);if(d.camp)p('a_poste',niv,0,0);if(id==='section')for(const[X,Y]of[[6,-6],[6,6],[-6,-10],[-6,10]])p('fr_tir',0,X,Y);if(id==='auto'){p('m_auto',0,0,0);p('m_tourelle',0,-3,0)}if(id==='schneider')p('m_char',0,0,0);if(id==='tirailleurs')for(const[X,Y]of[[3,0],[-4,-7],[-4,7]])p('fr_marche',0,X,Y);if(d.arme)p(d.arme,0,0,0);if(tq&&d.camp)p('t_devant',niv,0,0);return c}
 // Un bouton de jeu répond au lever du doigt : après un glissement, le navigateur avale le premier « click »
 let tAppui=-1e9;                                 // commun à tous : le clic fantôme retombe parfois sur le bouton qui vient d'apparaître
 function appui(b,f){let d=null;b.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')d=e.pointerId});b.addEventListener('pointercancel',()=>d=null);
@@ -102,7 +102,7 @@ function hud(){
 let annonceCle='';
 const PREVUS={gaz:{nom:'Gaz',ic:'o_masque',k:1.3,txt:'Un nuage arrive. Mets les masques !'},barrage:{nom:'Tir de barrage',ic:'i_barrage',k:1.2,txt:'Des obus arrivent. Écarte tes défenses.'},avion:{nom:'Avion',ic:'avion',k:.62,i:4,txt:'Il va lâcher des bombes. Écarte tes défenses.'}};
 const compter=l=>{const n={};for(const q of l)n[q.t]=(n[q.t]||0)+q.n;return n};
-function vignetteEnnemi(t,px){const c=ENNEMIS[t],f=F[c.sprite][0],e=elem('span','tete_'),i=F[c.sprite].length>8?(F[c.sprite].length>16?16:8):4;e.style.width=e.style.height=px+'px';e.style.setProperty('--t',c.teinte);e.append(icone(c.sprite,px*.84/Math.max(f[2],f[3])*(c.r?1:1.15),i));e.setAttribute('role','img');e.setAttribute('aria-label',c.nom);return e}
+function vignetteEnnemi(t,px){const c=ENNEMIS[t],f=F[c.sprite][0],e=elem('span','tete_'),i=F[c.sprite].length>8?(F[c.sprite].length>16?16:8):4;e.style.width=e.style.height=px+'px';e.style.setProperty('--t',c.teinte);e.append(tq&&D[c.sprite]?iconeDebout(c.sprite,t==='colosse'?32:16,px*.86):icone(c.sprite,px*.84/Math.max(f[2],f[3])*(c.r?1:1.15),i));e.setAttribute('role','img');e.setAttribute('aria-label',c.nom);return e}
 $('annonce').addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')$('detail').hidden=false});$('annonce').addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')$('detail').hidden=true});
 appui($('annonce'),()=>{if(mode!=='clavier')$('detail').hidden=!$('detail').hidden});
 function rencontres(){                           // un type jamais vu entre en scène : pause, et on le présente
@@ -330,7 +330,10 @@ function decorer(id){const sc=id==='titre'?'titre':id==='attente'?'mission':id==
 const montrer=id=>{decorer(id);for(const e of document.querySelectorAll('.ecran'))e.classList.toggle('vu',e.id===id);scene.classList.toggle('encours',!id);if(id)setTimeout(viserMenu,30);if(id==='bonus'||id==='herosE')calibrer();if(id==='carte')fixerFiche()};
 let enCours=false,avant='',missionSel=PREMIERE,compSel='tireurs';
 const commencee=()=>enCours||Object.keys(campagne.etoiles).length>0||campagne.comps.length>0;
-function titre(){etat=etat==='jeu'?'jeu':'titre';pause=true;$('continuer').hidden=!commencee();$('nouvelle').className=commencee()?'sec':'gros';montrer('titre')}
+// La mission d'essai en trois quarts : cinq victoires d'avance, rien n'est enregistré, et la vraie campagne revient en rechargeant
+let essai_=0;
+$('essai').onclick=()=>{S.init();essai_=1;enCours=false;vus={...vus,tuto:1,passe:1,obus:1,sous:1,coeur:1,monter:1};for(const h in HEROS)vus['h_'+h]=1;for(const k of['heros','masques','niveau2','tourner','pouvoir','comps','fumee','appui','ravitaille','genie'])vus['l_'+k]=1;campagne={etoiles:Object.fromEntries(Object.keys(MISSIONS).slice(0,5).map(k=>[k,{e:2,v:6}])),comps:['tireurs'],bonus:{fumee:1,seul:1,mines:1,colis:1,prime:1},graine:42,hero:'capitaine',heros:{capitaine:190},dif:'normal'};commencer('meuse')};
+function titre(){if(essai_){location.reload();return}etat=etat==='jeu'?'jeu':'titre';pause=true;$('continuer').hidden=!commencee();$('nouvelle').className=commencee()?'sec':'gros';montrer('titre')}
 function demander(t,oui,f,retour){$('confT').textContent=t;$('confO').textContent=oui;$('confO').onclick=f;$('confN').onclick=retour;montrer('conf')}
 /* --- la carte --- */
 const rangee=e=>{const d=elem('span','etoiles');for(let i=0;i<3;i++)d.append(icone(i<e?'i_etoile':'i_etoile0',.75));return d};
@@ -358,7 +361,7 @@ function ecranBonus(voir){                      // voir : seulement consulter ce
   $('bR').hidden=!voir;$('bonus').querySelector('.tVoix')?.remove();const dits=(voir?'':'Choisis un bonus. ')+l.map(id=>BONUS[id].nom+'. '+BONUS[id].dit(BONUS[id].n[(b[id]||0)+(voir?-1:0)])).join(' ');$('bN').after(hautParleur(()=>dits));if(!voir)lire(dits);montrer('bonus')}
 // La fiche garde la hauteur du plus long des quinze textes : la carte ne bouge plus quand on change de mission
 function fixerFiche(){const f=$('fiche'),t=$('cTxt'),d=t.textContent;f.style.height='';let h=0;for(const m of Object.values(MISSIONS)){t.textContent=m.txt;h=Math.max(h,f.offsetHeight)}t.textContent=d;f.style.height=h+'px'}
-function ecranCarte(){
+function ecranCarte(){if(essai_){location.reload();return}
   if(bonusDus(campagne.etoiles,campagne.bonus)>0)return ecranBonus();$('versBonus').hidden=!niveauxBonus(campagne.bonus);
   pause=true;const res=campagne.etoiles,l=$('noeuds');
   if(!ouverte(missionSel,res))missionSel=PREMIERE;
@@ -436,12 +439,12 @@ $('plein').onclick=$('rplein').onclick=pleinEcran;$('aideF').onclick=()=>montrer
 /* ---------- sauvegarde ---------- */
 // 0.1.x gardait un record par front : ses étoiles passent à la mission « tranchée » de ce front
 function migrer(p){if(p.campagne)return{echecs:p.campagne.echecs||{},dif:p.campagne.dif||'normal',etoiles:p.campagne.etoiles||{},comps:(p.campagne.comps||[]).filter(c=>COMPETENCES[c]),bonus:Object.fromEntries(Object.entries(p.campagne.bonus||{}).filter(([k,n])=>BONUS[k]&&n>0).map(([k,n])=>[k,Math.min(3,n|0)])),graine:p.campagne.graine||Date.now()>>>0,hero:HEROS[p.campagne.hero]?p.campagne.hero:undefined,heros:Object.fromEntries(Object.entries(p.campagne.heros||{}).filter(([k,x])=>HEROS[k]&&x>0))};const e={};for(const f in p.records||{}){const m=Object.keys(MISSIONS).find(m=>MISSIONS[m].front===f&&MISSIONS[m].type==='ligne');if(m&&p.records[f].e)e[m]={e:p.records[f].e,v:MISSIONS[m].vagues}}return{etoiles:e,comps:[],bonus:{},graine:Date.now()>>>0}}
-const pref=()=>{try{localStorage.setItem(CLE,JSON.stringify({v:2,volumes,sec,campagne,vus}))}catch(e){}};
+const pref=()=>{if(essai_)return;try{localStorage.setItem(CLE,JSON.stringify({v:2,volumes,sec,campagne,vus}))}catch(e){}};
 try{const p=JSON.parse(localStorage.getItem(CLE));if(p){Object.assign(volumes,p.volumes);sec=p.sec;campagne=migrer(p);vus=p.vus||{}}}catch(e){}
 const base=()=>new Promise((ok,ko)=>{const r=indexedDB.open('cyclop-td',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)});
 async function ranger(p){try{const b=await base();await new Promise(ok=>{const t=b.transaction('s','readwrite');p?t.objectStore('s').put(p,'partie'):t.objectStore('s').delete('partie');t.oncomplete=ok;t.onerror=ok})}catch(e){}}
 async function lirePartie(){try{const b=await base();return await new Promise(ok=>{const r=b.transaction('s').objectStore('s').get('partie');r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)})}catch(e){return null}}
-ui.sauver=()=>{pref();if(etat==='jeu'&&phase==='prep')ranger(etatPartie())};const oublier=()=>ranger(null);
+ui.sauver=()=>{if(essai_)return;pref();if(etat==='jeu'&&phase==='prep')ranger(etatPartie())};const oublier=()=>{if(!essai_)ranger(null)};
 const TAB={H:[Int16Array,1000],N:[Int16Array,1000],wat:[Int16Array,1000],mud:[Int16Array,1000],M:[Uint8Array,1]};
 const b64=a=>{const u=new Uint8Array(a.buffer);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)},de64=(s,T_)=>new T_(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer);
 $('exp').onclick=async()=>{const p=await lirePartie();if(p)for(const k in TAB)p[k]=b64(TAB[k][0].from(p[k],v=>Math.round(v*TAB[k][1])));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({jeu:'cyclop-td',v:2,campagne,partie:p||null})],{type:'application/json'}));a.download='cyclop-td.json';a.click();texte('rmsg','Sauvegarde exportée.')};

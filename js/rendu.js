@@ -4,12 +4,13 @@ const $=i=>document.getElementById(i),F=ATLAS.frames;
 const cv=$('c'),g=cv.getContext('2d'),img=new Image(),scene=$('scene');
 const TACTILE=matchMedia('(pointer:coarse)').matches;
 let vw=400,vh=200,ech=2,cam={x:0,y:0},debout_=false,zoom=null,sec=!matchMedia('(prefers-reduced-motion:reduce)').matches;
+let tq=false,pileD=null,dessus=[],coupe=0;       // vue de trois quarts : js/debout.js
 const HAUTBAR=62,BASBAR=92;                      // marges où la carte peut glisser sous les boutons
 const PX=(x,y)=>Math.round(HT-1-y-cam.x),PY=(x,y)=>Math.round(x-cam.y);
 const enVue=(x,y,m=34)=>{const X=HT-1-y-cam.x,Y=x-cam.y;return X>-m&&X<vw+m&&Y>-m&&Y<vh+m};
 const dS=a=>((Math.round(a/(PI/8))+4)%16+16)%16;   // la même en seize, pour les pièces lourdes et les véhicules
 const dE=a=>(dir8(a)+2)%8;                       // angle du monde -> rangée de la planche, un quart de tour plus loin
-function spr(n,i,x,y,ox=0,oy=0){const q=F[n],f=q[i%q.length];g.drawImage(img,f[0],f[1],f[2],f[3],Math.round(HT-1-y-cam.x-f[2]/2+ox),Math.round(x-cam.y-f[3]/2+oy),f[2],f[3])}
+function spr(n,i,x,y,ox=0,oy=0){if(tq&&debout(n,i,x,y,ox,oy))return;const q=F[n],f=q[i%q.length];g.drawImage(img,f[0],f[1],f[2],f[3],Math.round(HT-1-y-cam.x-f[2]/2+ox),Math.round(x-cam.y-f[3]/2+oy),f[2],f[3])}
 const poilu=s=>(fr().tenue||'fr')+'_'+s;
 function borner(){const a=X0-HAUTBAR/ech-4,b=X1-vh+BASBAR/ech+4;cam.x=vw>HT?(HT-vw)/2:clamp(cam.x,0,HT-vw);cam.y=a>b?(a+b)/2:clamp(cam.y,a,b)}
 let lc,lg,lim,ld,lb,lj,lw,lh;const ombre=document.createElement('canvas');lg=ombre.getContext('2d');
@@ -83,7 +84,7 @@ function dessinerGazPrevu(){const z=nuageGaz(vague+1),bas=z.y+z.h+260,X=PX(0,bas
 // La contre-attaque : les hommes sortent en ligne, puis reviennent
 // Ombres portées : la silhouette de chacun, étirée à l'opposé du soleil, longue le matin et le soir. Un seul voile, donc deux ombres qui se croisent ne noircissent pas.
 let atlasNoir=null;const voileO=document.createElement('canvas'),go=voileO.getContext('2d');
-function ombres(){
+function ombres(){if(tq)return;
   if(!atlasNoir){atlasNoir=document.createElement('canvas');atlasNoir.width=img.width;atlasNoir.height=img.height;const x=atlasNoir.getContext('2d');x.drawImage(img,0,0);x.globalCompositeOperation='source-in';x.fillStyle='#120c1c';x.fillRect(0,0,img.width,img.height)}
   if(voileO.width!==vw||voileO.height!==vh){voileO.width=vw;voileO.height=vh}else go.clearRect(0,0,vw,vh);
   const h=heure,haut=h>5.5&&h<20.5?Math.sin((h-5.5)/15*PI):.45,l=clamp(1/Math.max(.2,haut)-.35,.6,2.6),nu=nuit(),jette=(n,i,x,y,k)=>{const q=F[n],f=q[i%q.length],X=Math.round(HT-1-y-cam.x-f[2]/2),Y=Math.round(x-cam.y-f[3]/2),m=Math.max(2,Math.round(k*l));for(let j=2;j<=m;j+=2)go.drawImage(atlasNoir,f[0],f[1],f[2],f[3],X+j,Y+Math.round(j*.62),f[2],f[3])};
@@ -110,7 +111,7 @@ const aideDe=(d,x,y)=>!DEFENSES[d.id].trait&&!DEFENSES[d.id].heros&&Math.hypot(d
 function dessinerAuras(){const h=leHeros();if(!h||!AURAS[h.id])return;const A=AURAS[h.id],suit=outil==='ordre'&&unite===h&&fantome,x=suit?fantome.x:h.x,y=suit?fantome.y:h.y,montre=suit||choisie===h||pointRoue||outil&&DEFENSES[outil]&&!DEFENSES[outil].trait||leconA==='heros1'||leconA==='heros2',R=HEROS[h.id].r,feu=hero.actif>T&&h.id==='capitaine';
   if(montre){const X=PX(x,y),Y=PY(x,y),n=g.createRadialGradient(X,Y,R*.2,X,Y,R);n.addColorStop(0,'rgba(255,250,225,.16)');n.addColorStop(.7,'rgba(255,246,205,.24)');n.addColorStop(1,'rgba('+A[2]+',.5)');g.fillStyle=n;g.beginPath();g.arc(X,Y,R,0,7);g.fill();g.lineWidth=4;g.strokeStyle='#2a140888';g.stroke();g.lineWidth=2;g.strokeStyle=A[1];g.stroke()}
   g.globalAlpha=.82+.14*Math.sin(T*2.2);
-  for(const d of defs){if(d===h||!enVue(d.x,d.y,40)||!(feu&&!DEFENSES[d.id].trait||aideDe(d,x,y)))continue;const r=DEFENSES[d.id].ecart+6,c=haloAura(h.id,r);g.drawImage(c,PX(d.x,d.y)-c.width/2|0,PY(d.x,d.y)-c.height/2|0);if(feu)flammes(d,r)}
+  for(const d of defs){if(d===h||!enVue(d.x,d.y,40)||!(feu&&!DEFENSES[d.id].trait||aideDe(d,x,y)))continue;const r=DEFENSES[d.id].ecart+6,c=haloAura(h.id,r);if(tq)g.drawImage(c,PX(d.x,d.y)-c.width/2|0,PY(d.x,d.y)+3-c.height*.36|0,c.width,c.height*.72|0);else g.drawImage(c,PX(d.x,d.y)-c.width/2|0,PY(d.x,d.y)-c.height/2|0);if(feu)flammes(d,r)}
   if(feu)flammes(h,15);g.globalAlpha=1}
 // Cri de guerre : l'aura des animés, de grandes langues de feu derrière chaque unité pendant tout le pouvoir
 function flammes(d,R){const X=PX(d.x,d.y),Y=PY(d.x,d.y),n=T*9|0;for(let i=0;i<13;i++){const u=(i/12)*2-1,b=Math.sqrt(1-u*u),x=X+u*R|0,H=(12+b*R*.95+bruitI(i*7+n*13)*11)|0,bas=Y+b*R*.35|0;for(const[c,k,w]of[['#7a1c14',1.08,7],['#ff6a20',1,5],['#ffc83c',.78,3],['#fffbd8',.5,1]]){const q=H*k|0;g.fillStyle=c;g.fillRect(x-(w>>1),bas-q,w,q);if(w>1)g.fillRect(x-(w>>2),bas-q-3,Math.max(1,w>>1),3)}}}
@@ -120,7 +121,7 @@ function dessinerHeros(d,fantome){const c=DEFENSES[d.id],X=PX(d.x,d.y),Y=PY(d.x,
   if(va)spr(c.sprite+'_marche',dE(d.cap)*4+(Math.floor(d.p)&3),d.x,d.y);else if(d.cible||t<1){spr(c.sprite+'_tir',dE(d.a)*2+(t<.14?1:0),d.x,d.y);if(!fantome&&!c.courbe&&!c.poings)flamme(d.x,d.y,d.a,d.id==='tireuse'?17:13,t)}else spr(c.sprite+'_marche',dE(a)*4,d.x,d.y)}
 // Coup de tonnerre : un anneau qui s'ouvre d'un trait, et des étoiles qui tournent au-dessus des étourdis
 function dessinerOnde(){const d=leHeros(),t=d?depuis(d.onde):9,D=d&&AURAS[d.id]?.9:.45;if(t<D){const r=(D>.5?460:onde(hero.niv))*Math.sqrt(t/D),X=PX(d.x,d.y),Y=PY(d.x,d.y);g.globalAlpha=1-t/D;g.lineWidth=5;g.strokeStyle='#140a18';g.beginPath();g.arc(X,Y,r,0,7);g.stroke();g.lineWidth=3;g.strokeStyle=(AURAS[d.id]||['','#ffe9a0'])[1];g.stroke();g.globalAlpha=1}
-  for(const e of ennemis)if(e.sonne>0&&!e.mort&&enVue(e.x,e.y,20))for(let i=0;i<3;i++){const a=T*4+i*2.1,X=PX(e.x,e.y)+Math.cos(a)*7|0,Y=PY(e.x,e.y)-11-(ENNEMIS[e.t].r||0)*.4+Math.sin(a)*2.5|0;g.fillStyle='#140a18';g.fillRect(X-1,Y-1,4,4);g.fillStyle='#ffe05a';g.fillRect(X,Y,2,2)}}
+  for(const e of ennemis)if(e.sonne>0&&!e.mort&&enVue(e.x,e.y,20))for(let i=0;i<3;i++){const a=T*4+i*2.1,X=PX(e.x,e.y)+Math.cos(a)*7|0,Y=PY(e.x,e.y)-(tq?hauteurDe(e.t)+2:11+(ENNEMIS[e.t].r||0)*.4)+Math.sin(a)*2.5|0;g.fillStyle='#140a18';g.fillRect(X-1,Y-1,4,4);g.fillStyle='#ffe05a';g.fillRect(X,Y,2,2)}}
 // Rassemblement : deux petits chevrons d'or au-dessus de chaque pièce, immobiles, le temps du pouvoir
 function dessinerElan(){if(!hero||hero.actif<=T)return;g.fillStyle='#ffd979';for(const d of defs)if(!DEFENSES[d.id].trait&&enVue(d.x,d.y,20)){const X=PX(d.x,d.y),Y=PY(d.x,d.y)-24;for(const j of[0,4])for(let i=0;i<4;i++){g.fillRect(X-i-1,Y+j+i,2,2);g.fillRect(X+i,Y+j+i,2,2)}}}
 function dessinerVehicule(d,fantome){
@@ -157,10 +158,12 @@ function dessinerDef(d,fantome){
       spr(poilu('marche'),dE(k<.35&&m?d.a-PI/2:d.a+(m?PI/2:0))*4+(m?(T*9|0)&3:0),d.x+ux,d.y+uy);spr(c.arme,dS(d.a),d.x+ox,d.y+oy);if(!fantome)flamme(d.x,d.y,d.a,26,t*.7)}
     else if(d.id==='projecteur'){const[x,y]=coin(d.a,-10,3);spr(c.arme,dS(d.a),d.x,d.y);if(!fantome)spr(poilu('marche'),dE(a)*4,d.x+x,d.y+y)}
     if(!fantome&&depuis(d.trav)<1)chantier(d,depuis(d.trav),1)}
-  if(fantome)return;const X=PX(d.x,d.y),Y=PY(d.x,d.y);
+  if(fantome)return;tq?dessus.push(()=>etiquettes(d)):etiquettes(d)}
+// La flèche d'amélioration, les niveaux, la jauge
+function etiquettes(d){const c=DEFENSES[d.id],X=PX(d.x,d.y),Y=PY(d.x,d.y);
   if(etat==='jeu'&&!c.trait&&d!==choisie){const q=suite(d);if(q&&argent>=q){const y=Y+14-(Math.sin(T*4+d.k)>0?1:0);for(const[e,k]of[[1,'#0c0a09'],[0,'#8fe07a']]){g.fillStyle=k;for(let i=0;i<4+e;i++)g.fillRect(X+15-i-e,y+i-e*2,1+i*2+e*2,1+e);g.fillRect(X+14-e,y+4-e,3+e*2,3+e*2)}}}
 for(let i=0;i<d.niv;i++){g.fillStyle='#0c0a09';g.fillRect(X-5+i*6,Y+17,5,5);g.fillStyle='#ffd979';g.fillRect(X-4+i*6,Y+18,3,3)}
-  if(d.pv<st(d).pv-.5)jauge(X,Y-20,d.pv/st(d).pv,d.pv<st(d).pv*.35?'#ff5a3c':'#a5bcd4',18);if(d.gaz>0&&!couverts()){g.fillStyle='#c6cf3f';g.fillRect(X+12,Y-20,4,4)}}
+  if(d.pv<st(d).pv-.5)jauge(X,Y-(tq?27:20),d.pv/st(d).pv,d.pv<st(d).pv*.35?'#ff5a3c':'#a5bcd4',18);if(d.gaz>0&&!couverts()){g.fillStyle='#c6cf3f';g.fillRect(X+12,Y-20,4,4)}}
 // champ de tir : les cases vraiment vues depuis ce point, murs, bosses et bois compris
 let champK='',champL=[];
 function champDeTir(id,x,y,niv,spe){const k=[id,x|0,y|0,niv,spe,fluxSale].join();if(k===champK)return champL;champK=k;champL=[];const c=DEFENSES[id],r=relever(statsDef(id,niv,spe).r,x,y),z=zDe(id,x,y);
@@ -203,15 +206,17 @@ let tGoutte=0;
 function rendre(dt){
   const sx=sec&&secousse?Math.round((alea2()-.5)*2*secousse):0,sy=sec&&secousse?Math.round((alea2()-.5)*2*secousse):0,gc={x:cam.x,y:cam.y};cam.x=Math.round(cam.x)+sx;cam.y=Math.round(cam.y)+sy;
   dtR=pause?0:Math.min(.05,dt)*(vitesse||1);repeindre(90);dessinerSol();
+  tq=deboutPour(mission.id);if(tq){pileD=[];dessus=[]}
   for(const d of decor){if(enVue(d.x,d.y,40))spr(d.n,d.anime?T*6|0:d.i,d.x,d.y);if(!d.anime)voisins(d,(x,y)=>spr(d.n,d.i,x,y))}
   for(const[i,q]of figurants.entries())if(enVue(q.x,q.y)){spr('ombre',0,q.x,q.y,2,3);spr('de_marche',dE(regard(PI/2,i))*4,q.x,q.y)}
   for(const m of morts)if(enVue(m.x,m.y,14)&&!(m.ap>T&&m.ap<T+1))spr(m.n,m.i,m.x,m.y);
   if(etat==='jeu'&&!pause)dessinerRoutes();
-  if(mission.type!=='fort')for(let i=0;i<13;i++){const q=i%3===1,k=(T*.11+i*.37)%1,x=32+i*58+(q?(k<.5?k:1-k)*60-15:0);if(enVue(x,yTr(x)))q?spr(poilu('marche'),dE(k<.5?0:PI)*4+((T*5|0)&3),x,yTr(x)-3):spr(poilu('marche'),dE(regard(-PI/2,i))*4,x,yTr(x)-3)}
+  coupe=5;if(mission.type!=='fort')for(let i=0;i<13;i++){const q=i%3===1,k=(T*.11+i*.37)%1,x=32+i*58+(q?(k<.5?k:1-k)*60-15:0);if(enVue(x,yTr(x)))q?spr(poilu('marche'),dE(k<.5?0:PI)*4+((T*5|0)&3),x,yTr(x)-3):spr(poilu('marche'),dE(regard(-PI/2,i))*4,x,yTr(x)-3)}coupe=0;
   if(fr().trace==='dunes')ecume();
   for(const f of fils)if(enVue(f.x,f.y,14))spr(f.pv<.5?'barbele_bas':'barbele',f.v,f.x,f.y);
   ombres();
   for(const p of ponts)if(p.vif&&enVue(p.x,p.y,50)){const X=PX(p.x,p.y),Y=PY(p.x,p.y);if(p.mine>0){if(T*8&1)spr('a_mine',0,p.x,p.y)}else if(etat==='jeu'&&!pause){cadre4(X,Y,15,p===pontChoisi?'#ffd979':'#ece6d8',4);if(phase==='prep'&&!pontChoisi&&!refusPont(p))spr('a_mine',0,p.x,p.y,0,Math.round(Math.sin(T*3)*1.5)-22);if(p.pv<PONT.pv)jauge(X,Y-20,p.pv/PONT.pv,'#ffd979',24)}}
+  if(tq)for(const p of ponts)if(p.vif){spr('t_rail',0,p.x-12,p.y);spr('t_rail_bas',0,p.x+12,p.y)}
   for(const c of camions)if(enVue(c.x,c.y)){spr('camion',dE(c.a),c.x,c.y);jauge(PX(c.x,c.y),PY(c.x,c.y)-19,c.pv/CAMION.pv,'#a5bcd4',18)}
   dessinerAuras();for(const d of defs)if(enVue(d.x,d.y))dessinerDef(d);
   for(const v of ennemis)if(enVue(v.x,v.y,80)){const q=T-v.ne,k=q>=0&&q<2.4?(1-q/2.4)*64:0,e=k&&v.y<120?Object.create(v,{y:{value:v.y-k}}):v,c=ENNEMIS[e.t],i=dE(e.a);if(!c.r)spr('ombre',0,e.x,e.y,2,3);
@@ -223,6 +228,7 @@ function rendre(dt){
     if(c.canon&&e.but)flamme(e.x,e.y,Math.atan2(e.but.y-e.y,e.but.x-e.x),c.geant?c.r*1.2:24,depuis(e.tire)*.7)}
   for(const t of arbres)voisins(t,(x,y)=>spr(t.brule?'arbre_brule':fr().arbre,t.v,x,y));
   for(const t of arbres)if(enVue(t.x,t.y,40)){const pres=fr().epais&&(defs.some(d=>Math.abs(d.x-t.x)<26&&Math.abs(d.y-t.y)<26)||ennemis.some(e=>Math.abs(e.x-t.x)<18&&Math.abs(e.y-t.y)<18));if(pres)g.globalAlpha=.5;spr(t.brule?'arbre_brule':fr().arbre,t.v,t.x,t.y);g.globalAlpha=1}
+  if(tq)poserDebout();
   tGoutte-=dt;if(tGoutte<0&&pluieF>.3&&!pause){tGoutte=.03;const x=cam.y+alea2()*vh,y=HT-cam.x-alea2()*vw;if(inb(x,y))fx.push(eauAt(x,y)>.05?{n:'goutte',x,y,t:0,v:8,k:3}:{n:'impact',x,y,t:2,v:14,k:3})}
   for(const f of fx)if(f.n!=='explosion'&&enVue(f.x,f.y))spr(f.n,(f.i||0)+(f.t|0),f.x,f.y);
   for(const f of fumees)if(f.t>=0&&enVue(f.x,f.y))spr(f.n,Math.min(3,f.t/f.d*4|0),f.x,f.y);
@@ -233,11 +239,11 @@ function rendre(dt){
   for(const f of feux)if(enVue(f.x,f.y))spr('feu',(T*9+f.s|0)%6,f.x,f.y,0,-3);
   lueurs();for(const f of fx)if(f.n==='explosion'&&f.t>=0&&enVue(f.x,f.y)){spr(f.n,f.t|0,f.x,f.y);gerbe(f)}
   if(charge)dessinerCharge();dessinerElan();dessinerOnde();for(const r of rideaux)if(enVue(r.x,r.y,90)){const k=Math.min(1,r.t,(r.d-r.t)*2+.2),n=nuage(214,218,222);for(let i=0;i<8;i++){const a=i*.785+T*.05,l=i%2?.55:.25,q=r.r*(.8+.1*(i%3)),X=PX(r.x+Math.cos(a)*r.r*l,r.y+Math.sin(a)*r.r*l),Y=PY(r.x+Math.cos(a)*r.r*l,r.y+Math.sin(a)*r.r*l);g.globalAlpha=.55*k;g.drawImage(n,X-q|0,Y-q|0,q*2|0,q*2|0)}g.globalAlpha=1}
-  for(const e of ennemis){const X=PX(e.x,e.y),Y=PY(e.x,e.y),c=ENNEMIS[e.t],h=c.geant?c.r+6:c.r?16:9;if(X<-20||X>vw+20)continue;
-    if(e.pv<e.max)jauge(X,Y-h-2,e.pv/e.max,'#ff7a45',c.geant?c.r*1.6:c.lourd?26:8);else if(obscur>.4&&!(e.vu>0)){g.fillStyle='#0c0a09';g.fillRect(X-2,Y-h-1,4,4);g.fillStyle='#ff7a45';g.fillRect(X-1,Y-h,2,2)}if(e.elan){g.fillStyle='#ffd979';g.fillRect(X-1,Y+h-2,3,1)}}
+  for(const e of ennemis){const X=PX(e.x,e.y),Y=PY(e.x,e.y),c=ENNEMIS[e.t],h=tq?hauteurDe(e.t):c.geant?c.r+6:c.r?16:9;if(X<-20||X>vw+20)continue;
+    if(e.pv<e.max)jauge(X,Y-h-2,e.pv/e.max,'#ff7a45',c.geant?c.r*1.6:c.lourd?26:8);else if(obscur>.4&&!(e.vu>0)){g.fillStyle='#0c0a09';g.fillRect(X-2,Y-h-1,4,4);g.fillStyle='#ff7a45';g.fillRect(X-1,Y-h,2,2)}if(e.elan){g.fillStyle='#ffd979';g.fillRect(X-1,Y+(tq?7:h-2),3,1)}}
   for(const o of obus){const k=1-o.t/o.d;if(o.o){const x=o.o.x+(o.x-o.o.x)*k,y=o.o.y+(o.y-o.o.y)*k,X=PX(x,y),Y=PY(x,y)-(o.o.droit?0:Math.sin(k*PI)*34)|0;g.fillStyle='#0c0a09';g.fillRect(X-2,Y-2,4,4);g.fillStyle=o.ami?'#ffd979':'#ff7a45';g.fillRect(X-1,Y-1,2,2);continue}
     if(k<0||!enVue(o.x,o.y,60))continue;const R=o.R*1.15|0,X=PX(o.x,o.y),Y=PY(o.x,o.y);g.fillStyle=o.ami?'#a5d0ff':'#ff5a3c';for(let y=-R;y<=R;y+=2)for(let x=-R+((y>>1)&1)*2;x<=R;x+=4)if(x*x+y*y<=R*R)g.fillRect(X+x,Y+y,1,1);cercle(X,Y,R*(1+(1-k)*1.4),26,2)}
-  for(const b of balles){g.fillStyle=b.e?'#ff9a6a':'#ffd979';const x0=PX(b.x0,b.y0),y0=PY(b.x0,b.y0),x1=PX(b.x,b.y),y1=PY(b.x,b.y),n=Math.max(4,Math.hypot(x1-x0,y1-y0)/(b.or?3:9)|0),o=alea2();if(b.or)g.fillStyle=`rgba(255,240,190,${Math.min(1,b.t*3).toFixed(2)})`;for(let i=0;i<n;i++){const k=(i+o)/n;g.fillRect(Math.round(x0+(x1-x0)*k),Math.round(y0+(y1-y0)*k),2,1)}}
+  for(const b of balles){g.fillStyle=b.e?'#ff9a6a':'#ffd979';const e_=tq?6:0,x0=PX(b.x0,b.y0),y0=PY(b.x0,b.y0)-e_,x1=PX(b.x,b.y),y1=PY(b.x,b.y)-e_,n=Math.max(4,Math.hypot(x1-x0,y1-y0)/(b.or?3:9)|0),o=alea2();if(b.or)g.fillStyle=`rgba(255,240,190,${Math.min(1,b.t*3).toFixed(2)})`;for(let i=0;i<n;i++){const k=(i+o)/n;g.fillRect(Math.round(x0+(x1-x0)*k),Math.round(y0+(y1-y0)*k),2,1)}}
   if(allie){g.globalAlpha=.3;spr('ombre',0,allie.x,allie.y,26,34);g.globalAlpha=1;spr('avion_fr',0,allie.x,allie.y)}
   if(bombier){g.globalAlpha=.3;spr('ombre',0,bombier.x,bombier.y,26,34);g.globalAlpha=1;spr('avion',bombier.vx>0?2:6,bombier.x,bombier.y)}
   dessinerOutil();
