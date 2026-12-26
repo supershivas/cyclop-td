@@ -259,12 +259,12 @@ function ennemiTick(e,dt){
   // il s'en prend aux défenses à portée
   const pt=c.tir||c.grenade||c.feu||c.canon||14;e.ct=(e.ct||0)-dt;if(e.ct<0){e.ct=.4;e.but=null;let q=pt;for(const d of camions.length?[...camions,...defs]:defs){if(d.id==='fougasse')continue;const l=dst(d,e);if(l<q&&(c.grenade||l<16||vue(e.x,e.y,hAt(e.x,e.y)+(c.r?2.2:1.5),d.x,d.y,hAt(d.x,d.y)+1.3))){q=l;e.but=d}}}
   if(e.but&&e.but.pv>0&&e.y>70){const d=e.but,l=dst(d,e);if(c.arret)e.stop=1;
-    if(e.cd<0){e.tire=T;if(e.tenu>0&&l<20&&!c.canon&&!c.feu&&!c.arret){e.cd=.7;blesserDef(d,c.armure?5:3)}else if(c.canon){e.cd=c.cad||3.6;const[R,deg]=c.obus||[9,26],l=c.canons?defs.filter(q=>q.id!=='fougasse'&&q!==d&&dst(q,e)<c.canon).sort((a,b)=>dst(a,e)-dst(b,e)).slice(0,c.canons-1):[];
+    if(e.cd<0){e.tire=T;if(e.tenu>0&&l<20&&!c.canon&&!c.feu&&!c.arret){e.cd=.7;blesserDef(d,c.cogne||(c.armure?5:3))}else if(c.canon){e.cd=c.cad||3.6;const[R,deg]=c.obus||[9,26],l=c.canons?defs.filter(q=>q.id!=='fougasse'&&q!==d&&dst(q,e)<c.canon).sort((a,b)=>dst(a,e)-dst(b,e)).slice(0,c.canons-1):[];
         for(const[i,q]of[d,...l].entries()){const a=Math.atan2(q.y-e.y,q.x-e.x);tirer(q.x+rnd(-6,6),q.y+rnd(-6,6),R,deg,false,.35+i*.12,{x:e.x+Math.cos(a)*c.r*.6,y:e.y+Math.sin(a)*c.r*.6,droit:1,n:c.geant?'gros':'obus'})}e.cap=Math.atan2(d.y-e.y,d.x-e.x);S.canon(e.x,e.y)}
       else if(c.grenade){e.cd=3.4;tirer(d.x+rnd(-7,7),d.y+rnd(-7,7),7,15,false,.9,{x:e.x,y:e.y,n:'manche'})}
       else if(c.feu){e.cd=.12;blesserDef(d,2.3);const k=rnd();feuFx(e.x+(d.x-e.x)*k,e.y+(d.y-e.y)*k)}
       else if(c.tir){if(c.arret&&(e.raf=(e.raf||0)+1)>=5){e.raf=0;e.cd=1.5}else e.cd=c.arret?.13:1.7;balles.push({x0:e.x,y0:e.y,x:d.x+rnd(-5,5),y:d.y+rnd(-5,5),t:.07,e:1,n:c.arret?'mitr':'fusil'});blesserDef(d,c.deg);if(c.arret)S.balle(e.x,e.y)}
-      else if(l<15){e.cd=.6;blesserDef(d,c.r?6:3)}}}
+      else if(l<15){e.cd=.6;blesserDef(d,c.cogne||(c.r?6:3))}}}
   if(e.cap!==undefined)e.vise=(e.vise??e.a)+clamp(ecartA(e.cap,e.vise??e.a),-dt*.7,dt*.7);   // la tourelle du Colosse suit lentement
   if(e.c>0&&fr().gue&&eauAt(e.x,e.y)>.15)e.c=0;   // dans l'eau, personne ne se couche
   if(e.c>0){e.c-=dt*(e.elan?3:1);return}if(e.stop)return;

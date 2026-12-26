@@ -13,8 +13,8 @@ const ENNEMIS={
  cuirasse:{nom:'Cuirassé',sprite:'e_cuirasse',pv:62,v:15,cout:5,prime:12,armure:1.3,tir:60,deg:1.85,teinte:'#7f858a',txt:'Son armure arrête les balles.',conseil:'Il faut des obus.'},
  char:{nom:'Char A7V',sprite:'e_char',pv:430,v:10,cout:30,prime:70,armure:2.6,canon:170,moral:6,r:15,lourd:1,teinte:'#465044',txt:'Il écrase tout sur son passage.',conseil:'Il faut des canons ou des mines.'},
  // L'usine du Colosse
- robot:{nom:'Robot inachevé',sprite:'e_robot',pv:40,v:18,cout:3.2,prime:8,armure:.7,machine:1,teinte:'#5c6678',txt:'Il lui manque un bras, mais il cogne fort.',conseil:'Les obus et les mines le cassent.'},
- bobine:{nom:'Roue folle',sprite:'e_bobine',pv:20,v:46,cout:2.4,prime:6,r:6,machine:1,teinte:'#c8602a',txt:'Elle fonce tout droit.',conseil:'Les barbelés l’arrêtent net !'},
+ robot:{nom:'Robot inachevé',sprite:'e_robot',pv:56,v:24,cout:3.2,prime:8,armure:1.3,cogne:9,machine:1,teinte:'#5c6678',txt:'Il lui manque un bras, mais il cogne fort.',conseil:'Les obus et les mines le cassent.'},
+ bobine:{nom:'Roue folle',sprite:'e_bobine',pv:24,v:56,cout:2.4,cogne:8,prime:6,r:6,machine:1,teinte:'#c8602a',txt:'Elle fonce tout droit.',conseil:'Les barbelés l’arrêtent net !'},
  fourneau:{nom:'Fourneau',sprite:'fourneau',pv:900,v:0,cout:0,prime:120,armure:2.4,r:22,lourd:1,fixe:1,machine:1,teinte:'#7a3a30',txt:'Il fabrique les robots.',conseil:'Vise-le avec les canons et les obus !'},
  // Les géants : un seul, à la dernière vague d'une grande mission. canons : obus par salve ; geant : rien ne l'arrête.
  beute:{nom:'Mark V capturé',sprite:'e_beute',pv:1000,v:10,cout:0,prime:150,armure:3,canon:165,canons:2,obus:[10,30],cad:3.2,moral:10,r:20,lourd:1,geant:1,teinte:'#6b6038',txt:'Un géant avec deux canons.',conseil:'Garde tes obus pour lui.'},

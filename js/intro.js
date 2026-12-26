@@ -36,6 +36,10 @@ function titreI(t,dx,dy){const x=intro.x,l=intro.l,{haut,bas}=logoI(),X=(l-bas.w
   const g_=coupe*2,p=(a,b)=>{x.save();x.beginPath();if(a){x.moveTo(0,0);x.lineTo(l,0);x.lineTo(l,Y+30);x.lineTo(0,Y+56)}else{x.moveTo(0,HI);x.lineTo(l,HI);x.lineTo(l,Y+31);x.lineTo(0,Y+57)}x.closePath();x.clip();x.drawImage(bas,X+b|0,Y+(a?-.5:.5)*g_|0);x.restore()};p(1,g_*1.5);p(0,-g_*1.5);
   // un reflet passe sur les lettres, toutes les cinq secondes
   const r=(t-2.7)%5;if(r>0&&r<.55){const q=X-60+r/.55*(bas.width+100);if(!logo.r){logo.r=document.createElement('canvas');logo.r.width=bas.width;logo.r.height=bas.height}const c=logo.r,m=c.getContext('2d');m.globalCompositeOperation='source-over';m.clearRect(0,0,c.width,c.height);m.drawImage(bas,0,0);m.globalCompositeOperation='source-in';m.fillStyle='#fffdf0';m.fillRect(0,0,c.width,c.height);x.save();x.beginPath();for(const[o,e]of[[0,16],[24,5]]){x.moveTo(q+o+20,Y);x.lineTo(q+o+e+20,Y);x.lineTo(q+o+e,Y+86);x.lineTo(q+o,Y+86);x.closePath()}x.clip();x.globalAlpha=.75;x.drawImage(c,X|0,Y|0);x.restore()}}
+/* ---- la fumée du colosse et du champ de bataille : elle avance avec le temps, le titre la chasse en tombant ---- */
+function fumeeIntro(t){const l=intro.l,m=l/2;let f=intro.f,dt=t-(intro.fT??-9);if(!f||f.w!==l||f.h!==HI||dt<0||dt>1){f=intro.f=new Fumee(l,HI,{cell:9,max:260,vent:[9,0]});dt=2.4;intro.fq=0;intro.choc=0}intro.fT=t;
+  for(let s=dt;s>0;s-=1/30){intro.fq+=1/30*9;while(intro.fq>1){intro.fq--;const q=f.al()<.5?-1:1;f.al()<.62?f.emettre('soir',m+q*55,HAUT-4,{r:7,vy:-26,vie:1.1,chaud:.22}):f.emettre('soir',f.al()*l,HAUT+178+f.al()*8,{r:6,vy:-12,vie:.85})}f.pas(1/30)}
+  if(t>2.08&&t<2.5&&!intro.choc){intro.choc=1;f.souffle(m,HAUT+165,260,l*.45);for(let i=0;i<26;i++)f.emettre('soir',m+(i-13)*l/34,HAUT+176,{r:9,vx:(i-13)*9,vy:-20,vie:.7,chaud:.5})}}
 /* ---- une image de la séquence ---- */
 function peindreIntro(t){const x=intro.x,l=intro.l,pas=Math.floor(t*12),neuf=pas!==intro.pas;intro.pas=pas;const fond=()=>x.drawImage(intro.fond,0,-HAUT);x.setTransform(1,0,0,1,0,HAUT);x.globalAlpha=1;
   if(t<1.02){                                 // les deux regards
@@ -56,7 +60,7 @@ function peindreIntro(t){const x=intro.x,l=intro.l,pas=Math.floor(t*12),neuf=pas
   // nuages et fumées
   x.fillStyle='#76183f';for(let i=0;i<7;i++){const w=60+i*17%50,X=((i*97+t*(3+i%3*2))%(l+160))-120|0,Y=18+i*19%90|0;for(let j=0;j<4;j++)x.fillRect(X+j*7,Y-j,w-j*15,1)}
   const m=l/2,vie=Math.floor(t*6);x.fillStyle='#2a1530';if(HAUT)for(const q of[-1,1])x.fillRect(m+q*55-6|0,-30,11,40);spI('colosse',m-120,4+(vie%8<4?0:1));
-  for(let i=0;i<14;i++){const v=((t*.35+i/14)%1),q=i&1?1:-1,r=5+v*15;x.fillStyle=i%4<2?'#2a1530':'#3d1140';const X=m+q*(57+v*34)+Math.sin(i+v*6)*4,Y=6-v*34;for(let j=-r|0;j<=r;j++){const e=Math.sqrt(r*r-j*j)|0;x.fillRect(X-e|0,Y+j|0,e*2,1)}}
+  fumeeIntro(t);x.save();x.setTransform(1,0,0,1,dx,dy);intro.f.peindre(x,0,0,l,HI);x.restore();
   // le no man's land, à contre-jour : crête, piquets et barbelés
   x.fillStyle='#1c0b2e';for(let X=-8;X<l+8;X+=2)x.fillRect(X,168+Math.sin(X/31)*4+Math.sin(X/11)*2|0,2,HI);for(let i=-1;i<l/38+1;i++){const X=i*38+i*i%7,Y=170+Math.sin(X/31)*4|0;for(let j=0;j<22;j++){x.fillRect(X+j*.5|0,Y+4-j,2,1);x.fillRect(X+11-j*.5|0,Y+4-j,2,1)}for(let j=0;j<38;j++)for(const q of[-10,-3])x.fillRect(X+5+j,Y+q+Math.sin(j/38*PI)*4|0,1,1)}
   const lueur=Math.sin(t*2.2)>.2?1:0;x.fillStyle='#fff2b0';for(const q of[-1,1])if(lueur)x.fillRect(m+q*36-9|0,93,18,1);
@@ -88,6 +92,7 @@ function animerIntro(dt){if(!intro.actif||!intro.img)return;if(calmeI()&&intro.d
 function ouvrirScene(genre,id,qui){const k=[genre,id,qui].join();if(intro.scene?.k!==k||!intro.actif){intro.scene={k,genre,id,qui};intro.t=calmeI()?2:0;intro.dernier=0;intro.soir=0}intro.actif=true;tailleIntro()}
 function peindreScene(t){const x=intro.x,l=intro.l,s=intro.scene,pas=Math.floor(t*12);if(s.l!==l||s.h!==HI){s.l=l;s.h=HI;s.c=document.createElement('canvas');affiche(s.c,s.id,Math.ceil(l/2)+1,{issue:s.genre==='mission'?'':s.genre,centre:s.genre==='mission'?(s.qui?.4:.62):.6})}
   x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;const A=AFFICHES[s.id]||AFFICHES.titre;x.fillStyle=A.ciel[0];x.fillRect(0,0,l,HI);x.drawImage(s.c,0,HI-260,s.c.width*2,260);
+  {const k=['scene',s.k].join(),neuf=voS?.cle!==k,f=fumeeEcran(k,l,HI,s.genre==='perdu'?'noire':s.genre==='gagne'?(TON_F[s.id]==='rose'?'rose':'or'):TON_F[s.id]||'noire',s.genre==='perdu'?16:s.genre==='gagne'?6:10);if(neuf&&t<.5)f.f.souffle(l*.5,HI*.7,170,l*.5);else animerFumeeEcran(clamp(t-(s.tF??t),0,.1));s.tF=t;f.f.peindre(x,0,0,l,HI,.85)}
   if(t<.9){const{u,ang,ray}=intro,n=pas,cr=s.genre==='perdu'?u32(20,10,24):u32(255,244,214),en=u32(20,10,24),b0=50+t*330;for(let i=0;i<u.length;i++){const a=ang[i]*170,k=a|0,h=bruitI(k+n*17),b=b0+bruitI(k*3+n*7)*80,p=Math.abs(a-k-.5)*2;u[i]=ray[i]>b&&h>.4&&p<(ray[i]-b)/80?(h>.72?en:cr):0}intro.fx.putImageData(intro.d,0,0);x.drawImage(intro.fond,0,0)}
   if(s.qui&&s.genre!=='perdu'){const c=s.qui!=='tireuse',e=sortie(entre(t,.08,.3)),so=Math.floor(t*6)%10<5?0:1,Y=HI-212+so,D=s.genre==='mission',X=D?l-(c?212:204)+(1-e)*240:l*.635-(c?138:196)-(1-e)*l*.8;
     if(!c)ruban(X+148,Y+150,1,Math.max(20,l-X-148|0),13,'#d8301e','#8a1622',pas,0);if(c&&D){x.save();x.translate(X+230|0,0);x.scale(-1,1);spI(s.qui,0,Y);x.restore()}else spI(s.qui,X,Y)}

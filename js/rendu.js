@@ -210,7 +210,7 @@ let tGoutte=0;
 function rendre(dt){
   const sx=sec&&secousse?Math.round((alea2()-.5)*2*secousse):0,sy=sec&&secousse?Math.round((alea2()-.5)*2*secousse):0,gc={x:cam.x,y:cam.y};cam.x=Math.round(cam.x)+sx;cam.y=Math.round(cam.y)+sy;
   dtR=pause?0:Math.min(.05,dt)*(vitesse||1);repeindre(90);dessinerSol();
-  tq=deboutPour();vivre(dtR);if(tq){teinter();pileD=[];dessus=[];traces();dessinerBetes()}
+  tq=deboutPour();vivre(dtR);if(tq){teinter();pileD=[];dessus=[];traces();dessinerBetes()}fumees_(tq?dtR:0);
   for(const d of decor){if(enVue(d.x,d.y,40))spr(d.n,d.anime?T*6|0:d.i,d.x,d.y);if(!d.anime)voisins(d,(x,y)=>spr(d.n,d.i,x,y))}
   for(const[i,q]of figurants.entries())if(enVue(q.x,q.y)){spr('ombre',0,q.x,q.y,2,3);spr('de_marche',dE(regard(PI/2,i))*4,q.x,q.y)}
   for(const m of morts)if(m.n==='rire')dessinerRire(m);else if(enVue(m.x,m.y,14)&&!(m.ap>T&&m.ap<T+1))spr(m.n,m.i,m.x,m.y);
@@ -235,14 +235,14 @@ function rendre(dt){
   if(tq)poserDebout();
   tGoutte-=dt;if(tGoutte<0&&pluieF>.3&&!pause){tGoutte=.03;const x=cam.y+alea2()*vh,y=HT-cam.x-alea2()*vw;if(inb(x,y))fx.push(eauAt(x,y)>.05?{n:'goutte',x,y,t:0,v:8,k:3}:{n:'impact',x,y,t:2,v:14,k:3})}
   for(const f of fx)if(f.n!=='explosion'&&!(tq&&f.n==='feu')&&enVue(f.x,f.y))spr(f.n,(f.i||0)+(f.t|0),f.x,f.y);
-  for(const f of fumees)if(f.t>=0&&!mission.neige&&enVue(f.x,f.y))spr(f.n,Math.min(3,f.t/f.d*4|0),f.x,f.y);
+  if(!tq)for(const f of fumees)if(f.t>=0&&enVue(f.x,f.y))spr(f.n,Math.min(3,f.t/f.d*4|0),f.x,f.y);
   eclairer();assombrir();
-  g.globalAlpha=.8;for(const z of gazs)if(enVue(z.x,z.y))spr('gaz',(T*2+z.f|0)%4,z.x,z.y);g.globalAlpha=1;
+  if(!tq)for(const z of gazs)if(enVue(z.x,z.y))spr('gaz',(T*2+z.f|0)%4,z.x,z.y);g.globalAlpha=1;
   if(etat==='jeu'&&phase==='prep'&&evenement(vague+1)==='gaz')dessinerGazPrevu();
   if(tq)incendies();else for(const t of arbres)if(t.feu&&enVue(t.x,t.y))for(let i=0;i<4;i++)spr('feu',(T*9+i*2|0)%6,t.x,t.y,Math.cos(i*1.9+t.x)*i*4,Math.sin(i*1.9+t.x)*i*4-3);
   if(!tq)for(const f of feux)if(enVue(f.x,f.y))spr('feu',(T*9+f.s|0)%6,f.x,f.y,0,-3);
-  lueurs();for(const f of fx)if(f.n==='explosion'&&f.t>=0&&enVue(f.x,f.y)){if(tq){mission.neige?pouf(PX(f.x,f.y),PY(f.x,f.y),f.R||12,f.t/8,f.x|0):dessinerExplosion(g,f.R||12,PX(f.x,f.y),PY(f.x,f.y),f.t/8,f.x|0);continue}spr(f.n,f.t|0,f.x,f.y);gerbe(f)}
-  if(charge)dessinerCharge();dessinerElan();dessinerOnde();for(const r of rideaux)if(enVue(r.x,r.y,90)){const k=Math.min(1,r.t,(r.d-r.t)*2+.2),n=nuage(214,218,222);for(let i=0;i<8;i++){const a=i*.785+T*.05,l=i%2?.55:.25,q=r.r*(.8+.1*(i%3)),X=PX(r.x+Math.cos(a)*r.r*l,r.y+Math.sin(a)*r.r*l),Y=PY(r.x+Math.cos(a)*r.r*l,r.y+Math.sin(a)*r.r*l);g.globalAlpha=.55*k;g.drawImage(n,X-q|0,Y-q|0,q*2|0,q*2|0)}g.globalAlpha=1}
+  lueurs();for(const f of fx)if(f.n==='explosion'&&f.t>=0&&enVue(f.x,f.y)){if(tq){mission.neige?pouf(PX(f.x,f.y),PY(f.x,f.y),f.R||12,f.t/8,f.x|0):f.t<2.8&&dessinerExplosion(g,f.R||12,PX(f.x,f.y),PY(f.x,f.y),f.t/8,f.x|0);continue}spr(f.n,f.t|0,f.x,f.y);gerbe(f)}
+  if(tq)peindreFumees();if(charge)dessinerCharge();dessinerElan();dessinerOnde();if(!tq)for(const r of rideaux)if(enVue(r.x,r.y,90)){const k=Math.min(1,r.t,(r.d-r.t)*2+.2),n=nuage(214,218,222);for(let i=0;i<8;i++){const a=i*.785+T*.05,l=i%2?.55:.25,q=r.r*(.8+.1*(i%3)),X=PX(r.x+Math.cos(a)*r.r*l,r.y+Math.sin(a)*r.r*l),Y=PY(r.x+Math.cos(a)*r.r*l,r.y+Math.sin(a)*r.r*l);g.globalAlpha=.55*k;g.drawImage(n,X-q|0,Y-q|0,q*2|0,q*2|0)}g.globalAlpha=1}
   for(const e of ennemis){const X=PX(e.x,e.y),Y=PY(e.x,e.y),c=ENNEMIS[e.t],h=tq?hauteurDe(e.t):c.geant?c.r+6:c.r?16:9;if(X<-20||X>vw+20)continue;
     if(e.pv<e.max)jauge(X,Y-h-2,e.pv/e.max,'#ff7a45',c.geant?c.r*1.6:c.lourd?26:8);else if(obscur>.4&&!(e.vu>0)){g.fillStyle='#0c0a09';g.fillRect(X-2,Y-h-1,4,4);g.fillStyle='#ff7a45';g.fillRect(X-1,Y-h,2,2)}if(e.elan){g.fillStyle='#ffd979';g.fillRect(X-1,Y+(tq?7:h-2),3,1)}}
   if(tq){traits_();souffles()}

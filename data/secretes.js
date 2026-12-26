@@ -20,5 +20,5 @@ ambianceSecrete('treve',{lieu:'Entre les lignes, le soir de Noël',trace:'noel',
   bois:[[OX+30,330,60,14],[OX+390,300,60,14],[OX+20,640,50,10],[OX+400,660,50,10],[60,400,90,34],[W-60,420,90,34],[60,700,70,22],[W-60,700,70,22]],semis:4,lourds:{rocher:2},petits:{sapin_fete:15,cadeau:20,bonhomme:14,guirlande:11,givre:120}});
 ambianceSecrete('usine',{lieu:'Sous la dernière crête',trace:'usine',heure:12,fixe:1,noir:.4,nuitC:[30,10,14],meteos:['accalmie'],braises:1,froid:0,voile:['#ffd8b8',.25],arbre:'pin',epais:0,sombre:['#1c0a0a',.1],
   sols:{0:['#1a171c','#2a262c','#3b363e','#4d4751','#625a65','#7a717c','#988d98'],1:['#2c1a16','#43271f','#5e372a','#7a4a36','#965f45','#b57a5a','#d49c78'],4:['#1e222c','#2e3442','#40495a','#566174','#6e7b90','#8c9aae','#b4c0d0']},eau6:['#5a1408','#8c220c','#c43c10','#ec6a1a','#ffa63a','#fff0a8'],teinte:['#3a3038',.35],
-  troupe:[['robot',1,10],['bobine',2,4],['cuirasse',4,1.6],['mitrailleur',5,1.6],['flamme',5,1.8]],chars:[],ev:[[7,'barrage'],[10,'barrage']],
+  troupe:[['robot',1,10],['bobine',2,4],['cuirasse',4,1.6],['mitrailleur',3,2.4],['flamme',4,2.4]],chars:[],ev:[[7,'barrage'],[10,'barrage']],
   bois:[],lourds:{},petits:{tuyau:16,engrenage:16,caisson:20,bras:12,lingot:22,piece:44}});
