@@ -3,6 +3,7 @@
 // Les images portent les mêmes noms et les mêmes rangées que l'atlas : spr() est détourné vers debout(), le reste du dessin ne change pas.
 // Pendant la scène, les images attendent dans pileD, puis sont posées de l'arrière vers l'avant ; dessus : jauges et flèches, par-dessus tout.
 const D=DEBOUT.frames,imgD=new Image();imgD.src=DEBOUT.img;
+for(const n in D)if(!F[n]){F[n]=D[n];D[n].neuf=1}                       // les images qui n'existent que debout
 const deboutPour=()=>imgD.complete&&imgD.naturalWidth>0;
 // Les essences de chaque mission, avec leur part ; l'âge se tire de la place de l'arbre, donc jamais deux fois le même bois.
 const AGES_={vert:[['jeune',2],['adulte',5],['vieux',2],['mort',.4]],vieux:[['adulte',3],['vieux',3],['mort',2]],blesse:[['adulte',1],['vieux',1],['mort',5],['brule',2]],mort:[['mort',5],['brule',2]],brule:[['brule',4],['mort',1]]};
@@ -21,6 +22,7 @@ const BOIS_DE={
  oise:[[['saule',4],['peuplier',1],['bouleau',1]],'blesse'],
  bourbier:[[['chene',2],['hetre',2],['peuplier',1],['saule',1]],'brule'],
  caillebotis:[[['pin',1]],'vieux'],
+ treve:[[['sapin_neige',1]],'vert'],usine:[[['pin',1]],'brule'],
  crete:[[['pin',2],['chene',1]],'brule']};
 const parPart=(l,k)=>{let s=0;for(const q of l)s+=q[1];k*=s;for(const q of l)if((k-=q[1])<0)return q[0];return l[0][0]};
 const hasard=(x,y,n)=>{const v=Math.sin(x*12.9898+y*78.233+n*37.7)*43758.5453;return v-Math.floor(v)};
@@ -48,7 +50,7 @@ function debout(n,i,x,y,ox,oy){
   const f=q[((i|0)%q.length+q.length)%q.length],X=Math.round(HT-1-y-cam.x+ox),sol=Math.round(x-cam.y),Y=sol+Math.round(oy)+(n.startsWith('t_rail')?0:4),h=f[3]-(coupe&&!DECOR_.test(n)?Math.max(0,coupe-(f[3]-f[5])):0);
   const src=imgS&&deco&&!VIF.test(n)?imgS:imgD;if(!pileD||PLATS.has(n)){g.drawImage(src,f[0],f[1],f[2],h,X-f[4],Y-f[5],f[2],h);return true}
   // un arbre qui cache quelqu'un devient transparent
-  const hq=f[5]-2,cache=(o,m)=>Math.abs(PX(o.x,o.y)-X)<f[2]/2+m&&sol-PY(o.x,o.y)>-2&&sol-PY(o.x,o.y)<hq,a=n.startsWith('ar_')&&!/(mort|brule)$/.test(n)&&(ennemis.some(e=>!e.mort&&cache(e,-3))||defs.some(d=>cache(d,2)))?.4:g.globalAlpha;
+  const hq=f[5]-2,cache=(o,m)=>Math.abs(PX(o.x,o.y)-X)<f[2]/2+m&&sol-PY(o.x,o.y)>-2&&sol-PY(o.x,o.y)<hq,a=/^(ar_|sapin_fete)/.test(n)&&!/(mort|brule)$/.test(n)&&(ennemis.some(e=>!e.mort&&cache(e,-3))||defs.some(d=>cache(d,2)))?.4:g.globalAlpha;
   pileD.push([sol+(BIAIS[n]||0),f,X-f[4],Y-f[5],a,h,coupe?0:rayonO(n),X,Y,src]);return true}
 const DECOR_=/^(caisse|t_)/;
 // Les murs montent de huit pixels : le dessus glisse vers le haut, la face du bas apparaît. Rangés par bandes de quatre lignes pour passer devant ou derrière les hommes.

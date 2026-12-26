@@ -200,3 +200,7 @@ button.tVoix{flex:none}.neuf>.tVoix{position:absolute;right:10px;top:10px;z-inde
 .niv3 .corps::after{content:'';position:absolute;inset:calc(var(--u)*1.2);border-radius:calc(var(--u)*2);pointer-events:none;background:linear-gradient(115deg,#fff0 42%,#fff8 50%,#fff0 58%) 0 0/300% 100%;animation:lustre 3.4s linear infinite;transform:translateZ(18px)}@keyframes lustre{0%{background-position:130% 0}45%,100%{background-position:-40% 0}}
 .niv2 .mot,.niv3 .mot{padding-top:calc(var(--u)*5)}
 @media(prefers-reduced-motion:reduce){.niv3 .corps::after,.pulse_,.comp.perdu_,.comp.refus_{animation:none}.niv3 .corps::after{display:none}}
+
+/* Les missions secrètes sur la carte */
+.noeud.secret_ .ic:not(.etoile_){margin-top:-8px;filter:drop-shadow(0 1px 0 var(--ink))}.noeud.s_treve{background:radial-gradient(circle at 40% 30%,#6a5ac8,#241a5c)}.noeud.s_usine{background:radial-gradient(circle at 50% 80%,#ff8a2a,#5a140c)}.noeud.secret_.ferme .ic:not(.etoile_){filter:brightness(.45) saturate(.4);opacity:1}
+.compte_{gap:3px!important}.compte_ i{width:7px;height:9px;border-radius:2px;background:#3a4254;margin:2px 0}.compte_ i.allumee_{background:#ffd24a;box-shadow:0 0 6px #ffb23c}.compte_ b{font-size:13px;line-height:18px;margin:0;color:var(--creme)}

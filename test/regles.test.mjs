@@ -10,7 +10,8 @@ test('trois étoiles demandent presque tout le moral', () => { assert.equal(f('e
 test('le budget des vagues monte toujours', () => assert.ok(f('Array.from({length:NB_VAGUES-1},(_,i)=>budget(i+2,1)>budget(i+1,1)).every(Boolean)')));
 group('données');
 test('chaque front cite des défenses, des ennemis et des événements qui existent', () => assert.ok(f('Object.values(FRONTS).every(f=>f.troupe.every(t=>ENNEMIS[t[0]])&&f.ev.every(e=>EVS[e[1]]))')));
-test('chaque sprite cité existe', () => assert.ok(f('Object.values(ENNEMIS).every(e=>ATLAS.frames[e.sprite])&&Object.values(DEFENSES).every(d=>!d.arme||ATLAS.frames[d.arme])')));
+const DEB = new Function(readFileSync(new URL('../js/debout-atlas.js', import.meta.url), 'utf8').replace("'use strict';", '') + ';return DEBOUT')().frames;
+test('chaque sprite cité existe', () => assert.ok(json('Object.values(ENNEMIS).map(e=>[e.sprite,!!ATLAS.frames[e.sprite]])').every(([n, a]) => a || DEB[n]) && f('Object.values(DEFENSES).every(d=>!d.arme||ATLAS.frames[d.arme])')));
 group('champ de bataille');
 for (const id of ['ardennes', 'ypres', 'vosges', 'somme', 'verdun', 'passchendaele']) test(`${id} : on peut toujours atteindre la tranchée`, () => { f(`nouvellePartie('${id}',5)`); assert.ok(f('Array.from({length:12},(_,i)=>trajet(20+i*34,40,fluxP)).every(t=>t[t.length-1]>YF-24)')); });
 test('même graine, même bataille', () => { const jouer = () => { f("nouvellePartie('somme',42);poser('tirailleurs',344,700);lancerVague();for(let i=0;i<1500;i++)tick(1/60)"); return json('[moral,argent,ennemis.map(e=>[e.x,e.y,e.pv])]'); }; assert.deepEqual(jouer(), jouer()); });
@@ -37,7 +38,7 @@ group('sons');
 test('aucun son ne claque, ne siffle dans l’aigu ni ne sature', () => { const l = json("Object.entries(SONS).map(([n,[,f]])=>{const x=f();let m=0,a=0,s=0;for(let i=1;i<x.length;i++){m=Math.max(m,Math.abs(x[i]));a+=(x[i]-x[i-1])**2;s+=x[i]**2}return{n,m,bords:Math.max(Math.abs(x[0]),Math.abs(x[x.length-1])),aigu:Math.sqrt(a/s)}})"); for (const q of l) { assert.ok(q.m > .1 && q.m <= .95, q.n + ' crête ' + q.m); assert.ok(q.aigu < .45, q.n + ' trop aigu ' + q.aigu); if (!['front', 'pluie'].includes(q.n)) assert.ok(q.bords < .01, q.n + ' claque'); } });
 group('déblocages');
 test('la première mission commence avec une seule défense, puis en gagne', () => { f("nouvellePartie('lisiere',2,[],0)"); assert.deepEqual(json('arsenal()'), ['tirailleurs']); f('vague=1'); assert.deepEqual(json('arsenal()'), ['tirailleurs', 'barbeles']); assert.equal(f("acces('artillerie')"), false); f('vague=3'); assert.equal(f("acces('artillerie')"), true); f("phase='vague';vague=3"); assert.equal(f("acces('artillerie')"), false); });
-test('chaque victoire ajoute quelque chose, tout est ouvert après huit', () => { for (let g = 1; g <= 8; g++) assert.ok(f(`DEBLOCAGES.some(d=>d.m===${g})`), 'victoire ' + g); assert.ok(f('DEBLOCAGES.every(d=>debloque(d.id,8))&&Object.keys(DEFENSES).every(d=>DEBLOCAGES.some(q=>q.id===d))')); });
+test('chaque victoire ajoute quelque chose, tout est ouvert après huit', () => { for (let g = 1; g <= 8; g++) assert.ok(f(`DEBLOCAGES.some(d=>d.m===${g})`), 'victoire ' + g); assert.ok(f('DEBLOCAGES.every(d=>debloque(d.id,8))&&Object.keys(DEFENSES).every(d=>d==="robot"||DEBLOCAGES.some(q=>q.id===d))')); });
 test('une défense, un niveau ou un tir pas encore donnés sont refusés', () => { f("nouvellePartie('lisiere',2,[],1);argent=999"); assert.match(f("refus('canon',344,700)"), /plus tard/); f("for(let i=0;i<40&&!defs.length;i++)poser('tirailleurs',204+i*7,700)"); assert.match(f('ameliorer(defs[0])'), /plus tard/); assert.equal(f('suite(defs[0])'), 0); f("nouvellePartie('lisiere',2,[],0)"); assert.match(f('artillerie(200,500)'), /plus tard/); });
 test('la sauvegarde garde l’arsenal', () => { f("nouvellePartie('col',3,[],1);var q=etatPartie();q={...q,H:q.H.slice(),M:q.M.slice(),N:q.N.slice(),wat:q.wat.slice(),mud:q.mud.slice()};nouvellePartie('somme',3);restaurer(q)"); assert.equal(f('gagnees'), 1); });
 
@@ -86,8 +87,8 @@ test('une fois la mission gagnée, ses vagues redeviennent libres', () => { f("n
 
 group('difficulté et ennemis');
 test('chaque ennemi a une fiche, un dessin et une teinte à lui', () => {
-  const l = json("Object.entries(ENNEMIS).map(([k,c])=>[k,!!c.txt,!!c.conseil,c.teinte,!!ATLAS.frames[c.sprite],c.lourd||0])");
-  for (const [k, a, b, , d] of l) vrai(a && b && d, k);
+  const l = json("Object.entries(ENNEMIS).map(([k,c])=>[k,!!c.txt,!!c.conseil,c.teinte,!!ATLAS.frames[c.sprite]||c.sprite,c.lourd||0])");
+  for (const [k, a, b, , d] of l) vrai(a && b && (d === true || DEB[d]), k);
   const t = l.filter(x => !x[5]).map(x => x[3]); egal(new Set(t).size, t.length);
 });
 test('la première vague est la même en durcissement, les suivantes montent', () => {
@@ -220,3 +221,17 @@ test('textes : cœurs et caisses, et des fiches courtes', () => {
 test('les corps s’effacent, et le capitaine n’aide que ses voisins', () => {
   f("nouvellePartie('meuse',5,[],99,'normal',{},{id:'capitaine',niv:1});morts=[{n:'de_mort',i:0,x:300,y:300,ap:0,fin:T+1}]"); f('for(let i=0;i<30;i++)tick(1/60)'); egal(f('morts.length'), 1); f('for(let i=0;i<60;i++)tick(1/60)'); egal(f('morts.length'), 0);
 });
+test('missions secrètes : hors des quinze, ouvertes par les lanternes et les étoiles', () => {
+  egal(f('Object.keys(MISSIONS).length'), 15); for (const id of ['treve', 'usine']) { vrai(f(`!!MISSIONS.${id}&&!!AMBIANCES.${id}&&!Object.keys(AMBIANCES).includes('${id}')`)); f(`nouvellePartie('${id}',7);prochaine=composerVague(3)`); vrai(f('prochaine.every(g=>{const o=depart(g),t=trajet(o.x,o.y,fluxP);return t.length<520&&arrive(t[t.length-2],t[t.length-1],8)})'), id); }
+  egal(f("ouverte('treve',{},{col:1})"), false); egal(f("ouverte('treve',{},Object.fromEntries(Object.keys(LANTERNES).map(k=>[k,1])))"), true);
+  egal(f("ouverte('usine',{crete:{e:3}},{})"), false); egal(f("ouverte('usine',Object.fromEntries(Object.keys(MISSIONS).map(k=>[k,{e:2}])),{})"), true);
+  egal(f("totalEtoiles({treve:{e:3}})"), 0); egal(f("gagneesDe({usine:{e:3}})"), 0); vrai(f("Object.keys(LANTERNES).every(k=>MISSIONS[k])"));
+});
+test('usine : un fourneau détruit ne fabrique plus rien, trois appellent le Colosse', () => {
+  f("nouvellePartie('usine',5);vague=2;prochaine=composerVague(3);var a_=prochaine.length;toucherFour(fours[0],1e6);toucherFour(fours[1],1e6);var p_=composerVague(3)"); vrai(f('p_.every(g=>fourDe(g)===2)&&p_.length>0')); vrai(f("p_.every(g=>(g.s||0)<=1)"));
+  f("toucherFour(fours[2],1e6);phase='vague';vague=3;moralV=moral;finVague()"); egal(f('vague'), 8); vrai(f("prochaine.length===1&&prochaine[0].t==='colosse'"));
+});
+test('trêve : touché, un ennemi rit et rentre chez lui', () => {
+  f("nouvellePartie('treve',5);phase='vague';vague=1;naitre({t:'fantassin',x:W/2,y:40,c:0});ennemis[0].y=400;toucher(ennemis[0],999)"); egal(f('morts[morts.length-1].n'), 'rire'); const n = f('arbres.length+decor.length'); f('boum(W/2,400,14,40,true)'); egal(f('arbres.length+decor.length'), n);
+});
+test('le petit robot ne sort que si l’usine est gagnée', () => { f("nouvellePartie('meuse',5)"); egal(f("acces('robot')"), false); f("nouvellePartie('meuse',5,[],99,'normal',{},null,cadeauxDe({usine:{e:1}}))"); egal(f("acces('robot')"), true); });

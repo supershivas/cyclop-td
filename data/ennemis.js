@@ -12,9 +12,14 @@ const ENNEMIS={
  mitrailleur:{nom:'Mitrailleur',sprite:'e_mitrailleur',pv:22,v:19,cout:4,prime:10,tir:135,deg:4.3,arret:1,teinte:'#1f8f8c',txt:'Il s’arrête loin et tire beaucoup.',conseil:'Le canon tire plus loin que lui.'},
  cuirasse:{nom:'Cuirassé',sprite:'e_cuirasse',pv:62,v:15,cout:5,prime:12,armure:1.3,tir:60,deg:1.85,teinte:'#7f858a',txt:'Son armure arrête les balles.',conseil:'Il faut des obus.'},
  char:{nom:'Char A7V',sprite:'e_char',pv:430,v:10,cout:30,prime:70,armure:2.6,canon:170,moral:6,r:15,lourd:1,teinte:'#465044',txt:'Il écrase tout sur son passage.',conseil:'Il faut des canons ou des mines.'},
+ // L'usine du Colosse
+ robot:{nom:'Robot inachevé',sprite:'e_robot',pv:40,v:18,cout:3.2,prime:8,armure:.7,machine:1,teinte:'#5c6678',txt:'Il lui manque un bras, mais il cogne fort.',conseil:'Les obus et les mines le cassent.'},
+ bobine:{nom:'Roue folle',sprite:'e_bobine',pv:20,v:46,cout:2.4,prime:6,r:6,machine:1,teinte:'#c8602a',txt:'Elle fonce tout droit.',conseil:'Les barbelés l’arrêtent net !'},
+ fourneau:{nom:'Fourneau',sprite:'fourneau',pv:900,v:0,cout:0,prime:120,armure:2.4,r:22,lourd:1,fixe:1,machine:1,teinte:'#7a3a30',txt:'Il fabrique les robots.',conseil:'Vise-le avec les canons et les obus !'},
  // Les géants : un seul, à la dernière vague d'une grande mission. canons : obus par salve ; geant : rien ne l'arrête.
  beute:{nom:'Mark V capturé',sprite:'e_beute',pv:1000,v:10,cout:0,prime:150,armure:3,canon:165,canons:2,obus:[10,30],cad:3.2,moral:10,r:20,lourd:1,geant:1,teinte:'#6b6038',txt:'Un géant avec deux canons.',conseil:'Garde tes obus pour lui.'},
  kwagen:{nom:'K-Wagen',sprite:'e_kwagen',pv:2100,v:7.5,cout:0,prime:260,armure:3.4,canon:185,canons:3,obus:[11,34],cad:3,moral:15,r:28,lourd:1,geant:1,teinte:'#465044',txt:'Énorme ! Il traverse les murs.',conseil:'Écarte bien tes défenses.'},
+ bonhomme:{nom:'Bonhomme de neige géant',sprite:'e_bonhomme',pv:1300,v:9,cout:0,prime:150,armure:1.5,canon:165,canons:2,obus:[11,22],cad:3.2,moral:10,r:22,lourd:1,geant:1,teinte:'#7a94c8',txt:'Il lance d’énormes boules de neige.',conseil:'Vise-le avec tout ce que tu as !'},
  colosse:{nom:'Le Colosse',sprite:'e_colosse',pv:4600,v:6,cout:0,prime:500,armure:3.8,canon:215,canons:5,obus:[13,40],cad:3.2,moral:99,r:40,lourd:1,geant:1,teinte:'#26282b',txt:'S’il passe, c’est perdu !',conseil:'Utilise tout ce que tu as.'}
 };
 // Les trois difficultés. k : nombre d'ennemis, pente : combien en plus à chaque vague, pv : solidité,
@@ -25,7 +30,7 @@ const DIFFICULTES={
  dur:{nom:'Dur',txt:'Il faudra s’y reprendre.',k:1.04,pv:1.06,argent:0,pente:.03,dure:1.45,lecon:2,solde:.9}
 };
 // Ceux dont l'épave a son propre dessin (ep_…)
-const EPAVES={beute:1,kwagen:1,colosse:1};
+const EPAVES={bonhomme:1,beute:1,kwagen:1,colosse:1};
 // Le rôle de chacun dans une vague : 0 ouvre la voie, 1 harcèle les positions de loin, 2 perce. Les fantassins se partagent entre les trois.
-const ROLES={cavalier:0,sapeur:0,mitrailleur:1,grenadier:1,officier:2,flamme:2,cuirasse:2,char:2,beute:2,kwagen:2,colosse:2};
+const ROLES={cavalier:0,bobine:0,bonhomme:2,sapeur:0,mitrailleur:1,grenadier:1,officier:2,flamme:2,cuirasse:2,char:2,beute:2,kwagen:2,colosse:2};
 const ASSAUTS=[{nom:'ouvre la voie',part:.27},{nom:'harcèle tes positions',part:.28},{nom:'perce',part:.45}];

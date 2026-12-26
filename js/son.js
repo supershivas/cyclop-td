@@ -16,6 +16,7 @@ const S=(()=>{
   const lieu=(x,y)=>{if(x===undefined||typeof cam==='undefined')return[0,1];const X=(HT-1-y-cam.x)/vw*2-1,Y=(x-cam.y)/vh*2-1,h=Math.max(0,Math.abs(X)-1,Math.abs(Y)-1);return[clamp(X,-1,1)*.65,1/(1+h*1.8)]};
   const joue=(n,x,y,v=1,bus,taux=1)=>{if(!a||!son||!buf[n]||voix>=VOIX)return;const[g0,d,h]=REGLES[n]||[1,0,0],t=a.currentTime;if(t-(der[n]??-9)<d)return;der[n]=t;
     const[p,l]=lieu(x,y),s=a.createBufferSource(),g=a.createGain(),c=cote(p),b=buf[n];s.buffer=b[Math.random()*b.length|0];s.playbackRate.value=taux*(1+(Math.random()*2-1)*h);g.gain.value=g0*v*l*(1-voix/VOIX*.45);s.connect(g);c?g.connect(c).connect(bus||eff):g.connect(bus||eff);voix++;s.onended=()=>{voix--};s.start()};
+  const mou=()=>{try{return !!mission.neige}catch(e){return false}};   // boules de neige : tout est feutré
   setTimeout(preparer,60);
   return{
     init(){if(a){if(a.state!=='running')a.resume().catch(()=>{});return}try{a=new(window.AudioContext||webkitAudioContext)()}catch(e){return}
@@ -24,5 +25,5 @@ const S=(()=>{
     vol(){if(!a)return;const v=son&&!document.hidden?1:0,t=a.currentTime;eff.gain.setTargetAtTime(v*volumes.effets*1.1,t,.04);amb.gain.setTargetAtTime(v*volumes.ambiance*.42,t,.15)},
     // appelé à chaque pas : la pluie monte et descend sans à-coup, et la canonnade lointaine tonne de temps en temps
     pluie(k){if(!a)return;if(plG&&Math.abs(k-pluieV)>.02){pluieV=k;plG.gain.setTargetAtTime(k<.02?0:.3+k*.4,a.currentTime,.5)}if(a.currentTime>tLoin){if(tLoin)joue('lointain',undefined,0,.35+Math.random()*.6,amb,.75+Math.random()*.5);tLoin=a.currentTime+2+Math.random()*6}},
-    boum(R,x,y){joue(R<10.5?'petit':'gros',x,y,clamp(.45+R/26,.5,1))},fusil:(x,y)=>joue('fusil',x,y),balle:(x,y)=>joue('rafale',x,y),canon:(x,y)=>joue('canon',x,y),fusee:(x,y)=>joue('mortier',x,y),siffle:(x,y)=>joue('siffle',x,y),
+    boum(R,x,y){if(mou())return joue('pelle',x,y,.9,undefined,.7);joue(R<10.5?'petit':'gros',x,y,clamp(.45+R/26,.5,1))},fusil:(x,y)=>joue(mou()?'pelle':'fusil',x,y,mou()?.4:1),balle:(x,y)=>joue(mou()?'pelle':'rafale',x,y,mou()?.3:1),canon:(x,y)=>joue(mou()?'pelle':'canon',x,y),fusee:(x,y)=>joue(mou()?'pelle':'mortier',x,y),siffle:(x,y)=>{if(!mou())joue('siffle',x,y)},
     tonnerre:()=>joue('tonnerre'),avion:()=>joue('avion'),pelle:()=>joue('pelle'),coupe:()=>joue('fil'),prend:()=>joue('prend'),vide:()=>joue('vide'),alerte:()=>joue('alerte'),sifflet:()=>joue('sifflet')}})();

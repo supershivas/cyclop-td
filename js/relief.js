@@ -18,6 +18,7 @@ function riviere(yc,demi,prof,quai){for(let x=0;x<W;x++){const c=yc(x);for(let y
   if(d<demi){H[k]=-prof+(d/demi)**2*(quai?.1:.4);M[k]=BOUE}else if(quai&&d<demi+4){H[k]=.3;M[k]=PIERRE}else H[k]=quai?H[k]:Math.max(H[k]*.3,-1)+(d-demi)/6*.8-.55}}}
 const remplir=(yc,demi,niv)=>{for(let x=0;x<W;x+=2)for(let y=yc(x)-demi|0;y<yc(x)+demi;y+=2){const c=cAt(x,y);if(ch[c]<niv-.05)wat[c]=niv-ch[c]}};
 const champ=(x0,x1,y0,y1,a,amp)=>{for(let y=y0|0;y<y1;y++)for(let x=x0|0;x<x1;x++){if(!inb(x,y))continue;const k=y*W+x,s=Math.sin((x*Math.cos(a)+y*Math.sin(a))*.62);H[k]=N[k]*.14+s*amp;M[k]=s>.15?HERBE:BOUE}};
+const FOURS_X=[OX+68,OX+208,OX+348];               // les trois fourneaux de l'usine
 const LG=W/416;                                   // combien de fois le terrain est plus large que le champ de bataille
 function trous(n,y0,y1,g=.22,rmax=18){for(let i=0;i<n*LG;i++){const R=rnd()<g?rnd(12,rmax):rnd(5,11);cratere(rnd(W),rnd(y0,y1),R,.42+R*.045)}}
 
@@ -137,13 +138,23 @@ function fondation(id){
     for(const[x,y,r]of[[OX+rnd(60,130),335,22],[OX+rnd(260,350),500,24],[40,500,30],[W-50,340,30]])for(let j=-r;j<=r;j++)for(let i=-r-20;i<=r+20;i++){const q=(i/(r+20))**2+(j/r)**2;if(q<1&&inb(x+i,y+j)){const k=(y+j|0)*W+(x+i|0);H[k]=Math.min(H[k],-1.35*(1-q*q)-.1);M[k]=BOUE}}
     trous(26,haut+20,BAS-20,.2);
   }
+  if(id==='noel'){                               // un pré enneigé, un hameau aux toits blancs, un étang gelé
+    for(let y=haut;y<BAS;y++)for(let x=0;x<W;x++)H[y*W+x]+=Math.sin(y/66+Math.sin(x/80+ph)*1.2)*.26*fondu(y);
+    P.route=y=>W/2+Math.sin(y/110+ph)*64;route(P.route,8,.04,(d,k)=>N[k]>.1?GRAVATS:BOUE);
+    for(const[x,y]of[[OX+34,480],[OX+330,540],[OX+60,250],[OX+318,230],[50,540],[W-100,560]])maison(x,y,48,36,0);
+    mare(OX+90,390,60,30,.5);mare(W-70,250,60,34,.5);trous(10,haut+30,BAS-30,.05);butte(OX+110,700,80,54,.9);butte(OX+310,690,80,54,.9)}
+  if(id==='usine'){                              // un sol de plaques d'acier, trois tapis roulants, des coulées de métal en fusion
+    P.route=()=>-999;for(let y=0;y<HT;y++)for(let x=0;x<W;x++){const k=y*W+x,a=x%26,b=y%26,joint=a<1||b<1,q=((x/26|0)*7+(y/26|0)*13)%5;H[k]=joint?-.05:N[k]*.03+.04;M[k]=joint?BOUE:q===0?HERBE:PIERRE}
+    for(const f of FOURS_X)for(let y=100;y<330;y++)for(let i=-11;i<=11;i++){const k=y*W+(f+i|0),e=Math.abs(i);H[k]=e>9?.3:.16+((y%9)<2?.08:0);M[k]=e>9?PIERRE:BOIS}
+    for(const c0 of[OX+138,OX+278,30,W-30])for(let y=120;y<(c0>X0&&c0<X1?600:BAS-20);y++){const c=c0+Math.sin(y/60+c0)*6,q=c0>X0&&c0<X1?8:20,pont=((y+c0*.7|0)%118)<26;for(let i=-q-4;i<=q+4;i++){const x=c+i|0;if(!inb(x,y))continue;const k=y*W+x,e=Math.abs(i);if(pont){H[k]=.2;M[k]=e%5===0||(y%6)<1?PIERRE:GRAVATS}else if(e<q){H[k]=-.75;M[k]=BOUE}else{H[k]=.42;M[k]=PIERRE}}}P.lac=[haut,BAS-20,-.3];
+    for(const[x,y]of[[OX+24,560],[OX+392,560],[OX+208,600]])plaque(x-20,y-9,40,18,1.5,PIERRE)}
   ouvrages(id);
   const pf=f.pf||-1.05,par=f.pf?.75:.5;tranchee(YF,14,56,!f.uni14,pf,par);tranchee(24,10,56,!f.uni14,pf,par);
   if(id==='dunes')for(let y=0;y<YF;y++){const c=rive(y);for(let x=0;x<c+22;x++){const k=y*W+x,d=c-x;if(d<0)H[k]*=-d/22;else H[k]=-Math.min(1.75,d*.045);M[k]=BOUE}}
   if(id==='dunes')for(let x=0;x<W;x++){const c=YF+58+Math.sin(x/38+ph)*7+Math.sin(x/13)*2;for(let y=c-8|0;y<HT;y++){const k=y*W+x,d=y-c;H[k]=d<0?H[k]*(-d/8):-Math.min(1.75,d*.055);M[k]=BOUE}}
   if(P.planches)for(const p of P.planches)for(let y=52;y<BAS+16;y++){if(Math.sin(y*.031+p(0))>.95)continue;const c=p(y);for(let x=c-6|0;x<=c+6;x++){const k=y*W+x;if(inb(x,y)){H[k]=Math.max(H[k],.16);M[k]=BOIS}}}
   if(P.demi&&!P.ponts.length&&mission.type!=='ponts')for(const x of id==='passchendaele'||id==='lune'?[-10,150,300,440].slice(id==='lune'?0:4).map(x=>x):[-65,70,205,345,480].map(x=>x+OX)){const y=P.eau(x);for(let q=-5;q<=5;q+=2.5)tronc(x+q*2,y+21,-PI2+rnd(-.05,.05),42,2.6,ECORCE);P.ponts.push(x)}
-  for(let i=0;i<(id==='ypres'?2:id==='dunes'?0:6)*LG;i++){const x=rnd(30,W-50),y=rnd(160,BAS-60);if(!reserve(x,y,30))tronc(x,y,rnd(6),34,3,rnd()<.35?BRULE:ECORCE)}
+  for(let i=0;i<(id==='ypres'?2:id==='dunes'||id==='usine'?0:id==='noel'?2:6)*LG;i++){const x=rnd(30,W-50),y=rnd(160,BAS-60);if(!reserve(x,y,30))tronc(x,y,rnd(6),34,3,rnd()<.35?BRULE:ECORCE)}
   moyennes(0,0,W-1,HT-1);for(let c=0;c<CW*CHh;c++)if(ch[c]<nappe+.08)wat[c]=nappe+.08-ch[c];
   if(P.lac)for(let y=P.lac[0];y<P.lac[1];y+=2)for(let x=0;x<W;x+=2){const c=cAt(x,y);if(ch[c]<P.lac[2])wat[c]=P.lac[2]-ch[c]}
   if(P.demi)remplir(P.eau,P.demi,id==='ypres'?-.5:id==='passchendaele'?-.45:-.72);
@@ -169,7 +180,7 @@ function garnir(){
   else if(front==='vosges'){bois(OX+80,420,76,24);bois(OX+330,390,70,22);bois(OX+210,590,60,14);bois(OX+210,190,80,18);bois(50,300,80,24);bois(60,640,70,20);bois(W-50,560,86,26);bois(W-60,240,70,18)}
   else for(let i=0;i<(front==='ypres'?7:15)*LG;i++)planter(rnd(12,W-12),rnd(130,BAS-50));
   for(const n in f.petits)for(let i=0;i<f.petits[n]*LG;i++){const x=rnd(8,W-8),y=rnd(70,HT-30);if(reserve(x,y,0)||mAt(x,y)===PIERRE&&hAt(x,y)>.8||(n==='nenuphar'?eauAt(x,y)<.1:eauAt(x,y)>(n==='roseau'?.3:.05))||y>YF-12&&y<YF+26)continue;if(/coquelicot|touffe|epi|pavot|bleuet/.test(n)&&mAt(x,y)!==HERBE)continue;if(n==='roseau'&&![[14,0],[-14,0],[0,14],[0,-14]].some(([a,b])=>eauAt(x+a,y+b)>.1))continue;pose(n,x,y,alea()*8|0)}
-  if(!f.uni14)for(let i=0;i<12*LG;i++){const x=rnd(20,W-20),y=rnd(120,BAS-60);if(!duree(x,y,2))pose(i%2?'casque':'fusil',x,y,alea()*2|0)}
+  if(!f.uni14&&!mission.usine)for(let i=0;i<12*LG;i++){const x=rnd(20,W-20),y=rnd(120,BAS-60);if(!duree(x,y,2))pose(i%2?'casque':'fusil',x,y,alea()*2|0)}
   if(!f.uni14)for(let i=0;i<W/56;i++)pose('sacs',28+i*56,YF-13,i%2);
   for(let i=0;i<7;i++)pose('caisse',36+i*105,yTr(36+i*105)+4);if(P.trace==='dunes'){for(const[x,y,i]of[[90,YF+50,0],[OX+90,YF+52,1],[OX+330,YF+50,0],[W-80,YF+54,1],[OX+30,HT-34,1],[OX+240,HT-26,0]])pose('barque',x,y,i)}else{for(const x of[80,214,474,620])pose('tente',x,HT-34);pose('tonneau',W/2-10,HT-30);pose('tonneau',560,HT-34)}{const f=mission.type==='fort';if(f)pose('tourelle',FX,FY).anime=0;pose('drapeau',f?FX-2:W/2,f?FY-12:YF+34).anime=1;if(f)decor.find(d=>d.n==='tourelle'&&d.x===FX).fixe=1}
   heure=f.heure;meteo=f.meteos[0];tMeteo=rnd(50,70);neige=f.froid?.85:0;gel=neige>.42;const m=METEOS[meteo];pluieF=m.p||0;brume=m.b||0;flocons=m.f||0;feuillage();

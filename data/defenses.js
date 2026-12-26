@@ -14,7 +14,9 @@ const DEFENSES={
  // Unités mobiles : elles sortent de la tranchée et vont où on les envoie. v : vitesse ; bloque : hommes retenus au contact ; max : combien à la fois.
  section:{nom:'Section',txt:'Quatre soldats qui vont où tu veux et bloquent l’ennemi.',prix:80,r:80,cad:1.2,deg:11.5,tour:4,z:1.6,pv:110,ecart:12,mobile:1,v:27,bloque:4,max:4},
  auto:{nom:'Auto-mitrailleuse',txt:'Très rapide. Attention à la boue.',prix:160,r:115,cad:.13,rafale:5,pause:1.4,deg:8.5,tour:2,z:2.2,pv:130,ecart:15,cloue:.3,mobile:1,v:48,roues:1.7,max:2},
- schneider:{nom:'Char Schneider',txt:'Ton char ! Lent, solide, il écrase tout.',prix:320,r:130,cad:4.5,deg:78,tour:.9,R:11,z:2.4,pv:420,armure:1.2,ecart:19,mobile:1,v:14,roues:.4,bloque:6,ecrase:1,max:2}
+ schneider:{nom:'Char Schneider',txt:'Ton char ! Lent, solide, il écrase tout.',prix:320,r:130,cad:4.5,deg:78,tour:.9,R:11,z:2.4,pv:420,armure:1.2,ecart:19,mobile:1,v:14,roues:.4,bloque:6,ecrase:1,max:2},
+ // Offert par l'usine du Colosse
+ robot:{nom:'Petit robot',txt:'Ton robot ! Il fonce au contact et cogne sans s’arrêter.',prix:130,r:34,cad:.75,deg:19,tour:6,z:1.6,pv:260,armure:1,ecart:12,mobile:1,v:26,bloque:4,max:1,poings:1}
 };
 // Chaque niveau multiplie dégâts et portée ; prix en part du prix d'achat.
 const NIVEAUX=[{deg:1,r:1,pv:1},{deg:1.45,r:1.1,pv:1.5,prix:.8},{deg:2.4,r:1.22,pv:2.2,prix:1.35,plus:'Tire plus loin, plus fort'}];
@@ -28,7 +30,8 @@ const NIVEAU2={
  sapeurs:{nom:'Barbelés gratuits',txt:'en posent avant chaque vague'},
  section:{nom:'À la baïonnette',txt:'court au contact de l’ennemi proche'},
  auto:{nom:'Plein gaz',txt:'roule presque deux fois plus vite',v:1.8},
- schneider:{nom:'Mitrailleuse',txt:'fauche aussi les hommes autour de lui'}
+ schneider:{nom:'Mitrailleuse',txt:'fauche aussi les hommes autour de lui'},
+ robot:{nom:'Poings électriques',txt:'étourdit ceux qu’il frappe'}
 };
 // Masques pour toute la ligne, le temps d'une vague. Plus chers quand le nuage est déjà là.
 const MASQUES={prix:40,urgence:60};
@@ -44,5 +47,6 @@ const SPECIALITES={
  sapeurs:[{nom:'Atelier',txt:'répare deux fois plus vite',repare:2},{nom:'Équipe',txt:'travaille bien plus loin',r:1.6}],
  section:[{nom:'Grenadiers',txt:'lancent des grenades',gren:1},{nom:'Nettoyeurs',txt:'plus solides, redoutables au contact',pv:1.4,melee:2}],
  auto:[{nom:'Double affût',txt:'tire bien plus vite',cad:.62},{nom:'Blindage',txt:'encaisse deux fois plus',pv:2}],
- schneider:[{nom:'Obus lourds',txt:'grosses explosions',R:1.5,deg:1.4},{nom:'Chenilles larges',txt:'plus rapide et plus solide',v:1.7,pv:1.3}]
+ schneider:[{nom:'Obus lourds',txt:'grosses explosions',R:1.5,deg:1.4},{nom:'Chenilles larges',txt:'plus rapide et plus solide',v:1.7,pv:1.3}],
+ robot:[{nom:'Gros poings',txt:'cogne presque deux fois plus fort',deg:1.8},{nom:'Double blindage',txt:'encaisse deux fois plus',pv:2}]
 };

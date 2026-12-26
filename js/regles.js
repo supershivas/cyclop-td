@@ -27,7 +27,7 @@ const gagneesDe=res=>Object.keys(MISSIONS).filter(m=>res[m]&&res[m].e).length;
 // Campagne : etoilesGagnees = {mission: {e, v}}, comps = compétences apprises
 const totalEtoiles=res=>Object.keys(MISSIONS).reduce((a,m)=>a+(res[m]&&res[m].e||0),0);
 const depensees=comps=>comps.reduce((a,c)=>a+(COMPETENCES[c]?COMPETENCES[c].prix:0),0);
-const ouverte=(m,res)=>m===PREMIERE||!!(res[m]&&res[m].e)||Object.keys(MISSIONS).some(p=>res[p]&&res[p].e&&MISSIONS[p].suites.includes(m));
+const ouverte=(m,res,l)=>MISSIONS[m]?.secret?secreteOuverte(m,res,l):m===PREMIERE||!!(res[m]&&res[m].e)||Object.keys(MISSIONS).some(p=>res[p]&&res[p].e&&MISSIONS[p].suites.includes(m));
 function refusComp(id,comps,res){const c=COMPETENCES[id];if(comps.includes(id))return 'Déjà apprise.';if(c.apres&&!c.apres.some(a=>comps.includes(a)))return 'Apprends d’abord '+c.apres.map(a=>COMPETENCES[a].nom).join(' ou ')+'.';const l=totalEtoiles(res)-depensees(comps);return l<c.prix?(c.prix-l>1?'Il manque '+(c.prix-l)+' étoiles.':'Il manque une étoile.'):''}
 // Rendre une compétence n'est possible que si rien n'en dépend
 const rendable=(id,comps)=>{if(!comps.includes(id))return false;const r=comps.filter(c=>c!==id);return r.every(c=>!COMPETENCES[c].apres||COMPETENCES[c].apres.some(a=>r.includes(a)))};
