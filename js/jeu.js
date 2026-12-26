@@ -23,7 +23,7 @@ const lecon=()=>mission.id===PREMIERE&&gagnees===0;
 let dif='normal';const difD=()=>DIFFICULTES[dif]||DIFFICULTES.normal;   // la difficulté de la bataille, sauvée avec elle
 function composerVague(n){if(lecon()&&LECON[n-1])return LECON[n-1].map(q=>({...q,n:Math.round(q.n*(1+(difD().lecon-1)*Math.min(1,(n-1)/2)))}));
   const fin=n===mission.vagues&&mission.boss,l=composer({...fr(),chars:fin?null:fr().chars,dur:fr().dur*mission.k*difD().k*(1+(n-1)*difD().pente)*(fin?.6:1)},rang(n),alea);if(fin)l.push({t:mission.boss,n:1,x:.5,d:5});l.sort((a,b)=>a.d-b.d);if(mission.type==='fort')for(const g of l)g.c=ENNEMIS[g.t].lourd||n<2?0:pris(n<4?[0,0,1+n%2]:[0,0,1,2]);const r=assauts(l,n);if(!mission.usine)return r;
-  const q=r.filter(g=>ENNEMIS[g.t].geant||!fours[fourDe(g)]?.mort),v=[...new Set(q.map(g=>g.s))].sort(),d0=Math.min(...q.map(g=>g.d));for(const g of q){g.s=v.indexOf(g.s);g.d-=d0}return q}   // un fourneau éteint ne fabrique plus rien
+  let q=r.filter(g=>ENNEMIS[g.t].geant||!fours[fourDe(g)]?.mort);const o=fours.find(f=>!f.mort);if(!q.length&&o){q=r;for(const g of q)g.x=[.1,.5,.9][o.s]}const v=[...new Set(q.map(g=>g.s))].sort(),d0=Math.min(...q.map(g=>g.d));for(const g of q){g.s=v.indexOf(g.s);g.d-=d0}return q}   // un fourneau éteint ne fabrique plus rien
 // Une vague frappe en plusieurs assauts : un d'abord, deux dès la deuxième vague, trois à partir de la cinquième.
 // Chacun vise un autre secteur avec un autre rôle : une seule bonne position ne suffit plus, il faut couvrir large ou garder une réserve mobile.
 const nbAssauts=n=>n<2?1:n<5?2:3;

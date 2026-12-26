@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.21.0 — 2026-12-26
+- Deux secrets sont cachés dans la campagne : ouvre l’œil, quelque chose brille dans le décor
+- Une vraie fumée, qui tourbillonne et que les explosions bousculent : en bataille, sur la carte, au titre et dans les écrans
+- Le champ de bataille vit : corbeaux, lapins, rats, chien messager, traces de pas, soldats qui mangent, saluent et sautent de joie
+- Des munitions faciles à distinguer, un lance-flammes brûlant et des incendies de toutes les tailles
+- Les cartes bonus sont de petites scènes animées, plus spectaculaires à chaque niveau
+- La carte de campagne est un paysage peint et animé
+- Les étoiles s’envolent vers la compétence apprise, et reviennent si tu l’oublies
+
 ## 0.20.0 — 2026-12-26
 - Nouvelle vue de trois quarts : les soldats, les héros, les arbres, les chars et le décor sont debout, dans les quinze missions
 - Neuf sortes d’arbres à reconnaître, jeunes, adultes, vieux, morts ou brûlés, et ils bougent avec le vent

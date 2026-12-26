@@ -110,6 +110,13 @@ Commander une position, pas un soldat. On lit un terrain, on devine par où l'en
 - Entre les batailles, tout reprend l'encre, les aplats et les lignes de vitesse. Sur le terrain, les unités gardent leur petit dessin debout, 17 pixels pour un homme : c'est lui qui rend la bataille lisible.
 - Les regards qui traversent l'écran restent courts et rares : un pouvoir, un géant.
 
+## Fumée, vie et secrets (v0.21.0)
+- Fumée : l'air est simulé, le dessin reste manga (quatre aplats, un trait d'encre, des bourgeons qui roulent). Elle occupe les temps morts : rideau au début d'une bataille, volutes derrière les cartes, colonnes noires après une défaite.
+- Une carte bonus se lit de loin : cadre et ciel changent à chaque niveau, et la scène montre plus d'hommes, plus de feu.
+- Dépenser une étoile se voit : elle part du compteur et arrive sur la compétence. Oublier fait le chemin inverse.
+- Trêve de Noël : aucun mort, des boules de neige, des rires. Usine : le joueur attaque, il ne fait pas que tenir.
+- Un secret se laisse trouver : la lanterne brille et se balance, la carte montre ce qui manque.
+
 ## Ce que le jeu refuse
 
 - Un chemin tracé d'avance : c'est le relief qui le trace.
