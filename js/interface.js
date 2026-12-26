@@ -331,7 +331,7 @@ const montrer=id=>{decorer(id);for(const e of document.querySelectorAll('.ecran'
 let enCours=false,avant='',missionSel=PREMIERE,compSel='tireurs';
 const commencee=()=>enCours||Object.keys(campagne.etoiles).length>0||campagne.comps.length>0;
 // L'essai : les quinze missions ouvertes, rien n'est enregistré, et la vraie campagne revient quand on repasse par le titre
-let essai_=0;
+let essai_=0;$('essai').hidden=location.hash!=='#toutes';   // bouton de travail : absent pour les joueurs, visible avec #toutes au bout de l'adresse
 $('essai').onclick=()=>{S.init();essai_=1;enCours=false;vus={...vus,tuto:1,passe:1,obus:1,sous:1,coeur:1,monter:1};for(const h in HEROS)vus['h_'+h]=1;for(const k of['heros','masques','niveau2','tourner','pouvoir','comps','fumee','appui','ravitaille','genie'])vus['l_'+k]=1;campagne={etoiles:Object.fromEntries(Object.keys(MISSIONS).map(k=>[k,{e:2,v:6}])),comps:['tireurs'],bonus:{fumee:1,appui:1,seul:2,mines:2,colis:2,primes:2,soin:2,pivot:2,carre:1},graine:42,hero:'capitaine',heros:{capitaine:190},dif:'normal'};missionSel=PREMIERE;ecranCarte()};
 function titre(){if(essai_){location.reload();return}etat=etat==='jeu'?'jeu':'titre';pause=true;$('continuer').hidden=!commencee();$('nouvelle').className=commencee()?'sec':'gros';montrer('titre')}
 function demander(t,oui,f,retour){$('confT').textContent=t;$('confO').textContent=oui;$('confO').onclick=f;$('confN').onclick=retour;montrer('conf')}

@@ -90,7 +90,7 @@ Commander une position, pas un soldat. On lit un terrain, on devine par où l'en
 ## Titre et direction artistique (v0.14.0)
 
 - Demande de Jérôme : un titre plus vendeur, une direction artistique plus forte. Trois maquettes proposées, « On ne passe pas » en rouge couchant retenu : un cri d'époque qui dit ce qu'on fait.
-- Principe : pendant la bataille on voit de dessus, entre les batailles on voit depuis la tranchée. Les affiches montrent ce qu'on affronte à hauteur d'homme.
+- Principe : pendant la bataille on voit de trois quarts (terrain de dessus, tout ce qui a une hauteur est debout), entre les batailles on voit depuis la tranchée. Les affiches montrent ce qu'on affronte à hauteur d'homme.
 - Demande de Jérôme : des cartes mieux proportionnées, avec un effet 3D au survol. Format de vraies cartes, soleil crème derrière l'objet pour qu'il se lise, relief et reflet qui suivent le doigt ou la souris.
 
 ## Compétences (v0.15.0)
@@ -107,7 +107,7 @@ Commander une position, pas un soldat. On lit un terrain, on devine par où l'en
 ## Style manga 90 partout (v0.17.0)
 
 - Demande de Jérôme : réadapter les éléments du jeu avec l'effet de l'intro.
-- Entre les batailles, tout reprend l'encre, les aplats et les lignes de vitesse. Sur le terrain, les unités gardent leur dessin vu de dessus : c'est lui qui rend la bataille lisible.
+- Entre les batailles, tout reprend l'encre, les aplats et les lignes de vitesse. Sur le terrain, les unités gardent leur petit dessin debout, 17 pixels pour un homme : c'est lui qui rend la bataille lisible.
 - Les regards qui traversent l'écran restent courts et rares : un pouvoir, un géant.
 
 ## Ce que le jeu refuse

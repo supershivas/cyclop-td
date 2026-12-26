@@ -2,6 +2,7 @@
 import math,random
 from PIL import Image,ImageDraw,ImageChops
 from debout_outils import *
+from debout_ouvrages import peniche,tourelle_fort
 VERTS=(46,40,24,255)
 def balance(im,ox,oy,f,k=1.6,bas=8):               # le vent penche le haut, le pied ne bouge pas
     s=[0,1,0,-1][f]
@@ -185,12 +186,9 @@ def nenuphar(g,f): im=Image.new('RGBA',(28,18),(0,0,0,0)); d=ImageDraw.Draw(im);
 def piquet(g,f): p=toile(26,28,12,22); [p.lig([(x,0),(x,-9-(g+i)%3)],1.8,BO) for i,x in enumerate((-7,0,7))]; d=D_(p); [d.point((5+i,22-6+math.sin(i*.45+f*.8)*1.1),fill=rgb('#a8b4bc')) for i in range(15)]; return fin(p)
 def barque(g,f):
     b=[0,0,1,1][f]; p=toile(70,44,35,26+b); p.poly([(-26,-6),(-20,4),(19,4),(27,-7)],BO,omb=2); p.poly([(-23,-6),(-18,-9),(18,-9),(24,-7),(18,-3),(-18,-3)],('#3a2418','#4e3222','#6a4830')); [p.lig([(x,-8),(x,-4)],2,BO) for x in(-9,5)]; p.lig([(-4,-7),(-17,-15)],1.4,BO) if g%2 else p.lig([(3,-6),(20,-13)],1.4,BO); d=D_(p); d.arc([4,22,66,36],10+f*8,170-f*8,fill=(220,236,240,150)); return p.im,35,26
-def peniche(g,f):
-    b=[0,0,1,1][f]; p=toile(80,112,40,96+b); C=('#22343c','#3a5660','#5c7c86'); p.poly([(-13,-2),(-14,-70),(0,-84),(14,-70),(13,-2),(9,6),(-9,6)],C,omb=2); p.poly([(-10,-8),(-10,-66),(0,-78),(10,-66),(10,-8)],('#6a4a30','#94704a','#b8946a'),omb=2); [p.lig([(-8,y),(8,y)],1,('#5a3e28',)*3,ink=0) for y in range(-64,-24,6)]; p.poly([(-7,-4),(-7,-20),(7,-20),(7,-4)],('#b8b0a0','#e8e0cc','#fffaf0'),omb=2); p.poly([(-9,-19),(-7,-25),(7,-25),(9,-19)],('#8a2a20','#c84434','#e87a64')); p.poly([(-4,-8),(-4,-14),(-1,-14),(-1,-8)],('#22344a','#5a90b0','#a8dcf0'),ink=0);p.poly([(1,-8),(1,-14),(4,-14),(4,-8)],('#22344a','#5a90b0','#a8dcf0'),ink=0); s=[0,1,2,1][f]; p.lig([(0,-66),(0,-94)],1.6,BO); p.poly([(1,-94),(9,-92+s*.7),(9,-86+s*.7),(1,-87)],('#263c6a','#3a5a94','#5f84bc')); return p.im,40,60
 def coquillage(g,f): p=toile(18,14,9,9); [(p.ell(0,-2,4,3,('#c89a80','#f0ccb0','#fff4e4')),[D_(p).line([(9,9),(9+x,5)],fill=rgb('#c89a80')) for x in(-2,0,2)]) if g%3==0 else p.lig([(-4,0),(4,-2)],2.4,('#a8a0b0','#e0d8e4','#ffffff')) if g%3==1 else [p.lig([(0,-1),(math.cos(a)*4,-1+math.sin(a)*3)],1.6,('#c8562a','#f08a4a','#ffc08a')) for a in(0,1.26,2.5,3.8,5)]]; eclat(D_(p),[(8,5)],f); return fin(p)
 def bois_flotte(g,f): p=toile(34,20,17,14); C=('#7a6a58','#b0a08a','#dcd0bc'); p.lig([(-11,0),(10,-3)],3,C); p.lig([(1,-2),(7,-8)],1.6,C); brins(D_(p),9,15,f,['#8aa06a','#b0bc84'],3,5,g); return fin(p)
 def bloc_beton(g,f): p=toile(56,48,28,38); p.poly([(-16,0),(-17,-12),(-3,-20),(15,-15),(18,-2),(12,2)],BE,omb=3,lum=2); p.poly([(-17,-12),(-3,-20),(15,-15),(2,-8)],('#b8bcc0','#d8dadc','#f4f6f8'),ink=0); d=D_(p); [d.line([(28+x,38-14),(28+x+q,38-24+abs(q))],fill=rgb('#8a4a2c'),width=1) for x,q in((-4,-3),(2,1),(8,4))]; d.line([(18,30),(24,26),(26,34)],fill=rgb('#6a6e74')); eclat(d,[(14,24)],f); return fin(p)
-def tourelle_fort(g,f): p=toile(76,60,38,46); p.ell(0,-2,30,13,BE,omb=3,lum=2); p.poly([(-19,-4),(-18,-13),(18,-13),(19,-4)],FER,omb=2); p.ell(0,-14,18,8,('#4a5260','#7a8694','#acb8c4'),omb=3,lum=2); a=[0,1,2,1][f]; p.lig([(6,-10),(28,-13-a*.4)],3.4,FER); p.lig([(6,-6),(28,-8-a*.4)],3.4,FER); d=D_(p); [d.point((38+math.cos(k*.52)*14,31+math.sin(k*.52)*5.6),fill=rgb('#dce4ec')) for k in range(12)]; p.ell(-4,-17,4,2,NO); return fin(p)
 def foyer(g,f):
     p=toile(34,44,17,36); [p.lig([(-8,0),(7,-4)],2.4,EC['noir']),p.lig([(8,0),(-6,-5)],2.4,EC['noir'])]; d=D_(p); R=random.Random(f*5+g)
     for c,k in(('#c8401c',1),('#ff8a2a',.7),('#ffe07a',.4)):

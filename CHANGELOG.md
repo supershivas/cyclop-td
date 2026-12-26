@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.20.0 — 2026-12-26
+- Nouvelle vue de trois quarts : les soldats, les héros, les arbres, les chars et le décor sont debout, dans les quinze missions
+- Neuf sortes d’arbres à reconnaître, jeunes, adultes, vieux, morts ou brûlés, et ils bougent avec le vent
+- Le décor est vivant : herbes, reflets, fumées, barques, drapeaux
+- Chars, colosse, tourelle du fort et péniches redessinés avec bien plus de détails
+- Les uniformes changent avec les années de guerre
+- Les quatre dernières missions se passent dans le noir : avant l’aube, sous l’orage, dans la tempête, entre les feux
+
 ## 0.19.0 — 2026-12-25
 - Le capitaine a une aura : un halo doré entoure les soldats qu’il aide, et sa portée s’affiche quand tu le choisis ou le déplaces
 - Son pouvoir devient le Cri de guerre : toute la ligne s’enflamme et tire bien plus vite
