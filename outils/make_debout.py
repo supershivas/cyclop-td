@@ -81,7 +81,7 @@ def rampe(sp,f,r):
     g=r in(3,4,5); im=Image.new('RGBA',(44,42),(0,0,0,0)); d=ImageDraw.Draw(im); y=30; k=[0,1,2,1][f]
     d.rectangle([5+k,y,12,y+1],fill=rgb(sp.pant[1]));d.rectangle([7-k,y+1,13,y+2],fill=rgb(sp.pant[0]));d.rectangle([4+k,y,5+k,y+1],fill=rgb('#2a2028'))
     d.rectangle([12,y-2,20,y+1],fill=rgb(sp.coat[0]));d.line([12,y+1,20,y+1],fill=rgb(sp.coat[1]));d.line([13,y-2,19,y-2],fill=rgb(sp.coat[2]));d.line([18,y+1,23+k,y+1],fill=rgb(sp.coat[0]),width=2)
-    d.rectangle([20,y-6,24,y-2],fill=rgb('#ecb48a'));d.point((23,y-4),fill=rgb('#22141c'));d.rectangle([19,y-8,24,y-6],fill=rgb('#33303c'));d.line([20,y-9,23,y-9],fill=rgb('#66647a'))
+    d.rectangle([20,y-6,24,y-2],fill=rgb('#ecb48a'));d.point((23,y-4),fill=rgb('#22141c'));c1,c2=('#6e7a62','#a4b094') if sp.tete=='stahl' else('#33303c','#66647a'); d.rectangle([19,y-8,24+(sp.tete=='stahl'),y-6],fill=rgb(c1)); d.line([20,y-9,23,y-9],fill=rgb(c2))
     s=(cerne(im),17,32); return mir(s) if g else s
 # ---- les solides : des boîtes tournées pour de vrai, donc seize directions justes
 def bouche(r,f):
@@ -96,8 +96,23 @@ def muret(niv,devant):
         for j in range(2+min(niv,1)): p.ell(x+(j&1)*.6,y-2-j*3,3.6,2.3,SACS)
         if niv==2 and i%2==0: p.lig([(x,y-10),(x,y-14)],1,BO)
     return p.im,22,28
+def cavalier_face(f,dos):                          # le cheval de face ou de croupe, la lance dressée sur le côté
+    p=Pt(70,64,32,53,.6); C=('#5a3420','#8a5632','#b07c4c'); S_=(C[0],C[0],C[1]); N=('#2a1c1c','#3a2828','#5a4040'); b=[0,-2,-3,-1][f]; g,h=[(0,-3),(-2,-7),(-3,0),(-7,-2)][f]; BL_=('#26407c','#3a62b4','#6a90dc')
+    for x,y in((-4,h),(4,g)): p.lig([(x,-14+b),(x,-2+y*.6)],3.4,S_)
+    p.ell(0,-20+b,11 if dos else 10,9.5,C,lum=2) if dos else p.ell(0,-20+b,10,9.5,C)
+    for x,y in((-7,g),(7,h)): p.lig([(x,-15+b),(x*1.05,-1+y)],3.8,C); p.pt(x*1.05,-1+y,'#22141c')
+    if dos: p.lig([(0,-26+b),(f%2,-16+b),([0,2,0,-2][f],-7+b)],2.4,N)
+    sp=Spec('pique',('#3a62b4','#26407c','#6a90dc'),('#3a62b4','#26407c'),sac=0,arme=None); s=homme(sp,'repos',0,6 if dos else 2); l=s[0].copy(); d=ImageDraw.Draw(l); d.rectangle([0,s[2]-3,60,60],fill=(0,0,0,0)); B=round(b*.6)
+    p.im.alpha_composite(l,(32-s[1],53-s[2]-13+B))
+    for x in(-10,10): p.lig([(x*.7,-27+b),(x,-20+b),(x,-12+b)],3,BL_); p.pt(x,-10+b,'#22141c')
+    if not dos:
+        p.poly([(-6,-14+b),(-4.6,-27+b),(4.6,-27+b),(6,-14+b)],C); p.poly([(-5.4,-29+b),(-4.6,-36+b),(-1.6,-30+b)],C); p.poly([(5.4,-29+b),(4.6,-36+b),(1.6,-30+b)],C); p.poly([(-4.8,-31+b),(4.8,-31+b),(4.6,-24+b),(3.2,-14+b),(-3.2,-14+b),(-4.6,-24+b)],C)
+        d=ImageDraw.Draw(p.im); y=53+B; d.line([(32,y-18),(32,y-13)],fill=rgb('#ecdcc4')); d.line([(31,y-19),(33,y-19)],fill=rgb('#2a1c1c')); d.point([(29,y-16),(35,y-16)],fill=rgb('#22141c')); d.point([(31,y-9),(33,y-9)],fill=rgb('#22141c'))
+    d=ImageDraw.Draw(p.im); X=32-9 if not dos else 32+9; y=53+B; d.rectangle([X-1,y-46,X+1,y-8],fill=INK); d.line([(X,y-38),(X,y-9)],fill=rgb('#c8945a')); d.line([(X,y-45),(X,y-39)],fill=rgb('#e0e8ee')); e=X+2 if dos else X-2; k=1 if dos else -1; w=6+(f%2)
+    d.rectangle([min(e,e+k*w),y-38,max(e,e+k*w),y-37],fill=rgb('#f4efe2')); d.rectangle([min(e,e+k*w),y-36,max(e,e+k*w),y-35],fill=rgb('#22141c')); d.point((X-k*2,y-18),fill=rgb('#ecb48a')); return p.im,32,53
 def cavalier(f,r):
     if r in(3,4,5): return mir(cavalier(f,{3:1,4:0,5:7}[r]))
+    if r in(2,6): return cavalier_face(f,r==6)
     p=Pt(70,58,32,47,.6); C=('#5a3420','#8a5632','#b07c4c'); k=[(-17,-9,11,18),(-8,-14,17,8),(-4,-16,6,14),(-12,-6,19,10)][f]; b=[0,-2,-3,-1][f]; N=('#2a1c1c','#3a2828','#5a4040')
     for x0,x1,g in((-11,k[1],1),(10,k[3],1),(-9,k[0],0),(12,k[2],0)): p.lig([(x0,-16+b),((x0+x1)/2+2,-9+b),(x1,-1+(b if f==2 else 0))],3.6,(C[0],C[0],C[1]) if g else C)
     p.lig([(-14,-23+b),(-22,-20+b),(-24,-10+b+f)],3.4,N); p.ell(0,-21+b,16,7.6,C); p.poly([(6,-24+b),(14,-42+b),(21,-40+b),(17,-19+b)],C); p.poly([(13,-45+b),(21,-45+b),(31,-36+b),(28,-32+b),(17,-35+b)],C); p.pt(21,-41+b,'#22141c'); p.lig([(11,-43+b),(7,-31+b)],2.4,N); p.lig([(0,-28+b),(5,-20+b),(4,-12+b)],4.6,('#26407c','#3a62b4','#6a90dc'))
@@ -152,6 +167,26 @@ def rail(bas):
     for x in range(5,104,14): d.rectangle([x,y-8,x+2,y],fill=INK); d.line([x+1,y-8,x+1,y],fill=rgb('#b08450'))
     d.line([5,y-7,103,y-7],fill=rgb('#b08450')); d.line([5,y-6,103,y-6],fill=rgb('#4a2e1c')); return im,54,14
 # ---- les héros : une tête de plus que les hommes, un geste chacun
+from debout_faces import FACES
+def boiteq(d,q,x0,y0,x1,y1,c): a,b=q(x0,y0),q(x1,y1); d.rectangle([min(a[0],b[0]),min(a[1],b[1]),max(a[0],b[0]),max(a[1],b[1])],fill=rgb(c))
+def gestes(id,d,q,m,a,f,dos):                      # le même geste que de profil, vu de face ou de dos ; q retourne la gauche et la droite de dos
+    if id=='capitaine':
+        if a and f:
+            bas=(-7,19) if not dos else(0,-9); trait(d,q(3,11),q(2,13 if not dos else 6),m['B'],2); y=14 if not dos else 4; boiteq(d,q,1,y-1,2,y,m['S']); trait(d,q(0,y),q(3,y),m['O']); trait(d,q(1,y+(1 if not dos else -1)),q(*bas),m['A'],2)
+        else: trait(d,q(3,11),q(1,8),m['B'],2); boiteq(d,q,0,6,1,7,m['S']); trait(d,q(-1,5),q(3,5),m['O']); trait(d,q(1,4),q(-1,-8 if a else -6),m['A'],2); trait(d,q(1,4),q(-1,-8 if a else -6),'#f4f8ff')
+    if id=='infirmiere':
+        h=-3 if a and f else 0; trait(d,q(3,11),q(1,8+h),m['B'],2); d.point(q(1,7+h),fill=rgb(m['j'])); boiteq(d,q,0,2+h,3,6+h,'#d83a34'); d.point(q(1,3+h),fill=rgb('#ffc0b0')); boiteq(d,q,1,h,2,1+h,m['D']); boiteq(d,q,13,15,17,18,m['C']); boiteq(d,q,15,16,15,17,'#ffffff')
+    if id=='tireuse':
+        k=1 if a and f else 0
+        if a and not dos: trait(d,q(8,10-k),q(8,14-k),'#8a5c34',2); trait(d,q(8,15-k),q(8,20-k),m['A']); d.point(q(8,21-k),fill=rgb('#22141c')); boiteq(d,q,6,11,6,12,m['S']); boiteq(d,q,10,12,10,13,m['S'])
+        elif a: trait(d,q(5,8+k),q(5,1+k),'#8a5c34',2); trait(d,q(5,k),q(5,-7+k),m['A'])
+        else: trait(d,q(3,14),q(12,8),'#8a5c34',2); trait(d,q(13,7),q(18,3),m['A']); (d.point(q(6,12),fill=rgb(m['S'])),d.point(q(11,9),fill=rgb(m['S']))) if not dos else None
+    if id=='dynamiteur':
+        x,y=((2,13) if not dos else(1,3)) if a and f else(1,2) if a else(1,7); trait(d,q(3,11),q(x+1,y+2),m['D'],2); boiteq(d,q,x,y,x+1,y+1,m['S'])
+        if not(a and f): boiteq(d,q,x,y-5,x+1,y-1,'#d83a34'); d.point(q(x,y-6),fill=rgb('#e8d8b0')); d.point(q(x-1,y-7),fill=rgb('#ffd860'))
+    if id=='costaud' and a and f:
+        if dos: trait(d,q(2,12),q(3,5),m['B'],3); boiteq(d,q,1,0,5,4,m['S']); trait(d,q(1,4),q(5,4),m['P'])
+        else: boiteq(d,q,1,11,8,18,'#22141c'); boiteq(d,q,2,12,7,17,m['S']); trait(d,q(2,17),q(7,17),m['P']); [d.point(q(x,14),fill=rgb(m['P'])) for x in(3,5)]
 def heros(id,pose,f,r):
     if r in(3,4,5): return mir(heros(id,pose,f,{3:1,4:0,5:7}[r]))
     G={'capitaine':'.....RhRRRR.....|....RhRRRRRr....|....RRRRRRRr....|....OOOOOOOO....|....nnnnnnnKKK..|....SSSSSSSS....|....PSSWeSWe....|....PSSSSSSS....|....PSMMMMMMM...|.....PPSWWS.....|..OOBBRRRBBOO...|.BBLBBCBBBBBB...|.BbLBBBCBOBB....|.BbLBBBBCOB.....|.SS.KKKOOKK.....|....bBBBBBBB....|....bBBBBBBBB...',
@@ -160,9 +195,13 @@ def heros(id,pose,f,r):
      'dynamiteur':'...QvQQvQvQ....|..vQQQQQQQQv...|...QQQQQQQQQ...|...CCOaCCOaC...|...COaaCOaaC...|...QSSSSSSSS...|...PSSWMSWM....|...PSSSSSSS....|....PSWWWWS....|.....PSSSS.....|...DDWWWDDD....|..DDTCWWDDDD...|..DDDTCDDDDD...|..DdDDTCDDDD...|..SSKKKOKKK....|...dDDDDDDD....|...dDDDDDDDD...',
      'costaud':'.....aAAAAAA.....|....aAAAAAAAAa...|....AAAAOAAAAA...|...AAAAAAAAAAAA..|....SSSSSSSSS....|....PSSWGSSWG....|....PSSSSPSSS....|....QQSSSSSQQ....|....QQQvvvQQQ....|....QQQQQQQQv....|..LLBQQQQQQBLL...|.LBBBBQQQQBBBBB..|.LBBBBCQQBBBBBB..|.BBBBBBCBBBBBBB..|.BbBBBBBCBBBBbB..|..bKKKKOOKKKKb...|...bBBBBBBBBB....|...bBBBBBBBBB....'}[id]
     C={'capitaine':{'B':'#3a5a94','b':'#263c6a','L':'#5f84bc','e':'#3a78c8','M':'#5e3a22'},'infirmiere':{'B':'#3a6ab8','b':'#264a88','L':'#6c9ae0','j':'#a8683c','J':'#74421f','H':'#2a1a2e'},'tireuse':{'u':'#7ab46a','U':'#4e8a4c','v':'#305a34','Q':'#c8602a','g':'#2c8a4c','t':'#8e2224'},'dynamiteur':{'Q':'#4a3678','v':'#7a62b8','a':'#5ab8d0','D':'#d08a38','d':'#8a5420','M':'#7a4210'},'costaud':{'A':'#5a8ab0','a':'#8ab8d4','Q':'#d8641e','v':'#8a3410','B':'#6a9cc0','b':'#40688c','L':'#a0cce0','G':'#2e6a3a'}}[id]
+    dos=r==6; face=r==2 or dos
+    if face: G=FACES[id][dos].replace('\n','|')
     m=dict(PAL); m.update({'R':'#c83a2c','r':'#8e2224','h':'#e8664a','n':'#1e2c50'}); m.update(C)
     large=id=='costaud'; jupe=id=='infirmiere'; X=('#c83a2c','#8e2224') if id=='capitaine' else('#3a62a0','#263c6a') if large else('#5a4a38','#3e3026') if id=='dynamiteur' else('#5a5a48','#3c3c30')
     ph=f if pose=='marche' else 0; J=[((4,0),(9,0)),((2,0),(11,0)),((5,0),(7,-1)),((9,0),(4,0))][ph]; dy=-1 if ph==2 else 0; dx=2 if pose=='tir' and f==1 and large else 0
+    if face: J=[((6,0),(9,0)),((6,-2),(9,0)),((6,0),(9,0)),((6,0),(9,-2))][ph]; dx=0
+    if face and large: J=[(5+3*(x>6),y) for x,y in J]           # il écarte les jambes
     im=Image.new('RGBA',(66,60),(0,0,0,0)); d=ImageDraw.Draw(im); ox,oy=26,50; L=G.split('|'); top=oy-3-len(L)+dy; q=lambda x,y:(ox-8+x+dx,top+y)
     for i,(x,yy) in enumerate(J):
         X0=ox-8+x+(1 if large and i else 0); w=3 if large else 2; d.rectangle([X0,oy-4+(dy if ph==2 else 0),X0+w-1,oy-2+yy],fill=rgb(X[0 if i else 1])); d.rectangle([X0,oy-1+yy,X0+w,oy-1+yy],fill=rgb('#2a2028'))
@@ -170,6 +209,7 @@ def heros(id,pose,f,r):
         for i,c in enumerate(l):
             if c in m: im.putpixel(q(i,j),rgb(m[c]))
     a=pose=='tir'
+    if face: gestes(id,d,lambda x,y:q(16-x if dos else x,y),m,a,f,dos); return cerne(im),ox,oy
     if id=='capitaine':
         if a: tr=[((15,9),(27,8)),((15,10),(28,13))][f]; trait(d,q(12,11),q(14,10),m['B'],2); d.rectangle([q(14,9),q(15,10)],fill=rgb(m['S'])); trait(d,q(15,8),q(15,12),m['O']); trait(d,q(*tr[0]),q(*tr[1]),m['A'],2)
         else: trait(d,q(12,11),q(15,8),m['B'],2);d.rectangle([q(15,6),q(16,7)],fill=rgb(m['S']));trait(d,q(14,5),q(18,5),m['O']);trait(d,q(16,4),q(20,-7),m['A'],2);trait(d,q(17,4),q(21,-7),'#f4f8ff')
