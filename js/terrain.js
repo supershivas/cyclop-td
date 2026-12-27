@@ -49,7 +49,14 @@ function touche(x0,y0,x1,y1){fluxSale=true;moyennes(x0|0,y0|0,x1|0,y1|0);salir(x
 
 // Le monde se calcule nord en haut ; l'écran le montre couché : le nord (l'ennemi) est à droite.
 // Un point (x,y) du monde s'affiche en (HT-1-y, x) : la lumière, en haut à gauche de l'écran, vient donc du sud-ouest du monde.
+// L'habit des tranchées (dessin seul, demande de Jérôme) : caillebotis au fond, parois clayonnées tenues par des piquets, niches, et un bourrelet de mottes que l'herbe reprend.
+// Une fois pour toutes, chaque pixel connaît sa distance au milieu (d), son abscisse le long de la tranchée (s) et son côté (signe de d : négatif, vers l'ennemi).
+const trD=[],HAB=20;
+function habitTranchee(y0,amp){const h=amp+HAB*2,D=new Float32Array(W*h).fill(99),A_=new Float32Array(W*h),pts=[];for(let x=-56,i=0;x<=W+56;x+=56,i++){const y=i%2?amp:0;pts.push([x+4,y],[x+52,y])}let s=0;
+  for(let i=0;i<pts.length-1;i++){const[ax,ay]=pts[i],[bx,by]=pts[i+1],dx=bx-ax,dy=by-ay,l=Math.hypot(dx,dy);for(let y=0;y<h;y++)for(let x=Math.max(0,ax-HAB|0);x<Math.min(W,bx+HAB);x++){const t=clamp(((x-ax)*dx+(y-HAB-ay)*dy)/(l*l),0,1),u=x-ax-t*dx,v=y-HAB-ay-t*dy,d=Math.hypot(u,v),k=y*W+x;if(d<Math.abs(D[k])){D[k]=dx*v-dy*u<0?-d-.001:d;A_[k]=s+t*l}}s+=l}
+  return{y0:y0-HAB,y1:y0-HAB+h,D,A:A_}}
 function peindre(x0,y0,w,h){
+  if(!trD.length)trD.push(habitTranchee(YF,14),habitTranchee(24,10));const rude=!!fr().uni14,trs=trD.filter(t=>y0<t.y1&&y0+h>t.y0);
   w=Math.min(w,W-x0);h=Math.min(h,HT-y0);if(w<=0||h<=0)return;
   const im=sg.createImageData(h,w),d=new Uint32Array(im.data.buffer);
   for(let j=0;j<h;j++){const y=y0+j,cy=y>>2,ny=clamp(cy+((y&3)>1?1:-1),0,CHh-1);
@@ -70,7 +77,13 @@ function peindre(x0,y0,w,h){
       else if(m===TERRE&&x>5&&y>5&&x<W-6&&y<HT-6){v-=clamp((a-c)*3.4,-2.6,2.6)*.55;v+=clamp((hh-(H[k-5]+H[k+5]+H[k-5*W]+H[k+5*W])*.25)*6,-2.8,1)}   // un coup de bêche est sombre au fond, quel que soit son sens
       else if(m===HERBE){if((x*5+y*3+(n*9|0))%7===0)v+=1.1}
       else if(m===BOUE&&mud[cy*CW+cx]>.55&&n>.16&&n<.24)v+=1.8;   // reflets de boue
-      if(neige>.02&&m!==BRULE&&m!==TERRE&&!(m===GRAVATS&&dV[k]<LARGE&&voies)&&n*.7+.5+b*.3-Math.abs(a-c)*.35<neige*1.25-.12){v+=1.3;m=NEIGE}
+      let fond=0;for(const t of trs)if(y>=t.y0&&y<t.y1){const q=(y-t.y0)*W+x,d=t.D[q],e=Math.abs(d),s=t.A[q]|0;if(e>17||m!==BOIS&&m!==BOUE)continue;const c_=gr%7;
+        if(e<8.5&&hh<.3){fond=1;const niche=d>0&&(s+30)%118;
+          if(e<4.3){if(rude&&s%74>30){m=TERRE;v=1.7+n*2+(c_?0:1.2)}else{m=BOIS;v=s%4===0?.6:3.7+((s>>2)*7%5)*.28+n*.6-(e>3.3?1.3:0)+(e<1?.4:0);if(s%4===2&&e>2.2&&e<3.2)v-=1.4}}
+          else if(niche>40&&niche<54&&e>4.6){m=BOIS;v=niche<42||niche>51?4.6:e>7.4?4:0}                                    // une niche, avec son linteau
+          else{m=rude?ECORCE:BOIS;const p=s%11;v=(d<0?3.1:1.5)+((((e-4.3)*1.15|0)+(s/11|0))&1?.55:-.75)+n*.5;if(p<2)v=p?1.1:d<0?5:3.6;if(e<5.1)v-=1.4;if(e>7.8)v+=d<0?1.3:.3}}
+        else if(e>=8.5){const k_=clamp(y+(d<0?-13:13),0,HT-1)*W+x,m2=M[k_],g_=((x>>1)*37^(y>>1)*91)%9/9;if(e>10.5+g_*6+n*5&&m2!==BOIS){m=m2;v+=.2+(m2===HERBE&&(x*5+y*3)%7===0?1.1:0)}else{m=TERRE;v+=g_*1.7-.9+(e<9.6?-1.1:0)}}}
+      if(!fond&&neige>.02&&m!==BRULE&&(m!==TERRE||trs.length)&&!(m===GRAVATS&&dV[k]<LARGE&&voies)&&n*.7+.5+b*.3-Math.abs(a-c)*.35<neige*1.25-.12){v+=1.3;m=NEIGE}
       d[i*h+h-1-j]=RAMP[m][clamp(Math.floor(v),0,6)]}}
   sg.putImageData(im,HT-y0-h,x0);if(typeof monterMurs==='function')monterMurs(x0,y0,w,h,d);
 }

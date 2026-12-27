@@ -51,12 +51,18 @@ def homme(sp,pose,f,r):                            # r : rangée sur huit
     vue={2:1,6:2}.get(r,0); pr=vue==0; t=TETES[sp.tete][vue]; c=CORPS[vue]; P='d' if pr else 'f'; inc={0:0,1:4,7:-4}.get(r,0); dx=dy=0
     if pose=='marche': j=JAMBES[P+str([1,2,3,4 if pr else 2][f])] if f else JAMBES[P+'0']; 
     elif pose=='repos': j=JAMBES[P+'0']
+    elif pose=='genou': j=JAMBES['g' if pr else 'fg']
     elif pose in('tir','abri') and sp.arme=='fusil' and sp.tete in('kepi','adrian'): j=JAMBES['g' if pr else 'fg']
     else: j=JAMBES[P+('1' if pose=='lance' and f else '0')]
     if pose=='tir' and f==1: dx=-1 if pr else 0; dy=0 if pr else(-1 if vue==1 else 1)
     if pose=='pelle': dx,dy=[(0,0),(1,1),(1,2)][f] if pr else (0,[0,1,2][f])
     im,d,q,ox,oy=grille(t+'|'+c+'|'+j,sp,dx,dy); M=sp.armc; bois,acier='#9a6a3c','#d4dce4'
     main=lambda x,y: d.point(q(x,y),fill=rgb(PAL['S']))
+    if pose=='marche' and sp.arme=='rien':            # un artilleur : pas de fusil, les bras qui balancent
+        b=[0,1,0,-1][f]
+        if pr: trait(d,q(7,8),q(8+b,11),M,2);main(8+b,12)
+        elif vue==1: main(4,11+(b>0));main(10,11+(b<0))
+        else: main(4,11+(b>0));main(10,11+(b<0))
     if pose in('marche','repos') and sp.arme=='fusil':
         if pr: trait(d,q(4,12),q(13,6),bois);trait(d,q(12,7),q(16,4),acier);trait(d,q(7,8),q(8,10),M);main(9,9)
         elif vue==1: trait(d,q(4,12),q(9,7),bois);trait(d,q(10,6),q(12,4),acier);main(6,10);main(9,8)
@@ -93,15 +99,14 @@ def homme(sp,pose,f,r):                            # r : rangée sur huit
     equiper(sp,d,q,pose,vue)
     if sp.plus: sp.plus(d,q,pose,f,vue,inc)
     return cerne(im),ox,oy
-def couche(sp,v):                                  # à terre
-    im=Image.new('RGBA',(44,42),(0,0,0,0)); d=ImageDraw.Draw(im); y=30
-    d.rectangle([9,y-1,15,y],fill=rgb(sp.pant[1]));d.rectangle([9,y+1,16,y+2],fill=rgb(sp.pant[0]));d.rectangle([7,y-1,8,y+2],fill=rgb('#2a2028'))
-    d.rectangle([16,y-2,23,y+2],fill=rgb(sp.coat[0]));d.line([16,y+2,23,y+2],fill=rgb(sp.coat[1]));d.line([18,y-3,22,y-4-(v&1)],fill=rgb(sp.coat[2]))
-    d.rectangle([24,y-2,28,y+2],fill=rgb('#ecb48a')); c={'adrian':'#6a88b0','stahl':'#6e7a62','kepi':'#c83a2c','pique':'#33303c','masque':'#33303c','heaume':'#97a5b2'}.get(sp.tete,sp.xyz[0]); d.rectangle([29,y-2,31,y+1],fill=rgb(c)); d.point((26,y),fill=rgb('#22141c'))
-    s=(cerne(im),19,32); return mir(s) if v&4 else s
-def chute(sp,f,r):
-    if f==2: return couche(sp,4 if r in(3,4,5) else 0)
-    s=homme(sp,'lance',0,0 if r not in(3,4,5) else 4); im=s[0].rotate([14,42][f]*(1 if r not in(3,4,5) else -1),center=(s[1],s[2]-2),resample=0); return im,s[1],s[2]
+from debout_morts import corps as couche                # à terre
+def chute(sp,f,r):                                 # il chancelle, tombe à genoux, puis bascule ; le corps couché prend la suite
+    g=r in(3,4,5); a=homme(sp,'lance',1,0) if f==0 else homme(Spec(sp.tete,sp.coat,sp.pant,sp.sac,sp.mous,None,sp.xyz,None,sp.armc),'genou',0,0); im,ox,oy=a; k=[-.22,.16,.6][f]; o=Image.new('RGBA',(im.width+16,im.height),(0,0,0,0)); p,q=im.load(),o.load()
+    for y in range(im.height):
+        d=round((oy-y)*k); e=round(max(0,oy-y)*(.2 if f==2 else 0))
+        for x in range(im.width):
+            if p[x,y][3] and 0<=x+8+d<o.width and y+e<o.height: q[x+8+d,y+e]=p[x,y]
+    s=(o,ox+8,oy); return mir(s) if g else s
 def rampe(sp,f,r):
     g=r in(3,4,5); im=Image.new('RGBA',(44,42),(0,0,0,0)); d=ImageDraw.Draw(im); y=30; k=[0,1,2,1][f]
     d.rectangle([5+k,y,12,y+1],fill=rgb(sp.pant[1]));d.rectangle([7-k,y+1,13,y+2],fill=rgb(sp.pant[0]));d.rectangle([4+k,y,5+k,y+1],fill=rgb('#2a2028'))
@@ -127,10 +132,19 @@ def moyette(g):
     im=Image.new('RGBA',(26,28),(0,0,0,0)); d=ImageDraw.Draw(im); J=['#a8702a','#d09a3c','#ecc460','#fbe294']; R=random.Random(g)
     for i in range(-7,8): c=J[2 if i<-1 else 1 if i<3 else 0]; d.line([(12+i,24),(12+i*.42,14)],fill=rgb(c)); d.line([(12+i*.42,14),(12+i*.95,5+abs(i)*.4+R.random())],fill=rgb(J[3 if i<0 else 2 if i<4 else 1]))
     d.line([(9,14),(15,14)],fill=rgb('#7a4a22')); return cerne(im,(74,42,20,255)),12,25
-def drapeau(f):
-    p=Pt(36,50,8,44); p.lig([(0,0),(0,-34)],1.4,BO); y=lambda x:math.sin(x*.32+f*1.57)*1.6*min(1,x/6); X=[1,7,13,19]
-    for i,c in enumerate((('#263c6a','#3a5a94','#5f84bc'),('#c0c4cc','#f4efe2','#ffffff'),('#8e2224','#c83a2c','#e8664a'))): p.poly([(X[i],-34+y(X[i])),(X[i+1],-34+y(X[i+1])),(X[i+1],-22+y(X[i+1])),(X[i],-22+y(X[i]))],c,ink=0)
-    return cerne(p.im),8,44
+def drapeau(f):                                    # la soie ondule : chaque colonne suit la vague, s'éclaire quand elle monte et s'assombrit dans le creux
+    im=Image.new('RGBA',(46,56),(0,0,0,0)); p=im.load(); C=[('#141e40','#20305e','#2e4688','#4262b0','#6a8cd4'),('#8c94a8','#b8bccc','#e0dfe2','#f8f4ea','#ffffff'),('#5a1018','#8c1c22','#bc2c2c','#dc4438','#f47a62')]
+    for x in range(28):
+        a=x*.36-f*math.pi/2; k=min(1,x/8); y=round(math.sin(a)*2.3*k+x*.05); l=2.35+math.cos(a)*1.35*k; h=17+(1 if math.sin(a+.8)>.6 else 0)
+        for j in range(h):
+            v=l+(.55 if j<2 else -.7 if j>h-3 else 0)+(.35 if (x+j)%4==0 else 0)-(.6 if x in(9,18) and 0 else 0); p[10+x,6+y+j]=rgb(C[min(2,x*3//28)][max(0,min(4,int(v)))])
+    im=cerne(im); p=im.load()
+    for y in range(4,53):
+        for i,c in enumerate(('#22121a','#d8b078','#8a6038','#22121a')): p[7+i,y]=rgb(c)
+    for q,c in(((8,1),'#ffe9a0'),((9,1),'#e0a840'),((8,2),'#ffd860'),((9,2),'#b8741c'),((8,3),'#e0a840'),((9,3),'#b8741c'),((8,0),'#ffe9a0'),((7,2),'#22121a'),((10,2),'#22121a'),((7,3),'#22121a'),((10,3),'#22121a')): p[q]=rgb(c)
+    for y in range(8,17): p[10,y]=rgb('#e0b040' if y%2 else '#c83a2c')            # la cravate et ses franges d'or
+    p[11,17]=rgb('#e0b040'); d=ImageDraw.Draw(im); d.ellipse([4,51,14,55],fill=rgb('#4a3220')); d.ellipse([5,51,12,53],fill=rgb('#7a5a36')); [d.point((8,y),fill=rgb('#d8b078')) for y in(50,51)]
+    return im,9,53
 def boite_(w,l,h,c,plus=None): s=Sol(64,60,32,40,0); s.boite(-w,w,-l,l,0,h,c,0,0,0,plus); return s.fin()
 def tonneau(): p=Pt(20,26,10,22); p.ell(0,-3,6,3,BO); p.poly([(-6,-3),(-7,-8),(-6,-14),(6,-14),(7,-8),(6,-3)],BO); p.ell(0,-14,6,2.6,('#8a6038','#b08450','#cca468')); p.pt(-6,-6,'#3c4450',13,1);p.pt(-6,-11,'#3c4450',13,1); return p.im,10,22
 def tente(): p=Pt(56,48,28,40); T=('#a89c7c','#d8ccaa','#f0e8cc'); p.poly([(-20,0),(-12,-24),(12,-26),(20,-2)],T,omb=2); p.poly([(-20,0),(-12,-24),(-4,0)],('#c8bc98','#ece2c4','#fff8e0')); p.poly([(-15,0),(-12,-14),(-9,0)],'#3a2c24',ink=0); p.pt(2,-17,'#d83a34',3,2);p.pt(6,-17,'#d83a34',3,2);p.pt(2,-15,'#d83a34',7,1);p.pt(3,-14,'#d83a34',5,1);p.pt(4,-13,'#d83a34',3,1);p.pt(5,-12,'#d83a34',1,1); return p.im,28,40
@@ -259,7 +273,7 @@ def hommes():
     for n in('f14','fr','f15','de','d16'):
         s=SP[n]; A[n+'_marche']=[homme(s,'marche',f,r) for r in range(8) for f in range(4)]; A[n+'_tir']=[homme(s,'tir',f,r) for r in range(8) for f in range(3)]; A[n+'_lance']=[homme(s,'lance',f,r) for r in range(8) for f in range(2)]; A[n+'_mort']=[couche(s,v) for v in range(8)]
         for p_,k_ in(('joie',2),('salue',1),('fume',4),('mange',4)): A[n+'_'+p_]=[homme(s,p_,f,r) for r in(0,2) for f in range(k_)]
-        if n[0]!='d': A[n+'_pelle']=[homme(s,'pelle',f,r) for r in range(8) for f in range(3)]; A[n+'_rampe']=[homme(s,'abri',f,r) for r in range(8) for f in range(4)]
+        if n[0]!='d': k=Spec(s.tete,s.coat,s.pant,s.sac,s.mous,'rien',s.xyz,None,s.armc); A[n+'_canon']=[homme(k,'marche',f,r) for r in range(8) for f in range(4)]; A[n+'_pelle']=[homme(s,'pelle',f,r) for r in range(8) for f in range(3)]; A[n+'_rampe']=[homme(s,'abri',f,r) for r in range(8) for f in range(4)]
     [A.update({n+'_rampe':[rampe(SP[n],f,r) for r in range(8) for f in range(4)],n+'_chute':[chute(SP[n],f,r) for r in range(8) for f in range(3)]}) for n in('de','d16')]
     for n in('sapeur','grenadier','officier','flamme','mitrailleur','cuirasse'): A['e_'+n]=[homme(SP['e_'+n],'marche',f,r) for r in range(8) for f in range(4)]
     A['e_grenadier_lance']=[homme(SP['e_grenadier'],'lance',0,r) for r in range(8)]; import debout_chevaux; debout_chevaux.ajouter(A,homme,Spec,couche)
@@ -285,7 +299,8 @@ def decor():
     vent('moyette',[moyette(i) for i in range(3)]); A['drapeau']=[drapeau(i) for i in range(4)]
     def luit(im,ox,oy,pts,f): im=im.copy(); eclat(ImageDraw.Draw(im),pts,f,'#fff4d8'); return im,ox,oy
     def anime(n,b,pts): A[n]=[luit(*b,pts,f) for f in range(4)]; VAR[n]=1
-    anime('caisse',boite_(6,5,8,BO,lambda s:s.lig(s.p(-5,5,1),s.p(5,5,7),1,('#5a3a24',)*3,0)),[(28,32)]); anime('tonneau',tonneau(),[(6,12),(6,16)]); vent('charrette',[charrette()]); vent('tente',[tente()])
+    import debout_camp; debout_camp.ajouter(A,VAR,vent)
+    anime('tonneau',tonneau(),[(6,12),(6,16)]); vent('charrette',[charrette()])
     A['barbele']=[barbele(i) for i in range(4)];A['barbele_bas']=[barbele(i,1) for i in range(3)]
     import debout_vie; debout_vie.ajouter(A,VAR,PLAT,feuille)
     import debout_sacs; debout_sacs.ajouter(A)

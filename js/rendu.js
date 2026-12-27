@@ -72,7 +72,7 @@ function dessinerSection(d,fantome){
   const n=fantome?4:debouts(d.pv,st(d).pv),va=d.va||d.m,c=va?d.cap:d.cible?d.a:d.cap??-PI/2,l=!fantome&&depuis(d.lance)<.5;
   for(let i=0;i<n;i++){const[ox,oy]=va?coin(c,-i*9+12,i%2?5:-5):coin(c,i===1||i===2?3:-4,(i-(n-1)/2)*9);
     if(fantome){spr(poilu('marche'),dE(-PI/2)*4,d.x+ox,d.y+oy);continue}
-    const p=allerA(d.k*8+i,d.x+ox,d.y+oy,st(d).v*1.6+6);spr('ombre',0,p.x,p.y,2,3);
+    qui_((d.k*.377+i*.618034)%1);const p=allerA(d.k*8+i,d.x+ox,d.y+oy,st(d).v*1.6+6);spr('ombre',0,p.x,p.y,2,3);
     if(p.m&&(va||d.face))spr(poilu('marche'),dE(p.a)*4+(Math.floor(p.p)&3),p.x,p.y);
     else if(d.prises&&d.cible&&dst(d.cible,d)<24){const k=(T*3.2+i*.37)%1;const[a,b]=coin(d.a,k<.3?4:0,0);spr(poilu('tir'),dE(d.a)*3,p.x+a,p.y+b);if(k<.12)flamme(p.x+a,p.y+b,d.a,14,.06)}
     else if(l&&i===0)spr(poilu('lance'),dE(d.a)*2+(depuis(d.lance)<.18?0:1),p.x,p.y);
@@ -140,7 +140,11 @@ function sapeurs(d){                              // deux hommes vont réparer c
 function chantier(d,t,D){                         // deux hommes creusent pendant que la position sort de terre
   for(let i=0;i<2;i++)spr(poilu('pelle'),dE(i?PI:0)*3+[0,1,2,1][(T*9+i*2|0)&3],d.x+(i?15:-15),d.y+(i?3:-3));
   for(let i=0;i<3;i++){const k=(t*2.3+i/3)%1;spr('impact',k*3|0,d.x+Math.cos(i*2.1+d.k)*(6+k*9),d.y+Math.sin(i*2.1+d.k)*(6+k*9),0,-4*k)}}
-function dessinerDef(d,fantome){
+// Les caisses bonus : elles tombent, rebondissent, brillent, puis clignotent avant de disparaître. Prises, elles rendent des pièces ou un cœur.
+function dessinerColis(){for(const c of colis){if(!enVue(c.x,c.y,30))continue;const X=PX(c.x,c.y),Y=PY(c.x,c.y);if(c.pris){const k=(T-c.pris)/1.1;dessus.push(()=>{g.globalAlpha=clamp((1-k)*2.4,0,1);if(c.c)coeurB(g,X,Y-14-k*22,1.4);else for(let i=0;i<5;i++)pieceB(g,X+(i-2)*k*15,Y-10-Math.sin(k*2.6+i*.3)*24);g.globalAlpha=1;if(!c.c){g.font='700 13px "Barlow Condensed",sans-serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#140a18';g.strokeText('+'+c.v,X,Y-26-k*12);g.fillStyle='#ffe28a';g.fillText('+'+c.v,X,Y-26-k*12)}});continue}
+    const h=c.t<.9?Math.abs(Math.cos(c.t*5.2))*22*(1-c.t/.9):0,r=COLIS.duree-c.t;if(r<4&&(T*(r<2?8:5)&1))continue;const p=(T*.9+c.x*.1)%1;g.globalAlpha=.5*(1-p);g.strokeStyle='#ffe28a';g.lineWidth=2;g.beginPath();g.ellipse(X,Y+3,8+p*12,(8+p*12)*.6,0,0,7);g.stroke();g.globalAlpha=1;spr(tq?'colis':'caisse',c.c?1:0,c.x,c.y,0,-h)}}
+function dessinerDef(d,fantome){qui_(d.k*.377%1,d.id==='canon'||d.id==='crapouillot');dessinerDef_(d,fantome);qui_(null)}
+function dessinerDef_(d,fantome){
   const c=DEFENSES[d.id];
   if(d.id==='fougasse'){spr('a_mine',0,d.x,d.y);if(!fantome&&depuis(d.ne)<.8)chantier(d,depuis(d.ne),.8);return}if(d.id==='barbeles'){spr('barbele',0,d.x,d.y);return}
   if(c.mobile){c.heros?dessinerHeros(d,fantome):d.id==='robot'?dessinerRobot(d,fantome):d.id==='section'?dessinerSection(d,fantome):dessinerVehicule(d,fantome)}
@@ -231,7 +235,7 @@ function rendre(dt){
   for(const[i,q]of figurants.entries())if(enVue(q.x,q.y)){spr('ombre',0,q.x,q.y,2,3);spr('de_marche',dE(regard(PI/2,i))*4,q.x,q.y)}
   for(const m of morts)if(m.n==='rire')dessinerRire(m);else if(enVue(m.x,m.y,14)&&!(m.ap>T&&m.ap<T+1))spr(m.n,m.i,m.x,m.y);
   if(etat==='jeu'&&!pause)dessinerRoutes();
-  coupe=5;if(mission.type!=='fort')for(let i=0;i<13;i++){const q=i%3===1,k=(T*.11+i*.37)%1,x=32+i*58+(q?(k<.5?k:1-k)*60-15:0);if(enVue(x,yTr(x)))q?spr(poilu('marche'),dE(k<.5?0:PI)*4+((T*5|0)&3),x,yTr(x)-3):auRepos(x,yTr(x)-3,regard(-PI/2,i),i)}coupe=0;
+  coupe=5;if(mission.type!=='fort')for(let i=0;i<13;i++){const q=i%3===1,k=(T*.11+i*.37)%1,x=32+i*58+(q?(k<.5?k:1-k)*60-15:0);if(enVue(x,yTr(x))){qui_(i*.2371%1);q?spr(poilu('marche'),dE(k<.5?0:PI)*4+((T*5|0)&3),x,yTr(x)-3):auRepos(x,yTr(x)-3,regard(-PI/2,i),i);qui_(null)}}coupe=0;
   if(fr().trace==='dunes')ecume();
   for(const f of fils)if(enVue(f.x,f.y,14))spr(f.pv<.5?'barbele_bas':'barbele',f.v,f.x,f.y);
   ombres();
@@ -239,7 +243,7 @@ function rendre(dt){
   if(tq)for(const p of ponts)if(p.vif){spr('t_rail',0,p.x-12,p.y);spr('t_rail_bas',0,p.x+12,p.y)}
   for(const c of camions)if(enVue(c.x,c.y)){spr('camion',dE(c.a),c.x,c.y);jauge(PX(c.x,c.y),PY(c.x,c.y)-19,c.pv/CAMION.pv,'#a5bcd4',18)}
   dessinerPlaces();dessinerFours();dessinerAuras();for(const d of defs)if(enVue(d.x,d.y))dessinerDef(d);
-  for(const v of ennemis)if(enVue(v.x,v.y,80)){const q=T-v.ne,k=q>=0&&q<2.4?(1-q/2.4)*64:0,e=k&&v.y<120?Object.create(v,{y:{value:v.y-k}}):v,c=ENNEMIS[e.t],i=dE(e.a);if(!c.r)spr('ombre',0,e.x,e.y,2,3);
+  for(const v of ennemis)if(enVue(v.x,v.y,80)){const q=T-v.ne,k=q>=0&&q<2.4?(1-q/2.4)*64:0,e=k&&v.y<120?Object.create(v,{y:{value:v.y-k}}):v,c=ENNEMIS[e.t],i=dE(e.a);qui_(v.k*31.7%1);if(!c.r)spr('ombre',0,e.x,e.y,2,3);
     if(e.c>0&&e.t==='fantassin')spr('de_rampe',i*4+(e.k*4|0),e.x,e.y);else if(c.lourd){const br=c.geant&&e.pv<e.max*.5;spr(c.sprite,e.t==='colosse'?dS(e.a):dS(e.a)*2+(Math.floor(e.p)&1),e.x,e.y,0,c.geant&&!e.stop&&(T*10&1)?1:0);if(e.t==='colosse')spr('e_colosse_t',dS(e.vise??e.a),e.x,e.y);if(c.geant)for(let q=0;q<(br?3:1);q++){const[a,b]=coin(e.a,-c.r*1.1,(q-1)*9);spr(br?'fumee':'vapeur',(T*3+q|0)%4,e.x+a,e.y+b,0,-((T*14+q*7)%16))}}else{
       const t=depuis(e.tire),tenu=e.tenu>0&&!c.r,k=tenu?(T*3+e.k*9)%1:0,[a,b]=tenu?coin(e.a,k<.3?3:0,0):[0,0];   // au contact, il se fend
       if(c.grenade&&t<.55)spr('e_grenadier_lance',i,e.x,e.y);else if(e.t==='fantassin'&&(tenu||t<.45))spr('de_tir',i*3+(t<.12?1:0),e.x+a,e.y+b);
@@ -247,6 +251,7 @@ function rendre(dt){
       else spr(c.sprite,i*4+(e.stop?(c.r?(T*6|0)&1:0):Math.floor(e.p)&3),e.x+a,e.y+b);
       if(c.tir&&!tenu&&e.but)flamme(e.x,e.y,Math.atan2(e.but.y-e.y,e.but.x-e.x),12,t)}
     if(c.canon&&e.but)flamme(e.x,e.y,Math.atan2(e.but.y-e.y,e.but.x-e.x),c.geant?c.r*1.2:24,depuis(e.tire)*.7)}
+  qui_(null);dessinerColis();
   for(const t of arbres)voisins(t,(x,y)=>tq?arbreDebout(t,x,y):spr(t.brule?'arbre_brule':fr().arbre,t.v,x,y));
   for(const t of arbres)if(enVue(t.x,t.y,tq?84:40)){const pres=!tq&&fr().epais&&(defs.some(d=>Math.abs(d.x-t.x)<26&&Math.abs(d.y-t.y)<26)||ennemis.some(e=>Math.abs(e.x-t.x)<18&&Math.abs(e.y-t.y)<18));if(pres)g.globalAlpha=.5;tq?arbreDebout(t):spr(t.brule?'arbre_brule':fr().arbre,t.v,t.x,t.y);g.globalAlpha=1}if(tq)pousserEnAvance();
   if(tq)poserDebout();

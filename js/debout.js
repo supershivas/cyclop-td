@@ -32,8 +32,8 @@ function nomArbre(t,x=t.x,y=t.y){const[E,a]=BOIS_DE[mission.id]||BOIS_DE.lisiere
 let imgS=null,sombreK='';
 function teinter(){const s=fr().sombre;if(!s){sombreK='';imgS=null;return}const k=s.join();if(k===sombreK)return;sombreK=k;imgS=document.createElement('canvas');imgS.width=imgD.width;imgS.height=imgD.height;const c=imgS.getContext('2d');c.drawImage(imgD,0,0);c.globalCompositeOperation='source-atop';c.globalAlpha=s[1];c.fillStyle=s[0];c.fillRect(0,0,imgS.width,imgS.height)}
 // Le décor respire : quatre images par variante, chacun à son rythme
-const LENT={meule:.8,rocher:.8,souche:.8,croix:2.4,fanion:5,feu:8,flaque:2.6,cendre:3,casque:.7,fusil:.7,caisse:.5,tonneau:.5,douilles:.6,craie:.6,coquillage:.6,bloc_beton:.6,barque:1.2,peniche:1,nenuphar:1.2,tourelle:.7,drapeau:6,canon:.9,char:2};
-const PLATS=new Set(DEBOUT.plat),VIF=/^(feu|cendre|drapeau|reverbere|ar_.*_brule)$/;
+const LENT={meule:.8,rocher:.8,souche:.8,croix:2.4,fanion:5,feu:8,flaque:2.6,cendre:3,casque:.7,fusil:.7,caisse:.5,colis:4,tonneau:.5,douilles:.6,craie:.6,coquillage:.6,bloc_beton:.6,barque:1.2,peniche:1,nenuphar:1.2,tourelle:.7,drapeau:6,canon:.9,char:2};
+const PLATS=new Set(DEBOUT.plat),VIF=/^(feu|colis|cendre|drapeau|reverbere|ar_.*_brule)$/;
 const hauteurDe=t=>({cavalier:34,char:26,beute:34,kwagen:46,colosse:98,bonhomme:94,robot:36,bobine:22,fourneau:74}[t]||19);
 const BIAIS={t_fond:-15,t_devant:15,bouche:4,t_rail:-3,t_rail_bas:3,caisse:-4};
 // demi-largeur de l'ombre au sol, par famille
@@ -47,8 +47,8 @@ function debout(n,i,x,y,ox,oy){
   const q=D[n];if(!q)return false;const va=DEBOUT.var[n],deco=va||n==='drapeau';
   if(va)i=((i|0)%va)*4+((T*(LENT[n]||1.7)+x*.37+y*.61|0)&3);
   if(n==='e_colosse'){const e=ennemis.find(e=>e.t==='colosse');i=i*4+(e&&!e.stop&&!pause?(T*2.4|0)&3:0)}
-  const f=q[((i|0)%q.length+q.length)%q.length],X=Math.round(HT-1-y-cam.x+ox),sol=Math.round(x-cam.y),Y=sol+Math.round(oy)+(n.startsWith('t_rail')?0:4),h=f[3]-(coupe&&!DECOR_.test(n)?Math.max(0,coupe-(f[3]-f[5])):0);
-  const src=imgS&&deco&&!VIF.test(n)?imgS:imgD;if(!pileD||PLATS.has(n)){g.drawImage(src,f[0],f[1],f[2],h,X-f[4],Y-f[5],f[2],h);return true}
+  const no=((i|0)%q.length+q.length)%q.length,moi=lHomme(n,no),f=moi||q[no],X=Math.round(HT-1-y-cam.x+ox),sol=Math.round(x-cam.y),Y=sol+Math.round(oy)+(n.startsWith('t_rail')?0:4),h=f[3]-(coupe&&!DECOR_.test(n)?Math.max(0,coupe-(f[3]-f[5])):0);
+  const src=moi?pageH:imgS&&deco&&!VIF.test(n)?imgS:imgD;if(!pileD||PLATS.has(n)){g.drawImage(src,f[0],f[1],f[2],h,X-f[4],Y-f[5],f[2],h);return true}
   // un arbre qui cache quelqu'un devient transparent
   const hq=f[5]-2,cache=(o,m)=>Math.abs(PX(o.x,o.y)-X)<f[2]/2+m&&sol-PY(o.x,o.y)>-2&&sol-PY(o.x,o.y)<hq,a=/^(ar_|sapin_fete)/.test(n)&&!/(mort|brule)$/.test(n)&&(ennemis.some(e=>!e.mort&&cache(e,-3))||defs.some(d=>cache(d,2)))?.4:g.globalAlpha;
   pileD.push([sol+(BIAIS[n]||0),f,X-f[4],Y-f[5],a,h,coupe?0:rayonO(n),X,Y,src]);return true}

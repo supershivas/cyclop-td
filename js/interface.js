@@ -128,7 +128,8 @@ function viserFantome(x,y){x=clamp(x,X0+2,X1-2);y=clamp(y,40,HT-4);if(outil&&DEF
 function valider(){if(!outil||!fantome)return;if(outil==='ordre'){if(dit(ordonner(unite,fantome.x,fantome.y)))lacher();return}if(outil==='artillerie'&&zone){if(dit(jouerCarte(zone,fantome.x,fantome.y)))lacher();return}if(outil==='artillerie'){if(enTuto()&&!vus.obus){const q=groupe();if(q)fantome={...q,non:''};vus.obus=1;pref()}if(dit(artillerie(fantome.x,fantome.y)))lacher();return}
   const id=outil,r=poser(id,fantome.x,fantome.y,orient);if(!dit(r))return;if(DEFENSES[id].trait){if(argent<DEFENSES[id].prix)lacher();else viserFantome(fantome.x,fantome.y);return}lacher()}
 function semer(a,b){const n=Math.max(1,Math.hypot(b.x-a.x,b.y-a.y)/4|0);for(let i=1;i<=n;i++){const x=a.x+(b.x-a.x)*i/n,y=a.y+(b.y-a.y)*i/n;if(!refus(outil,x,y))poser(outil,x,y)}viserFantome(b.x,b.y)}
-function toucherTerrain(p){if(toucherLanterne(p))return;const eT=tuto();if((eT==='ici'||eT==='iciB')&&cible){lacher();pointRoue={x:cible.x,y:cible.y};S.pelle();return panneau()}if(eT==='choisir'||eT==='choisirB'||eT==='valider'&&fixe||eT==='obus1')return;
+const prendreColis=p=>{const c=colisSous(p.x,p.y,Math.max(COLIS.rayon,30/ech));if(!c)return false;ramasser(c);appris('colis');return true};
+function toucherTerrain(p){if(prendreColis(p)||toucherLanterne(p))return;const eT=tuto();if((eT==='ici'||eT==='iciB')&&cible){lacher();pointRoue={x:cible.x,y:cible.y};S.pelle();return panneau()}if(eT==='choisir'||eT==='choisirB'||eT==='valider'&&fixe||eT==='obus1')return;
   let m=null,q=22;for(const d of defs){const l=Math.hypot(d.x-p.x,d.y-p.y);if(l<q&&!DEFENSES[d.id].trait){q=l;m=d}}if(!m&&choisie&&DEFENSES[choisie.id].mobile&&mode!=='manette'){if(dit(ordonner(choisie,p.x,p.y)))lacher();return}const pt=!m&&ponts.find(o=>o.vif&&Math.abs(o.x-p.x)<17&&Math.abs(o.y-p.y)<o.demi+4),ouverte_=!!roue,av=choisie;lacher();
   if(m){if(m!==av){choisie=m;panneau()}return}if(ouverte_)return;if(pt){pontChoisi=pt;return panneau()}
   if(aPlaces()){const q=placeA(p.x,p.y,34);if(q){if(!placePrise(q)){pointRoue={x:q.x,y:q.y};appris('ronds');S.pelle();return panneau()}}else if(!arsenal().some(id=>!surPlace(id)&&!refusLieu(id,p.x,p.y)))return void dit('Bâtis sur la terre tassée.')}
@@ -187,6 +188,7 @@ const DITS={
  monter2:['i_niveau','Touche la flèche : elle apprend quelque chose de nouveau.','Clique la flèche : elle apprend quelque chose de nouveau.','Choisis la flèche : elle apprend quelque chose de nouveau.'],
  tourner:['a_canon','Ce bouton la tourne vers l’ennemi.'],
  carte1:['Tu as un pouvoir : §. Touche-le !','Tu as un pouvoir : §. Clique-le !','Tu as un pouvoir : §. Croix gauche ou droite !'],
+ colis:['colis','Une caisse bonus ! Touche-la avant qu’elle disparaisse.','Une caisse bonus ! Clique-la avant qu’elle disparaisse.','Une caisse bonus ! Vise-la et appuie sur A.'],
  carte2:['Touche les ennemis.','Clique les ennemis.','Vise les ennemis et appuie sur A.'],
  ronds:['i_pelle','Touche la terre pour bâtir.','Clique la terre pour bâtir.','Vise la terre et appuie sur A.'],
  neige:['bonhomme','Ici, on se bat à coups de boules de neige !'],
@@ -223,6 +225,7 @@ function nouvelleLecon(){
     if(v('niveau2')&&vague>0){const d=choisie&&suite(choisie)&&choisie.niv===0?choisie:defs.find(d=>d.niv===0&&suite(d)&&suite(d)<=argent);if(vus.monter)appris('niveau2');else if(d&&!(roue&&!choisie))return choisie===d?'monter2':'monter1'}
     if(v('tourner')&&vus.monter&&choisie&&tournable(choisie.id)&&roue){vuA.tr=vuA.tr===undefined?horl():vuA.tr;if(horl()-vuA.tr>7000)appris('tourner');else return 'tourner'}
     return ''}
+  if(colis.length&&v('colis')&&colis[0].t>.7&&!colis[0].pris)return 'colis';
   if(ennemis.length<4&&!zone)return '';
   if(hero&&v('pouvoir')){if(hero.t>0)appris('pouvoir');else if(!refusPouvoir()&&(hero.id!=='capitaine'||ennemis.some(e=>e.y>420)))return 'pouvoir'}
   for(const id of cartesP())if(v(id)){if(attentes[id]>0)appris(id);else if(zone===id)return groupe()?'carte2':'';else if(!refusCarte(id)&&groupe()&&(id!=='genie'||defs.some(d=>d.pv<st(d).pv*.7)))return 'carte1'}
@@ -230,7 +233,7 @@ function nouvelleLecon(){
 const cleLecon=e=>e.startsWith('comps')?'comps':e.startsWith('heros')?'heros':e.startsWith('monter')?'niveau2':e.startsWith('carte')?zone||cartesP().find(k=>!vus['l_'+k]):e;
 function guider(){
   const z=$('tuto'),nl=nouvelleLecon();if(!enTuto()&&!nl){leconA='';if(!z.hidden){z.hidden=true;scene.classList.remove('apprend','apprend1');arret=false;figurants=[];film=null;camBut=null}return}
-  let e=nl||tuto();leconA=nl;z.classList.toggle('menus',e.startsWith('comps'));arret=['obus1','obus2','pouvoir','carte1','carte2'].includes(e);z.hidden=!e;scene.classList.toggle('apprend',GESTES.includes(e));scene.classList.toggle('apprend1',GESTES.includes(e)&&!e.startsWith('obus'));
+  let e=nl||tuto();leconA=nl;z.classList.toggle('menus',e.startsWith('comps'));arret=['obus1','obus2','pouvoir','colis','carte1','carte2'].includes(e);z.hidden=!e;scene.classList.toggle('apprend',GESTES.includes(e));scene.classList.toggle('apprend1',GESTES.includes(e)&&!e.startsWith('obus'));
   if(camBut&&!pause){const x=HT-1-camBut.y-vw/2-cam.x,y=camBut.x-vh/2-cam.y;cam.x+=x*.09;cam.y+=y*.09;borner();if(Math.abs(x)+Math.abs(y)<3)camBut=null}
   if(!nl&&outil==='barbeles'&&phase==='prep'&&vague===1&&e!=='tirer'&&!vuA.fils){vuA.fils=1;lacher();return}   // assez de fil : on range l'outil pour lui
   if(!e){messageTuto='';return}
@@ -257,6 +260,7 @@ function guider(){
   else if(e==='monter1'){const d=defs.find(d=>d.niv===0&&suite(d)&&suite(d)<=argent);if(vuA.mt!==d){vuA.mt=d;camBut={x:d.x,y:d.y-40}}[X,Y]=ecranDe(d);R=46}
   else if(e==='monter2'||e==='tourner'){const b=roue&&roue.l.find(i=>e==='tourner'?i.nom==='Tourner':i.niv===1);if(b){[X,Y]=centre(b.b);R=42}else main=false}
   else if(e==='pouvoir'){[X,Y]=centre($('heros'));R=52}
+  else if(e==='colis'){const c=colis[0];if(vuA.cc!==c){vuA.cc=c;camBut={x:c.x,y:c.y};if(mode==='manette')curseur={x:c.x,y:c.y}}[X,Y]=ecranDe(c);R=44}
   else if(e==='carte1'){const b=[...$('cartesP').children].find(b=>b.dataset.id===cleLecon(e));if(b){[X,Y]=centre(b);R=44}}
   else if(e==='carte2'){const q=groupe()||{x:W/2,y:600};[X,Y]=ecranDe(q);R=BONUS[zone].p.zone*ech*.7}
   else if(e==='sous'||e==='coeur'){[X,Y]=centre($(e==='sous'?'icA':'icM'));main=false}
@@ -296,7 +300,7 @@ cv.addEventListener('pointermove',e=>{const q=pts.get(e.pointerId);if(!q){if(e.p
   if(geste.t==='trait'){if(!outil){geste=null;return}semer(geste.p,p);geste.p=p;return}if(geste.t==='porte'){geste.bouge+=Math.hypot(dx,dy);if(!geste.sur||geste.bouge>7)viserFantome(p.x+geste.ox,p.y+geste.oy);return}
   geste.bouge+=Math.hypot(dx,dy);if(geste.bouge>9){geste.t='glisse'}if(geste.t==='glisse'||geste.bouge>9){cam.x-=dx/ech;cam.y-=dy/ech;borner()}});
 for(const v of['pointerup','pointercancel'])cv.addEventListener(v,e=>{if(!pts.delete(e.pointerId))return;const q=geste;if(pts.size){geste=null;return}geste=null;if(!q||v!=='pointerup'||etat!=='jeu'||pause)return;
-  if(e.pointerType==='touch')tAppui=horl();if(q.t==='porte'){if(outil==='artillerie'||outil==='ordre'||q.sur&&q.bouge<8)valider();return}if(q.t==='tape'){const p=versMonde(e.clientX,e.clientY);if(outil){viserFantome(p.x,p.y);valider()}else toucherTerrain(p)}});
+  if(e.pointerType==='touch')tAppui=horl();if(q.t!=='glisse'&&q.bouge<9&&prendreColis(versMonde(e.clientX,e.clientY)))return;if(q.t==='porte'){if(outil==='artillerie'||outil==='ordre'||q.sur&&q.bouge<8)valider();return}if(q.t==='tape'){const p=versMonde(e.clientX,e.clientY);if(outil){viserFantome(p.x,p.y);valider()}else toucherTerrain(p)}});
 cv.addEventListener('wheel',e=>{e.preventDefault();if(etat==='jeu'){const p=versMonde(e.clientX,e.clientY);zoomer(e.deltaY<0?1:-1);const q=versMonde(e.clientX,e.clientY);cam.y+=p.x-q.x;cam.x-=p.y-q.y;borner()}},{passive:false});
 document.addEventListener('contextmenu',e=>e.preventDefault());
 /* ---------- clavier ---------- */
@@ -344,7 +348,7 @@ let enCours=false,avant='',missionSel=PREMIERE,compSel='tireurs';
 const commencee=()=>enCours||Object.keys(campagne.etoiles).length>0||campagne.comps.length>0;
 // L'essai : les quinze missions ouvertes, rien n'est enregistré, et la vraie campagne revient quand on repasse par le titre
 let essai_=0;$('essai').hidden=location.hash!=='#toutes';   // bouton de travail : absent pour les joueurs, visible avec #toutes au bout de l'adresse
-$('essai').onclick=()=>{S.init();essai_=1;enCours=false;vus={...vus,tuto:1,passe:1,obus:1,sous:1,coeur:1,monter:1};for(const h in HEROS)vus['h_'+h]=1;for(const k of['heros','masques','niveau2','tourner','pouvoir','comps','fumee','appui','ravitaille','genie'])vus['l_'+k]=1;campagne={etoiles:Object.fromEntries(Object.keys(MISSIONS).map(k=>[k,{e:2,v:6}])),comps:['tireurs'],bonus:{fumee:1,appui:1,seul:2,mines:2,colis:2,primes:2,soin:2,pivot:2,carre:1},graine:42,hero:'capitaine',heros:{capitaine:190},dif:'normal',lanternes:Object.fromEntries(Object.keys(LANTERNES).map(k=>[k,1]))};missionSel=PREMIERE;ecranCarte()};
+$('essai').onclick=()=>{S.init();essai_=1;enCours=false;vus={...vus,tuto:1,passe:1,obus:1,sous:1,coeur:1,monter:1};for(const h in HEROS)vus['h_'+h]=1;for(const k of['colis','heros','masques','niveau2','tourner','pouvoir','comps','fumee','appui','ravitaille','genie'])vus['l_'+k]=1;campagne={etoiles:Object.fromEntries(Object.keys(MISSIONS).map(k=>[k,{e:2,v:6}])),comps:['tireurs'],bonus:{fumee:1,appui:1,seul:2,mines:2,colis:2,primes:2,soin:2,pivot:2,carre:1},graine:42,hero:'capitaine',heros:{capitaine:190},dif:'normal',lanternes:Object.fromEntries(Object.keys(LANTERNES).map(k=>[k,1]))};missionSel=PREMIERE;ecranCarte()};
 function titre(){if(essai_){location.reload();return}etat=etat==='jeu'?'jeu':'titre';pause=true;$('continuer').hidden=!commencee();$('nouvelle').className=commencee()?'sec':'gros';montrer('titre')}
 function demander(t,oui,f,retour){$('confT').textContent=t;$('confO').textContent=oui;$('confO').onclick=f;$('confN').onclick=retour;montrer('conf')}
 /* --- les missions secrètes : ce qu'on voit d'elles sur la carte --- */
@@ -383,7 +387,7 @@ function ecranCarte(){
   if(bonusDus(campagne.etoiles,campagne.bonus)>0)return ecranBonus();$('versBonus').hidden=!niveauxBonus(campagne.bonus);
   pause=true;const res=campagne.etoiles,l=$('noeuds');
   if(!ouv(missionSel))missionSel=PREMIERE;
-  l.replaceChildren(...missionsVues().map(([id,m])=>{const b=elem('button','noeud'+(m.secret?' secret_ s_'+id:'')),o=ouv(id);b.dataset.id=id;b.style.left=m.x*100+'%';b.style.top=m.y*100+'%';b.classList.toggle('ferme',!o);b.classList.toggle('gagne_',!!(res[id]&&res[id].e));b.classList.toggle('encours_',enCours&&mission.id===id);b.setAttribute('aria-label',m.nom+', '+TYPES[m.type].nom+(o?'':', fermée'));b.append(m.secret?iconeDebout(id==='treve'?'sapin_fete':'e_colosse',id==='treve'?0:16,42):icone(TYPES[m.type].ic,1.25));if(m.secret&&!o)b.append(compteSecret(id));if(o)b.append(rangee(res[id]&&res[id].e||0));b.onclick=()=>{if(mode==='manette'&&missionSel===id)partir();else choisirMission(id)};b.onfocus=()=>{if(mode==='manette')choisirMission(id)};return b}));
+  l.replaceChildren(...missionsVues().filter(([id,m])=>m.secret||ouv(id)).map(([id,m])=>{const b=elem('button','noeud'+(m.secret?' secret_ s_'+id:'')),o=ouv(id);b.dataset.id=id;b.style.left=m.x*100+'%';b.style.top=m.y*100+'%';b.classList.toggle('ferme',!o);b.classList.toggle('gagne_',!!(res[id]&&res[id].e));b.classList.toggle('encours_',enCours&&mission.id===id);b.setAttribute('aria-label',m.nom+', '+TYPES[m.type].nom+(o?'':', fermée'));b.append(m.secret?iconeDebout(id==='treve'?'sapin_fete':'e_colosse',id==='treve'?0:16,42):icone(TYPES[m.type].ic,1.25));if(m.secret&&!o)b.append(compteSecret(id));if(o)b.append(rangee(res[id]&&res[id].e||0));b.onclick=()=>{if(mode==='manette'&&missionSel===id)partir();else choisirMission(id)};b.onfocus=()=>{if(mode==='manette')choisirMission(id)};return b}));
   choisirMission(missionSel);const t=totalEtoiles(res),r=t-depensees(campagne.comps);texte('nbE',t+' sur '+Object.keys(MISSIONS).length*3);$('versArbre').replaceChildren(...(r>0?etoileEt('Compétences','*',''+r):['Compétences']));$('versArbre').className=r>0?'gros':'sec';$('versArbre').hidden=!debloque('competences',gagneesDe(res));montrer('carte');preparerCarte()}
 function choisirMission(id){missionSel=id;const m=MISSIONS[id],o=ouv(id),ec=enCours&&mission.id===id;for(const b of $('noeuds').children)b.classList.toggle('sel',b.dataset.id===id);
   texte('cNom',m.secret&&!o?(id==='treve'?'Un sapin éteint':'Une trappe sous le Colosse'):m.nom);texte('cType',TYPES[m.type].nom+', '+(AMBIANCES[id]?AMBIANCES[id].lieu:FRONTS[m.front].nom)+', '+m.date.toLowerCase()+', '+m.vagues+' vagues');texte('cTxt',o?m.txt+indiceLanterne(id):m.secret?indiceSecret(id):'Termine une mission reliée à celle-ci pour l’ouvrir.');affiche($('cVue'),id,222,{});decorer('carte');const dits=m.nom+'. '+(o?m.txt:m.secret?indiceSecret(id):'Fermée.')+' '+TYPES[m.type].but;$('fiche').querySelector('.tVoix')?.remove();$('partir').before(hautParleur(()=>dits));if(vus.voix&&$('carte').classList.contains('vu'))parler(dits);const b=$('partir');b.textContent=ec?'Reprendre':'Partir';b.classList.toggle('non',!o)}

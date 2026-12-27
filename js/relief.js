@@ -217,8 +217,8 @@ function garnir(){
   // Les cultures, en rangs : le blé debout, ou des gerbes sur le chaume
   for(const c of P.champs||[])for(let x=c.x+6,r=0;x<c.x+c.l-3;x+=c.g==='ble'?8:28,r++)for(let y=c.y+7+(r%2)*(c.g==='ble'?3:14);y<c.y+c.h-5;y+=c.g==='ble'?7:29){if(reserve(x,y,0)||duree(x,y,3))continue;const g=c.g==='ble'?'epi':'moyette';pose(g,x+rnd(-1,1),y+rnd(-1,1),alea()*8|0)}
   if(!f.uni14&&!mission.usine)for(let i=0;i<12*LG;i++){const x=rnd(20,W-20),y=rnd(120,BAS-60);if(!duree(x,y,2))pose(i%2?'casque':'fusil',x,y,alea()*2|0)}
-  if(!f.uni14)for(let i=0;i<W/56;i++)pose('sacs',28+i*56,YF-13,i%2);
-  for(let i=0;i<7;i++)pose('caisse',36+i*105,yTr(36+i*105)+4);if(P.trace==='dunes'){for(const[x,y,i]of[[90,YF+50,0],[OX+90,YF+52,1],[OX+330,YF+50,0],[W-80,YF+54,1],[OX+30,HT-34,1],[OX+240,HT-26,0]])pose('barque',x,y,i)}else{for(const x of[80,214,474,620])pose('tente',x,HT-34);pose('tonneau',W/2-10,HT-30);pose('tonneau',560,HT-34)}{const f=mission.type==='fort';if(f)pose('tourelle',FX,FY).anime=0;pose('drapeau',f?FX-2:W/2,f?FY-12:YF+34).anime=1;if(f)decor.find(d=>d.n==='tourelle'&&d.x===FX).fixe=1}
+  if(!f.uni14)for(let i=0;i<W/56;i++)pose('sacs',28+i*56,yTr(28+i*56)-14,i%3);else for(const i of[3,5,7,9])pose('sacs',28+i*56,yTr(28+i*56)-14,i%3);
+  for(let i=0;i<7;i++)pose('caisse',36+i*105,yTr(36+i*105)+17,i%4);if(P.trace==='dunes'){for(const[x,y,i]of[[90,YF+50,0],[OX+90,YF+52,1],[OX+330,YF+50,0],[W-80,YF+54,1],[OX+30,HT-34,1],[OX+240,HT-26,0]])pose('barque',x,y,i)}else{for(const[x,i]of[[80,1],[214,0],[474,1],[620,2],[372,2]])pose('tente',x,HT-(i===2?74:38),i);pose('tonneau',W/2-10,HT-30);pose('tonneau',560,HT-34)}{const f=mission.type==='fort';if(f)pose('tourelle',FX,FY).anime=0;pose('drapeau',f?FX-2:W/2,f?FY-12:YF+34).anime=1;if(f)decor.find(d=>d.n==='tourelle'&&d.x===FX).fixe=1}
   heure=f.heure;meteo=f.meteos[0];tMeteo=rnd(50,70);neige=f.froid?.85:0;gel=neige>.42;const m=METEOS[meteo];pluieF=m.p||0;brume=m.b||0;flocons=m.f||0;feuillage();
 }
 // Le rivage de Nieuport : la mer ferme le côté du champ, puis passe derrière la tranchée
