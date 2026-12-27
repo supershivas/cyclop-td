@@ -37,7 +37,7 @@ const PLATS=new Set(DEBOUT.plat),VIF=/^(feu|colis|cendre|drapeau|reverbere|ar_.*
 const hauteurDe=t=>({cavalier:34,char:26,beute:34,kwagen:46,colosse:98,bonhomme:94,robot:36,bobine:22,fourneau:74}[t]||19);
 const BIAIS={t_fond:-15,t_devant:15,bouche:4,t_rail:-3,t_rail_bas:3,caisse:-4};
 // demi-largeur de l'ombre au sol, par famille
-const OMBRES=[[/^(f14|f15|fr|de|d16)_(marche|tir|lance|pelle)|^e_(sap|gre|off|fla|mit)/,6],[/^e_cuirasse/,7],[/^h_/,8],[/^e_cavalier/,15],[/^e_char/,24],[/^e_beute/,31],[/^e_kwagen/,46],[/^e_colosse$/,40],[/^m_char/,21],[/^m_auto/,16],[/^camion/,18],[/^a_canon/,16],[/^a_(mit|cra|pro)/,9],[/^cagna/,24],[/^ar_.*_jeune/,8],[/^ar_(sapin|bouleau|peuplier).*(adulte|vieux)/,12],[/^ar_.*(adulte|vieux)/,18],[/^ar_/,7],[/^moyette/,8],[/^meule/,15],[/^(rocher|bloc_beton|buisson)/,11],[/^char$/,22],[/^canon$/,14],[/^puits/,12],[/^tourelle/,28],[/^(reverbere|croix|souche|fanion|fusil)/,4],[/^(tente)/,20],[/^(corbeau|mouette|pigeon|rat|lapin)$/,2.4],[/^(chien|chien_assis)$/,4.4],[/^(e|m)_(robot|bobine)$/,8],[/^e_bonhomme/,28],[/^bonhomme/,9],[/^(cadeau|lanterne)/,6],[/^sapin_fete/,18],[/^fourneau/,28],[/^(engrenage|caisson|bras|tuyau)/,12],[/^charrette/,16],[/^(caisse|tonneau)/,7]],ombreDe={};
+const OMBRES=[[/^(f14|f15|fr|de|d16)_(marche|tir|lance|pelle)|^e_(sap|gre|off|fla|mit)/,6],[/^e_cuirasse/,7],[/^h_/,8],[/^e_cavalier/,15],[/^e_char/,24],[/^e_beute/,31],[/^e_kwagen/,46],[/^e_colosse/,40],[/^ep_colosse/,46],[/^ep_beute/,31],[/^ep_kwagen/,46],[/^m_char/,21],[/^m_auto/,16],[/^camion/,18],[/^a_canon/,16],[/^a_(mit|cra|pro)/,9],[/^cagna/,24],[/^ar_.*_jeune/,8],[/^ar_(sapin|bouleau|peuplier).*(adulte|vieux)/,12],[/^ar_.*(adulte|vieux)/,18],[/^ar_/,7],[/^moyette/,8],[/^meule/,15],[/^(rocher|bloc_beton|buisson)/,11],[/^char$/,22],[/^canon$/,14],[/^puits/,12],[/^tourelle/,28],[/^(reverbere|croix|souche|fanion|fusil)/,4],[/^(tente)/,20],[/^(corbeau|mouette|pigeon|rat|lapin)$/,2.4],[/^(chien|chien_assis)$/,4.4],[/^(e|m)_(robot|bobine)$/,8],[/^e_bonhomme/,28],[/^bonhomme/,9],[/^(cadeau|lanterne)/,6],[/^sapin_fete/,18],[/^fourneau/,28],[/^(engrenage|caisson|bras|tuyau)/,12],[/^charrette/,16],[/^(caisse|tonneau)/,7]],ombreDe={};
 const rayonO=n=>ombreDe[n]??(ombreDe[n]=(OMBRES.find(([r])=>r.test(n))||[0,0])[1]);
 function debout(n,i,x,y,ox,oy){
   if(n==='ombre'||n==='e_colosse_t')return true;
@@ -46,7 +46,8 @@ function debout(n,i,x,y,ox,oy){
   if(n.startsWith('de_')&&(fr().tenue||'fr')==='fr')n='d16'+n.slice(2);     // casque d'acier à partir de 1916
   const q=D[n];if(!q)return false;const va=DEBOUT.var[n],deco=va||n==='drapeau';
   if(va)i=((i|0)%va)*4+((T*(LENT[n]||1.7)+x*.37+y*.61|0)&3);
-  if(n==='e_colosse'){const e=ennemis.find(e=>e.t==='colosse');i=i*4+(e&&!e.stop&&!pause?(T*2.4|0)&3:0)}
+  if(n==='ep_colosse'){const d=decor.find(d=>d.n===n&&d.x===x&&d.y===y),t=d&&d.ne?T-d.ne:9;i=t>=0&&t<1.2?4+(t/.4|0):(T*3|0)&3}   // il tombe à genoux, puis en avant ; ensuite son épave rougeoie
+  if(/^e_colosse(_\d)?$/.test(n)){const e=ennemis.find(e=>e.t==='colosse');i=i*4+(e&&!e.stop&&!pause?(T*2.4|0)&3:0)}
   const no=((i|0)%q.length+q.length)%q.length,moi=lHomme(n,no),f=moi||q[no],X=Math.round(HT-1-y-cam.x+ox),sol=Math.round(x-cam.y),Y=sol+Math.round(oy)+(n.startsWith('t_rail')?0:4),h=f[3]-(coupe&&!DECOR_.test(n)?Math.max(0,coupe-(f[3]-f[5])):0);
   const src=moi?pageH:imgS&&deco&&!VIF.test(n)?imgS:imgD;if(!pileD||PLATS.has(n)){g.drawImage(src,f[0],f[1],f[2],h,X-f[4],Y-f[5],f[2],h);return true}
   // un arbre qui cache quelqu'un devient transparent

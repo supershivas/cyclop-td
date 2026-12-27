@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.26.0 — 2026-12-27
+- Le Colosse porte une seule grosse croix, emboutie dans sa carapace. À chaque tiers de vie perdu, il explose, des plaques s'envolent et il change : troué, puis une épaule arrachée et un œil éteint. Vaincu, il tombe à genoux et s'écroule.
+- Les chars ont un chef qui sort de la trappe, les camions un chauffeur. Boue, rouille et peinture écaillée partout. Touchés, ils se trouent et fument ; presque détruits, ils brûlent.
+- Les épaves des grands chars gardent leur forme, noircies par le feu.
+
 ## 0.25.1 — 2026-12-27
 - Les trous d'obus grandissent quand plusieurs obus tombent au même endroit : le bourrelet recule, la terre vole plus loin, et l'eau finit par remplir le fond. Deux trous voisins se rejoignent.
 - Plus de sifflet : la vague s'annonce par un souffle de corne et un tambour lointain. Les autres sons sont faits d'air, de bois et de peau.

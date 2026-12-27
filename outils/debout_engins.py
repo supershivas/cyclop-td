@@ -285,7 +285,8 @@ def projo(r,f=0):
             x,y=s.p(4,0,12); w=2+abs(s.s)*2.4; ImageDraw.Draw(s.im).ellipse([x-w,y-4,x+w,y+4],fill=rgb('#fff6c0'),outline=rgb('#e8b850')); ImageDraw.Draw(s.im).line([x-w+1,y-1,x+w-1,y-1],fill=rgb('#ffffff'))
     s.l.append((s.cle(0,0,500),g)); return s.fin()
 # ---- le colosse : une machine de tôle rivetée, vue de profil, de face et de dos
-def colosse(f,vue=0):
+# etat : 0 intact, 1 un tiers de vie en moins (trous, cheminée cassée), 2 deux tiers (épaule arrachée, un œil éteint, le feu dedans)
+def colosse(f,vue=0,etat=0):
     W,H=164,140; p=Pt(W,H,74,128,1.0); A=('#4c5648','#76806c','#a4ae92'); F=('#333c38','#525e54','#7a8674'); f0=('#232a2c','#3a4442','#5a665e'); CU=('#6a3c1c','#a8683a','#e0a868'); AC=('#5a6470','#98a4b0','#dce6ee')
     b=[0,-2,0,-2][f]; j=[(5,-5),(0,0),(-5,5),(0,0)][f]; l=[(0,0),(0,6),(0,0),(6,0)][f]; d=lambda:ImageDraw.Draw(p.im)
     def riv(pts,c='#c4ccac'):
@@ -299,6 +300,8 @@ def colosse(f,vue=0):
     def verin(x0,y0,x1,y1): p.lig([(x0,y0),(x1,y1)],3.6,f0); p.lig([((x0+x1)/2,(y0+y1)/2),(x1,y1)],1.8,AC,ink=0)
     # cheminées, qui fument et rougeoient
     for x,k in((-22,0),(22,-2)):
+        if etat and x<0:                                                  # cheminée fendue, puis décapitée
+            h=-94 if etat==1 else -86; p.poly([(x-6,-76+b),(x+6,-76+b),(x+6,h+6+b),(x+2,h+b),(x-1,h+7+b),(x-5,h+3+b)],f0); p.pt(x-3,h+7+b,'#ff8a2a' if f%2 else '#ffd860',5,2); continue
         p.poly([(x-6,-76+b),(x+6,-76+b),(x+5,-108+k+b),(x-5,-108+k+b)],f0); 
         for y in(-84,-92,-100): ligne((x-5,y+b),(x+5,y+b),'#5a665e')
         p.ell(x,-108+k+b,6,2.4,NO); p.ell(x,-108+k+b,3.4,1.2,'#ff8a2a' if f%2 else '#ffb850',ink=0); p.pt(x-5,-104+k+b,'#c83a2c',10,2)
@@ -318,27 +321,43 @@ def colosse(f,vue=0):
     p.poly([(-34,-80+b),(32,-80+b),(30,-58+b),(20,-38+b),(-20,-38+b),(-32,-58+b)],A,omb=3,lum=2); trame(-36,-82+b,34,-36+b,TANK)
     ligne((-32,-58+b),(30,-58+b)); ligne((-14,-79+b),(-18,-39+b)); ligne((20,-79+b),(18,-39+b)); riv([(-31+i*7,-77+b) for i in range(9)]); riv([(-29+i*7,-55+b) for i in range(4)]); riv([(-17+i*7,-41+b) for i in range(6)])
     if vue!=2:
-        c=('#c84a14','#ff8a2a','#ffd860') if f%2==0 else('#a83a10','#f07420','#ffc050'); p.ell(3,-57+b,14,14,F,omb=2,lum=2); riv([(3+math.cos(k*.785)*11.4,-57.5+b+math.sin(k*.785)*11.4) for k in range(8)]); p.ell(3,-57+b,8.6,8.6,c); [d().line([(x+p.ox,-65+b+p.oy),(x+p.ox,-49+b+p.oy)],fill=rgb('#2a1c1c'),width=2) for x in(-1,3,7)]; ligne((-5,-57+b),(11,-57+b),'#2a1c1c',2)
+        c=('#c84a14','#ff8a2a','#ffd860') if f%2==0 else('#a83a10','#f07420','#ffc050'); D=d(); CX,CY=round(p.ox-1),round(p.oy-63+b)
+        def bras_(m,col):                                                # la croix, pattée, emboutie dans la tôle
+            for q in([(-16-m,-6-m),(-4,-4-m),(-4,4+m),(-16-m,6+m)],[(16+m,-6-m),(4,-4-m),(4,4+m),(16+m,6+m)],[(-6-m,-14-m),(-4-m,-4),(4+m,-4),(6+m,-14-m)],[(-6-m,14+m),(-4-m,4),(4+m,4),(6+m,14+m)]): D.polygon([(CX+x,CY+y) for x,y in q],fill=rgb(col))
+            D.rectangle([CX-4-m,CY-4-m,CX+4+m,CY+4+m],fill=rgb(col))
+        bras_(4,'#1c2220'); bras_(3,'#5a665e'); bras_(2,'#e8e2cc'); bras_(0,'#17131b')
+        for x,y in((-13,-3),(13,-3),(-13,3),(13,3),(-3,-11),(3,-11),(-3,11),(3,11)): D.point((CX+x,CY+y),fill=rgb('#6a6670'))
+        D.line([CX-16,CY-6,CX-5,CY-4],fill=rgb('#4a4450')); D.line([CX-5,CY-14,CX+5,CY-14],fill=rgb('#4a4450')); D.line([CX+5,CY-4,CX+16,CY-6],fill=rgb('#4a4450'))
+        p.ell(0,-41+b,9,6,F,omb=2); p.ell(0,-41+b,6,3.6,c); [D.line([(x+p.ox,-44+b+p.oy),(x+p.ox,-38+b+p.oy)],fill=rgb('#2a1c1c')) for x in(-3,0,3)]
         p.lig([(-29,-49+b),(-23,-49+b)],3,FER); p.lig([(-29,-49+b),(-38,-48+b)],2.4,FER); p.lig([(24,-49+b),(31,-48+b)],3,FER)
-        for i in range(4): ligne((-28,-72+b+i*3),(-19,-72+b+i*3),'#1c2020',2)
-        p.lig([(16,-66+b),(24,-70+b),(26,-78+b)],2.4,CU); p.lig([(-10,-66+b),(-17,-63+b),(-20,-56+b)],2.2,CU); croix_p(p,25,-65+b,4)
-        for i in range(5): p.pt(-13+i*2,-44+b,'#ffd860' if i%2 else '#1c1820',2,3)
     else:
         for i in range(6): ligne((-12,-74+b+i*5),(14,-74+b+i*5),'#1c2020',2); ligne((-12,-72+b+i*5),(14,-72+b+i*5),'#a4ae92')
-        p.lig([(-20,-76+b),(-22,-46+b)],3.4,CU);p.lig([(22,-76+b),(21,-46+b)],3.4,CU); croix_p(p,1,-46+b,4)
+        p.lig([(-20,-76+b),(-22,-46+b)],3.4,CU);p.lig([(22,-76+b),(21,-46+b)],3.4,CU)
     # épaulières
     for x,k in((-34,0),(34,1)):
         p.ell(x,-76+b,14,11.4,A,omb=3,lum=2); trame(x-15,-90+b,x+15,-62+b,TANK); d().arc([x-10+p.ox,-84+b+p.oy,x+10+p.ox,-66+b+p.oy],20,160,fill=rgb('#232a26')); riv([(x+math.cos(a)*10.6,-76.5+b+math.sin(a)*8.2) for a in(.3,.9,1.6,2.2,2.8)])
-        if k or vue: croix_p(p,x-1,-79+b,4)
+        if etat==2 and not k:                                             # l'épaule arrachée : l'os d'acier, l'engrenage, des câbles qui pendent
+            p.ell(x,-75+b,14,11,('#17131b','#241e28','#3a323e')); p.ell(x+1,-75+b,7,6.4,CU,omb=2); p.ell(x+1,-75+b,2.6,2.4,NO); [p.pt(x+1+math.cos(a*.785)*8.4,-75+b+math.sin(a*.785)*7.6,'#e0a868',2,2) for a in range(8)]
+            p.poly([(x-14,-80+b),(x-7,-88+b),(x-2,-84+b),(x-9,-78+b)],A); p.lig([(x-6,-68+b),(x-9,-58+b),(x-5+f%2,-50+b)],1.4,('#7a2a20','#b8442e','#e07858')); p.lig([(x+4,-67+b),(x+3,-56+b)],1.4,NO); p.pt(x-6+f%2,-50+b,'#ffe890' if f%2 else '#8ad0ff',2,2)
+            continue
+        if etat and not k: continue                                       # la pointe a sauté
         p.poly([(x-3,-88+b),(x,-95+b),(x+3,-88+b)],AC)
     # tête
     p.poly([(-15,-80+b),(-15,-95+b),(-8,-105+b),(10,-105+b),(18,-95+b),(18,-80+b)],A,omb=3,lum=2); trame(-16,-106+b,19,-79+b,TANK); ligne((1,-104+b),(1,-97+b),'#e0e8c8'); riv([(-12+i*5,-82+b) for i in range(6)])
     if vue!=2:
         x0=-10 if vue else -9; p.poly([(x0,-96+b),(19 if not vue else 13,-96+b),(18 if not vue else 13,-87+b),(x0+1,-87+b)],'#14101a')
-        for x in((-4,8) if vue==0 else(-6,6)): p.pt(x,-94+b,'#ffe890',6,2); p.pt(x,-92+b,'#ff8a2a',6,2); p.pt(x+2,-94+b,'#ffffff',2,1)
+        for x in((-4,8) if vue==0 else(-6,6)):
+            if etat==2 and x<0: p.pt(x,-94+b,'#4a2a2a',6,4); p.pt(x+2,-93+b,'#8ad0ff' if f==1 else '#241e28',2,2); continue
+            p.pt(x,-94+b,'#ffe890',6,2); p.pt(x,-92+b,'#ff8a2a',6,2); p.pt(x+2,-94+b,'#ffffff',2,1)
         [ligne((-4+i*4,-85+b),(-4+i*4,-81+b),'#14101a',2) for i in range(5)]
     else: [ligne((-8,-98+b+i*4),(11,-98+b+i*4),'#232a26',2) for i in range(4)]
-    p.lig([(10,-105+b),(13,-116+b)],1.4,FER); p.pt(12,-118+b,'#ff5a3c' if f%2 else '#8a2a1c',3,2)
+    if not etat: p.lig([(10,-105+b),(13,-116+b)],1.4,FER); p.pt(12,-118+b,'#ff5a3c' if f%2 else '#8a2a1c',3,2)
+    else: p.lig([(10,-105+b),(12,-111+b),(18,-109+b)],1.4,FER)
+    if etat==2:                                                           # le crâne ouvert, le flanc crevé : on voit le feu
+        for P_,g_ in(([(-15,-96+b),(-8,-105+b),(-1,-105+b),(-4,-99+b),(-9,-98+b),(-11,-92+b)],0),([(-33,-60+b),(-24,-57+b),(-25,-51+b),(-17,-47+b),(-19,-39+b),(-24,-43+b),(-30,-53+b)],1),([(20,-54+b),(29,-59+b),(27,-50+b),(20,-42+b)],1)):
+            p.poly(P_,('#17131b','#2a1a1c','#2a1a1c'))
+            x_=sum(q[0] for q in P_)/len(P_); y_=sum(q[1] for q in P_)/len(P_); p.pt(x_-2,y_,'#ff8a2a' if f%2 else '#ffb850',4,3); p.pt(x_-1,y_-1+f%2,'#ffe890',2,2)
+            q=P_[0]; ligne(q,P_[1],'#c8ccb4')
     # bras canon
     if vue==0:
         p.lig([(37,-68+b),(50,-55+b),(54,-47+b)],13,A,omb=2); p.ell(50,-55+b,6,6,F); p.ell(50,-55+b,2.4,2.4,CU,ink=0); verin(40,-62+b,52,-46+b)
@@ -351,8 +370,8 @@ def colosse(f,vue=0):
             if vue==1 and sx>0: p.ell(43+j[1]*.6,-27+b,4.6,4.6,NO)
     # plaques rapportées, chaînes, tôle qui a vécu
     if vue!=2:
-        for x,y,w,h in((-30,-70,9,7),(18,-52,8,8)): D=d(); X,Y=x+p.ox,y+b+p.oy; D.rectangle([X,Y,X+w,Y+h],fill=rgb('#8a6a4a'),outline=rgb('#231a1c')); D.line([X+1,Y+1,X+w-1,Y+1],fill=rgb('#b89066')); [D.point((X+a,Y+c),fill=rgb('#e0c8a0')) for a in(1,w-1) for c in(1,h-1)]
-        for x0,x1 in((-33,-14),(14,31)):
+        for x,y,w,h in((-31,-72,8,7),(22,-53,7,8)): D=d(); X,Y=x+p.ox,y+b+p.oy; D.rectangle([X,Y,X+w,Y+h],fill=rgb('#8a6a4a'),outline=rgb('#231a1c')); D.line([X+1,Y+1,X+w-1,Y+1],fill=rgb('#b89066')); [D.point((X+a,Y+c),fill=rgb('#e0c8a0')) for a in(1,w-1) for c in(1,h-1)]
+        for x0,x1 in((-33,-20),(20,31)) if etat<2 else():
             for i in range(12): t=i/11; x=x0+(x1-x0)*t; y=-60+b+math.sin(t*3.14)*(7+f%2); p.pt(x,y,'#d0d4dc' if i%2 else '#5a6470',2,2 if i%2 else 1)
     I=p.im.load(); R=random.Random(9)
     for y in range(H):
@@ -365,8 +384,8 @@ def colosse(f,vue=0):
             if n1>.8 and n2>.45: q=v((138,76,42),.62)
             elif bruit2(x*.9,1,7)>.78 and n1>.4 and Y<-34: q=v((112,66,42),.34)
             if Y>-14-8*n2: q=v((92,68,44),.62 if n1>.3 else .35)
-            if MAL[0]:
-                for hx,hy,hr in((-20,-66,4),(22,-74,3.4),(-34,-78,4.4),(6,-99,3),(14,-44,3.4),(36,-82,3)):
+            if etat:
+                for hx,hy,hr in((-22,-52,3.6),(24,-74,3.4),(38,-80,3.4),(9,-100,2.6),(16,-46,3),(-9,-74,2.4))+(((10,-62,3.4),(27,-66,3.2),(-14,-56,3),(18,-24,3),(-14,-30,3)) if etat>1 else()):
                     e=math.hypot(x-p.ox-hx,y-p.oy-b-hy)
                     if e<hr: q=[24,16,20] if e<hr-1.3 or (f+int(hx))%3 else [255,150,60]
                     elif e<hr+1: q=v((210,196,170),.6)
@@ -377,9 +396,6 @@ def colosse(f,vue=0):
         for i in range(R.randint(1,4)):
             if 0<=y+i<H and I[x,y+i][3] and sum(I[x,y+i][:3])>260: q=I[x,y+i]; I[x,y+i]=((q[0]+140)//2,(q[1]+76)//2,(q[2]+40)//2,255)
     return p.im,p.ox,p.oy
-def croix_p(p,x,y,k):
-    D=ImageDraw.Draw(p.im); X,Y=round(x+p.ox),round(y+p.oy)
-    for w,c,l in((4,'#f4f0e0',k+1),(2,'#141018',k)): D.rectangle([X-l,Y-w//2,X+l,Y-w//2+w-1],fill=rgb(c)); D.rectangle([X-w//2,Y-l,X-w//2+w-1,Y+l],fill=rgb(c))
 TANK=camo(['#76806c','#8c8a5e','#5c6a68','#7e6c50'],11,'#3a423a',17)
 def abime(fn,*a):
     MAL[0]=1
@@ -394,3 +410,39 @@ def palette_(listes,n):                            # une petite palette par engi
         return M[c]
     for l in listes:
         for i,(im,ox,oy) in enumerate(l): o=Image.new('RGBA',im.size,(0,0,0,0)); o.putdata([(*pres(c[:3]),255) if c[3]>90 else(0,0,0,0) for c in im.getdata()]); l[i]=(o,ox,oy)
+def brule_(im,k=.42):                              # la tôle après l'incendie
+    I=im.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            c=I[x,y]
+            if c[3]: n=bruit2(x*.3,y*.3,4); l=(c[0]+c[1]+c[2])/3; I[x,y]=(*[int(min(255,(w*.35+l*.65)*(k+.28*n)+t)) for w,t in zip(c[:3],(14,8,8) if n<.75 else(34,16,6))],255)
+    return im
+def epave_engin(fn,r,f=0):
+    im,ox,oy=abime(fn,r,0); im=brule_(im); D=ImageDraw.Draw(im); R=random.Random(r)
+    for _ in range(5):                                                        # des braises dans les trous
+        x,y=ox+R.randint(-14,14),oy-R.randint(8,20)
+        if 0<=x<im.width-2 and 0<=y<im.height and im.getpixel((x,y))[3]: D.rectangle([x,y,x+1,y],fill=rgb('#ff8a2a' if R.random()<.6 else '#ffd860'))
+    return im,ox,oy
+def epave_colosse(f,chute=None):                   # f : braises ; chute 0 à 2 : il tombe à genoux, puis en avant
+    src,ox,oy=colosse(0,1,2); W,H=190,150; o=Image.new('RGBA',(W,H),(0,0,0,0)); X,Y=95,136; R=random.Random(12)
+    haut=src.copy(); jambes=src.copy()                                         # les bras partent avec le buste, pas avec les jambes
+    for y in range(src.height):
+        for x in range(src.width):
+            if y<oy-34 or abs(x-ox)>32 and y<oy-12: jambes.putpixel((x,y),(0,0,0,0))
+            else: haut.putpixel((x,y),(0,0,0,0))
+    jambes=jambes.crop((0,oy-34,src.width,src.height))
+    k=3 if chute is None else chute; ang,dy=((-3,10),(-9,22),(-15,30),(-17,34))[k]
+    if k<2: o.alpha_composite(jambes.resize((jambes.width,max(6,jambes.height-dy))),(X-ox,Y-34+dy))
+    D=ImageDraw.Draw(o)
+    if k>1:                                                                    # un tas de tôles, de jambes et de rouages
+        p=Pt(W,H,X,Y,1); f0=('#232a2c','#3a4442','#5a665e'); F=('#333c38','#525e54','#7a8674')
+        for _ in range(26): x,y=R.uniform(-56,54),R.uniform(-9,2); a=R.uniform(-.6,.6); l=R.uniform(5,12); p.poly([(x-l,y+a*4),(x+l*.7,y-3-a*4),(x+l,y+1),(x-l*.6,y+4)],R.choice([f0,F,F,FER]))
+        p.lig([(-52,-3),(-34,-15),(-18,-6)],11,F,omb=2); p.ell(-34,-15,6,6,f0); p.lig([(30,-6),(50,-14),(62,-2)],11,F,omb=2); p.ell(50,-14,6,6,f0); p.ell(-60,-5,8,7,F,omb=2); p.ell(66,-4,6,6,('#6a3c1c','#a8683a','#e0a868')); p.ell(66,-4,2,2,NO)
+        o.alpha_composite(p.im)
+    t=haut.rotate(ang,Image.NEAREST,center=(ox,oy-40)); o.alpha_composite(t,(X-ox,Y-oy+dy))
+    if k>2:
+        o=brule_(o,.5); D=ImageDraw.Draw(o)
+        for i in range(26):
+            x,y=X+R.randint(-44,44),Y-R.randint(3,66)
+            if o.getpixel((x,y))[3] and (i+f)%4: D.rectangle([x,y,x+1+i%2,y],fill=rgb(('#ff8a2a','#ffd860','#c84a14')[(i+f)%3]))
+    return o,X,Y

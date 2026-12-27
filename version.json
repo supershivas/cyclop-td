@@ -1,8 +1,8 @@
 {
-  "version": "0.25.1",
+  "version": "0.26.0",
   "date": "2026-12-27",
   "changes": [
-    "Les trous d'obus grandissent quand les obus tombent au même endroit, et finissent en mares.",
-    "Plus de sifflet : des sons d'air, de bois et de tambour."
+    "Le Colosse se casse par étapes : à chaque tiers de vie, des morceaux s'envolent, puis il s'écroule.",
+    "Chars et camions ont un équipage, de la boue et de la rouille, et s'abîment sous les coups."
   ]
 }

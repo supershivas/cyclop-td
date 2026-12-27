@@ -21,14 +21,20 @@ function fumees_(dt){
   if(!neige_)for(const d of defs){const t=depuis(d.tire);if(t<.1&&fuR['t'+d.k]!==d.tire&&/^(canon|schneider|crapouillot)$/.test(d.id)&&enVue(d.x,d.y,50)){fuR['t'+d.k]=d.tire;const l=d.id==='crapouillot'?6:24,c=Math.cos(d.a),s=Math.sin(d.a);fumer('blanche',d.x+c*l,d.y+s*l,{n:d.id==='crapouillot'?5:8,r:4.6,vx:-s*95,vy:d.id==='crapouillot'?-70:c*95-8,vie:.62,etal:5},-7)}}
   for(const e of ennemis){const c=ENNEMIS[e.t];if(e.mort||!enVue(e.x,e.y,90))continue;const t=depuis(e.tire);
     if(!neige_&&c.canon&&e.but&&t<.1&&fuE.get(e)!==e.tire){fuE.set(e,e.tire);const X=PX(e.but.x,e.but.y)-PX(e.x,e.y),Y=PY(e.but.x,e.but.y)-PY(e.x,e.y),l=Math.hypot(X,Y)||1,r=c.geant?c.r*1.2:24;fuG.emettre('grise',FXx(e.x,e.y)+X/l*r,e.x-9+Y/l*r,{n:c.geant?12:7,r:c.geant?6:4.6,vx:X/l*100,vy:Y/l*100-8,vie:.7,etal:6})}
-    if(c.lourd&&!e.stop&&!neige_&&!c.fixe)for(let n=cadence('v'+(e.k*1e5|0),c.geant?4:2.2,dt);n>0;n--){fumer('noire',e.x-Math.cos(e.a)*c.r*.7,e.y-Math.sin(e.a)*c.r*.7,{r:c.geant?5:3.4,vy:-20,vie:.55},-(c.geant?hauteurDe(e.t)*.8:20));fumer(sol_,e.x-Math.cos(e.a)*c.r,e.y-Math.sin(e.a)*c.r,{r:4,vie:.6,etal:8})}
-    if(c.lourd&&!c.fixe&&!neige_&&e.pv<e.max*.5)for(let n=cadence('x'+(e.k*1e5|0),(c.geant?5:3)*(1.4-e.pv/e.max),dt);n>0;n--)fumer('noire',e.x,e.y,{r:c.geant?6:4,vy:-26,vie:.8,chaud:e.pv<e.max*.25?.5:0},-(c.geant?60:16));   // touché, il fume ; presque détruit, il brûle
+    if(c.lourd&&!e.stop&&!neige_&&!c.fixe)for(let n=cadence('v'+(e.k*1e5|0),c.geant?4:2.2,dt);n>0;n--){fumer('noire',e.x-Math.cos(e.a)*c.r*.7,e.y-Math.sin(e.a)*c.r*.7,{r:c.geant?5:3.4,vy:-20,vie:.55},-(c.geant?hauteurDe(e.t)*(e.t==='colosse'?1.04:.8):20));fumer(sol_,e.x-Math.cos(e.a)*c.r,e.y-Math.sin(e.a)*c.r,{r:4,vie:.6,etal:8})}
+    if(c.lourd&&!c.fixe&&!neige_&&phaseDe(e))for(let n=cadence('x'+(e.k*1e5|0),c.geant?3:2.4,dt);n>0;n--)fumer('noire',e.x,e.y,{r:c.geant?5:4,vy:-28,vie:.7,chaud:phaseDe(e)>1?.5:0},-(e.t==='colosse'?(phaseDe(e)>1&&n&1?56:98):c.geant?30:16));   // touché, il fume ; presque détruit, il brûle
     if(!c.lourd&&(e.t==='cavalier'||e.t==='bobine')&&!e.stop)for(let n=cadence('v'+(e.k*1e5|0),5,dt);n>0;n--)fumer(mission.usine?'grise':sol_,e.x-Math.cos(e.a)*8,e.y-Math.sin(e.a)*8,{r:2.8,vie:.42,vy:-4});
     if(c.feu&&e.but&&t<.3)for(let n=cadence('j'+(e.k*1e5|0),7,dt);n>0;n--)fumer('noire',e.but.x,e.but.y,{r:4,vy:-24,vie:.6,chaud:.5},-10)}
+  for(const e of ennemis)if(ENNEMIS[e.t].geant&&!e.mort){const p=phaseDe(e);if(p>(voltP.get(e)||0)&&enVue(e.x,e.y,60))arracher(e,neige_);voltP.set(e,p)}
+  for(const v of volt_){v.t+=dt;v.x+=v.vx*dt;v.z+=v.vz*dt;v.vz-=190*dt;if(v.z<0&&v.vz<0){v.z=0;v.vz*=-.32;v.vx*=.5;v.y+=1}}volt_=volt_.filter(v=>v.t<2.2);
   for(const d of defs)if(DEFENSES[d.id].roues&&(d.va||d.m)&&enVue(d.x,d.y,40))for(let n=cadence('r'+d.k,3,dt);n>0;n--){fumer(sol_,d.x-Math.cos(d.cap)*14,d.y-Math.sin(d.cap)*14,{r:3.4,vie:.5});fumer('grise',d.x-Math.cos(d.cap)*12,d.y-Math.sin(d.cap)*12,{r:2.6,vie:.4,vy:-14},-12)}
   for(const f of fours)if(enVue(f.x,f.y,130))for(let n=cadence('o'+f.s,f.mort?3:7,dt);n>0;n--){const q=n&1?-12:12;f.mort?fumer('noire',f.x,f.y,{r:7,vy:-20,chaud:.5,etal:16},-10):fuG.emettre('noire',FXx(f.x,f.y)+q,f.x-64,{r:5,vy:-34,chaud:.45,vie:.9})}
   // l'écran de fumée et le gaz : la simulation dit où, les volutes font le reste
   for(const[i,r]of rideaux.entries())if(enVue(r.x,r.y,130)&&r.t>1.2)for(let n=cadence('w'+i,r.d-r.t<.6?90:26,dt);n>0;n--){const a=fuG.al()*6.28,l=Math.sqrt(fuG.al())*r.r*.92;fumer('blanche',r.x+Math.cos(a)*l*.8,r.y+Math.sin(a)*l,{r:11,vie:1.25,vy:-3})}
   k=0;for(const z of gazs){k++;if(enVue(z.x,z.y,40))for(let n=cadence('g'+k,1.5,dt);n>0;n--)fumer('gaz',z.x,z.y,{r:9,etal:12,vie:.9})}
   fuG.pas(dt)}
-function peindreFumees(){if(!fuG)return;fuG.peindre(g,Math.round(cam.x),Math.round(cam.y),vw,vh,.9)}
+// Les plaques qui s'envolent quand un géant perd un tiers de sa vie : dessin seul, elles rebondissent et disparaissent
+let volt_=[];const voltP=new WeakMap();
+function arracher(e,neige_){const h=hauteurDe(e.t);for(let i=0;i<13;i++)volt_.push({x:FXx(e.x,e.y)+(alea2()-.5)*30,y:e.x+(alea2()-.5)*14,z:h*(.3+alea2()*.5),vx:(alea2()-.5)*170,vz:50+alea2()*90,t:0,l:3+alea2()*7|0,r:alea2()*4|0,c:neige_?'#e8f0f8':['#76806c','#525e54','#a8683a','#98a4b0'][i&3]})}
+function voltige(){for(const v of volt_){if(v.t>1.7&&(v.t*16&1))continue;const X=v.x-cam.x|0,Y=v.y-cam.y|0,o=(v.t*11+v.r|0)&3,l=v.z?v.l:v.l+1,[w,h]=o===0?[l,2]:o===2?[2,l]:[l*.7|0,l*.7|0];g.fillStyle='rgba(18,12,28,.35)';g.fillRect(X-2,Y,5,1);g.fillStyle='#22121a';g.fillRect(X-w/2-1|0,Y-v.z-h-1|0,w+2,h+2);g.fillStyle=v.c;g.fillRect(X-w/2|0,Y-v.z-h|0,w,h)}}
+function peindreFumees(){voltige();if(!fuG)return;fuG.peindre(g,Math.round(cam.x),Math.round(cam.y),vw,vh,.9)}

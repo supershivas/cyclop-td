@@ -303,8 +303,9 @@ def pieces():
     for n,f in(('e_char',a7v),('e_beute',beute),('e_kwagen',kwagen),('m_char',schneider)): A[n+'_x']=[abime(f,r,k) for r in range(16) for k in range(2)]   # troués, l'équipage à l'abri
     A['m_tourelle']=[tourelle(r) for r in range(16)];A['camion']=[camion(r) for r in range(8)];A['bouche']=[bouche(r,f) for r in range(8) for f in range(2)]
     d,F,B=[[colosse(f,v) for f in range(4)] for v in(0,1,2)]; g=[mir(s) for s in d]; A['e_colosse']=[s for r in range(16) for s in(F if r in(3,4,5) else B if r in(11,12,13) else g if 5<r<11 else d)]
-    d,F,B=[[abime(colosse,f,v) for f in range(4)] for v in(0,1,2)]; g=[mir(s) for s in d]; A['e_colosse_x']=[s for r in range(16) for s in(F if r in(3,4,5) else B if r in(11,12,13) else g if 5<r<11 else d)]
-    for L_,n in((('e_char','e_char_x'),40),(('e_beute','e_beute_x'),36),(('e_kwagen','e_kwagen_x'),44),(('m_char','m_char_x','m_auto','m_tourelle'),44),(('camion',),32),(('e_colosse','e_colosse_x'),52)): palette_([A[k] for k in L_],n)
+    for e_ in(1,2): d,F,B=[[colosse(f,v,e_) for f in range(4)] for v in(0,1,2)]; g=[mir(s) for s in d]; A['e_colosse_'+str(e_)]=[s for r in range(16) for s in(F if r in(3,4,5) else B if r in(11,12,13) else g if 5<r<11 else d)]
+    A['ep_colosse']=[epave_colosse(f) for f in range(4)]+[epave_colosse(0,k) for k in range(3)]; A['ep_beute']=[epave_engin(beute,r) for r in range(0,16,2)]; A['ep_kwagen']=[epave_engin(kwagen,r) for r in range(0,16,2)]
+    for L_,n in((('e_char','e_char_x'),40),(('e_beute','e_beute_x'),36),(('e_kwagen','e_kwagen_x'),44),(('ep_beute','ep_kwagen'),24),(('m_char','m_char_x','m_auto','m_tourelle'),44),(('camion',),32),(('e_colosse','e_colosse_1','e_colosse_2','ep_colosse'),60)): palette_([A[k] for k in L_],n)
 VAR={}                                             # nom : nombre de variantes ; quatre images par variante
 def decor():
     for e in ESS:
@@ -339,8 +340,8 @@ if __name__=='__main__':
         pos[i]=(x,y);x+=w+1;h=max(h,H)
     P=Image.new('RGBA',(W,y+h+1),(0,0,0,0))
     for i,c in enumerate(L): P.paste(c,pos[i])
-    q=P.quantize(255,method=2,dither=0) if len(P.getcolors(1<<20))>255 else P; b=io.BytesIO(); P.save(b,'PNG',optimize=False)
+    b=io.BytesIO(); P.save(b,'WEBP',lossless=True,quality=100,method=5)   # sans perte, trois fois plus léger que le PNG ; lu par Safari depuis iOS 14
     fr={n:[[*pos[i],*L[i].size,ax,ay] for i,ax,ay in l] for n,l in A.items()}; ici=os.path.dirname(os.path.abspath(__file__))
-    open(ici+'/../js/debout-atlas.js','w').write("'use strict';\n// Généré par outils/make_debout.py : ne pas éditer à la main.\nconst DEBOUT="+json.dumps({'var':VAR,'plat':sorted(PLAT),'frames':fr,'img':'data:image/png;base64,'+base64.b64encode(b.getvalue()).decode()},separators=(',',':'))+';\n')
+    open(ici+'/../js/debout-atlas.js','w').write("'use strict';\n// Généré par outils/make_debout.py : ne pas éditer à la main.\nconst DEBOUT="+json.dumps({'var':VAR,'plat':sorted(PLAT),'frames':fr,'img':'data:image/webp;base64,'+base64.b64encode(b.getvalue()).decode()},separators=(',',':'))+';\n')
     print(len(L),'images',P.size,len(b.getvalue())//1024,'Ko')
     if len(sys.argv)>1: P.save(sys.argv[1])
