@@ -2,7 +2,7 @@
 
 ## 0.24.0 — 2026-12-27
 - L’ennemi suit de vraies routes, différentes à chaque mission : elles arrivent de droite, du haut ou du bas, se rejoignent, se séparent et passent par les ponts
-- Essai aux ponts de la Meuse : on bâtit sur la terre tassée, les pièges se posent sur la route
+- On bâtit sur des emplacements de terre tassée, les pièges se posent sur la route
 - Routes et flèches redessinées, vrais champs de blé à la lisière
 - Le gaz tombe enfin là où il est annoncé
 - Une butte porte plus loin, un creux protège

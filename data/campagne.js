@@ -12,7 +12,7 @@ const MISSIONS={
  meuse:{nom:'Les ponts de la Meuse',front:'ardennes',type:'ponts',date:'Août 1914',txt:'Trois ponts. L’ennemi se cache dans les blés.',vagues:6,depart:1,k:.9,dure:.27,argent:365,x:.16,y:.24,suites:['saillant']},
  col:{nom:'Le col',front:'vosges',type:'convoi',date:'Décembre 1914',txt:'Une route dans la neige. La neige ralentit l’ennemi.',vagues:6,depart:1,k:1.15,dure:.32,argent:350,x:.16,y:.76,suites:['saillant','redoute']},
  saillant:{nom:'Le saillant',front:'ypres',type:'ligne',date:'Avril 1915',txt:'Une ville en ruine. Attention au gaz : mets les masques !',vagues:8,depart:1,k:.92,dure:.36,argent:410,x:.275,y:.24,suites:['canal']},
- redoute:{nom:'La redoute',front:'vosges',type:'fort',date:'Avril 1915',prete:['projecteur'],txt:'Il fait nuit. Le projecteur t’aide à voir.',vagues:7,depart:1,k:1.14,dure:.285,argent:380,x:.275,y:.76,suites:['canal','cretes']},
+ redoute:{nom:'La redoute',front:'vosges',type:'fort',date:'Avril 1915',prete:['projecteur'],txt:'Il fait nuit. Le projecteur t’aide à voir.',vagues:7,depart:1,k:.855,dure:.12,argent:380,x:.275,y:.76,suites:['canal','cretes']},
  canal:{nom:'Le canal',front:'ypres',type:'ponts',date:'Mai 1915',txt:'Tout est inondé. Dans l’eau, l’ennemi avance lentement.',vagues:8,depart:2,k:1.4,dure:.52,argent:390,x:.39,y:.24,suites:['fort']},
  cretes:{nom:'La route des crêtes',front:'vosges',type:'convoi',date:'Octobre 1915',txt:'Le brouillard va et vient. Place-toi en hauteur.',vagues:8,depart:2,k:.92,dure:.12,argent:400,x:.39,y:.76,suites:['fort']},
  fort:{nom:'Le fort',front:'verdun',type:'fort',date:'Février 1916',txt:'Les obus tombent. Dans le fort, tu es mieux protégé.',vagues:9,boss:'char',depart:2,k:1.32,dure:.115,argent:440,x:.5,y:.5,suites:['voie','coquelicots']},
