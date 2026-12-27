@@ -4,7 +4,7 @@
 //  2. les volutes : des boules portées par cet air, qui gonflent, refroidissent et s'effilochent, peintes en aplats cernés d'encre comme dans un manga.
 // Il ne connaît que des pixels : la bataille, la carte, l'intro, les scènes et les cartes bonus en ont chacune un exemplaire. La simulation du jeu n'en sait rien.
 // Par genre : du creux à la lumière, l'encre, l'opacité, la poussée (vers le haut), et la durée de vie en secondes
-const GENRES_F={noire:[['#1a141a','#2a222a','#41363e','#6e5e64'],'#0e080e',.86,1.15,4.6],grise:[['#4c424a','#736870','#9c9094','#cabfba'],'#231a22',.8,.8,2.6],blanche:[['#8c93b2','#b9c1d6','#dfe6f0','#ffffff'],'#3c3c60',.84,.9,2.2],terre:[['#4a3324','#705136','#9a744c','#c89e6c'],'#24160e',.74,.35,1.7],
+const GENRES_F={echap:[['#130b18','#21142a','#34203c','#553c5b'],'#0a0510',.92,1.1,4.2],noire:[['#1a141a','#2a222a','#41363e','#6e5e64'],'#0e080e',.86,1.15,4.6],grise:[['#4c424a','#736870','#9c9094','#cabfba'],'#231a22',.8,.8,2.6],blanche:[['#8c93b2','#b9c1d6','#dfe6f0','#ffffff'],'#3c3c60',.84,.9,2.2],terre:[['#4a3324','#705136','#9a744c','#c89e6c'],'#24160e',.74,.35,1.7],
  gaz:[['#57661a','#87972a','#b2c242','#dde97c'],'#2c340c',.7,-.05,2.4],soir:[['#1c0b2e','#33143e','#5c1c44','#b8432e'],'#12061e',1,.9,3.6],nuit:[['#181d32','#1f263f','#28304e','#343f62'],'#12162a',.9,.05,5],poudre:[['#8f6236','#c4965c','#ecca92','#fff4d4'],'#2c1610',1,.4,1.6],
  or:[['#8a3408','#e87a14','#ffc03a','#fff4c0'],'#3a1404',.95,.6,1.6],rose:[['#7a4a8a','#b478ac','#e4a8c4','#ffe0e4'],'#3a1c4a',.85,.3,3.2]};
 // Les colonnes de l'écran-titre : seize teintes qui se suivent, de la flamme (colonne0) au noir (colonne15)
