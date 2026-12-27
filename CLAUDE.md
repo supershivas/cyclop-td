@@ -179,6 +179,8 @@ node outils/stamp-version.mjs     # après chaque changement de version.json
 - Carte : une mission fermée n'apparaît pas, ni son décor ni sa route (`nuagesCarte`).
 - Musique : ambient électronique minimale (demande de Jérôme), 96 battements, humeur lue dans l'état (`humeurDe`). Rien au-dessus de 4 kHz.
 - Cartes bonus : décor peint une fois par carte et par niveau (`peindreFondB`), avec de vrais arbres ; `LIEU_B` dit le lieu.
+- Trous d'obus (`bombarder`, `trous_`, 0.25.1, demande de Jérôme) : un obus dans un trou l'agrandit. Les volumes s'additionnent, donc racine cubique, 32 pas au plus. Deux trous voisins gardent chacun leur place mais leurs contours se fondent (`fondre`, `creuser_`) : la cloison s'effondre. `cratere()` seul sert au relief de départ. `trous_` se sauve avec la partie.
+- Sons (0.25.1, demande de Jérôme : « organiques et naturels mais abstraits ») : trois matières dans `synthese.js`, `air`, `bois` et `peau`, accordées au ré de la musique. Il a refusé le sifflet d'arbitre et le sifflement joué à chaque obus : jamais de note tenue dans l'aigu, et `siffle` au plus toutes les 2,6 s.
 
 ## Exceptions aux conventions
 

@@ -63,7 +63,7 @@ function poserVoies(){const P=plan;if(!voies)preparerVoies();if(!voies)return;P.
 function coupsDeBeche(s){const al=n=>{const q=Math.sin(n*127.1+s*3.7)*43758.5453;return q-Math.floor(q)},l=[],mottes=[];
   for(const d of[0,1]){const a=(d?-1:1)*PI/4+(al(d+1)-.5)*.3,c=Math.cos(a),n=Math.sin(a);for(let k=-3;k<=3;k++){const e=al(k+d*9+20),t=k*3.7+(e-.5)*.8,o=(al(k+d*9+40)-.5)*1.1;l.push({x:c*t-n*o,y:n*t+c*o,c,n,w:2+e*.8,p:.62+al(k+d*9+60)*.25});if(al(k+d*9+80)>.3){const q=(d?-1:1)*(4.3+e*1.3);mottes.push([c*t-n*q,n*t+c*q,1+al(k+d*9+99)*.9])}}}
   return(i,j)=>{let b=0;for(const q of l){const u=(i-q.x)*q.c+(j-q.y)*q.n,v=-(i-q.x)*q.n+(j-q.y)*q.c;if(Math.abs(u)<2.1&&Math.abs(v)<q.w)b=Math.min(b,-q.p*(1-.45*(u+2)/4))}if(b)return b;for(const[x,y,r]of mottes){const e=Math.hypot(i-x,j-y);if(e<r)b=Math.max(b,.34*(1-e/r*.6))}return b}}
-function fondation(id){voies=null;
+function fondation(id){voies=null;trous_=[];
   palette(id);const f=fr();if(f.trace)id=f.trace;bruit();nappe=f.eau[0];nappeMax=f.eau[1];wat.fill(0);mud.fill(f.glu>.4?.6:.15);vu.fill(-9);peur.fill(0);
   const ph=rnd(6),P=plan={trace:id,ph,route:()=>-999,eau:()=>-999,demi:0,murs:[],ponts:[],champs:[]};if(mission.type==='ponts')P.eau=x=>500+Math.sin(x/64+ph)*18;   // connue avant les maisons, pour y tracer les routes
   const sinue=y=>W/2+Math.sin(y/130+ph)*92+Math.sin(y/47)*10;

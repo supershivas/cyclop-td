@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.25.1 — 2026-12-27
+- Les trous d'obus grandissent quand plusieurs obus tombent au même endroit : le bourrelet recule, la terre vole plus loin, et l'eau finit par remplir le fond. Deux trous voisins se rejoignent.
+- Plus de sifflet : la vague s'annonce par un souffle de corne et un tambour lointain. Les autres sons sont faits d'air, de bois et de peau.
+
 ## 0.25.0 — 2026-12-27
 - Des caisses bonus tombent parfois des ennemis arrêtés : touche-les avant qu'elles disparaissent. La rouge donne des caisses, la verte rend un cœur.
 - Une musique électronique, lente et profonde, suit la bataille. Son curseur est dans la pause.

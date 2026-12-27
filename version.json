@@ -1,9 +1,8 @@
 {
-  "version": "0.25.0",
+  "version": "0.25.1",
   "date": "2026-12-27",
   "changes": [
-    "Des caisses bonus tombent des ennemis : touche-les vite !",
-    "Chaque soldat, chaque arbre est unique, et les servants chargent vraiment leurs canons.",
-    "De la musique, une carte sous les nuages, des cartes et des portraits redessinés."
+    "Les trous d'obus grandissent quand les obus tombent au même endroit, et finissent en mares.",
+    "Plus de sifflet : des sons d'air, de bois et de tambour."
   ]
 }

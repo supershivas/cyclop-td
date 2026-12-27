@@ -11,6 +11,11 @@ const SONS=(()=>{
   const onde=(d,f0,f1,tau)=>{const x=neuf(d);let p=0;for(let i=0;i<x.length;i++){const t=i/FE;p+=TP*(f1+(f0-f1)*Math.exp(-t/tau))/FE;x[i]=Math.sin(p)}return x};
   const mix=(...l)=>{const o=new Float32Array(Math.max(...l.map(([x,,d=0])=>x.length+(d*FE|0))));for(const[x,g,d=0]of l){const s=d*FE|0;for(let i=0;i<x.length;i++)o[i+s]+=x[i]*g}return o};
   const niveau=(x,c)=>{let m=1e-9;for(const v of x)m=Math.max(m,Math.abs(v));for(let i=0;i<x.length;i++)x[i]=Math.tanh(x[i]/m*1.4)/Math.tanh(1.4)*c;return x};
+  // Trois matières naturelles (demande de Jérôme : organique, abstrait, plus de sifflet) : l'air, le bois, la peau. Accordées au ré de la musique.
+  const air=(d,f,larg)=>{const p=pb(neuf(d).map(al),larg),q=pb(neuf(d).map(al),larg),x=neuf(d);let a=0;for(let i=0;i<x.length;i++){a+=TP*(typeof f==='function'?f(i/FE):f)/FE;x[i]=p[i]*Math.cos(a)+q[i]*Math.sin(a)}let m=1e-9;for(const v of x)m=Math.max(m,Math.abs(v));for(let i=0;i<x.length;i++)x[i]/=m;return x};
+  const vague_=(x,mont,desc)=>{const d=x.length/FE;for(let i=0;i<x.length;i++){const t=i/FE,u=Math.min(1,t/mont),v=Math.min(1,(d-t)/desc);x[i]*=(u*u*(3-2*u))*(v*v*(3-2*v))}return x};
+  const bois=(f,tau)=>mix([env(onde(tau*7,f*1.01,f,.02),.004,tau),1],[env(onde(tau*3,f*3.93,f*3.9,.02),.003,tau*.28),.22],[env(pb(ph(bruit_(.06),300),1500),.003,.01),.5]);
+  const peau=(f,tau)=>mix([env(onde(tau*6,f*1.7,f,.035),.006,tau),1],[env(onde(tau*3,f*2.6,f*1.58,.03),.005,tau*.4),.3],[env(pb(bruit_(.2),700),.006,.035),.6]);
   const boucle=(x,f)=>{const n=f*FE|0,o=x.slice(0,x.length-n);for(let i=0;i<n;i++){const k=i/n;o[i]=x[i]*Math.sqrt(k)+x[x.length-n+i]*Math.sqrt(1-k)}return o};   // fondu : la boucle ne s'entend pas
   const r=(a,b)=>a+Math.random()*(b-a);
   const explosion=(d,f,g,tau)=>niveau(mix([env(pb(bruit_(d),t=>90+f*Math.exp(-t/.11)),.004,tau),1.5],[env(onde(d,g*2.3,g,.07),.003,tau*.6),.5],[env(pb(ph(bruit_(d),180),t=>260+700*Math.exp(-t/.5)),.09,tau*1.3),.55],[env(pb(ph(ph(bruit_(d),380),380),1400),.006,tau*.75),2.2]),.9);
@@ -20,16 +25,19 @@ const SONS=(()=>{
     canon:[3,()=>explosion(1.1,3000*r(.9,1.1),74,.2)],
     mortier:[2,()=>niveau(mix([env(onde(.4,240*r(.95,1.05),105,.045),.004,.09),1],[env(pb(bruit_(.4),900),.004,.06),.9]),.6)],
     petit:[3,()=>explosion(1,1900*r(.85,1.15),82,.17)],gros:[3,()=>explosion(1.9,2500*r(.85,1.15),54,.36)],
-    siffle:[2,()=>{const d=1.2,x=pb(ph(bruit_(d),350),t=>1150-620*t/d),o=onde(d,1000*r(.92,1.08),520,.7);for(let i=0;i<x.length;i++){const t=i/x.length;x[i]=(x[i]*1.6+o[i]*.1)*Math.sin(Math.PI*t)**2}return niveau(x,.4)}],
+    siffle:[3,()=>{const d=r(1,1.4),k=r(.85,1.15);return niveau(vague_(mix([air(d,t=>(640-330*t/d)*k,70),1],[pb(ph(bruit_(d),160),t=>620-300*t/d),1.1]),d*.62,d*.36),.36)}],   // un obus passe : de l'air qu'on froisse, aucune note tenue
     lointain:[4,()=>niveau(env(pb(bruit_(2.6),t=>170+330*Math.exp(-t/.3)),.05,r(.45,.7)),.8)],
     tonnerre:[2,()=>{const d=3.6,x=pb(bruit_(d),t=>110+620*Math.exp(-t/.5));let e=0,b=1;for(let i=0;i<x.length;i++){if(i%3200===0)b=r(.25,1);e+=(b-e)*.0006;const t=i/FE;x[i]*=e*Math.min(1,t/.05)*Math.exp(-t/1.1)*Math.min(1,(d-t)/.3)}return niveau(x,.9)}],
     avion:[1,()=>{const d=4.6,x=neuf(d);let p=0,q=0;for(let i=0;i<x.length;i++){const t=i/FE,f=88-16*t/d;p+=f/FE;q+=f*1.011/FE;x[i]=((p%1)+(q%1)-1)*(.75+.25*Math.sin(TP*13*t))*Math.sin(Math.PI*t/d)**1.5}return niveau(pb(x,620),.6)}],
     pelle:[3,()=>niveau(mix([env(pb(ph(bruit_(.22),300),1500*r(.8,1.2)),.03,.045),1],[env(pb(ph(bruit_(.22),200),850),.012,.05),.9,.13]),.5)],
-    fil:[3,()=>{const k=r(.9,1.15);return niveau(mix([env(onde(.3,940*k,930*k,.1),.003,.05),.5],[env(onde(.3,1490*k,1480*k,.1),.003,.03),.25],[env(pb(bruit_(.1),1800),.004,.02),.6]),.35)}],
-    prend:[1,()=>niveau(mix([env(onde(.35,523,523,1),.008,.09),1],[env(onde(.45,784,784,1),.008,.12),.8,.09]),.4)],
-    vide:[1,()=>niveau(env(onde(.16,210,150,.05),.005,.035),.4)],
-    alerte:[1,()=>{const n=f=>{const x=neuf(.42);for(let i=0;i<x.length;i++){const t=i/FE;x[i]=Math.sin(TP*f*t)+.35*Math.sin(TP*2*f*t)+.12*Math.sin(TP*3*f*t)}return env(x,.02,.13)};return niveau(mix([n(330),1],[n(262),1,.17]),.5)}],
-    sifflet:[1,()=>{const d=.75,x=neuf(d);let p=0;for(let i=0;i<x.length;i++){const t=i/FE;p+=TP*(1480+34*Math.sin(TP*24*t))/FE;x[i]=Math.sin(p)*(.8+.2*Math.sin(TP*24*t))*Math.min(1,t/.05)*Math.min(1,(d-t)/.3)}return niveau(mix([x,1],[env(pb(ph(bruit_(d),700),1900),.05,.4),.12]),.35)}],
+    fil:[3,()=>{const k=r(.9,1.15);return niveau(mix([env(onde(.25,587*k,580*k,.1),.004,.04),.4],[env(onde(.2,905*k,900*k,.1),.003,.022),.16],[env(pb(bruit_(.1),1300),.004,.022),.8]),.32)}],
+    prend:[2,()=>niveau(mix([bois(293.7,.11),1],[bois(440,.13),.85,.085]),.42)],
+    vide:[2,()=>niveau(mix([bois(147*r(.97,1.03),.05),1],[bois(131,.04),.6,.07]),.4)],
+    alerte:[2,()=>niveau(mix([peau(98,.13),1],[peau(82,.17),.9,.19],[vague_(air(.8,196,26),.12,.6),.16]),.55)],     // un cœur qui bat
+    // la vague part : un long souffle de corne de bois, puis une peau, loin. L'assaut suivant : deux peaux seulement. Le héros : trois souffles qui montent
+    sifflet:[2,()=>{const d=1.9,h=r(.99,1.01),c=(f,g,m)=>[vague_(mix([air(d,f*h,14),.9],[onde(d,f*.985*h,f*h,.16),.42]),m,d*.6),g];return niveau(mix(c(146.8,1,.35),c(220,.6,.5),c(293.7,.26,.62),[vague_(pb(ph(bruit_(d),240),900),.25,1.2),.5],[peau(73,.24),.7,.5]),.5)}],
+    peaux:[3,()=>niveau(mix([peau(92*r(.97,1.03),.14),1],[peau(73,.2),.95,.24]),.55)],
+    elan:[2,()=>{const d=1.5,c=(f,g,s_)=>[vague_(mix([air(d-s_,f,20),.8],[onde(d-s_,f*.98,f,.1),.5]),.16,.9),g,s_];return niveau(mix(c(146.8,1,0),c(220,.85,.13),c(349.2,.5,.27),[bois(293.7,.16),.5,.27],[peau(73,.22),.8]),.55)}],
     // boucles d'ambiance : deux longueurs qui ne tombent jamais ensemble
     front:[1,()=>{const x=pb(bruit_(11),420);for(let i=0;i<x.length;i++){const t=i/FE;x[i]*=.6+.25*Math.sin(TP*t/9.7)+.15*Math.sin(TP*t/3.1)}return niveau(boucle(ph(ph(x,130),130),1.5),.42)}],
     pluie:[2,()=>{const n=7,x=pb(ph(bruit_(n),320),1700);for(let k=0;k<n*55;k++){const s=Math.random()*(x.length-900)|0,f=r(500,1500),v=r(.01,.05)*r(.3,1);for(let i=0;i<800;i++){const t=i/FE;x[s+i]+=Math.sin(TP*f*(1+t*4)*t)*v*Math.min(1,i/60)*Math.exp(-t/.006)}}return niveau(boucle(x,1.2),.5)}]

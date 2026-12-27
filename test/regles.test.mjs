@@ -29,6 +29,13 @@ test('caisses bonus : une tous les onze ennemis, à toucher, et sauvées', () =>
   f("nouvellePartie('lisiere',7,[],0);for(let i=0;i<40;i++)lacherColis({x:X0+60,y:400})"); assert.equal(f('colis.length'), 0, 'pas de caisse pendant le tuto');
 });
 test('une sauvegarde abîmée est refusée', () => assert.equal(f('restaurer({v:1,front:"lune"})'), false));
+test('un trou d’obus grandit quand on retire dessus, de moins en moins, et se sauve', () => {
+  f("nouvellePartie('somme',5);trous_=[]"); const L = []; for (let i = 0; i < 10; i++) { f('bombarder(X0+200,500,11)'); L.push(f('trous_[trous_.length-1].R')); }
+  assert.equal(f('trous_.length'), 1); assert.ok(L[1] > L[0] * 1.2, 'le deuxième élargit'); assert.ok(L[9] - L[8] < L[1] - L[0], 'puis de moins en moins'); assert.ok(L[9] <= f('TROU.max'));
+  f("nouvellePartie('somme',5);trous_=[];for(let k=0;k<H.length;k++)H[k]=.3;bombarder(X0+200,500,12);var cloison_=hAt(X0+212,500);bombarder(X0+224,500,12)"); assert.equal(f('trous_.length'), 2); assert.ok(f('hAt(X0+212,500)') < f('cloison_') - .15, 'la cloison entre deux trous voisins s’effondre');
+  f("trous_.splice(0);bombarder(X0+200,500,11)");
+  f('bombarder(X0+300,500,11)'); assert.equal(f('trous_.length'), 2, 'un tir éloigné creuse son propre trou'); assert.equal(f('etatPartie().trous_.length'), 2);
+});
 group('campagne');
 test('toutes les missions se rejoignent depuis la première', () => assert.ok(f("(()=>{const v=new Set([PREMIERE]);let n=0;while(v.size>n){n=v.size;for(const m of[...v])MISSIONS[m].suites.forEach(s=>v.add(s))}return v.size===Object.keys(MISSIONS).length})()")));
 test('front, type et icônes de chaque mission existent', () => assert.ok(f('Object.values(MISSIONS).every(m=>FRONTS[m.front]&&TYPES[m.type]&&ATLAS.frames[TYPES[m.type].ic])&&Object.values(COMPETENCES).every(c=>ARBRES[c.arbre]&&(c.apres||[]).every(a=>COMPETENCES[a]))')));

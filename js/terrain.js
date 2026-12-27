@@ -104,16 +104,34 @@ function eauTick(){                    // les creux se remplissent, l'eau s'éco
     const n=surf(c);if(Math.abs(n-vu[c])>.06){vu[c]=n;sales.add((y>>2)*64+(x>>2))}}
 }
 
-function cratere(x,y,R,prof){
-  const r2=Math.ceil(R*1.6),ph=rnd(6),x0=x-r2|0,y0=y-r2|0;
-  for(let j=y0;j<=y+r2;j++)for(let i=x0;i<=x+r2;i++){if(!inb(i,j))continue;
-    const a=Math.atan2(j-y,i-x),q=Math.hypot(i-x,j-y)/(R*(1+.1*Math.sin(3*a+ph)+.06*Math.sin(5*a-ph))),k=j*W+i;
-    if(M[k]===PIERRE&&H[k]>.7&&q<1.45){H[k]=rnd(.1,.45);M[k]=GRAVATS}
-    if(q<1){H[k]=Math.max(-2,Math.min(H[k],.6)-prof*(1-q*q));M[k]=q<.45&&N[k]>-.2?BRULE:BOUE}
-    else if(q<1.55){H[k]=Math.min(H[k]+.34*(1-(q-1)/.55)*(1+N[k]),2.1);if(M[k]!==PIERRE&&M[k]!==GRAVATS&&M[k]!==TERRE&&(q<1.25||N[k]>.1))M[k]=BOUE}}
-  for(let j=y0>>2;j<=(y+r2)>>2;j++)for(let i=x0>>2;i<=(x+r2)>>2;i++)if(i>=0&&j>=0&&i<CW&&j<CHh){const c=j*CW+i;mud[c]=Math.min(1,mud[c]+.35);if(Math.hypot(i*4-x,j*4-y)<R*.8)wat[c]*=.35}
-  touche(x0,y0,x+r2,y+r2);
-}
+// Les trous d'obus (demande de Jérôme : réalistes et organiques). Chacun garde sa place, son rayon et son contour `ph`, pour que les suivants composent avec lui.
+let trous_=[];
+const TROU={max:32,meme:.62,pres:1.28,lien:.42};
+// Le contour : jamais un rond. Un obus tombe en biais, la terre cède par paquets
+const contour=(a,ph)=>1+.1*Math.sin(2*a+ph*1.7)+.08*Math.sin(3*a+ph)+.055*Math.sin(5*a-ph)+.035*Math.sin(8*a+ph*3);
+const fondre=(a,b,k)=>{const h=Math.max(0,k-Math.abs(a-b))/k;return Math.min(a,b)-h*h*k*.25};
+// Au même endroit, les volumes de terre s'additionnent : le rayon suit la racine cubique (deux obus de 11 font un trou de 14, huit un trou de 22). Le centre glisse vers le dernier impact.
+// À côté, les deux trous gardent leur place et leurs contours se fondent : la cloison s'effondre, le bourrelet disparaît entre eux et n'entoure plus que l'ensemble.
+function bombarder(x,y,R){
+  let c=null,m=1;for(const t of trous_){const q=Math.hypot(t.x-x,t.y-y)/(t.R*TROU.meme+R*.15);if(q<m){m=q;c=t}}
+  const n={x,y,R,ph:rnd(6)};let prof=.3+R*.04;
+  if(c){const v=R**3,w=c.R**3,k=v/(v+w);n.x=c.x+(x-c.x)*k;n.y=c.y+(y-c.y)*k;n.R=Math.max(c.R,Math.min(TROU.max,Math.cbrt(v+w*(1-m*m*.3))));n.ph=c.ph+k*.5;prof=.14+R*.028;trous_.splice(trous_.indexOf(c),1)}
+  const L=trous_.filter(t=>Math.hypot(t.x-n.x,t.y-n.y)<(t.R+n.R)*TROU.pres);trous_.push(n);
+  creuser_(n,L,prof);if(c||L.length)trainees(n)}
+function creuser_(n,L,prof){
+  const e=n.R*1.75;const x0=n.x-e|0,x1=Math.ceil(n.x+e),y0=n.y-e|0,y1=Math.ceil(n.y+e);
+  const dans=(t,i,j)=>Math.hypot(i-t.x,j-t.y)/(t.R*contour(Math.atan2(j-t.y,i-t.x),t.ph));
+  for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){if(!inb(i,j))continue;const k=j*W+i,g_=N[k]*.05,q0=dans(n,i,j)+g_;if(q0>=1.75)continue;let q=q0;for(const t of L)if(Math.hypot(i-t.x,j-t.y)<(q+TROU.lien+.1)*t.R*1.28)q=fondre(q,dans(t,i,j)+g_,TROU.lien);
+    if(M[k]===PIERRE&&H[k]>.7&&q0<1.45){H[k]=rnd(.1,.45);M[k]=GRAVATS}
+    if(q<1){if(q0>=1&&q>q0-.004)continue;                              // le trou voisin, loin de nous : on n'y touche pas
+      const v=Math.min(H[k],.6)-(q0<1?prof*(1-q0*q0):0);H[k]=Math.max(-2,Math.min(v,.34-(1-q)*(L.length?3.4:0)));if(M[k]!==PIERRE)M[k]=q<.45&&N[k]>-.2?BRULE:BOUE}
+    else if(q0<1.55){H[k]=Math.min(H[k]+.34*(1-(q-1)/.55)*(1+N[k]),2.1);if(M[k]!==PIERRE&&M[k]!==GRAVATS&&M[k]!==TERRE&&(q<1.25||N[k]>.1))M[k]=BOUE}}
+  for(let j=y0>>2;j<=y1>>2;j++)for(let i=x0>>2;i<=x1>>2;i++)if(i>=0&&j>=0&&i<CW&&j<CHh){const r=Math.hypot(i*4-n.x,j*4-n.y),c=j*CW+i;if(r<n.R*1.6)mud[c]=Math.min(1,mud[c]+.35);if(r<n.R*.8)wat[c]*=.35}
+  touche(x0,y0,x1,y1)}
+// La terre retombe plus loin, en traînées
+function trainees(n){const r=n.R;for(let i=0;i<9;i++){const a=rnd(6.28),d=r*rnd(1.45,2.1),l=r*rnd(.12,.3),ca=Math.cos(a),sa=Math.sin(a);for(let j=0;j<l;j+=.7){const X=n.x+ca*(d+j)|0,Y=n.y+sa*(d+j)|0;if(!inb(X,Y))continue;const p=Y*W+X;if(M[p]!==PIERRE&&M[p]!==TERRE&&H[p]>-.3){M[p]=BOUE;H[p]=Math.min(2.1,H[p]+.07)}}}const e=Math.ceil(r*2.5);touche(n.x-e|0,n.y-e|0,n.x+e|0,n.y+e|0)}
+// Les trous du relief de départ
+function cratere(x,y,R,prof){const n={x,y,R,ph:rnd(6)};trous_.push(n);creuser_(n,[],prof)}
 function tronc(x,y,a,L,ep,mat){        // un arbre couché devient du relief : abri, pont, écrase-barbelés
   const ca=Math.cos(a),sa=Math.sin(a),x2=x+ca*L,y2=y+sa*L,h1=hAt(x,y),h2=hAt(x2,y2);
   const seg=(ax,ay,bx,by,e,z)=>{const x0=Math.min(ax,bx)-e|0,x1=Math.max(ax,bx)+e+1|0,y0=Math.min(ay,by)-e|0,y1=Math.max(ay,by)+e+1|0,dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy;
