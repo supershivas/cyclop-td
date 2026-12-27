@@ -45,25 +45,29 @@ function pivote(){if(outil&&tournable(outil)&&fantome){orient=(orient??orientDe(
 const signe=h=>{const s=elem('span');s.innerHTML=h;return s};
 const portrait=(id,niv)=>{if(HEROS[id])return icone('p_'+id,1);const c=dessinDef(id,niv);if(id==='fougasse'||id==='projecteur')c.classList.add('petit');return c};
 // Chaque élément : {ic, prix, nom, txt, non, f, rouge}
+// Enlever une unité demande deux gestes : la croix rouge, puis la confirmation (demande de Jérôme : trop d'erreurs)
+let aOter=null;function oter(d){if(aOter===d){aOter=null;demonter(d);lacher()}else{aOter=d;majNec=true;panneau()}}
 function choix(){
   if(outil){if(!fixe||!fantome||DEFENSES[outil]?.trait||outil==='artillerie'||outil==='ordre')return null;
     return{lieu:fantome,l:[{ic:signe(COCHE),prix:DEFENSES[outil].prix,nom:'Poser',non:fantome.non||argent<DEFENSES[outil].prix,f:valider,rouge:1},{ic:signe(CROIX),nom:'Annuler',f:lacher},...(tournable(outil)&&!enTuto()?[{ic:signe(TOURNE),nom:'Tourner',f:pivote}]:[])]}}
   if(choisie&&DEFENSES[choisie.id].heros)return{lieu:choisie,l:[{ic:icone('i_ordre',1.5),nom:'Envoyer',f:()=>commander(choisie)},{ic:icone(DEFENSES[choisie.id].pouvoir.ic,1.4),nom:DEFENSES[choisie.id].pouvoir.nom,f:lancerPouvoir}]};
+  if(choisie&&aOter===choisie){const d=choisie,v=valeurReprise(d.id,d.niv,d.pv/st(d).pv,d.base||0);return{lieu:d,l:[{ic:portrait(d.id,d.niv),nom:'Garder',txt:'Elle reste là.',f:()=>{aOter=null;majNec=true;panneau()}},{ic:signe(CROIX),rouge:1,prix:'+'+v,nom:'Enlever ?',txt:'Tu récupères '+v+' caisses.',f:()=>oter(d)}]}}
   if(choisie){const d=choisie,q=suite(d),s=st(d),l=[],mob=DEFENSES[d.id].mobile;if(mob)l.push({ic:icone('i_ordre',1.5),nom:'Envoyer',f:()=>commander(d)});
     if(q&&d.niv===1)SPECIALITES[d.id].forEach((o,k)=>l.push({ic:portrait(d.id,2),prix:q,nom:o.nom,niv:2,spe:k,txt:o.txt[0].toUpperCase()+o.txt.slice(1),non:argent<q,f:()=>monter(d,k)}));
     else if(q)l.push({ic:icone('k_n_'+d.id,.72),prix:q,nom:NIVEAU2[d.id].nom,niv:d.niv+1,spe:d.spe,txt:NIVEAU2[d.id].txt[0].toUpperCase()+NIVEAU2[d.id].txt.slice(1),non:argent<q,f:()=>monter(d,0)});
-    l.push({ic:icone('i_pelle',1.4),prix:'+'+valeurReprise(d.id,d.niv,d.pv/s.pv,d.base||0),nom:mob?'Renvoyer':'Démonter',f:()=>{demonter(d);lacher()}});if(tournable(d.id)&&!enTuto())l.push({ic:signe(TOURNE),nom:'Tourner',f:pivote});return{lieu:d,l}}
+    l.push({ic:signe(CROIX),oter:1,prix:'+'+valeurReprise(d.id,d.niv,d.pv/s.pv,d.base||0),nom:mob?'Renvoyer':'Démonter',f:()=>oter(d)});if(tournable(d.id)&&!enTuto())l.push({ic:signe(TOURNE),nom:'Tourner',f:pivote});return{lieu:d,l}}
   if(pontChoisi){const c=PONT.prix*MODS.pont,non=refusPont(pontChoisi);return{lieu:pontChoisi,l:[{ic:portrait('fougasse'),prix:c||'0',nom:'Faire sauter',txt:non||'Les vagues passeront ailleurs',non,f:()=>{if(dit(minerPont(pontChoisi)))lacher()},rouge:0}]}}
   if(pointRoue)return{lieu:pointRoue,l:arsenal().filter(id=>!aPlaces()||surPlace(id)===!!placeA(pointRoue.x,pointRoue.y,2)).map(id=>({ic:portrait(id,0),id,prix:DEFENSES[id].prix,nom:DEFENSES[id].nom,mob:DEFENSES[id].mobile,non:refus(id,pointRoue.x,pointRoue.y),f:()=>choisirDef(id)}))};
   return null}
 let roueCle='',plaqueCle='';
 function panneau(){                              // (re)dessine la roue et la plaque d'après l'état
+  if(aOter!==choisie)aOter=null;
   const z=$('roue'),c=choix(),cle=c?c.l.map(i=>i.nom+(i.txt||'')+(i.rouge||'')).join('|')+(choisie?choisie.k+','+choisie.niv:''):'';
   if(c&&roue&&cle===roueCle){                    // même roue : on met à jour les prix sur place. La reconstruire à chaque ennemi abattu la faisait clignoter.
     c.l.forEach((it,i)=>{const o=roue.l[i];o.non=it.non;o.prix=it.prix;o.f=it.f;o.b.classList.toggle('non',!!it.non);const p=o.b.querySelector('.prix');if(p&&p.textContent!==''+it.prix)p.textContent=it.prix});roue.lieu=c.lieu}
   else{roue=c;roueCle=cle;z.hidden=!c;
   if(c){$('evt').classList.remove('vu');const n=c.l.length,deux=!!choisie&&!DEFENSES[choisie.id].mobile&&c.l.filter(i=>i.spe>=0&&i.niv===2).length===2,mob=!!choisie&&DEFENSES[choisie.id].mobile,etiq=c.l.some(i=>i.txt);c.R=n>9?Math.min(124,tailleScene()[1]/2-46):n>6?98:n>2||deux?84:74;c.marge=etiq?196:0;
-    z.replaceChildren($('anneau'),...c.l.map((it,i)=>{const a=deux?(n>3?[-2.5,-.64,2.2,.94]:[-2.5,-.64,PI/2])[i]:mob&&n===4?[-PI/2,2.75,.39,PI/2][i]:mob&&n===3?[-PI/2,.39,PI/2][i]:-PI/2+i*2*PI/n,b=bouton('',()=>{if(it.non&&it.non!==true)dit(it.non);else if(it.non)dit('Il manque '+(it.prix-argent)+' caisses.');else it.f()},'pose'+(it.rouge?' rouge':''),it.non);
+    z.replaceChildren($('anneau'),...c.l.map((it,i)=>{const a=deux?(n>3?[-2.5,-.64,2.2,.94]:[-2.5,-.64,PI/2])[i]:mob&&n===4?[-PI/2,2.75,.39,PI/2][i]:mob&&n===3?[-PI/2,.39,PI/2][i]:-PI/2+i*2*PI/n,b=bouton('',()=>{if(it.non&&it.non!==true)dit(it.non);else if(it.non)dit('Il manque '+(it.prix-argent)+' caisses.');else it.f()},'pose'+(it.rouge?' rouge':'')+(it.oter?' oter':''),it.non);
       b.style.left=Math.cos(a)*c.R+'px';b.style.top=Math.sin(a)*c.R+'px';b.setAttribute('aria-label',it.nom+(it.prix!==undefined?', '+it.prix+' caisses':''));if(it.id)b.dataset.id=it.id;b.append(it.ic);if(it.prix!==undefined)b.append(elem('span','prix',''+it.prix));
       if(it.txt){const e=elem('span','etiq'+(Math.cos(a)<-.1?' gauche':''));e.append(elem('b','',it.nom),elem('i','',it.txt));b.append(e)}
       it.a=a;it.b=b;b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')nommer(i)});b.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')nommer(-1)});return b}));
@@ -321,7 +325,7 @@ const K={};
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;K[e.code]=1;if(e.repeat)return;S.init();if($('attente').classList.contains('vu')){if(suiteAttente)suiteAttente();return}if(e.code==='KeyF'){pleinEcran();return}if(e.code==='Escape'){if(outil||roue)lacher();else basculerPause();return}
   if(etat!=='jeu'||pause)return;if(/^(Arrow|Space)/.test(e.code)){e.preventDefault()}
   if(/^(Digit|Numpad)[0-9]$/.test(e.code)){changerMode('clavier');const id=arsenal()[(+e.code.slice(-1)+9)%10];if(id)prendre(id)}
-  else if(e.code==='Space')vagueSuivante();else if(e.code==='KeyE'&&choisie)monter(choisie,0);else if(e.code==='KeyR'&&choisie)monter(choisie,1);else if(e.code==='KeyE'&&pontChoisi){if(dit(minerPont(pontChoisi)))lacher()}else if(e.code==='KeyG'&&choisie&&DEFENSES[choisie.id].mobile)commander(choisie);else if(e.code==='KeyX'&&choisie){demonter(choisie);lacher()}else if(e.code==='KeyB')prendre('artillerie');else if(e.code==='KeyJ')activer(cartesP()[0]);else if(e.code==='KeyK')activer(cartesP()[1]);else if(e.code==='KeyH')lancerPouvoir();else if(e.code==='KeyM')dit(mettreMasques());else if(e.code==='KeyT')pivote();else if(e.code==='KeyV')changerVitesse();else if(e.code==='KeyP')basculerPause();else if(e.code==='Equal'||e.code==='NumpadAdd')zoomer(1);else if(e.code==='Minus'||e.code==='NumpadSubtract')zoomer(-1)});
+  else if(e.code==='Space')vagueSuivante();else if(e.code==='KeyE'&&choisie)monter(choisie,0);else if(e.code==='KeyR'&&choisie)monter(choisie,1);else if(e.code==='KeyE'&&pontChoisi){if(dit(minerPont(pontChoisi)))lacher()}else if(e.code==='KeyG'&&choisie&&DEFENSES[choisie.id].mobile)commander(choisie);else if(e.code==='KeyX'&&choisie){if(!DEFENSES[choisie.id].heros)oter(choisie)}else if(e.code==='KeyB')prendre('artillerie');else if(e.code==='KeyJ')activer(cartesP()[0]);else if(e.code==='KeyK')activer(cartesP()[1]);else if(e.code==='KeyH')lancerPouvoir();else if(e.code==='KeyM')dit(mettreMasques());else if(e.code==='KeyT')pivote();else if(e.code==='KeyV')changerVitesse();else if(e.code==='KeyP')basculerPause();else if(e.code==='Equal'||e.code==='NumpadAdd')zoomer(1);else if(e.code==='Minus'||e.code==='NumpadSubtract')zoomer(-1)});
 addEventListener('keyup',e=>{K[e.code]=0});addEventListener('blur',()=>{for(const k in K)K[k]=0;pts.clear();geste=null});
 /* ---------- manette (Backbone, Xbox, DualSense) ---------- */
 let pad=null,avantB=[],navT=0,padErreur='';

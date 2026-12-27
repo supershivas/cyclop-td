@@ -275,7 +275,13 @@ const croixT=new Map();
 function croixTerre(p){const cle=mission.id+(p.x|0)+','+(p.y|0);let c=croixT.get(cle);if(c)return c;const L=21,n=L*2+1,b=coupsDeBeche(p.x*.7+p.y),P=(X,Y)=>b(Y-L,L-X),R=RAMP[TERRE];c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),im=x.createImageData(n,n),d=new Uint32Array(im.data.buffer);
   for(let Y=0;Y<n;Y++)for(let X=0;X<n;X++){const v=P(X,Y);if(v<0)d[Y*n+X]=R[P(X,Y-1)>=0||v<-.62?0:1];else if(v>0)d[Y*n+X]=R[5];else if(P(X,Y-1)<0)d[Y*n+X]=R[5]}
   x.putImageData(im,0,0);if(croixT.size>90)croixT.clear();croixT.set(cle,c);return c}
-function dessinerPlaces(){if(!aPlaces())return;const pose=outil&&DEFENSES[outil]&&surPlace(outil)||leconA==='ronds';voies.places.forEach((p,i)=>{if(!enVue(p.x,p.y,30)||placePrise(p))return;const X=PX(p.x,p.y),Y=PY(p.x,p.y);g.drawImage(croixTerre(p),X-21,Y-21);
+// Le sol calme (0.31.0, demande de Jérôme : on ne voyait pas assez les unités) : autour d'une place, une terre lisse, sans trou ni caillou, qui se défait au bord. Dessinée par-dessus le terrain, donc les obus ne la salissent pas.
+const calmes=new Map();
+function solCalme(p){const cle=mission.id+(p.x|0)+','+(p.y|0);let c=calmes.get(cle);if(c)return c;const w=78,h=64,R=RAMP[TERRE],s=p.x*.7+p.y;c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),im=x.createImageData(w,h),d=new Uint32Array(im.data.buffer);
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const a=Math.atan2(j-h/2,i-w/2),l=Math.hypot((i-w/2)/(w/2),(j-h/2)/(h/2))*(1+Math.sin(a*3+s)*.05+Math.sin(a*5+s*2)*.04),q=Math.sin(i*12.9898+j*78.233+s)*43758.5453,b=q-Math.floor(q);if(l>.98||l>.74&&b<(l-.74)/.24)continue;d[j*w+i]=R[b>.985?4:l>.62&&b>.5||l>.8?2:3]}
+  x.putImageData(im,0,0);if(calmes.size>90)calmes.clear();calmes.set(cle,c);return c}
+function dessinerPlaces(){if(!aPlaces())return;for(const p of voies.places)if(enVue(p.x,p.y,40))g.drawImage(solCalme(p),PX(p.x,p.y)-39,PY(p.x,p.y)-30);
+  const pose=outil&&DEFENSES[outil]&&surPlace(outil)||leconA==='ronds';voies.places.forEach((p,i)=>{if(!enVue(p.x,p.y,30)||placePrise(p))return;const X=PX(p.x,p.y),Y=PY(p.x,p.y);g.drawImage(croixTerre(p),X-21,Y-21);
   spr('sacs_place',p.g==='creux'?2:[0,1,3,4][(p.x*7+p.y*3|0)&3],p.x,p.y,i%2?19:-19,-10);
   if(pose||pointRoue&&pointRoue.x===p.x&&pointRoue.y===p.y){g.fillStyle='#ffd979';for(let a=0;a<44;a++)if(a%4<2){const q=a*PI/22;g.fillRect(Math.round(X+Math.cos(q)*22)-1,Math.round(Y+Math.sin(q)*19)-1,2,2)}}})}
 /* ---------- la scène ---------- */
@@ -295,7 +301,7 @@ function rendre(dt){
   for(const p of ponts)if(p.vif&&enVue(p.x,p.y,50)){const X=PX(p.x,p.y),Y=PY(p.x,p.y);if(p.mine>0){if(T*8&1)spr('a_mine',0,p.x,p.y)}else if(etat==='jeu'&&!pause){cadre4(X,Y,15,p===pontChoisi?'#ffd979':'#ece6d8',4);if(phase==='prep'&&!pontChoisi&&!refusPont(p))spr('a_mine',0,p.x,p.y,0,Math.round(Math.sin(T*3)*1.5)-22);if(p.pv<PONT.pv)jauge(X,Y-20,p.pv/PONT.pv,'#ffd979',24)}}
   if(tq)for(const p of ponts)if(p.vif){spr('t_rail',0,p.x-12,p.y);spr('t_rail_bas',0,p.x+12,p.y)}
   for(const c of camions)if(enVue(c.x,c.y)){spr('camion',dE(c.a),c.x,c.y);jauge(PX(c.x,c.y),PY(c.x,c.y)-19,c.pv/CAMION.pv,'#a5bcd4',18)}
-  dessinerPlaces();dessinerFours();dessinerAuras();for(const d of defs)if(enVue(d.x,d.y))dessinerDef(d);
+  dessinerPlaces();dessinerFours();dessinerAuras();for(const d of defs)if(enVue(d.x,d.y)){const n=pileD?pileD.length:0;dessinerDef(d);if(pileD&&!DEFENSES[d.id].trait)for(let i=n;i<pileD.length;i++)pileD[i][10]=d}
   for(const v of ennemis)if(enVue(v.x,v.y,80)){const q=T-v.ne,k=q>=0&&q<2.4?(1-q/2.4)*64:0,e=k&&v.y<120?Object.create(v,{y:{value:v.y-k}}):v,c=ENNEMIS[e.t],i=dE(e.a);qui_(v.k*31.7%1);if(!c.r)spr('ombre',0,e.x,e.y,2,3);
     if(e.c>0&&e.t==='fantassin')spr('de_rampe',i*4+(e.k*4|0),e.x,e.y);else if(c.lourd){const ph=phaseDe(e),br=c.geant&&ph>0,ab=ph&&(F[c.sprite+'_'+ph]?'_'+ph:F[c.sprite+'_x']?'_x':'')||'';spr(c.sprite+ab,e.t==='colosse'?dS(e.a):dS(e.a)*2+(Math.floor(e.p)&1),e.x,e.y,0,c.geant&&!e.stop&&(T*10&1)?1:0);if(e.t==='colosse')spr('e_colosse_t',dS(e.vise??e.a),e.x,e.y);if(c.geant)for(let q=0;q<(br?3:1);q++){const[a,b]=coin(e.a,-c.r*1.1,(q-1)*9);spr(br?'fumee':'vapeur',(T*3+q|0)%4,e.x+a,e.y+b,0,-((T*14+q*7)%16))}}else{
       const t=depuis(e.tire),tenu=e.tenu>0&&!c.r,k=tenu?(T*3+e.k*9)%1:0,[a,b]=tenu?coin(e.a,k<.3?3:0,0):[0,0];   // au contact, il se fend

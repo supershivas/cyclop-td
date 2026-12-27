@@ -76,9 +76,12 @@ function monterMurs(x0,y0,w,h,d){if(w>16||h>16){for(let i=0;i<w;i+=16)for(let j=
     for(let z=1;z<=vis;z++)pose(X,Y+z,faceMur(x,y,z,z0))}
   const t=(y0>>4)*64+(x0>>4);murT[t]=o?1:0;if(o)mursG.putImageData(im,HT-y0-h,(x0>>2)*L)}
 function poserMurs(){const L=HM+4;for(let bx=Math.max(0,cam.y>>4);bx<=(cam.y+vh+HM)>>4&&bx<W>>4;bx++)for(let by=0;by<HT>>4;by++)if(murT[by*64+bx]){const sx=HT-(by<<4)-16,X=sx-cam.x|0;if(X>vw||X<-16)continue;for(let b=0;b<4;b++){const x=bx*16+b*4,Y=x-cam.y-HM|0;pileD.push([x-cam.y+3,[sx,(bx*4+b)*L,16,L],X,Y,1,L,0,X,Y,mursC])}}}
+// Le liseré : la silhouette de toute l'unité, claire, décalée d'un pixel tout autour. Nos unités seules l'ont, donc on les distingue de l'ennemi et du décor.
+const cLis=document.createElement('canvas'),gLis=cLis.getContext('2d');cLis.width=cLis.height=112;
+function lisere(l,d){const X0_=PX(d.x,d.y)-56|0,Y0_=PY(d.x,d.y)-76|0;gLis.globalCompositeOperation='source-over';gLis.clearRect(0,0,112,112);for(const[,f,X,Y,,h,,,,src,q]of l)if(q===d)gLis.drawImage(src,f[0],f[1],f[2],h,X-X0_,Y-Y0_,f[2],h);gLis.globalCompositeOperation='source-in';gLis.fillStyle='#fff1c4';gLis.fillRect(0,0,112,112);g.globalAlpha=.92;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])g.drawImage(cLis,X0_+a,Y0_+b);g.globalAlpha=1}
 function poserDebout(){poserMurs();const l=pileD;pileD=null;l.sort((a,b)=>a[0]-b[0]);
   g.fillStyle='rgba(44,20,46,.34)';g.beginPath();for(const q of l){const r=q[6];if(!r)continue;const X=q[7]+r*.45,Y=q[8]+1;g.moveTo(X+r,Y);g.ellipse(X,Y,r,Math.max(2.4,r*.34),0,0,7)}g.fill();
-  for(const[,f,X,Y,a,h,,,,src]of l){g.globalAlpha=a;g.drawImage(src,f[0],f[1],f[2],h,X,Y,f[2],h)}g.globalAlpha=1;for(const f of dessus)f();dessus=[]}
+  const vus_=new Set();for(const q of l){const[,f,X,Y,a,h,,,,src,d]=q;if(d&&!vus_.has(d)){vus_.add(d);lisere(l,d)}g.globalAlpha=a;g.drawImage(src,f[0],f[1],f[2],h,X,Y,f[2],h)}g.globalAlpha=1;for(const f of dessus)f();dessus=[]}
 // Les portraits de la roue, debout eux aussi
 function portraitDebout(c,n,i,X,Y){const q=D[n==='a_poste'?'t_fond':n];if(!q)return false;const f=q[i%q.length];c.drawImage(imgD,f[0],f[1],f[2],f[3],X-f[4]|0,Y+7-f[5]|0,f[2],f[3]);return true}
 function iconeDebout(n,i,px){const f=D[n][i],k=Math.min(3.4,px/Math.max(f[2],f[3])),c=document.createElement('canvas');c.className='ic';c.width=f[2];c.height=f[3];c.style.width=f[2]*k+'px';c.style.height=f[3]*k+'px';c.getContext('2d').drawImage(imgD,f[0],f[1],f[2],f[3],0,0,f[2],f[3]);return c}

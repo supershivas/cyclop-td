@@ -239,3 +239,6 @@ button.tVoix{flex:none}.neuf>.tVoix{position:absolute;right:10px;top:10px;z-inde
 @media(max-width:760px){#choixP b{display:none}#choixP.neuf_ b{display:block;max-width:90px;font-size:17px}#herosE .tete h2{font-size:25px}}
 @media(min-width:1500px) and (min-height:800px){#choixP b{font-size:28px;max-width:260px}#choixP .rond{width:74px;height:74px}}
 #cartesP{left:calc(16px + var(--g))}#cartesP .carteP{width:74px;height:74px}
+
+/* enlever une unité : une croix rouge sur un disque cerclé de rouge, à part des autres */
+.pose.oter{color:#d3261c;background:radial-gradient(circle,#fff0e6 52%,#f6cdbd 60%,#d3261c 63%)}

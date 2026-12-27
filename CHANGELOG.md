@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.31.0 — 2026-12-27
+- Tes unités et ton héros portent un fin contour clair : on les distingue du décor et de l'ennemi.
+- Autour de chaque emplacement, la terre est lisse : plus de cailloux, d'objets ni de trous d'obus. Les grands sapins s'en écartent.
+- Enlever une unité : la pelle devient une croix rouge, et il faut confirmer. « Garder » revient en arrière.
+
 ## 0.30.0 — 2026-12-27
 - Les cinq visages sont redessinés, à l'accueil, sur les cartes et dans les regards : mèches qui partent du sommet du crâne, vrais képi, casque, coiffe et lunettes, bouches sans dents séparées, traits à la plume.
 

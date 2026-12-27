@@ -1,7 +1,9 @@
 {
-  "version": "0.30.0",
+  "version": "0.31.0",
   "date": "2026-12-27",
   "changes": [
-    "Les cinq héros ont un nouveau visage, dessiné comme dans un manga d'action."
+    "Tes unités se voient mieux : un fin contour clair, et un sol lisse autour d'elles.",
+    "Pour enlever une unité, touche la croix rouge, puis confirme.",
+    "Les cinq héros ont un nouveau visage."
   ]
 }
