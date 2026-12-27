@@ -300,8 +300,11 @@ def pieces():
     A['a_mitrailleuse']=[mitr(r) for r in range(16)];A['a_canon']=[canon75(r) for r in range(16)];A['a_crapouillot']=[crap(r) for r in range(16)];A['a_projecteur']=[projo(r) for r in range(16)]
     A['t_fond']=[muret(n,False) for n in range(3)];A['t_devant']=[muret(n,True) for n in range(3)];A['cagna']=[cagna(0),cagna(1),cagna(1)]
     for n,f in(('e_char',a7v),('e_beute',beute),('e_kwagen',kwagen),('m_char',schneider),('m_auto',auto)): A[n]=[f(r,k) for r in range(16) for k in range(2)]
+    for n,f in(('e_char',a7v),('e_beute',beute),('e_kwagen',kwagen),('m_char',schneider)): A[n+'_x']=[abime(f,r,k) for r in range(16) for k in range(2)]   # troués, l'équipage à l'abri
     A['m_tourelle']=[tourelle(r) for r in range(16)];A['camion']=[camion(r) for r in range(8)];A['bouche']=[bouche(r,f) for r in range(8) for f in range(2)]
     d,F,B=[[colosse(f,v) for f in range(4)] for v in(0,1,2)]; g=[mir(s) for s in d]; A['e_colosse']=[s for r in range(16) for s in(F if r in(3,4,5) else B if r in(11,12,13) else g if 5<r<11 else d)]
+    d,F,B=[[abime(colosse,f,v) for f in range(4)] for v in(0,1,2)]; g=[mir(s) for s in d]; A['e_colosse_x']=[s for r in range(16) for s in(F if r in(3,4,5) else B if r in(11,12,13) else g if 5<r<11 else d)]
+    for L_,n in((('e_char','e_char_x'),40),(('e_beute','e_beute_x'),36),(('e_kwagen','e_kwagen_x'),44),(('m_char','m_char_x','m_auto','m_tourelle'),44),(('camion',),32),(('e_colosse','e_colosse_x'),52)): palette_([A[k] for k in L_],n)
 VAR={}                                             # nom : nombre de variantes ; quatre images par variante
 def decor():
     for e in ESS:

@@ -130,7 +130,7 @@ function dessinerElan(){if(!hero||hero.actif<=T)return;g.fillStyle='#ffd979';for
 function dessinerVehicule(d,fantome){
   const c=fantome?-PI/2:d.cap,t=depuis(d.tire),k=Math.floor(d.p||0)&1,tr=d.m&&d.id==='schneider'&&(T*12&1)?1:0;
   if(d.id==='auto'){spr('m_auto',dS(c)*2+k,d.x,d.y);const r=t<.06?-1:0,[a,b]=coin(c,-3,0),[p,q]=coin(d.a,r,0);spr('m_tourelle',dS(fantome?c:d.a),d.x+a+p,d.y+b+q);if(!fantome)flamme(d.x+a,d.y+b,d.a,17,t)}
-  else{const r=t<.35?-3*(1-t/.35):0,[a,b]=coin(c,r,0);spr('m_char',dS(c)*2+k,d.x+a,d.y+b,0,tr);if(!fantome)flamme(d.x,d.y,d.a,26,t*.7)}
+  else{const r=t<.35?-3*(1-t/.35):0,[a,b]=coin(c,r,0);spr(!fantome&&d.pv<st(d).pv*.5?'m_char_x':'m_char',dS(c)*2+k,d.x+a,d.y+b,0,tr);if(!fantome)flamme(d.x,d.y,d.a,26,t*.7)}
   if(!fantome&&d.m&&(T*7+d.k|0)%5===0){const[a,b]=coin(c,d.id==='auto'?-17:-20,2);spr('impact',(T*9|0)%3,d.x+a,d.y+b)}
   if(!fantome&&d.pv<st(d).pv*.35){const[a,b]=coin(c,-6,0);spr('vapeur',(T*3|0)%4,d.x+a,d.y+b,0,-6)}}
 function sapeurs(d){                              // deux hommes vont réparer ce qui est abîmé, et rentrent
@@ -292,7 +292,7 @@ function rendre(dt){
   for(const c of camions)if(enVue(c.x,c.y)){spr('camion',dE(c.a),c.x,c.y);jauge(PX(c.x,c.y),PY(c.x,c.y)-19,c.pv/CAMION.pv,'#a5bcd4',18)}
   dessinerPlaces();dessinerFours();dessinerAuras();for(const d of defs)if(enVue(d.x,d.y))dessinerDef(d);
   for(const v of ennemis)if(enVue(v.x,v.y,80)){const q=T-v.ne,k=q>=0&&q<2.4?(1-q/2.4)*64:0,e=k&&v.y<120?Object.create(v,{y:{value:v.y-k}}):v,c=ENNEMIS[e.t],i=dE(e.a);qui_(v.k*31.7%1);if(!c.r)spr('ombre',0,e.x,e.y,2,3);
-    if(e.c>0&&e.t==='fantassin')spr('de_rampe',i*4+(e.k*4|0),e.x,e.y);else if(c.lourd){const br=c.geant&&e.pv<e.max*.5;spr(c.sprite,e.t==='colosse'?dS(e.a):dS(e.a)*2+(Math.floor(e.p)&1),e.x,e.y,0,c.geant&&!e.stop&&(T*10&1)?1:0);if(e.t==='colosse')spr('e_colosse_t',dS(e.vise??e.a),e.x,e.y);if(c.geant)for(let q=0;q<(br?3:1);q++){const[a,b]=coin(e.a,-c.r*1.1,(q-1)*9);spr(br?'fumee':'vapeur',(T*3+q|0)%4,e.x+a,e.y+b,0,-((T*14+q*7)%16))}}else{
+    if(e.c>0&&e.t==='fantassin')spr('de_rampe',i*4+(e.k*4|0),e.x,e.y);else if(c.lourd){const br=c.geant&&e.pv<e.max*.5;spr(e.pv<e.max*.5&&F[c.sprite+'_x']?c.sprite+'_x':c.sprite,e.t==='colosse'?dS(e.a):dS(e.a)*2+(Math.floor(e.p)&1),e.x,e.y,0,c.geant&&!e.stop&&(T*10&1)?1:0);if(e.t==='colosse')spr('e_colosse_t',dS(e.vise??e.a),e.x,e.y);if(c.geant)for(let q=0;q<(br?3:1);q++){const[a,b]=coin(e.a,-c.r*1.1,(q-1)*9);spr(br?'fumee':'vapeur',(T*3+q|0)%4,e.x+a,e.y+b,0,-((T*14+q*7)%16))}}else{
       const t=depuis(e.tire),tenu=e.tenu>0&&!c.r,k=tenu?(T*3+e.k*9)%1:0,[a,b]=tenu?coin(e.a,k<.3?3:0,0):[0,0];   // au contact, il se fend
       if(c.grenade&&t<.55)spr('e_grenadier_lance',i,e.x,e.y);else if(e.t==='fantassin'&&(tenu||t<.45))spr('de_tir',i*3+(t<.12?1:0),e.x+a,e.y+b);
       else if(e.t==='cavalier'){const o=(e.k*97|0)%3;e.tenu>0||e.stop&&t<.7?spr('e_cavalier_cabre',o*32+i*4+((T*7+e.k*4|0)&3),e.x,e.y):e.stop?spr('e_cavalier_arret',o*32+i*4+((T*3+e.k*4|0)&3),e.x,e.y):spr('e_cavalier',o*64+i*8+(Math.floor(e.p*2)&7),e.x,e.y)}   // la robe vient de e.k

@@ -181,6 +181,7 @@ node outils/stamp-version.mjs     # après chaque changement de version.json
 - Cartes bonus : décor peint une fois par carte et par niveau (`peindreFondB`), avec de vrais arbres ; `LIEU_B` dit le lieu.
 - Trous d'obus (`bombarder`, `trous_`, 0.25.1, demande de Jérôme) : un obus dans un trou l'agrandit. Les volumes s'additionnent, donc racine cubique, 32 pas au plus. Deux trous voisins gardent chacun leur place mais leurs contours se fondent (`fondre`, `creuser_`) : la cloison s'effondre. `cratere()` seul sert au relief de départ. `trous_` se sauve avec la partie.
 - Sons (0.25.1, demande de Jérôme : « organiques et naturels mais abstraits ») : trois matières dans `synthese.js`, `air`, `bois` et `peau`, accordées au ré de la musique. Il a refusé le sifflet d'arbitre et le sifflement joué à chaque obus : jamais de note tenue dans l'aigu, et `siffle` au plus toutes les 2,6 s.
+- Engins (`debout_engins.py`) : la boue, la rouille et la peinture écaillée se calculent dans le repère de l'engin (`peau`), donc elles tournent avec lui. `…_x` : le même, troué et sans équipage, montré sous la moitié des points de vie ; sous le quart, il brûle (`volutes.js`). `palette_()` limite chaque engin à une cinquantaine de couleurs : sans elle, l'atlas passait de 1,5 à 2,3 Mo.
 
 ## Exceptions aux conventions
 
