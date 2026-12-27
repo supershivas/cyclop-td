@@ -6,8 +6,8 @@ const FXx=(x,y)=>HT-1-y,cadence=(cle,par,dt)=>{const v=(fuR[cle]||0)+par*dt,n=v|
 function fumer(genre,x,y,o,dy=0){fuG.emettre(genre,FXx(x,y),x+dy,o)}
 const ventDe=()=>{const A=fr();return A.vent?[-34,2]:meteo==='orage'?[-22,1]:[7,0]};
 // Les échappements (0.35.0, demande de Jérôme) : une fumée noire violacée, d'un seul tuyau. [recul, côté, hauteur, taille, bouffées par seconde, durée], mesurés sur les dessins
-const ECHAP={colosse:[0,22,113,8,8,1],kwagen:[26,7,42,4.8,7,.75],beute:[23,8,27,4.2,6.4,.66],char:[18,6,24,3.6,6,.6],schneider:[20,5,16,3.2,5.6,.55],auto:[17,4,7,2.4,5.6,.42],camion:[16,4,7,2.5,5,.44]};
-function echapper(t,cle,x,y,a,dt,va){const q=ECHAP[t];if(!q||!enVue(x,y,130))return;const[b,s,h,r,n_,vie]=q,c=Math.cos(a),n=Math.sin(a),droit=t==='colosse',X=droit?FXx(x,y)+s:FXx(x,y)+n*b-c*s,Y=droit?x:x-(c*b+n*s)*.8;for(let n=cadence('z'+cle,va?n_:n_*.45,dt);n>0;n--)fuG.emettre('echap',X,Y-h,{r,vy:-4-r*1.2,vie,etal:r*.25})}
+const ECHAP={colosse:[0,22,102,7,11,1.1],kwagen:[26,7,37,4.8,7,.75],beute:[23,8,27,4.2,6.4,.66],char:[18,6,24,3.6,6,.6],schneider:[20,5,16,3.2,5.6,.55],auto:[17,4,7,2.4,5.6,.42],camion:[16,4,7,2.5,5,.44]};
+function echapper(t,cle,x,y,a,dt,va){const q=ECHAP[t];if(!q||!enVue(x,y,130))return;const[b,s,h,r,n_,vie]=q,c=Math.cos(a),n=Math.sin(a),droit=t==='colosse',X=droit?FXx(x,y)+s:FXx(x,y)+n*b-c*s,Y=droit?x:x-(c*b+n*s)*.8;for(let n=cadence('z'+cle,va?n_:n_*.45,dt);n>0;n--)fuG.emettre('echap',X,Y-h,{r,vy:-2-r*.7,vie,etal:r*.22})}
 function fumees_(dt){
   if(fuPlan!==plan||!fuG){fuPlan=plan;fuG=new Fumee(HT,W,{cell:8,max:460,vent:ventDe()});fuR={};fuVu=new WeakSet()}
   if(!dt)return;fuG.vent=ventDe();const neige_=!!mission.neige,sol_=blanche()?'blanche':'terre';
