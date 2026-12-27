@@ -6,20 +6,18 @@ def T_(w=40,h=36,ox=20,oy=28): return Pt(w,h,ox,oy)
 def F_(p): return p.im,p.ox,p.oy
 def paire(l): return l+[mir(s) for s in l]         # vers la droite, puis vers la gauche
 CB=('#14121c','#2a2836','#5a5a74');PG=('#6a7488','#98a4b8','#d0d8e4');MO=('#b8c0cc','#eef2f6','#ffffff');RA=('#3a3034','#5e5054','#8a787a');CH=('#6a4020','#a06a34','#d09a58');LA=('#7a6248','#a88c68','#d8c09a')
-def pose_oiseau(C,bec,f):                          # posé : il picore, se redresse, tourne la tête
-    p=T_(20,18,10,14); b=f in(1,2); p.ell(-1,-4,4,2.6,C); p.poly([(-4,-5),(-8,-3),(-4,-3)],C); x,y=(4,-3) if b else (3,-8); p.ell(x,y,2.1,2,C); p.pt(x+2,y+(1 if b else 0),bec,2); p.pt(x+(0 if f==3 else 1),y-1,'#ffffff' if C is CB else '#1c1420'); p.pt(-1,-1,bec,1,2); p.pt(1,-1,bec,1,2); return F_(p)
-def vol_oiseau(C,bec,f,k=1.0):
-    p=T_(34,26,17,14); y=[-7,-2,5,-1][f]*k; p.poly([(-2,-1),(-9*k,y),(-5*k,y+2),(1,1)],C); p.poly([(1,-1),(8*k,y),(9*k,y+2),(3,1)],C); p.ell(1,0,5*k,2.2,C); p.ell(6*k,-1,1.9,1.8,C); p.pt(8*k,-1,bec,2); p.poly([(-4*k,0),(-8*k,-1),(-7*k,2)],C); return F_(p)
-def rat(f):
-    p=T_(24,16,12,12); s=[0,1,0,-1][f]; p.lig([(-5,-2),(-9,-3+s),(-11,-1-s)],1,('#a07878','#c89a9a','#e0b8b8'),ink=0); p.ell(0,-3,5,2.6,RA); p.ell(5,-4,2.4,2,RA); p.pt(4,-7,'#c89a9a',2,2); p.pt(6,-5,'#ff6a4a'); p.pt(8,-3,'#e0b8b8'); [p.pt(x+(s if i%2 else -s),-1,'#c89a9a',1,2) for i,x in enumerate((-3,-1,2,4))]; return F_(p)
-def chien(f):                                      # il court, un message au collier
-    p=T_(40,30,20,25); a=[4,1,-3,0][f]; h=[-1,0,-1,0][f]
-    for x,s in((-6,1),(6,-1)): p.lig([(x,-6+h),(x+a*s,-1)],2,CH); p.lig([(x+1,-6+h),(x+1-a*s,-1)],2,(CH[0],)*3)
-    p.lig([(-7,-9+h),(-12,-13+h+(f%2))],2,CH); p.lig([(-6,-8+h),(6,-8+h)],6,CH); p.lig([(7,-10+h),(9,-13+h)],4,CH); p.ell(10,-14+h,3.6,3,CH); p.lig([(12,-13+h),(15,-13+h)],2.4,('#d09a58','#ecd0a0','#fff0d0')); p.pt(15,-14+h,'#1c1420',2); p.pt(10,-15+h,'#1c1420'); p.lig([(8,-16+h),(6,-12+h)],2.4,('#4a2a14','#6a4020','#8a5a30')); p.lig([(6,-11+h),(9,-9+h)],1.6,('#a02a20','#e04434','#ff8a70')); p.pt(8,-9+h,'#fbf4e2',4,3); return F_(p)
-def chien_assis(f):
-    p=T_(32,32,16,28); q=[0,2,3,1][f]; p.lig([(-5,-2),(-9,-4-q)],2,CH); p.ell(-2,-5,5.4,5,CH); p.lig([(1,-9),(3,-1)],4,CH); p.lig([(5,-8),(5,-1)],2.2,CH); p.ell(3,-14,4,3.6,CH); p.lig([(6,-13),(8,-13)],2.6,('#d09a58','#ecd0a0','#fff0d0')); p.pt(8,-14,'#1c1420',2); p.pt(4,-15,'#1c1420'); f in(1,2) and p.pt(7,-11,'#f07a8a',1,2); p.lig([(0,-16),(-1,-11)],2.4,('#4a2a14','#6a4020','#8a5a30')); p.lig([(0,-10),(5,-10)],1.6,('#a02a20','#e04434','#ff8a70')); p.pt(3,-9,'#fbf4e2',3,3); return F_(p)
-def lapin(f):
-    p=T_(28,30,14,24); y=[0,-4,-6,-2][f]; s=[0,2,1,-1][f]; p.ell(-1,-4+y,5,3.4,LA); p.ell(5,-7+y,2.8,2.6,LA); p.lig([(4,-9+y),(2-s*.6,-14+y)],1.8,LA); p.lig([(6,-9+y),(5-s*.6,-14+y)],1.8,LA); p.pt(6,-8+y,'#1c1420'); p.pt(-7,-5+y,'#ffffff',2,2); p.lig([(-3,-2+y),(-5-s,0+y*.4)],2,LA); p.lig([(3,-2+y),(5+s,0+y*.4)],1.6,LA); return F_(p)
+# Les bêtes sont à l'échelle des hommes (dix-sept pixels) : un lapin en fait quatre, un chien six. Dessinées pixel par pixel.
+def pix(rangs,pal):
+    w=max(map(len,rangs)); h=len(rangs); im=Image.new('RGBA',(w+4,h+4)); [im.putpixel((x+2,y+2),rgb(pal[c])) for y,r in enumerate(rangs) for x,c in enumerate(r) if c in pal]
+    return cerne(im,INK),w//2+2,h+2
+def bete(grilles,pal): return [pix(g.split('/'),pal) for g in grilles]
+def oiseau(c,f,b,o='#f4f0e4'): P={'c':c,'f':f,'b':b,'o':o}; return bete(['..fob/ccf./cc../.b..','..../ccff/cc.b/.b..','..../ccff/cc../.b.b','.fob/ccf./cc../.b..'],P),bete(['.c.../.cc../ccffb','...../cccc./ccffb','ccffb/.cc../.c...','...../cccc./ccffb'],P)
+CORB,PIGE,MOUE=oiseau('#2c2a3a','#3e3c50','#e0a030'),oiseau('#8490a4','#aab6c8','#f07a5a'),oiseau('#dfe5ec','#ffffff','#f0a020','#22242e')
+RATS=bete(['.rre/trrr','.rre/trr.','.rre/trrr','.rre/.trr'],{'r':'#76686a','e':'#ff8a6a','t':'#d0a0a0'})
+LAPS=bete(['...a./...a./.lloe/wlll.','....a/..lao/wlll./.l..l','..aa./wlllo/.lll./l...l','...a./..lao/wlll./..ll.'],{'l':'#b89870','a':'#d8bc92','o':'#3a2418','e':'#d8bc92','w':'#ffffff'})
+_c={'b':'#a06a34','h':'#b87a3e','d':'#5a3418','n':'#1c1420','r':'#e04434','w':'#fbf4e2','l':'#7a4c24','m':'#ecd0a0','p':'#f07a8a'}
+CHIE=bete(['......dh../b.....dhmn/.bbbbbrw../.bbbbbb.../.l.l..l.l./l..l..l..l','......dh../b.....dhmn/.bbbbbrw../.bbbbbb.../..ll..ll../..l...l...','......dh../.b....dhmn/.bbbbbrw../.bbbbbb.../..ll..ll../...l...l..','......dh../b.....dhmn/.bbbbbrw../.bbbbbb.../.l.l.l.l../.l..l.l...'],_c)
+ASSI=bete(['..dh../..dhmn/..rrw./.bbb../bbbb../blbl..','..dh../..dhmn/..rrwp/.bbb../bbbb../blbl..','..dh../..dhmn/..rrwp/.bbb../.bbb../blbl..','..dh../..dhmn/..rrw./.bbb../.bbb../blbl..'],_c)
 # ---- la trêve de Noël
 NG=('#a8bcd8','#e4eefa','#ffffff');OR_=('#c8781c','#ffc83c','#fff2a8');RG=('#8a1c1c','#d8382c','#ff7a60')
 def lanterne(f,on=1):
@@ -117,9 +115,8 @@ def piece(g,f):                                    # morceaux de robots jamais f
     else: p.poly([(-7,1),(-6,-6),(5,-7),(7,0)],AC); p.pt(-2,-4,'#ff9a2a' if f%2 else '#c8481c',4,2)
     return F_(p)
 def ajouter(A,VAR,PLAT,feuille):
-    A['corbeau']=[pose_oiseau(CB,'#e0a030',f) for f in range(4)]; A['mouette']=[pose_oiseau(MO,'#f0a020',f) for f in range(4)]; A['pigeon']=[pose_oiseau(PG,'#f07a5a',f) for f in range(4)]
-    for n,C,b,k in(('corbeau',CB,'#e0a030',1),('mouette',MO,'#f0a020',1.15),('pigeon',PG,'#f07a5a',.9)): A[n+'_vol']=paire([vol_oiseau(C,b,f,k) for f in range(4)])
-    for n,fn in(('rat',rat),('chien',chien),('lapin',lapin),('chien_assis',chien_assis)): A[n]=paire([fn(f) for f in range(4)])
+    for n,(p,v) in(('corbeau',CORB),('pigeon',PIGE),('mouette',MOUE)): A[n]=p; A[n+'_vol']=paire(v)
+    for n,l in(('rat',RATS),('chien',CHIE),('lapin',LAPS),('chien_assis',ASSI)): A[n]=paire(l)
     A['lanterne']=[lanterne(f) for f in range(4)]; A['lanterne_0']=[lanterne(0,0)]; A['bonnet']=[bonnet(v,f) for v in(0,1) for f in(0,1)]+[mir(bonnet(1,f)) for f in(0,1)]
     for n,(fn,k) in {'cadeau':(cadeau,3),'guirlande':(guirlande,2),'bonhomme':(bonhomme,2),'tas_neige':(tas_neige,1),'tuyau':(tuyau,2),'engrenage':(engrenage,2),'caisson':(caisson,3),'bras':(bras,1),'lingot':(lingot,2),'piece':(piece,3)}.items(): A[n]=[fn(g,f) for g in range(k) for f in range(4)]; VAR[n]=k
     A['sapin_fete']=[sapin_fete(g,f,feuille) for g in(0,1) for f in range(4)]; VAR['sapin_fete']=2; PLAT|={'piece','lingot'}

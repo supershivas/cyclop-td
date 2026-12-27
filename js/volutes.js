@@ -31,13 +31,3 @@ function fumees_(dt){
   k=0;for(const z of gazs){k++;if(enVue(z.x,z.y,40))for(let n=cadence('g'+k,1.5,dt);n>0;n--)fumer('gaz',z.x,z.y,{r:9,etal:12,vie:.9})}
   fuG.pas(dt)}
 function peindreFumees(){if(!fuG)return;fuG.peindre(g,Math.round(cam.x),Math.round(cam.y),vw,vh,.9)}
-/* ---------- les écrans : une fumée légère entre l'affiche et les cartes ---------- */
-// Couleur des volutes d'après la mission, puis d'où elles viennent
-const TON_F={col:'blanche',treve:'rose',saillant:'gaz',canal:'blanche',redoute:'nuit',cretes:'or',fort:'blanche',voie:'nuit',oise:'nuit',caillebotis:'nuit',lisiere:'blanche',meuse:'or',coquelicots:'blanche'};
-let voS=null;
-function fumeeEcran(cle,w,h,genre,force){if(!voS||voS.cle!==cle||voS.w!==w||voS.h!==h){voS={cle,w,h,genre,force,f:new Fumee(w,h,{cell:10,max:200,vent:[14,0]}),r:0,t:0};for(let i=0;i<70;i++)animerFumeeEcran(1/15)}return voS}
-function animerFumeeEcran(dt){const s=voS;if(!s)return;s.t+=dt;s.r+=dt*s.force;while(s.r>1){s.r--;const f=s.f,a=f.al(),bas=a<.55;bas?f.emettre(s.genre,f.al()*s.w*1.1-s.w*.1,s.h+6-f.al()*8,{r:s.h*.05+f.al()*s.h*.03,vy:-10,vx:8,vie:1.5}):f.emettre(s.genre,[.12,.36,.86][(a*97|0)%3]*s.w,s.h*.8,{r:s.h*.026,vy:-26,vie:1.7,chaud:s.genre==='noire'?.4:0})}
-  if((s.t*.23|0)!==((s.t-dt)*.23|0))s.f.souffle(s.f.al()*s.w,s.h*.8,46,s.h*.5);s.f.pas(dt)}
-let voT=0;
-function animerVolutes(dt){const c=$('volutes'),id=document.querySelector('.ecran.vu')?.id,oui=/^(herosE|bonus|arbre|neuf)$/.test(id||'')&&!$('toile').hidden;c.hidden=!oui;if(!oui||calmeI()&&voT)return;const[W_,H_]=tailleScene(),h=Math.round(clamp(H_/2,190,300)),w=Math.round(h*W_/H_),m=missionSel;if(c.width!==w||c.height!==h){c.width=w;c.height=h}
-  fumeeEcran('choix'+m,w,h,TON_F[m]||'noire',7);animerFumeeEcran(dt);voT+=dt;const x=c.getContext('2d');x.clearRect(0,0,w,h);voS.f.peindre(x,0,0,w,h,.62)}

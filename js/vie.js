@@ -1,6 +1,6 @@
 'use strict';
 // La vie du champ de bataille : hommes au repos, bêtes, traces de pas, joie et fuite. Dessin seul : la simulation n'en sait rien, et le hasard est celui du dessin.
-const FAUNE={lisiere:{corbeau:4,lapin:3,papillon:9},meuse:{pigeon:5,lapin:3,papillon:7,chien:1},col:{lapin:3,corbeau:3,chien:1},saillant:{rat:4,corbeau:5,chien:1},redoute:{lapin:2,rat:2,chien:1},canal:{mouette:6,rat:2,chien:1},cretes:{lapin:3,corbeau:5,chien:1},fort:{corbeau:6,rat:3,chien:1},voie:{rat:5,chien:1},coquelicots:{lapin:4,papillon:16,pigeon:4,chien:1},casemates:{rat:5,chien:1},oise:{mouette:4,rat:3,chien:1},bourbier:{rat:5,corbeau:5,chien:1},caillebotis:{mouette:8,rat:2,chien:1},crete:{corbeau:6,rat:4,chien:1},treve:{lapin:5,corbeau:3,chien:2},usine:{rat:7,chien:1}};
+const FAUNE={lisiere:{corbeau:3,lapin:2,papillon:4},meuse:{pigeon:3,lapin:1,chien:1},col:{lapin:2,corbeau:3},saillant:{rat:2,corbeau:3,chien:1},redoute:{lapin:1,rat:1,chien:1},canal:{mouette:3,rat:1,chien:1},cretes:{lapin:2,corbeau:3},fort:{corbeau:3,rat:2,chien:1},voie:{rat:2,chien:1},coquelicots:{lapin:2,papillon:6,pigeon:3},casemates:{rat:3,chien:1},oise:{mouette:3,rat:1},bourbier:{rat:2,corbeau:3,chien:1},caillebotis:{mouette:3,rat:1},crete:{corbeau:3,rat:2,chien:1},treve:{lapin:3,corbeau:3,chien:1},usine:{rat:3,chien:1}};   // peu de bêtes : Jérôme en trouvait trop
 let betes=[],vieCle=null,phaseV='',joieT=-99,fuyards=[],pasL=[],colombe=null;const pasDe=new WeakMap(),blanche=()=>['col','treve','fort'].includes(mission.id)||neige>.42;
 const dansJeu=(m=20)=>({x:X0+m+alea2()*(X1-X0-2*m),y:210+alea2()*(YF-300)}),secBete=p=>eauAt(p.x,p.y)<.1&&!(mAt(p.x,p.y)===PIERRE&&hAt(p.x,p.y)>.8),coinSec=()=>{let p;for(let i=0;i<12;i++){p=dansJeu();if(secBete(p))return p}return p};
 function peuplerVie(){betes=[];fuyards=[];pasL=[];lanterne=placerLanterne();colombe=null;joieT=-99;phaseV=phase;const f=FAUNE[mission.id]||{};
@@ -12,22 +12,26 @@ function vivre(dt){
   if(phase!==phaseV){if(phase==='prep'&&vague>0){joieT=T;for(let i=0;i<5;i++)fuyards.push({x:X0+50+alea2()*(X1-X0-100),y:190+alea2()*70,p:i,t:0})}else if(phase==='vague')colombe={x:W/2+alea2()*120-60,y:YF-10,t:0};phaseV=phase}
   if(!dt)return;for(const f of fuyards){f.t+=dt;f.y-=dt*46;f.p+=dt*11}fuyards=fuyards.filter(f=>f.t<4.5&&f.y>8);
   if(colombe){colombe.t+=dt;colombe.y+=dt*62;colombe.x-=dt*16;if(colombe.t>7)colombe=null}
+  const combat=phase==='vague'||ennemis.length>0;
   for(const b of betes){b.t-=dt;const vol=/corbeau|mouette|pigeon/.test(b.n);
-    if(b.n==='papillon'){b.x+=Math.sin(T*1.3+b.s*5)*14*dt;b.y+=Math.cos(T*.9+b.s*7)*14*dt;continue}
+    if(b.n==='papillon'){b.cache=combat;b.x+=Math.sin(T*1.3+b.s*5)*14*dt;b.y+=Math.cos(T*.9+b.s*7)*14*dt;continue}
     if(vol){
-      if(b.a==='pose'){if(danger(b,46)){b.a='fuit';b.vx=-40-alea2()*50;b.vy=(alea2()-.4)*90;b.vh=34;b.d=b.vy<0?0:4;b.t=9+alea2()*7}}
+      if(b.a==='pose'){if(combat||danger(b,46)){b.a='fuit';b.vx=-40-alea2()*50;b.vy=(alea2()-.4)*90;b.vh=34;b.d=b.vy<0?0:4;b.t=9+alea2()*7}}
       else if(b.a==='fuit'){b.x+=b.vx*dt;b.y+=b.vy*dt;b.h=Math.min(130,b.h+b.vh*dt*1.6);if(b.t<0&&phase==='prep'&&!ennemis.length){const m=betes.find(o=>o!==b&&o.n===b.n&&o.a!=='fuit'&&(o.g/3|0)===(b.g/3|0)),p=m?{x:(m.bx??m.x)+alea2()*24-12,y:(m.by??m.y)+alea2()*28-14}:coinSec();b.x=p.x-170;b.y=p.y+(alea2()-.5)*150;b.h=120;b.a='vient';versB(b,p.x,p.y,62)}}
       else{const l=Math.hypot(b.bx-b.x,b.by-b.y);b.x+=b.vx*dt;b.y+=b.vy*dt;b.h=Math.min(b.h,l*.75);if(l<3){b.a='pose';b.h=0}}continue}
     // à terre : on attend, on file ailleurs, on s'arrête
-    if(b.a==='va'){const l=Math.hypot(b.bx-b.x,b.by-b.y),v=Math.hypot(b.vx,b.vy);b.x+=b.vx*dt;b.y+=b.vy*dt;b.p=(b.p||0)+v*dt/(b.n==='chien'?7:6);if(l<v*dt+1){b.a='pose';b.t=b.n==='chien'?4+alea2()*7:1.5+alea2()*6}}
+    // dès que la vague part, tout le monde détale par le plus court : le chien derrière la tranchée, les autres hors du champ. Ils ne reviennent qu'au calme
+    if(combat&&b.a!=='sauve'){b.a='sauve';b.t=99;const q=b.n==='chien'?{x:b.x,y:YF+62}:{x:b.x<W/2?X0-70:X1+70,y:b.y+(alea2()-.5)*60};versB(b,q.x,q.y,b.n==='chien'?96:b.n==='lapin'?104:84);b.d=Math.abs(b.vy)>1?(b.vy<0?0:4):b.d}
+    if(b.a==='sauve'){const l=Math.hypot(b.bx-b.x,b.by-b.y);if(l>3){b.x+=b.vx*dt;b.y+=b.vy*dt;b.p=(b.p||0)+Math.hypot(b.vx,b.vy)*dt/5}else{b.cache=b.n!=='chien';b.fini=1}if(!combat){b.t=Math.min(b.t,4+b.s*.8);if(b.t<0){b.cache=false;b.fini=0;const p=b.n==='chien'?{x:b.x,y:YF-24}:coinSec();versB(b,p.x,p.y,50);b.a='va'}}continue}
+    if(b.a==='va'){const l=Math.hypot(b.bx-b.x,b.by-b.y),v=Math.hypot(b.vx,b.vy);b.x+=b.vx*dt;b.y+=b.vy*dt;b.p=(b.p||0)+v*dt/(b.n==='chien'?5:4);if(l<v*dt+1){b.a='pose';b.t=b.n==='chien'?4+alea2()*7:1.5+alea2()*6}}
     else if(b.n==='chien'){if(b.t<0){const l=defs.filter(d=>!DEFENSES[d.id].trait&&d.y>YF-230),d=phase==='prep'&&l.length&&alea2()<.7?l[alea2()*l.length|0]:null;versB(b,d?d.x+17:X0+30+alea2()*(X1-X0-60),d?d.y+5:YF-20-alea2()*16,58);b.a='va'}}
     else if(b.t<0||danger(b,40)){const loin=danger(b,60),rat=b.n==='rat';let p=null;for(let i=0;i<8;i++){const q={x:clamp(b.x+(alea2()-.5)*(loin?150:70),X0+8,X1-8),y:clamp(b.y+(loin?alea2()*110:(alea2()-.5)*70),190,YF-16)};if(secBete(q)){p=q;break}}if(p){versB(b,p.x,p.y,(rat?46:52)*(loin?1.6:1));b.a='va'}else b.t=1}}}
 function dessinerBetes(){
-  for(const b of betes){if(!enVue(b.x,b.y,30+b.h))continue;
+  for(const b of betes){if(b.cache||!enVue(b.x,b.y,30+b.h))continue;
     if(b.n==='papillon'){if(phase!=='prep'&&pluieF>.3)continue;const X=PX(b.x,b.y),Y=PY(b.x,b.y)-12-Math.sin(T*2+b.s)*4|0,o=sec&&(T*9+b.s|0)&1;dessus.push(()=>{g.fillStyle=['#fff0a0','#ffffff','#ff9a5a','#8ac8ff'][b.s*4&3];if(o)g.fillRect(X,Y-1,1,3);else{g.fillRect(X-2,Y-1,2,2);g.fillRect(X+1,Y-1,2,2)}g.fillStyle='#3a2430';g.fillRect(X,Y,1,1)});continue}
-    if(b.h>0||b.a==='fuit'){const X=PX(b.x,b.y),Y=PY(b.x,b.y),i=b.d+((T*(b.a==='vient'?7:11)+b.s*3|0)&3);g.fillStyle='rgba(30,16,36,.24)';g.fillRect(X-3,Y,6,2);dessus.push(()=>imgF(g,b.n+'_vol',i,X,Y-b.h));continue}
-    if(b.n==='chien')spr(b.a==='va'?'chien':'chien_assis',b.d+(b.a==='va'?(b.p|0)&3:(T*4+b.s|0)&3),b.x,b.y);
-    else if(b.a==='va')spr(b.n,b.d+((b.p||0)&3),b.x,b.y);else if(b.n==='rat'||b.n==='lapin')spr(b.n,b.d,b.x,b.y);
+    if(b.h>0||b.a==='fuit'){const X=PX(b.x,b.y),Y=PY(b.x,b.y),i=b.d+((T*(b.a==='vient'?7:11)+b.s*3|0)&3);g.fillStyle='rgba(30,16,36,.24)';g.fillRect(X-2,Y,4,1);dessus.push(()=>imgF(g,b.n+'_vol',i,X,Y-b.h));continue}
+    if(b.n==='chien')spr(b.a==='va'||b.a==='sauve'&&!b.fini?'chien':'chien_assis',b.d+(b.a==='va'||b.a==='sauve'&&!b.fini?(b.p|0)&3:(T*4+b.s|0)&3),b.x,b.y);
+    else if(b.a==='va'||b.a==='sauve')spr(b.n,b.d+((b.p||0)&3),b.x,b.y);else if(b.n==='rat'||b.n==='lapin')spr(b.n,b.d,b.x,b.y);
     else spr(b.n,[0,0,1,2,1,0,3,3][(T*2.2+b.s*3|0)&7],b.x,b.y)}
   for(const f of fuyards)if(enVue(f.x,f.y))spr(mission.usine?'e_robot':'de_marche',dE(-PI/2)*4+(f.p&3),f.x,f.y);
   if(colombe&&enVue(colombe.x,colombe.y,60)){const X=PX(colombe.x,colombe.y),Y=PY(colombe.x,colombe.y),h=Math.min(46,colombe.t*30),i=4+(T*11&3);dessus.push(()=>imgF(g,'pigeon_vol',i,X,Y-h))}}

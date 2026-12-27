@@ -5,7 +5,9 @@
 // Il ne connaît que des pixels : la bataille, la carte, l'intro, les scènes et les cartes bonus en ont chacune un exemplaire. La simulation du jeu n'en sait rien.
 // Par genre : du creux à la lumière, l'encre, l'opacité, la poussée (vers le haut), et la durée de vie en secondes
 const GENRES_F={noire:[['#1a141a','#2a222a','#41363e','#6e5e64'],'#0e080e',.86,1.15,4.6],grise:[['#4c424a','#736870','#9c9094','#cabfba'],'#231a22',.8,.8,2.6],blanche:[['#8c93b2','#b9c1d6','#dfe6f0','#ffffff'],'#3c3c60',.84,.9,2.2],terre:[['#4a3324','#705136','#9a744c','#c89e6c'],'#24160e',.74,.35,1.7],
- gaz:[['#57661a','#87972a','#b2c242','#dde97c'],'#2c340c',.7,-.05,2.4],soir:[['#1c0b2e','#33143e','#5c1c44','#b8432e'],'#12061e',1,.9,3.6],nuit:[['#181d32','#1f263f','#28304e','#343f62'],'#12162a',.9,.05,5],poudre:[['#8f6236','#c4965c','#ecca92','#fff4d4'],'#2c1610',1,.4,1.6],or:[['#8a3408','#e87a14','#ffc03a','#fff4c0'],'#3a1404',.95,.6,1.6],rose:[['#7a4a8a','#b478ac','#e4a8c4','#ffe0e4'],'#3a1c4a',.85,.3,3.2]};
+ gaz:[['#57661a','#87972a','#b2c242','#dde97c'],'#2c340c',.7,-.05,2.4],soir:[['#1c0b2e','#33143e','#5c1c44','#b8432e'],'#12061e',1,.9,3.6],nuit:[['#181d32','#1f263f','#28304e','#343f62'],'#12162a',.9,.05,5],poudre:[['#8f6236','#c4965c','#ecca92','#fff4d4'],'#2c1610',1,.4,1.6],
+ // les colonnes de l'écran-titre : de la braise au noir
+ colonne0:[['#b8301a','#ee6420','#ffa238','#ffe08a'],'#4a0e14',1,1,3],colonne1:[['#7c1c20','#b83a20','#e8682a','#ffa84a'],'#380a16',1,1,3],colonne2:[['#4e1428','#7e2028','#b43c28','#e6702e'],'#260818',1,1,3],colonne3:[['#300e28','#4c1630','#742430','#a83c2c'],'#1a0616',1,1,3],colonne4:[['#1e0a20','#301028','#48182e','#6a2430'],'#100412',1,1,3],colonne5:[['#12061a','#1c0a20','#2a1028','#3e1830'],'#08020c',1,1,3],or:[['#8a3408','#e87a14','#ffc03a','#fff4c0'],'#3a1404',.95,.6,1.6],rose:[['#7a4a8a','#b478ac','#e4a8c4','#ffe0e4'],'#3a1c4a',.85,.3,3.2]};
 const CHAUD=[['#a01a10','#e8461a','#ffa22e','#fff0a0'],['#3c1012','#7c2014','#c4421a','#ff8c2e']];   // en feu, puis braise
 const paletteF=(()=>{const h=(c,a)=>((Math.round(a*255)<<24)|(parseInt(c.slice(5,7),16)<<16)|(parseInt(c.slice(3,5),16)<<8)|parseInt(c.slice(1,3),16))>>>0,o={};let i=0;for(const k in GENRES_F){const[t,e,a]=GENRES_F[k];o[k]={i:i++,plein:[...CHAUD.map(l=>l.map(c=>h(c,.96))),t.map(c=>h(c,a)),t.map(c=>h(c,a*.62))],encre:[h(e,.96),h(e,.96),h(e,Math.min(1,a+.08)),h(e,a*.6)]}}return o})();
 const genresF=Object.keys(GENRES_F);
@@ -40,7 +42,7 @@ class Fumee{
     this.l=this.l.filter(q=>q.t<q.V&&q.x>-40&&q.x<this.w+40&&q.y>-60&&q.y<this.h+40)}
   // Gonfle vite, tient, puis fond : jamais de disparition d'un coup
   rayon(q){const k=q.t/q.V;return q.r*(.45+.75*Math.min(1,q.t*3.2)+k*.55)*(k>.7?1-(k-.7)*.9:1)}
-  peindre(g,ox,oy,w,h,alpha=1){if(!this.l.length)return;if(this.pw!==w||this.ph!==h){this.pw=w;this.ph=h;this.z=new Float32Array(w*h);this.n=new Uint8Array(w*h);this.cv=document.createElement('canvas');this.cv.width=w;this.cv.height=h;this.cx=this.cv.getContext('2d');this.im=this.cx.createImageData(w,h);this.o=new Uint32Array(this.im.data.buffer);this.b=[0,0,w,h]}
+  peindre(g,ox,oy,w,h,alpha=1){if(!this.l.length)return;if(this.pw!==w||this.ph!==h){this.pw=w;this.ph=h;this.z=new Float32Array(w*h);this.n=new Uint16Array(w*h);this.cv=document.createElement('canvas');this.cv.width=w;this.cv.height=h;this.cx=this.cv.getContext('2d');this.im=this.cx.createImageData(w,h);this.o=new Uint32Array(this.im.data.buffer);this.b=[0,0,w,h]}
     const{z,n,o}=this,B=this.b;for(let y=B[1];y<B[3];y++){const k=y*w;z.fill(0,k+B[0],k+B[2]);o.fill(0,k+B[0],k+B[2])}let x0=w,y0=h,x1=0,y1=0;
     for(const q of this.l){const R=this.rayon(q),QX=q.x-ox,QY=q.y-oy;if(R<.8||QX<-R*1.6||QY<-R*1.6||QX>w+R*1.6||QY>h+R*1.6)continue;
       const age=q.t/q.V,us=age>.5?(age-.5)*2.1:0,et=q.c>.5?0:q.c>.16?1:2,code=genresF.indexOf(q.g)*16+et*4,tour=q.t*(q.s>.5?.9:-.9)+q.s*6.28,zb=10+q.s*R*.5+(1-age)*3,nx=q.s*911|0,ny=q.s*3571|0;
