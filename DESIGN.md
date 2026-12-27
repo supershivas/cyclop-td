@@ -14,7 +14,7 @@ Commander une position, pas un soldat. On lit un terrain, on devine par où l'en
 
 - **Seconde** : regarder où la vague plie ou perce, pilonner un groupe.
 - **Minute** : dépenser entre deux vagues, ou lancer en avance contre du matériel.
-- **Partie** : 5 à 12 vagues, un but selon la mission (tranchée, fort, ponts, route), vingt points de moral.
+- **Partie** : 4 à 8 vagues, un but selon la mission (tranchée, fort, ponts, route), vingt points de moral.
 - **Entre deux parties** : la carte de campagne, et les étoiles à placer dans les arbres.
 
 ## Choix de Jérôme (v0.1.0)

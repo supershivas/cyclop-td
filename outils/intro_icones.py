@@ -35,11 +35,7 @@ def icones(T):
         forme(t,'M-15 6 Q-16 -15 0 -17 Q16 -15 15 6 Z',C,'M3 -20 L20 -20 L20 8 L6 8 Q10 -6 3 -20 Z','M-12 2 Q-12 -10 -5 -13 L-3 -11 Q-9 -8 -9 2 Z');t.f('M-3 -21 Q0 -23 3 -21 L4 0 L-4 0 Z',C[2],E,1.3);forme(t,'M-22 9 Q0 -4 22 9 L20 13 Q0 5 -20 13 Z',C,'M2 0 L24 0 L24 16 L6 16 Z')
     neuf('tireurs',lambda t:(t.l(rond(24,24,16),E,7),t.l(rond(24,24,16),RO[1],3.4),[t.l(d,E,6) or t.l(d,CR[1],2.4) for d in('M24 2 L24 13','M24 35 L24 46','M2 24 L13 24','M35 24 L46 24')],en(t,24,26,.6,1.05,balle)))
     neuf('bandes',lambda t:(t.l('M3 31 Q24 12 45 25',E,9),t.l('M3 31 Q24 12 45 25',CR[0],5.5),[en(t,7+i*8.4,[29,24,21,21,23][i],[-.35,-.22,0,.12,.25][i],1.12,balle) for i in range(5)]))
-    def masque(t):
-        t.l('M6 14 L14 18 M42 14 L34 18',E,5);t.l('M6 14 L14 18 M42 14 L34 18',BO[1],2.4);forme(t,'M24 4 Q42 5 41 22 Q40 34 32 38 L16 38 Q8 34 7 22 Q6 5 24 4 Z',('#6a6a4a','#b0a878','#dcd8a8'),'M26 2 L46 2 L46 40 L30 40 Q38 24 26 2 Z','M11 18 Q11 8 20 7 L20 9 Q14 11 13 18 Z')
-        for x in(15.5,32.5):forme(t,rond(x,20,7),('#1c4a66','#4cb0d0','#d0f8ff'),f'M{x+1} 12 L{x+9} 12 L{x+9} 28 L{x-4} 28 Z',f'M{x-5} 20 Q{x-4} 15 {x} 15 L{x} 17 Q{x-3} 17 {x-3} 20 Z')
-        forme(t,'M16 31 L32 31 L30 45 L18 45 Z',FE,'M25 30 L34 30 L34 46 L25 46 Z');t.l('M19 36 L29 36 M19 40 L29 40',FE[2],1.4)
-    neuf('masques',masque)
+    neuf('volonte',lambda t:([t.l(f'M{3+i*3} {y} L{15+i*3} {y}',E,5) or t.l(f'M{3+i*3} {y} L{15+i*3} {y}',CR[0],2.2) for i,y in enumerate((12,24,36))],[en(t,33,y,math.pi/2,1.15,balle) for y in(12,24,36)]))
     neuf('croises',lambda t:([(t.l(d,E,5),t.l(d,FEU[2],2.2)) for d in('M6 40 L40 8','M42 40 L8 8')],en(t,24,24,0,.62,eclat),en(t,9,39,-.75,.62,mitr),t.c.save(),t.c.translate(48,0),t.c.scale(-1,1),en(t,9,39,-.75,.62,mitr),t.c.restore()))
     neuf('veterans',lambda t:(en(t,24,20,0,.98,casque),[t.f(f'M10 {y} L24 {y+7} L38 {y} L38 {y+4.5} L24 {y+11.5} L10 {y+4.5} Z',OR[1],E,1.4) for y in(30,36)]))
     neuf('tenir',lambda t:(en(t,24,24,0,1.02,bouclier),en(t,24,25,0,.62,coeur)))

@@ -6,7 +6,7 @@
 
 - **Production** : https://supershivas.github.io/cyclop-td/
 - **Aperçu** : https://supershivas.github.io/cyclop-td/apercu.html
-- **Genre** : tower defense à placement libre, campagne de quinze missions (4 à 11 min chacune) sur six fronts, trois arbres de compétences.
+- **Genre** : tower defense à placement libre, campagne de quinze missions (quatre à huit vagues, 4 à 15 min chacune) sur six fronts, trois arbres de compétences.
 - **Vue et rendu** : de trois quarts depuis la 0.20.0 (terrain de dessus, le reste debout), pixel 2D canvas, monde couché (l'ennemi arrive de la droite).
 - **Cible** : téléphone en paysage d'abord (tenu droit, la scène pivote), puis bureau. Manette Backbone.
 - **Titre** : « On ne passe pas » depuis la 0.14.0, avant « Cyclopéen : tenir la ligne ». Le dépôt, l'adresse et les clés de stockage gardent `cyclop-td` : les changer ferait perdre les parties.
@@ -26,7 +26,6 @@
 | Artillerie | B puis clic | bouton rouge, puis la zone | croix bas, puis A |
 | Pouvoir du héros | H | toucher son portrait | R3 |
 | Carte pouvoir (choisie avant la mission) | J | rond, puis la zone | croix gauche |
-| Masques à gaz (si du gaz est annoncé) | M | bouton Masques | croix droite |
 | Vitesse | V | bouton x1 | croix haut |
 | Carte, zoom | flèches ou ZQSD, molette | un doigt, deux doigts | stick droit, L2 et R2 |
 | Plein écran | F | bouton du titre ou de la pause | bouton de la pause |
@@ -93,7 +92,7 @@ node outils/stamp-version.mjs     # après chaque changement de version.json
 - Dessin des routes : flèches pleines (`fleche`, `jalons`), tous les vingt pixels, au milieu exact (`auMilieu`), immobiles. Jérôme a refusé les grands chevrons espacés. Chaque ambiance sombre ou enneigée a sa rampe de route (`sols` 4, ou 3 pour les planches), sinon la route ne se voit pas.
 - `reserve(x,y,q)` : la distance à la route plafonne à `DV`. Une marge au-delà réservait tout le terrain et la forêt en feu n'avait plus un arbre.
 - Champs (`culture`) : un labour, un talus d'herbe, du blé ou des gerbes en rangs, sans arbre dedans. Jérôme prenait l'ancienne trame en biais pour une zone interdite.
-- `graine` est l'état du générateur, il avance à chaque tirage : ne jamais en déduire une prévision. Le gaz tombait ailleurs qu'annoncé jusqu'à la 0.23.0.
+- `graine` est l'état du générateur, il avance à chaque tirage : ne jamais en déduire une prévision.
 - Emplacements (`places`, les quinze missions depuis la 0.24.0, demande de Jérôme ; les secrètes gardent la pose libre). `preparerVoies()` fait glisser chacun vers la place libre la plus proche. Matière `TERRE`, teinte par mission (`terre` dans `ambiances.js`, `TERRES`). `mesurerVoies()` doit suivre tout `tracerVoies()`, sinon la route de la mission précédente reste en mémoire. défenses fixes sur la terre tassée (`placeA`, `surPlace`), pièges sur la route, unités mobiles et héros partout. `butte` : portée ; `creux` : `ABRI`. La terre est peinte dans le terrain par `poserVoies()`, avec un ou deux sacs lourds (`outils/debout_sacs.py`) et une croix creusée à la pelle, irrégulière (demande de Jérôme, 0.25.0) ; il avait refusé une couronne de sacs avec une croix nette, trop bouton. Pas d'arbre devant (`cache` dans `garnir()`).
 - Boucles sur tout le terrain : copier les globales dans des variables locales (`mesurerVoies` : 460 ms sinon, 20 ms ainsi).
 - Où va l'ennemi : `buts()` et `arrive()` dans `chemins.js`, selon `mission.type`. Un nouveau type de mission commence là.
@@ -121,9 +120,12 @@ node outils/stamp-version.mjs     # après chaque changement de version.json
 
 - Bonus : `bon(id)` rend la valeur au niveau courant, 0 sans le bonus. Fixés au départ de la mission (`bonus`) et sauvés avec elle. `bonusDus()` compte les victoires moins les niveaux pris : une vieille campagne récupère ses choix en retard. Le tirage (`offreBonus`) est pur, déduit de `campagne.graine`.
 - Tests en mode strict : `outils/monde-node.mjs` garde `'use strict'`. Sans lui, une variable oubliée passait les tests et figeait le jeu dans le navigateur.
-- Niveau 2 : une action nouvelle par unité (`NIVEAU2`), jamais une protection contre un danger qui ne viendra peut-être pas. Demande de Jérôme : les masques à gaz comme première amélioration, « c'est pas fun ». `st(d).appris` dit si l'action est là.
-- Événements : `evenement(n)` les donne avant la vague ; tout ce qui frappe doit figurer dans la prévision (`PREVUS`). Le gaz passe dans un tiers du front (`nuageGaz`), dessiné pendant la préparation. `couverts()` dit si la ligne est masquée.
+- Niveau 2 : une action nouvelle par unité (`NIVEAU2`), jamais une protection contre un danger qui ne viendra peut-être pas (demande de Jérôme). `st(d).appris` dit si l'action est là.
+- Événements : `evenement(n)` les donne avant la vague ; tout ce qui frappe doit figurer dans la prévision (`PREVUS`). `mission.ev` les donne vague par vague.
 - Pause entre vagues : 35 vraies secondes, hors vitesse x2 ou x3 (boucle de `interface.js`). La première vague attend le joueur.
+- Moins de vagues (0.36.0, demande de Jérôme : parties trop longues). `vagues` : le nombre joué ; `av` : l'ancien nombre. `cran(n)` et `foulee()` font avancer chaque vague plus vite dans la même montée (budget, solidité, assauts, camions, chars) et rapportent plus de caisses d'autant : la dernière vague garde la force d'avant. Changer `vagues` suffit donc, puis remesurer.
+- Gaz (0.36.0) : seulement au saillant. Jérôme n'était pas convaincu par les masques à payer : une taxe, pas un choix. Le `gazier` s'arrête à 125 pas d'une défense et ouvre sa bouteille en 5,5 s (`ouvrir`) ; abattu avant, elle éclate sur les siens. `vent` pousse le nuage et tourne toutes les dix secondes environ (`ventTick`) ; il endort l'ennemi et ralentit les défenses (`GAZ`). À l'écran : la manche à air (`manche_air`), des traits de vent, des bulles vertes sur les endormis. Parti : `MASQUES`, le bouton, la compétence, devenue « Tir à volonté » (`volonte`).
+- Événements de carte (idées validées par Jérôme, un par carte, qui aide, gêne ou fait les deux) : à faire d'abord, en essais filmés, la tourelle du fort, l'avalanche du col, l'écluse du canal. Ensuite : meules en feu (Meuse), tunnel ennemi (redoute, à la place de la pleine lune), rochers (crêtes), camion de munitions (Verdun), mine géante (coquelicots), vent sur le feu (casemates), fusées dans le brouillard (Somme), boue (bourbier), marée (caillebotis), foudre (dernière crête), traîneau (trêve), pont roulant (usine). Rien à la lisière.
 - Rythme de tir : demande de Jérôme, rien ne tire en continu et rien ne se retourne en un instant. Peu de coups qui comptent ; `rafale` et `pause` pour les mitrailleuses, `tour` pour la rotation, `pivoter()` donne l'élan et le freinage, `mire` le temps de visée. Une défense garde sa cible jusqu'au bout (`viser`) et, sans cible, se tourne seule vers l'ennemi le plus proche (`versQui`), ou face au front s'il n'y a personne. Pas de bouton Tourner (0.32.1, demande de Jérôme). Au dernier niveau, le menu de l'unité se ferme (`monter`) ; on la retouche pour l'enlever. `base` est déjà pris : c'est le niveau offert.
 - Directions : les hommes ont huit rangées (`dE`), les pièces et les véhicules seize (`dS`).
 - Ambiances : demande de Jérôme, quinze cartes qui ne se ressemblent pas. Changer les couleurs ne suffit pas : chacune a son sol (`sols`, `eau6`, `teinte`), ses arbres, ses objets, sa lumière (`heure`, `fixe`, `clair`, `nuitC`, `brumeC`), son relief (`trace`, lu dans `relief.js`) et un seul effet de jeu (`sable`, `brasier`, nuit et `prete`). `palette()` remet toutes les rampes à zéro : une ambiance ne doit jamais déteindre sur la suivante, un test le vérifie.

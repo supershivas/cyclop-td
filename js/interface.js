@@ -96,11 +96,10 @@ function hud(){
   const gg=etat==='jeu'&&ennemis.some(e=>ENNEMIS[e.t].geant&&!e.mort);if(gg&&!geantVu&&!pause){geantVu=true;bandeau_('colosse')}else if(!gg)geantVu=false;
   if(etat!=='jeu'&&etat!=='fini'){guider();return}texte('argent',''+argent);texte('moral',''+moral);texte('vag',nomVague());
   const prep=phase==='prep'&&etat==='jeu';$('vague').hidden=!prep;const b=$('barrage'),k=tirsPrets/(ARTILLERIE.attente*MODS.attente);b.classList.toggle('non',tirsPrets>0);b.classList.toggle('actif',outil==='artillerie'&&!zone);majCartesP();b.style.setProperty('--reste',Math.round(k*100)+'%');texte('barrageT',tirsPrets>0?''+Math.ceil(tirsPrets):'');texte('vit','x'+vitesse);
-  {const m=$('masques'),v=gazPrevu();m.hidden=!v;if(v){if(!m.querySelector('.ic'))m.prepend(icone('o_masque',1.2));const c=couverts();m.classList.toggle('mis',!!c);m.classList.toggle('non',!c&&argent<prixMasques());texte('masquesT',c?'Masques prêts':'Masques, '+prixMasques())}}
   {const h=$('heros');h.hidden=!hero;if(hero){if(h.dataset.id!==hero.id){h.dataset.id=hero.id;h.querySelector('.ic')?.remove();h.prepend(portrait(hero.id));h.setAttribute('aria-label',HEROS[hero.id].nom+' : '+HEROS[hero.id].pouvoir.nom)}const k=hero.t/(HEROS[hero.id].pouvoir.attente*(1-.06*(hero.niv-1)));h.classList.toggle('blesse',!!hero.blesse);h.classList.toggle('pret',phase==='vague'&&hero.t<=0&&!hero.blesse);h.style.setProperty('--reste',Math.round(k*100)+'%');texte('herosT',hero.blesse?'+':hero.t>0?''+Math.ceil(hero.t):'')}}
   placer();suivreNiveau();guider();rencontres();barreGeant();if(!majNec)return;majNec=false;if(unite&&!defs.includes(unite))lacher();
   b.hidden=!acces('artillerie');if(choisie&&!defs.includes(choisie))choisie=null;
-  const pr=$('annonce'),cl=prep?JSON.stringify(prochaine)+dif+vague+masques:'';pr.hidden=!prep;if(!prep)$('detail').hidden=true;if(prep&&cl!==annonceCle){annonceCle=cl;const n=compter(prochaine),ev=PREVUS[evenement(vague+1)];
+  const pr=$('annonce'),cl=prep?JSON.stringify(prochaine)+dif+vague:'';pr.hidden=!prep;if(!prep)$('detail').hidden=true;if(prep&&cl!==annonceCle){annonceCle=cl;const n=compter(prochaine),ev=PREVUS[evenement(vague+1)];
     pr.replaceChildren(...(ev?[(()=>{const e=elem('span','danger');e.append(icone(ev.ic,ev.k,ev.i||0));e.setAttribute('role','img');e.setAttribute('aria-label',ev.nom);return e})()]:[]),...Object.entries(n).map(([t,k])=>{const e=elem('span');e.append(elem('b','',''+k),vignetteEnnemi(t,tailleScene()[0]<720?26:32));return e}));
     const k=[...new Set(prochaine.map(g=>g.s||0))],rang_=([t,q])=>{const c=ENNEMIS[t],l=elem('div','rang'),m=elem('div','mot');m.append(elem('b','',q+' '+c.nom.toLowerCase()+(q>1&&!/[sx]$/.test(c.nom)?'s':'')),elem('span','',c.txt));l.append(vignetteEnnemi(t,52),m);return l};
     $('detail').classList.toggle('bas_',tailleScene()[1]<600);
@@ -109,7 +108,7 @@ function hud(){
   if(aCadrer)bienCadrer();panneau()}
 /* ---------- les ennemis : prévision, fiche de première rencontre, barre du géant ---------- */
 let annonceCle='';
-const PREVUS={gaz:{nom:'Gaz',ic:'o_masque',k:1.3,txt:'Un nuage arrive. Mets les masques !'},barrage:{nom:'Tir de barrage',ic:'i_barrage',k:1.2,txt:'Des obus arrivent. Écarte tes défenses.'},avion:{nom:'Avion',ic:'avion',k:.62,i:4,txt:'Il va lâcher des bombes. Écarte tes défenses.'}};
+const PREVUS={gaz:{nom:'Gaz',ic:'o_masque',k:1.3,txt:'Ils apportent des bouteilles. Casse-les de loin !'},barrage:{nom:'Tir de barrage',ic:'i_barrage',k:1.2,txt:'Des obus arrivent. Écarte tes défenses.'},avion:{nom:'Avion',ic:'avion',k:.62,i:4,txt:'Il va lâcher des bombes. Écarte tes défenses.'}};
 const compter=l=>{const n={};for(const q of l)n[q.t]=(n[q.t]||0)+q.n;return n};
 function vignetteEnnemi(t,px){const c=ENNEMIS[t],f=F[c.sprite][0],e=elem('span','tete_'),i=F[c.sprite].length>8?(F[c.sprite].length>16?16:8):4;e.style.width=e.style.height=px+'px';e.style.setProperty('--t',c.teinte);e.append(tq&&D[c.sprite]?iconeDebout(c.sprite,D[c.sprite].length>=64?32:D[c.sprite].length>16?16:0,px*.86):icone(c.sprite,px*.84/Math.max(f[2],f[3])*(c.r?1:1.15),i));e.setAttribute('role','img');e.setAttribute('aria-label',c.nom);return e}
 // La carte s'ouvre là où les boutons et le bord cachent le moins d'emplacements libres
@@ -195,7 +194,8 @@ const DITS={
  heros1:['Voici ton héros. Touche-le.','Voici ton héros. Clique-le.','Voici ton héros. Vise-le et appuie sur A.'],
  heros2:['i_ordre','Touche §','Clique §','Choisis Envoyer, puis vise §'],
  pouvoir:['Son pouvoir est prêt. Touche son portrait !','Son pouvoir est prêt. Clique son portrait !','Son pouvoir est prêt. Appuie sur le stick droit !'],
- masques:['o_masque','Du gaz arrive ! Touche Masques pour protéger tes soldats.','Du gaz arrive ! Clique Masques pour protéger tes soldats.','Du gaz arrive ! Croix droite : tes soldats mettent leur masque.'],
+ gaz:['e_gazier','Casse la bouteille avant qu’il l’ouvre !'],
+ vent:['manche_air','La manche rouge montre où part le gaz.'],
  monter1:['k_niveau','Une flèche verte ? Touche cette défense.','Une flèche verte ? Clique cette défense.','Une flèche verte ? Vise cette défense et appuie sur A.'],
  monter2:['k_niveau','Touche la flèche : elle apprend quelque chose de nouveau.','Clique la flèche : elle apprend quelque chose de nouveau.','Choisis la flèche : elle apprend quelque chose de nouveau.'],
  carte1:['Tu as un pouvoir : §. Touche-le !','Tu as un pouvoir : §. Clique-le !','Tu as un pouvoir : §. Croix gauche ou droite !'],
@@ -232,11 +232,11 @@ function nouvelleLecon(){
   if(prep){
     if(aPlaces()&&v('ronds')&&!outil&&!roue)return 'ronds';if(aPlaces()&&v('ronds'))return '';
     if(h&&v('heros')){if(vuA.hx===undefined){vuA.hx=h.ox;vuA.hy=h.oy}if(h.ox!==vuA.hx||h.oy!==vuA.hy)appris('heros');else return choisie===h||outil==='ordre'?'heros2':'heros1'}
-    if(gazPrevu()&&v('masques')){if(couverts())appris('masques');else if(argent>=prixMasques()&&!roue)return 'masques'}
     if(v('niveau2')&&vague>0){const d=choisie&&suite(choisie)&&choisie.niv===0?choisie:defs.find(d=>d.niv===0&&suite(d)&&suite(d)<=argent);if(vus.monter)appris('niveau2');else if(d&&!(roue&&!choisie))return choisie===d?'monter2':'monter1'}
     return ''}
   if((charge||vuA.l_charge)&&brefs('l_charge',8))return 'charge';
   if(colis.length&&v('colis')&&colis[0].t>.7&&!colis[0].pris)return 'colis';
+  if(ennemis.some(e=>e.ouvre>0&&!e.vide)&&brefs('l_gaz',8))return 'gaz';if(gazs.length&&brefs('l_vent',8))return 'vent';
   if(ennemis.length<4&&!zone)return '';
   if(hero&&v('pouvoir')){if(hero.t>0)appris('pouvoir');else if(!refusPouvoir()&&(hero.id!=='capitaine'||ennemis.some(e=>e.y>420)))return 'pouvoir'}
   for(const id of cartesP())if(v(id)){if(attentes[id]>0)appris(id);else if(zone===id)return groupe()?'carte2':'';else if(!refusCarte(id)&&groupe()&&(id!=='genie'||defs.some(d=>d.pv<st(d).pv*.7)))return 'carte1'}
@@ -265,7 +265,6 @@ function guider(){
   else if(e.startsWith('comps')){const b=e==='comps0'?$('versArbre'):e==='comps2'?$('aOk'):document.querySelector('.comp[data-id="'+prenable()+'"]');if(b){[X,Y]=centre(b);const r=b.getBoundingClientRect(),[l,h_]=debout_?[r.height,r.width]:[r.width,r.height];R=l*(e==='comps1'?.66:.6);RY=e==='comps1'?R:h_*.92}}
   else if(e==='ronds'){if(!vuA.rond){const t=trajetDe(prochaine[0]||{x:.5});let b=null,q=1e9;for(const p of voies.places)for(let i=0;i<t.length;i+=4){const l=Math.hypot(t[i]-p.x,t[i+1]-p.y)+Math.abs(p.y-640)*.2;if(l<q&&!placePrise(p)){q=l;b=p}}vuA.rond=b;camBut={x:b.x,y:b.y-60};if(mode==='manette')curseur={x:b.x,y:b.y}}[X,Y]=ecranDe(vuA.rond);R=44}
   else if(e==='fours'){const f=fours[1];[X,Y]=ecranDe(f);Y-=30;R=70;main=false;if(vuA.cf!==1){vuA.cf=1;camBut={x:f.x,y:f.y+90}}}
-  else if(e==='masques'){[X,Y]=centre($('masques'));R=66}
   else if(e==='monter1'){const d=defs.find(d=>d.niv===0&&suite(d)&&suite(d)<=argent);if(vuA.mt!==d){vuA.mt=d;camBut={x:d.x,y:d.y-40}}[X,Y]=ecranDe(d);R=46}
   else if(e==='monter2'){const b=roue&&roue.l.find(i=>i.niv===1);if(b){[X,Y]=centre(b.b);R=42}else main=false}
   else if(e==='pouvoir'){[X,Y]=centre($('heros'));R=52}
@@ -324,7 +323,7 @@ const K={};
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;K[e.code]=1;if(e.repeat)return;S.init();if($('attente').classList.contains('vu')){if(suiteAttente)suiteAttente();return}if(e.code==='KeyF'){pleinEcran();return}if(e.code==='Escape'){if(outil||roue)lacher();else basculerPause();return}
   if(etat!=='jeu'||pause)return;if(/^(Arrow|Space)/.test(e.code)){e.preventDefault()}
   if(/^(Digit|Numpad)[0-9]$/.test(e.code)){changerMode('clavier');const id=arsenal()[(+e.code.slice(-1)+9)%10];if(id)prendre(id)}
-  else if(e.code==='Space')vagueSuivante();else if(e.code==='KeyE'&&choisie)monter(choisie,0);else if(e.code==='KeyR'&&choisie)monter(choisie,1);else if(e.code==='KeyE'&&pontChoisi){if(dit(minerPont(pontChoisi)))lacher()}else if(e.code==='KeyG'&&choisie&&DEFENSES[choisie.id].mobile)commander(choisie);else if(e.code==='KeyX'&&choisie){if(!DEFENSES[choisie.id].heros)oter(choisie)}else if(e.code==='KeyB')prendre('artillerie');else if(e.code==='KeyJ')activer(cartesP()[0]);else if(e.code==='KeyK')activer(cartesP()[1]);else if(e.code==='KeyH')lancerPouvoir();else if(e.code==='KeyM')dit(mettreMasques());else if(e.code==='KeyV')changerVitesse();else if(e.code==='KeyP')basculerPause();else if(e.code==='Equal'||e.code==='NumpadAdd')zoomer(1);else if(e.code==='Minus'||e.code==='NumpadSubtract')zoomer(-1)});
+  else if(e.code==='Space')vagueSuivante();else if(e.code==='KeyE'&&choisie)monter(choisie,0);else if(e.code==='KeyR'&&choisie)monter(choisie,1);else if(e.code==='KeyE'&&pontChoisi){if(dit(minerPont(pontChoisi)))lacher()}else if(e.code==='KeyG'&&choisie&&DEFENSES[choisie.id].mobile)commander(choisie);else if(e.code==='KeyX'&&choisie){if(!DEFENSES[choisie.id].heros)oter(choisie)}else if(e.code==='KeyB')prendre('artillerie');else if(e.code==='KeyJ')activer(cartesP()[0]);else if(e.code==='KeyK')activer(cartesP()[1]);else if(e.code==='KeyH')lancerPouvoir();else if(e.code==='KeyV')changerVitesse();else if(e.code==='KeyP')basculerPause();else if(e.code==='Equal'||e.code==='NumpadAdd')zoomer(1);else if(e.code==='Minus'||e.code==='NumpadSubtract')zoomer(-1)});
 addEventListener('keyup',e=>{K[e.code]=0});addEventListener('blur',()=>{for(const k in K)K[k]=0;pts.clear();geste=null});
 /* ---------- manette (Backbone, Xbox, DualSense) ---------- */
 let pad=null,avantB=[],navT=0,padErreur='';
@@ -348,7 +347,7 @@ function manette(dt){
     if(outil&&!R&&(l>.18||!fantome))viserFantome(curseur.x,curseur.y);
     if(!R&&(vient(4)||vient(5))){const l=arsenal(),i=l.indexOf(outil),s=vient(5)?1:-1;for(let k=1;k<=l.length;k++){const n=l[((i<0?(s>0?-1:0):i)+s*k+l.length*4)%l.length];if(argent>=DEFENSES[n].prix){prendre(n);break}}if(!outil)dit('Pas assez de caisses.')}
     if(film){if(vient(0)||vient(1))planSuivant();avantB=B;return}if(vient(0)){if(R){const b=roue.l[Math.max(0,roue.sel)].b;tAppui=-1e9;b.click()}else if(outil)valider();else toucherTerrain(curseur)}else if(B[0]&&outil&&DEFENSES[outil]&&DEFENSES[outil].trait&&!refus(outil,curseur.x,curseur.y))poser(outil,curseur.x,curseur.y);
-    if(vient(1))lacher();if(vient(2)&&choisie&&!outil)monter(choisie,0);if(vient(2)&&pontChoisi&&dit(minerPont(pontChoisi)))lacher();if(vient(3))vagueSuivante();if(vient(13))prendre('artillerie');if(vient(12))changerVitesse();if(vient(11))lancerPouvoir();if(phase==='vague'&&!R){if(vient(14))activer(cartesP()[0]);if(vient(15)){if(gazPrevu()&&!couverts())dit(mettreMasques());else activer(cartesP()[1])}}else if(vient(15)&&!R)dit(mettreMasques());if(vient(14)&&!R&&phase==='prep')$('detail').hidden=!$('detail').hidden;if(vient(7))zoomer(1);if(vient(6))zoomer(-1)}
+    if(vient(1))lacher();if(vient(2)&&choisie&&!outil)monter(choisie,0);if(vient(2)&&pontChoisi&&dit(minerPont(pontChoisi)))lacher();if(vient(3))vagueSuivante();if(vient(13))prendre('artillerie');if(vient(12))changerVitesse();if(vient(11))lancerPouvoir();if(phase==='vague'&&!R){if(vient(14))activer(cartesP()[0]);if(vient(15))activer(cartesP()[1])}if(vient(14)&&!R&&phase==='prep')$('detail').hidden=!$('detail').hidden;if(vient(7))zoomer(1);if(vient(6))zoomer(-1)}
   avantB=B}
 const boutonsMenu=()=>{const m=document.querySelector('.ecran.vu');return m?[...m.querySelectorAll('button,input,summary')].filter(b=>!b.hidden&&b.offsetParent!==null):[]};
 function viserMenu(){if(mode!=='manette')return;const l=boutonsMenu();if(l.length&&!l.includes(document.activeElement))(l.find(b=>b.matches('.noeud.sel,.comp.sel'))||l.find(b=>b.matches('.gros'))||l[0]).focus({preventScroll:true})}
@@ -364,7 +363,7 @@ let enCours=false,avant='',missionSel=PREMIERE,compSel='tireurs';
 const commencee=()=>enCours||Object.keys(campagne.etoiles).length>0||campagne.comps.length>0;
 // L'essai : les quinze missions ouvertes, rien n'est enregistré, et la vraie campagne revient quand on repasse par le titre
 let essai_=0;$('essai').hidden=location.hash!=='#toutes';   // bouton de travail : absent pour les joueurs, visible avec #toutes au bout de l'adresse
-$('essai').onclick=()=>{S.init();essai_=1;enCours=false;vus={...vus,tuto:1,passe:1,obus:1,sous:1,coeur:1,monter:1};for(const h in HEROS)vus['h_'+h]=1;for(const k of['colis','heros','masques','niveau2','pouvoir','comps','fumee','appui','ravitaille','genie'])vus['l_'+k]=1;campagne={etoiles:Object.fromEntries(Object.keys(MISSIONS).map(k=>[k,{e:2,v:6}])),comps:['tireurs'],bonus:{fumee:1,appui:1,seul:2,mines:2,colis:2,primes:2,soin:2,pivot:2,carre:1},graine:42,hero:'capitaine',heros:{capitaine:190},dif:'normal',lanternes:Object.fromEntries(Object.keys(LANTERNES).map(k=>[k,1]))};missionSel=PREMIERE;ecranCarte()};
+$('essai').onclick=()=>{S.init();essai_=1;enCours=false;vus={...vus,tuto:1,passe:1,obus:1,sous:1,coeur:1,monter:1};for(const h in HEROS)vus['h_'+h]=1;for(const k of['colis','heros','niveau2','pouvoir','comps','fumee','appui','ravitaille','genie'])vus['l_'+k]=1;campagne={etoiles:Object.fromEntries(Object.keys(MISSIONS).map(k=>[k,{e:2,v:6}])),comps:['tireurs'],bonus:{fumee:1,appui:1,seul:2,mines:2,colis:2,primes:2,soin:2,pivot:2,carre:1},graine:42,hero:'capitaine',heros:{capitaine:190},dif:'normal',lanternes:Object.fromEntries(Object.keys(LANTERNES).map(k=>[k,1]))};missionSel=PREMIERE;ecranCarte()};
 function titre(){if(essai_){location.reload();return}etat=etat==='jeu'?'jeu':'titre';pause=true;$('continuer').hidden=!commencee();$('nouvelle').className=commencee()?'sec':'gros';montrer('titre')}
 function demander(t,oui,f,retour){$('confT').textContent=t;$('confO').textContent=oui;$('confO').onclick=f;$('confN').onclick=retour;montrer('conf')}
 /* --- les missions secrètes : ce qu'on voit d'elles sur la carte --- */
@@ -490,7 +489,7 @@ $('rdif').onclick=()=>{const l=Object.keys(DIFFICULTES);campagne.dif=l[(l.indexO
 $('rsec').onclick=()=>{sec=!sec;texte('rsec','Secousses : '+(sec?'oui':'non'));pref()};for(const[i,k]of[['volE','effets'],['volA','ambiance'],['volM','musique']])$(i).addEventListener('input',e=>{S.init();volumes[k]=e.target.value/100;S.vol();if(k==='effets')S.prend();pref()});
 $('continuer').onclick=()=>{S.init();if(enCours&&etat==='jeu')entrer();else ecranCarte()};const effacer=k=>{campagne={etoiles:{},comps:[],bonus:{},graine:Date.now()>>>0,dif:k};enCours=false;etat='titre';missionSel=PREMIERE;vus=vus.voix?{voix:1}:{};oublier();pref();commencer(PREMIERE)};
 function choisirDif(){$('difs').replaceChildren(...Object.entries(DIFFICULTES).map(([k,d])=>{const b=elem('button',k==='normal'?'gros':'sec');b.append(elem('b','',d.nom),elem('span','',d.txt));b.dataset.dif=k;b.onclick=()=>{S.init();effacer(k)};return b}));montrer('diff')}$('nouvelle').onclick=()=>{S.init();if(commencee())demander('La campagne et ses étoiles seront effacées. Recommencer ?','Tout recommencer',choisirDif,titre);else choisirDif()};$('aider').onclick=()=>{const l=Object.keys(DIFFICULTES);campagne.dif=l[Math.max(0,l.indexOf(dif)-1)];campagne.echecs[mission.id]=0;pref();commencer(mission.id)};$('encore').onclick=voirNeuf(()=>commencer(mission.id));$('autre').onclick=voirNeuf(ecranCarte);
-appui($('vague'),vagueSuivante);appui($('barrage'),()=>prendre('artillerie'));appui($('vit'),changerVitesse);appui($('heros'),lancerPouvoir);appui($('masques'),()=>dit(mettreMasques()));
+appui($('vague'),vagueSuivante);appui($('barrage'),()=>prendre('artillerie'));appui($('vit'),changerVitesse);appui($('heros'),lancerPouvoir);
 /* ---------- plein écran ---------- */
 // Safari sur iPhone le refuse aux pages (vérifié le 2026-12-23) : là, on explique l'installation sur l'écran d'accueil
 const racine=document.documentElement,entrerPlein=racine.requestFullscreen||racine.webkitRequestFullscreen,sortirPlein=document.exitFullscreen||document.webkitExitFullscreen,enPlein=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);

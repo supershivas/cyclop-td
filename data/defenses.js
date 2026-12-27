@@ -32,8 +32,8 @@ const NIVEAU2={
  schneider:{nom:'Mitrailleuse',txt:'fauche aussi les hommes autour de lui'},
  robot:{nom:'Poings électriques',txt:'étourdit ceux qu’il frappe'}
 };
-// Masques pour toute la ligne, le temps d'une vague. Plus chers quand le nuage est déjà là.
-const MASQUES={prix:40,urgence:60};
+// Le gaz (0.36.0) : l'ennemi l'apporte en bouteilles, le vent le pousse. portee : à quelle distance d'une défense il ouvre ; ouvre : secondes pour ouvrir ; plein, casse : bouffées d'une bouteille ouverte ou cassée ; dort : ce qui reste de la vitesse d'un ennemi endormi ; ralenti : attente d'une défense gazée
+const GAZ={portee:125,ouvre:5.5,plein:26,casse:13,v:17,dort:.35,ralenti:2.6};
 const REPRISE=.7;                       // part rendue quand on démonte
 const ARTILLERIE={attente:42,obus:8,R:12,deg:26,rayon:46};
 // Au niveau 3, chaque défense prend une spécialité parmi deux. Facteurs appliqués en plus du niveau.

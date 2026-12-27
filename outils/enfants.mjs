@@ -4,7 +4,7 @@
 //   8 ans : pose près du chemin, améliore parfois, réagit en retard. 10 ans : compare quelques endroits, améliore, utilise tout.
 import { creerMonde } from './monde-node.mjs';
 const n = +(process.argv[2] || 6), ids = (process.argv[3] || 'lisiere,meuse,col,saillant,redoute,canal,fort').split(','), age = process.argv[4] || '6', dif = process.argv[5] || 'facile';
-const P = { 6: { essais: 1, large: 150, poses: 2, ameli: 0, art: .35, groupe: 9, retard: 5, masques: .3, heros: 0, pouv: .3 }, 8: { essais: 4, large: 110, poses: 4, ameli: .25, art: .65, groupe: 7, retard: 3, masques: .7, heros: .3, pouv: .7 }, 10: { essais: 12, large: 90, poses: 9, ameli: .45, art: .9, groupe: 5, retard: 1, masques: 1, heros: 1, pouv: 1 } }[age];
+const P = { 6: { essais: 1, large: 150, poses: 2, ameli: 0, art: .35, groupe: 9, retard: 5, heros: 0, pouv: .3 }, 8: { essais: 4, large: 110, poses: 4, ameli: .25, art: .65, groupe: 7, retard: 3, heros: .3, pouv: .7 }, 10: { essais: 12, large: 90, poses: 9, ameli: .45, art: .9, groupe: 5, retard: 1, heros: 1, pouv: 1 } }[age];
 const m = creerMonde();
 m.faire(`
 const P=${JSON.stringify(P)};
@@ -20,7 +20,7 @@ function enfant(id,g){
     const pts=[];for(const q of prochaine.length?prochaine:[{x:.5}]){for(const l of trajetsDe(q))pts.push(...l)}
     let best=null,q=-1;for(let i=0,ok=0;i<200&&ok<P.essais;i++){const j=(al()*pts.length/2|0)*2;let x=clamp(pts[j]+(al()-.5)*P.large*2,X0+12,X1-12),y=clamp(pts[j+1]+(al()-.5)*P.large,NORD,YF-14);if(surPlace(id)){const p=pris(voies.places);x=p.x;y=p.y}else if(aPlaces()&&DEFENSES[id].trait){x=pts[j];y=pts[j+1]}if(refus(id,x,y))continue;ok++;const R=statsDef(id,0).r;let v=0;for(let i=0;i<pts.length;i+=8)if(Math.hypot(pts[i]-x,pts[i+1]-y)<R)v++;if(v>q){q=v;best=[x,y]}}if(best)poser(id,...best)}};
   let t=0,vu=0;while(etat==='jeu'&&t<60*2400){
-    if(phase==='prep'){coeurs.push(moral);if(gazPrevu()&&al()<P.masques)mettreMasques();construire(vague===0?Math.max(3,P.poses):P.poses);const h=leHeros();if(h&&al()<P.heros){const d=pris(defs);if(d)for(let k=0;k<20;k++)if(!ordonner(h,d.x+(al()-.5)*60,d.y+(al()-.5)*60))break}lancerVague();vu=0}
+    if(phase==='prep'){coeurs.push(moral);construire(vague===0?Math.max(3,P.poses):P.poses);const h=leHeros();if(h&&al()<P.heros){const d=pris(defs);if(d)for(let k=0;k<20;k++)if(!ordonner(h,d.x+(al()-.5)*60,d.y+(al()-.5)*60))break}lancerVague();vu=0}
     tick(1/60);t++;if(phase!=='vague'||t%60)continue;
     const l=ennemis.filter(e=>!e.mort&&e.y>250);vu=l.length>P.groupe?vu+1:0;
     if(vu>P.retard){if(tirsPrets<=0&&acces('artillerie')&&al()<P.art/4){const e=pris(l);artillerie(e.x+(al()-.5)*30,e.y+20)}if(hero&&hero.t<=0&&al()<P.pouv/5)pouvoir();for(const k of cartesP())if(!(attentes[k]>0)&&al()<P.pouv/6){const e=pris(l);jouerCarte(k,e.x,e.y+15)}}

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.36.0 — 2026-12-27
+
+- Des parties plus courtes : quatre à huit vagues par mission, aussi intenses à la fin.
+- Au saillant, l'ennemi apporte des bouteilles de gaz. Casse-les avant qu'il les ouvre !
+- Le vent pousse le nuage, et il tourne : le gaz endort aussi l'ennemi.
+- Plus de masques à acheter. Le gaz disparaît des autres missions.
+- La compétence Masques à gaz devient Tir à volonté : les tirailleurs tirent plus vite.
+- Chaque vague rapporte plus de caisses, puisqu'il y en a moins.
+
 ## 0.35.0 — 2026-12-27
 - Les barbelés disparaissent, avec le sapeur ennemi qui les coupait.
 - Première mission : à la place, on ajoute des soldats entre les vagues.

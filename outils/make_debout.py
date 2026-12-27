@@ -272,6 +272,11 @@ def p_flam(d,q,p,f,v,i):
     if v!=1: d.rectangle([q(1 if v==0 else 5,6),q(3 if v==0 else 8,12)],fill=rgb('#d0a030')); trait(d,q(1 if v==0 else 5,6),q(1 if v==0 else 5,12),'#f8e08a'); trait(d,q(1 if v==0 else 5,9),q(3 if v==0 else 8,9),'#22181c'); d.point(q(2 if v==0 else 6,7),fill=rgb('#ffffff')); d.point(q(3 if v==0 else 8,11),fill=rgb('#c83a2c')); trait(d,q(1 if v==0 else 5,5),q(3 if v==0 else 8,5),'#6a6470')
     if v==0: trait(d,q(3,12),q(6,12),'#38323c'); trait(d,q(7,10),q(16,9),'#6a6474',2); trait(d,q(9,9),q(9,10),'#d0a030'); trait(d,q(14,8),q(16,8),'#c83a2c'); d.rectangle([q(17,8),q(18,9)],fill=rgb('#ffcb3c' if f%2 else '#ff8a1e')); d.point(q(19,8 if f%2 else 9),fill=rgb('#fff6c4')); d.point(q(18,7),fill=rgb('#e8480f'))
     if v==1: trait(d,q(7,10),q(7,15),'#565060',2); d.rectangle([q(7,16),q(8,17)],fill=rgb('#ffb040'))
+def p_gaz(d,q,p,f,v,i):                             # la bouteille de gaz, haute, sanglée dans le dos, avec son robinet et son tuyau
+    if v!=1:
+        a,b=(0,3) if v==0 else (4,8); d.rectangle([q(a,3),q(b,13)],fill=rgb('#22181c')); d.rectangle([q(a,4),q(b,12)],fill=rgb('#8a9a34')); trait(d,q(a+1,4),q(a+1,12),'#dde97c'); trait(d,q(b,5),q(b,12),'#57661a'); trait(d,q(a,7),q(b,7),'#5a3a24'); trait(d,q(a,11),q(b,11),'#5a3a24'); d.rectangle([q(a+1,1),q(a+2,3)],fill=rgb('#c8a040')); d.point(q(a+3,1),fill=rgb('#c83a2c'))
+    else: trait(d,q(4,8),q(8,11),'#5a3a24'); d.rectangle([q(8,3),q(9,6)],fill=rgb('#8a9a34')); d.point(q(8,2),fill=rgb('#c8a040'))
+    if v==0: trait(d,q(3,3),q(8,9),'#38323c'); trait(d,q(8,9),q(12,9),'#38323c'); d.rectangle([q(12,8),q(13,10)],fill=rgb('#c8a040'))
 def p_mit(d,q,p,f,v,i):
     d.rectangle([q(4,7),q(8,7)],fill=rgb('#34b8b0'))
     if v==0: trait(d,q(5,10),q(13,10),'#38323c',3);trait(d,q(13,10),q(19,10),'#667280',2);trait(d,q(10,11),q(9,14),'#e0b040'); [d.point(q(x,y),fill=rgb('#ffe08a' if x%2 else '#c88a2c')) for x,y in((5,7),(6,8),(7,9),(8,11),(8,12),(9,13))]
@@ -283,7 +288,7 @@ DE=('#93a07c','#66754e'); SP={
  'f14':Spec(),'fr':Spec('adrian',('#7a98c0','#56749c','#a8c4e4'),('#7a98c0','#56749c')),'d16':Spec('stahl',VE,('#93a07c','#66754e'),mous=0),'f15':Spec(coat=('#7a98c0','#56749c','#a8c0dc'),pant=('#7a98c0','#56749c')),
  'de':Spec('pique',VE,DE,mous=0),'e_sapeur':Spec('cap',VE,DE,mous=0,arme=None,plus=p_sapeur),'e_grenadier':Spec('pique',VE,DE,mous=0,arme=None,plus=p_gren),
  'e_officier':Spec('cap',('#e8dcb8','#b8a880','#fff8dc'),('#6a6a5a','#4a4a3e'),sac=0,mous=1,arme=None,xyz=('#e8dcb8','#fff8dc','#c83a2c'),plus=p_off),
- 'e_flamme':Spec('masque',('#b03a34','#7a2024','#d86a5c'),('#4a3838','#322428'),sac=0,mous=0,arme=None,plus=p_flam),'e_mitrailleur':Spec('pique',VE,DE,mous=0,arme=None,plus=p_mit),
+ 'e_flamme':Spec('masque',('#b03a34','#7a2024','#d86a5c'),('#4a3838','#322428'),sac=0,mous=0,arme=None,plus=p_flam),'e_gazier':Spec('masque',VE,DE,sac=0,mous=0,arme=None,plus=p_gaz),'e_mitrailleur':Spec('pique',VE,DE,mous=0,arme=None,plus=p_mit),
  'e_cuirasse':Spec('heaume',VE,DE,sac=0,mous=0,arme=None,plus=p_cui)}
 A={}
 def hommes():
@@ -292,7 +297,7 @@ def hommes():
         for p_,k_ in(('joie',2),('salue',1),('fume',4),('mange',4)): A[n+'_'+p_]=[homme(s,p_,f,r) for r in(0,2) for f in range(k_)]
         if n[0]!='d': k=Spec(s.tete,s.coat,s.pant,s.sac,s.mous,'rien',s.xyz,None,s.armc); A[n+'_canon']=[homme(k,'marche',f,r) for r in range(8) for f in range(4)]; A[n+'_charge']=[homme(k,'charge',f,r) for r in range(8) for f in range(3)]; A[n+'_sert']=[homme(k,'sert',f,r) for r in range(8) for f in range(4)]; A[n+'_leve']=[homme(k,'leve',0,r) for r in range(8)]; A[n+'_pelle']=[homme(k,'pelle',f,r) for r in range(8) for f in range(3)]; A[n+'_rampe']=[homme(s,'abri',f,r) for r in range(8) for f in range(4)]
     [A.update({n+'_rampe':[rampe(SP[n],f,r) for r in range(8) for f in range(4)],n+'_chute':[chute(SP[n],f,r) for r in range(8) for f in range(3)]}) for n in('de','d16')]
-    for n in('sapeur','grenadier','officier','flamme','mitrailleur','cuirasse'): A['e_'+n]=[homme(SP['e_'+n],'marche',f,r) for r in range(8) for f in range(4)]
+    for n in('gazier','grenadier','officier','flamme','mitrailleur','cuirasse'): A['e_'+n]=[homme(SP['e_'+n],'marche',f,r) for r in range(8) for f in range(4)]
     A['e_grenadier_lance']=[homme(SP['e_grenadier'],'lance',0,r) for r in range(8)]; import debout_chevaux; debout_chevaux.ajouter(A,homme,Spec,couche)
     for h in('capitaine','tireuse','dynamiteur','infirmiere','costaud'): A['h_'+h+'_marche']=[heros(h,'marche',f,r) for r in range(8) for f in range(4)]; A['h_'+h+'_tir']=[heros(h,'tir',f,r) for r in range(8) for f in range(2)]
 def pieces():

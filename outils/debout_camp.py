@@ -113,10 +113,27 @@ def parapet(v):                                               # la tranchée mon
         while y<67: L.append((y,c));y+=R.uniform(6,7.2)
     for y,c in sorted(L): sac(im,(17,24)[c]+R.uniform(-1.2,1.2),y-c*1.5,'bout' if R.random()<.45 else 'couche',R.uniform(4,4.8),R.uniform(3.5,4.1),R.uniform(-.2,.2),T[R.randrange(4)],R.randrange(99),c==1,R.uniform(0,.8))
     ombre(im,22,42,11,36);return im,17,42
+def manche(k,f):                                              # la manche à air du saillant : k de 0 (vent vers la gauche) à 6 (vers la droite), 3 pendue ; f, elle claque
+    im=toile(84,64);p=im.load();cx,by=42,58;force=(k-3)/3;d=1 if force>=0 else -1
+    for y in range(12,by+1):
+        for i,c in enumerate(BOIS[1:4][::-1]): p[cx-1+i,y]=hx(c)
+    for x in range(cx-2,cx+3): p[x,11]=hx(FER[2])
+    for i in range(-5,6): p[cx+i,by+1-abs(i)//3]=hx(BOIS[1])
+    ROUGE=('#7a1420','#b8222c','#e04038','#ff7a62');CREME=('#a89878','#d8caa4','#f6ecd0','#fffdf4');L=32
+    a=(1-abs(force))*1.45;x,y=float(cx+d*2),14.
+    for s in range(L):
+        u=s/L;b=a+.16*math.sin(s*.34-f*math.pi/2)*(.3+u)*(1 if abs(force)>.2 else .4);x+=math.cos(b)*d;y+=math.sin(b);r=5.2-u*2.6;T=ROUGE if s//7%2==0 else CREME
+        for j in range(-12,13):
+            w=j*.5
+            if abs(w)>r: continue
+            X=round(x-math.sin(b)*w*d);Y=round(y+math.cos(b)*w);t=-w/r
+            if 0<=X<84 and 0<=Y<64: p[X,Y]=hx(T[3] if t>.55 else T[2] if t>0 else T[1] if t>-.6 else T[0])
+    cerner(im);ombre(im,cx+3,by+1,9,3);return im,cx,by
 def ajouter(A,VAR,vent):                                   # la toile respire à peine ; les caisses et les sacs, eux, ne bougent pas
     vent('tente',[tente(v) for v in range(3)])
     for n,f,k in(('caisse',caisse,4),('sacs',parapet,3)): A[n]=[s for v in range(k) for s in [f(v)]*4];VAR[n]=k
     A['colis']=[colis(v,f) for v in(0,1) for f in range(4)];VAR['colis']=2
+    A['manche_air']=[manche(k,f) for k in range(7) for f in range(4)]
 if __name__=='__main__':
     P=Image.new('RGBA',(76*4,58+38+78),(92,138,48,255))
     for v in range(3): P.alpha_composite(tente(v)[0],(v*76,0));P.alpha_composite(parapet(v)[0],(v*46,96))

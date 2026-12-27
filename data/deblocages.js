@@ -4,7 +4,7 @@
 // geste : comment s'en servir, en une phrase, sur la grande carte de fin de mission.
 const DEBLOCAGES=[
  {id:'tirailleurs',m:0},
- {id:'artillerie',m:0,v:4,nom:'Tir d’artillerie',txt:'Touche le bouton rouge, puis les ennemis.',ic:'i_barrage',geste:'Vise là où ils sont le plus serrés.'},
+ {id:'artillerie',m:0,v:3,nom:'Tir d’artillerie',txt:'Touche le bouton rouge, puis les ennemis.',ic:'i_barrage',geste:'Vise là où ils sont le plus serrés.'},
  {id:'mitrailleuse',m:1,geste:'Pose-la sur une croix, face à la route.'},
  {id:'competences',m:1,nom:'Compétences',txt:'Dépense tes étoiles pour devenir plus fort.',ic:'i_etoile',geste:'Ouvre « Compétences » sur la carte.'},
  {id:'niveau2',m:2,nom:'Niveau 2',txt:'Touche une défense : elle apprend quelque chose de nouveau.',ic:'k_niveau',geste:'La flèche verte te dit quand tu peux.'},

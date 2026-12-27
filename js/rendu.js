@@ -79,11 +79,14 @@ function dessinerSection(d,fantome){
     else if(d.prises&&d.cible&&dst(d.cible,d)<24){const k=(T*3.2+i*.37)%1;const[a,b]=coin(d.a,k<.3?4:0,0);spr(poilu('tir'),dE(d.a)*3,p.x+a,p.y+b);if(k<.12)flamme(p.x+a,p.y+b,d.a,14,.06)}
     else if(l&&i===0)spr(poilu('lance'),dE(d.a)*2+(depuis(d.lance)<.18?0:1),p.x,p.y);
     else soldat_(p.x,p.y,d.cible?d.a:regard(c,i+d.k),d.tirs?depuis(d.tirs[i]):99,!!d.cible)}}
-// Avant la vague : le couloir où passera le gaz, et un masque au milieu. Rien ne bouge, pour ne pas le confondre avec le vrai nuage.
-function dessinerGazPrevu(){const z=nuageGaz(vague+1),bas=z.y+z.h+260,X=PX(0,bas),Y=PY(z.x-z.l,0),L=bas-z.y,H=z.l*2,sur=couverts();
-  const n=sur?nuage(190,205,220):nuage(206,214,70);g.globalAlpha=sur?.3:.5;g.drawImage(n,X-L*.15|0,Y-H*.22|0,L*1.3|0,H*1.44|0);
-  g.globalAlpha=sur?.16:.42;for(let i=0;i<20;i++)spr('gaz',i%4,z.x-z.l+10+(i*61)%(z.l*2-20),z.y+(i*37)%z.h);g.globalAlpha=1;
-  const x=PX(z.x,z.y+z.h/2),y=PY(z.x,z.y);g.fillStyle='#0c0a09';g.beginPath();g.arc(x,y,15,0,7);g.fill();g.fillStyle='#fbf4e2';g.beginPath();g.arc(x,y,13,0,7);g.fill();spr('o_masque',0,z.x,z.y+z.h/2)}
+// Le vent du saillant : une manche à air plantée au milieu du champ, et des traits qui filent dans son sens, visibles où que soit la carte
+let mancheP=null;
+function placeManche(){if(mancheP&&mancheP.v===voies&&mancheP.m===mission.id)return mancheP;let b=null,q=1e9;for(let y=230;y<560;y+=12)for(let x=X0+30;x<X1-30;x+=12){if(voies&&(surRoute(x,y)<LARGE+14||voies.places.some(p=>Math.hypot(p.x-x,p.y-y)<54))||eauAt(x,y)>.1)continue;const l=Math.abs(y-380)+Math.abs(x-W/2)*.7;if(l<q){q=l;b={x,y}}}return mancheP={x:W/2,y:380,...b,v:voies,m:mission.id}}
+function dessinerManche(){const p=placeManche();if(enVue(p.x,p.y,60))spr('manche_air',clamp(Math.round(-vent.v*3),-3,3)*4+12+((T*(3+Math.abs(vent.v)*6)|0)&3),p.x,p.y)}
+let ventX=0;
+function dessinerVent(){const f=vent.v;if(!pause)ventX-=f*1.9;if(Math.abs(f)<.25)return;const l=vw+120;for(let i=0;i<13;i++){const v=.7+(i*37%10)/16,x=((i*173+ventX*v)%l+l)%l-60|0,y=(i*97+13)%vh+Math.sin(x/38+i)*4|0,n=14+(i*29)%22;g.globalAlpha=.3*Math.abs(f);g.fillStyle='#fffbe0';g.fillRect(x,y,n*Math.abs(f)|0,1);g.globalAlpha*=.5;g.fillRect(x+4,y+2,n*.5|0,1)}g.globalAlpha=1}
+// Endormi par le gaz : trois bulles vertes montent de la tête
+function bulles_(X,Y,k){for(let i=0;i<3;i++){const m=(T*.8+i/3+k)%1,r=m<.3?1:2,x=X+Math.sin(m*6+i*2)*4|0,y=Y-m*12|0;g.fillStyle='#2c340c';g.fillRect(x-r,y-r,r*2+1,r*2+1);g.fillStyle=m<.7?'#dde97c':'#b2c242';g.fillRect(x-r+1,y-r+1,Math.max(1,r*2-1),Math.max(1,r*2-1))}}
 // La contre-attaque : les hommes sortent en ligne, puis reviennent
 // Ombres portées : la silhouette de chacun, étirée à l'opposé du soleil, longue le matin et le soir. Un seul voile, donc deux ombres qui se croisent ne noircissent pas.
 let atlasNoir=null;const voileO=document.createElement('canvas'),go=voileO.getContext('2d');
@@ -225,7 +228,7 @@ function servirProjecteur(d,c,a,vise,fantome){
 function etiquettes(d){const c=DEFENSES[d.id],X=PX(d.x,d.y),Y=PY(d.x,d.y);
   if(etat==='jeu'&&!c.trait&&d!==choisie){const q=suite(d);if(q&&argent>=q){const y=Y+14-(Math.sin(T*4+d.k)>0?1:0);for(const[e,k]of[[1,'#0c0a09'],[0,'#8fe07a']]){g.fillStyle=k;for(let i=0;i<4+e;i++)g.fillRect(X+15-i-e,y+i-e*2,1+i*2+e*2,1+e);g.fillRect(X+14-e,y+4-e,3+e*2,3+e*2)}}}
 for(let i=0;i<d.niv;i++){g.fillStyle='#0c0a09';g.fillRect(X-5+i*6,Y+17,5,5);g.fillStyle='#ffd979';g.fillRect(X-4+i*6,Y+18,3,3)}
-  if(c.heros){jauge(X,Y-31,d.pv/st(d).pv,22);barre_(X,Y-28,partXp(),22,'#fff0a0','#ffc02c','#4a3410')}else if(d.pv<st(d).pv-.5)jauge(X,Y-(tq?27:20),d.pv/st(d).pv,18);if(d.gaz>0&&!couverts()){g.fillStyle='#c6cf3f';g.fillRect(X+12,Y-20,4,4)}}
+  if(c.heros){jauge(X,Y-31,d.pv/st(d).pv,22);barre_(X,Y-28,partXp(),22,'#fff0a0','#ffc02c','#4a3410')}else if(d.pv<st(d).pv-.5)jauge(X,Y-(tq?27:20),d.pv/st(d).pv,18);if(d.gaz>0)bulles_(X+8,Y-18,d.k*.37%1)}
 // champ de tir : les cases vraiment vues depuis ce point, murs, bosses et bois compris
 let champK='',champL=[];
 function champDeTir(id,x,y,niv,spe){const k=[id,x|0,y|0,niv,spe,fluxSale].join();if(k===champK)return champL;champK=k;champL=[];const c=DEFENSES[id],r=relever(statsDef(id,niv,spe).r,x,y),z=zDe(id,x,y);
@@ -318,19 +321,19 @@ function rendre(dt){
   qui_(null);dessinerColis();
   for(const t of arbres)voisins(t,(x,y)=>tq?arbreDebout(t,x,y):spr(t.brule?'arbre_brule':fr().arbre,t.v,x,y));
   for(const t of arbres)if(enVue(t.x,t.y,tq?84:40)){const pres=!tq&&fr().epais&&(defs.some(d=>Math.abs(d.x-t.x)<26&&Math.abs(d.y-t.y)<26)||ennemis.some(e=>Math.abs(e.x-t.x)<18&&Math.abs(e.y-t.y)<18));if(pres)g.globalAlpha=.5;tq?arbreDebout(t):spr(t.brule?'arbre_brule':fr().arbre,t.v,t.x,t.y);g.globalAlpha=1}if(tq)pousserEnAvance();
-  if(tq)poserDebout();
+  if(tq&&fr().vent)dessinerManche();if(tq)poserDebout();
   tGoutte-=dt;if(tGoutte<0&&pluieF>.3&&!pause){tGoutte=.03;const x=cam.y+alea2()*vh,y=HT-cam.x-alea2()*vw;if(inb(x,y))fx.push(eauAt(x,y)>.05?{n:'goutte',x,y,t:0,v:8,k:3}:{n:'impact',x,y,t:2,v:14,k:3})}
   for(const f of fx)if(f.n!=='explosion'&&!(tq&&f.n==='feu')&&enVue(f.x,f.y))spr(f.n,(f.i||0)+(f.t|0),f.x,f.y);
   if(!tq)for(const f of fumees)if(f.t>=0&&enVue(f.x,f.y))spr(f.n,Math.min(3,f.t/f.d*4|0),f.x,f.y);
   eclairer();assombrir();
   if(!tq)for(const z of gazs)if(enVue(z.x,z.y))spr('gaz',(T*2+z.f|0)%4,z.x,z.y);g.globalAlpha=1;
-  if(etat==='jeu'&&phase==='prep'&&evenement(vague+1)==='gaz')dessinerGazPrevu();
+  if(fr().vent&&etat==='jeu')dessinerVent();
   if(tq)incendies();else for(const t of arbres)if(t.feu&&enVue(t.x,t.y))for(let i=0;i<4;i++)spr('feu',(T*9+i*2|0)%6,t.x,t.y,Math.cos(i*1.9+t.x)*i*4,Math.sin(i*1.9+t.x)*i*4-3);
   if(!tq)for(const f of feux)if(enVue(f.x,f.y))spr('feu',(T*9+f.s|0)%6,f.x,f.y,0,-3);
   lueurs();for(const f of fx)if(f.n==='explosion'&&f.t>=0&&enVue(f.x,f.y)){if(tq){mission.neige?pouf(PX(f.x,f.y),PY(f.x,f.y),f.R||12,f.t/8,f.x|0):f.t<2.8&&dessinerExplosion(g,f.R||12,PX(f.x,f.y),PY(f.x,f.y),f.t/8,f.x|0);continue}spr(f.n,f.t|0,f.x,f.y);gerbe(f)}
   if(tq)peindreFumees();if(charge)dessinerCharge();dessinerElan();dessinerOnde();if(hero)dessinerMontee();if(!tq)for(const r of rideaux)if(enVue(r.x,r.y,90)){const k=Math.min(1,r.t,(r.d-r.t)*2+.2),n=nuage(214,218,222);for(let i=0;i<8;i++){const a=i*.785+T*.05,l=i%2?.55:.25,q=r.r*(.8+.1*(i%3)),X=PX(r.x+Math.cos(a)*r.r*l,r.y+Math.sin(a)*r.r*l),Y=PY(r.x+Math.cos(a)*r.r*l,r.y+Math.sin(a)*r.r*l);g.globalAlpha=.55*k;g.drawImage(n,X-q|0,Y-q|0,q*2|0,q*2|0)}g.globalAlpha=1}
   for(const e of ennemis){const X=PX(e.x,e.y),Y=PY(e.x,e.y),c=ENNEMIS[e.t],h=tq?hauteurDe(e.t):c.geant?c.r+6:c.r?16:9;if(X<-20||X>vw+20)continue;
-    if(e.pv<e.max)jauge(X,Y-h-2,e.pv/e.max,c.geant?Math.round(c.r*1.6):c.lourd?26:10);else if(obscur>.4&&!(e.vu>0)){g.fillStyle='#0c0a09';g.fillRect(X-2,Y-h-1,4,4);g.fillStyle='#ff7a45';g.fillRect(X-1,Y-h,2,2)}if(e.elan){g.fillStyle='#ffd979';g.fillRect(X-1,Y+(tq?7:h-2),3,1)}}
+    if(e.pv<e.max)jauge(X,Y-h-2,e.pv/e.max,c.geant?Math.round(c.r*1.6):c.lourd?26:10);else if(obscur>.4&&!(e.vu>0)){g.fillStyle='#0c0a09';g.fillRect(X-2,Y-h-1,4,4);g.fillStyle='#ff7a45';g.fillRect(X-1,Y-h,2,2)}if(e.endormi>0)bulles_(X,Y-h-2,e.k);if(e.ouvre>0&&!e.vide)barre_(X,Y-h-7,e.ouvre,20,'#f2ffa0','#b2c242','#2c340c');if(e.elan){g.fillStyle='#ffd979';g.fillRect(X-1,Y+(tq?7:h-2),3,1)}}
   if(tq){traits_();souffles()}
   for(const o of obus){const k=1-o.t/o.d;if(tq){munition(o,k);if(o.o)continue}if(o.o){const x=o.o.x+(o.x-o.o.x)*k,y=o.o.y+(o.y-o.o.y)*k,X=PX(x,y),Y=PY(x,y)-(o.o.droit?0:Math.sin(k*PI)*34)|0;g.fillStyle='#0c0a09';g.fillRect(X-2,Y-2,4,4);g.fillStyle=o.ami?'#ffd979':'#ff7a45';g.fillRect(X-1,Y-1,2,2);continue}
     if(k<0||!enVue(o.x,o.y,60))continue;const R=o.R*1.15|0,X=PX(o.x,o.y),Y=PY(o.x,o.y);g.fillStyle=o.ami?'#a5d0ff':'#ff5a3c';for(let y=-R;y<=R;y+=2)for(let x=-R+((y>>1)&1)*2;x<=R;x+=4)if(x*x+y*y<=R*R)g.fillRect(X+x,Y+y,1,1);cercle(X,Y,R*(1+(1-k)*1.4),26,2)}

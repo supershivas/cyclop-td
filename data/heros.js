@@ -23,7 +23,7 @@ const HEROS={
 const XP_HEROS=[0,30,90,180,300];
 const niveauHeros=xp=>{let n=1;while(n<XP_HEROS.length&&xp>=XP_HEROS[n])n++;return n};
 // Pendant la bataille, chaque ennemi arrêté fait avancer la barre jaune ; à la fin, cinq points par étoile. Le total d'une victoire n'a pas changé : 12, plus une par vague, plus les étoiles.
-const xpVague=vagues=>(12+vagues)/vagues,XP_ETOILE=5;
+const xpVague=(vagues,av=vagues)=>(12+av)/vagues,XP_ETOILE=5;
 const forceHeros=n=>1+.18*(n-1);                 // dégâts et solidité
 const auraHeros=n=>.2+.05*(n-1);                // cadence des voisins du capitaine
 const onde=n=>74+5*(n-1);                       // rayon du Coup de tonnerre

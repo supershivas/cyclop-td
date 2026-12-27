@@ -7,6 +7,7 @@ const ENNEMIS={
  cavalier:{nom:'Uhlan',sprite:'e_cavalier',pv:19,v:50,cout:2.2,prime:6,r:7,teinte:'#3a62c4',txt:'Il galope deux fois plus vite.',conseil:'Des soldats près de la route l’arrêtent.'},
  grenadier:{nom:'Grenadier',sprite:'e_grenadier',pv:17,v:27,cout:2.6,prime:7,grenade:78,teinte:'#6b43a0',txt:'Il lance des grenades par-dessus les murs.',conseil:'Tire de loin.'},
  officier:{nom:'Officier',sprite:'e_officier',pv:20,v:24,cout:3,prime:9,elan:46,teinte:'#d9cca6',txt:'Près de lui, les autres courent plus vite.',conseil:'Vise-le avec les obus !'},
+ gazier:{nom:'Gazier',sprite:'e_gazier',pv:26,v:24,cout:2.5,prime:10,gaz:1,teinte:'#b2c242',txt:'Il apporte une bouteille de gaz.',conseil:'Abats-le avant qu’il l’ouvre !'},
  flamme:{nom:'Lance-flammes',sprite:'e_flamme',pv:30,v:21,cout:4,prime:10,feu:34,teinte:'#c8272a',txt:'De près, il brûle tout.',conseil:'Ne le laisse pas approcher.'},
  mitrailleur:{nom:'Mitrailleur',sprite:'e_mitrailleur',pv:22,v:19,cout:4,prime:10,tir:135,deg:4.3,arret:1,teinte:'#1f8f8c',txt:'Il s’arrête loin et tire beaucoup.',conseil:'Le canon tire plus loin que lui.'},
  cuirasse:{nom:'Cuirassé',sprite:'e_cuirasse',pv:62,v:15,cout:5,prime:12,armure:1.3,tir:92,deg:1.35,teinte:'#7f858a',txt:'Son armure arrête les balles.',conseil:'Il faut des obus.'},
@@ -31,5 +32,5 @@ const DIFFICULTES={
 // Ceux dont l'épave a son propre dessin (ep_…)
 const EPAVES={bonhomme:1,beute:1,kwagen:1,colosse:1};
 // Le rôle de chacun dans une vague : 0 ouvre la voie, 1 harcèle les positions de loin, 2 perce. Les fantassins se partagent entre les trois.
-const ROLES={cavalier:0,bobine:0,bonhomme:2,mitrailleur:1,grenadier:1,officier:2,flamme:2,cuirasse:2,char:2,beute:2,kwagen:2,colosse:2};
+const ROLES={cavalier:0,gazier:0,bobine:0,bonhomme:2,mitrailleur:1,grenadier:1,officier:2,flamme:2,cuirasse:2,char:2,beute:2,kwagen:2,colosse:2};
 const ASSAUTS=[{nom:'ouvre la voie',part:.27},{nom:'harcèle tes positions',part:.28},{nom:'perce',part:.45}];

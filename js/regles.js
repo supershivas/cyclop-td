@@ -1,11 +1,11 @@
 'use strict';
 // Règles pures : aucun hasard, aucun écran. Seule entrée partagée : MODS, les effets des compétences choisies pour la mission.
 function modsDe(liste){                               // additionne les effets des compétences apprises
-  const m={deg:{},r:{},cad:{},niv:{},pv:1,cloue:1,masque:0,moral:0,attente:1,obus:0,perce:0,contre:1,argent:0,nuit:0,pont:1,reprise:0,solde:1,ameli:1};
+  const m={deg:{},r:{},cad:{},niv:{},pv:1,cloue:1,moral:0,attente:1,obus:0,perce:0,contre:1,argent:0,nuit:0,pont:1,reprise:0,solde:1,ameli:1};
   for(const id of liste)for(const[k,v]of Object.entries(COMPETENCES[id]?COMPETENCES[id].mod:{}))if(typeof v==='object')for(const q in v)m[k][q]=(m[k][q]||(k==='niv'?0:1))*(k==='niv'?0:v[q])+(k==='niv'?v[q]:0);else m[k]=v;
   return m}
 let MODS=modsDe([]);
-const compsDe=l=>(l||[]).map(k=>k==='fils'?'nuit':k);   // 0.35.0 : « Fil épais » est devenu « Équipe de nuit », les étoiles dépensées restent
+const compsDe=l=>(l||[]).map(k=>({fils:'nuit',masques:'volonte'})[k]||k);   // 0.35.0 : « Fil épais » est devenu « Équipe de nuit », et en 0.36.0 « Masques à gaz », « Tir à volonté » : les étoiles dépensées restent
 const speDe=(id,niv,spe)=>niv>1&&SPECIALITES[id]&&SPECIALITES[id][spe]||{};
 const statsDef=(id,niv,spe=-1)=>{const d=DEFENSES[id],n=NIVEAUX[niv],q=speDe(id,niv,spe);return{r:Math.round((d.r||0)*n.r*(MODS.r[id]||1)*(q.r||1)),deg:(d.deg||0)*n.deg*(MODS.deg[id]||1)*(q.deg||1)*(d.heros?forceHeros(hero?.niv||1):1),pv:Math.round((d.pv||1)*n.pv*MODS.pv*(q.pv||1)*(d.heros?forceHeros(hero?.niv||1):1)),v:(d.v||0)*(q.v||1)*(niv>0&&NIVEAU2[id]?.v||1),appris:niv>0&&!!NIVEAU2[id],rafale:(d.rafale||0)+(niv>0&&d.rafale&&NIVEAU2[id]?.rafale||0),tour:(d.tour||0)*(niv>0&&NIVEAU2[id]?.tour||1),gren:q.gren||0,melee:q.melee||1,repare:(d.repare||0)*n.deg*(q.repare||1),cad:(d.cad||0)*(MODS.cad[id]||1)*(q.cad||1),pause:(d.pause||0)*(MODS.cad[id]||1)*(q.cad||1),R:(d.R||0)*(q.R||1),cloue:(d.cloue||0)*(id==='mitrailleuse'?MODS.cloue:1)*(q.cloue||1),perce:id==='canon'&&(MODS.perce||q.perce)?1:0,marque:q.marque||0,large:(.24+niv*.08)*(q.large||1)}};
 const prixBrut=(id,niv)=>niv+1<NIVEAUX.length&&!DEFENSES[id].trait?Math.round(DEFENSES[id].prix*NIVEAUX[niv+1].prix/5)*5:0;

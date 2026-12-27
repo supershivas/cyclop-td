@@ -1,9 +1,9 @@
 {
-  "version": "0.35.0",
+  "version": "0.36.0",
   "date": "2026-12-27",
   "changes": [
-    "Plus de barbelés : moins de gestes, plus de place pour toucher les caisses et tes unités.",
-    "L'abri des sapeurs, amélioré, pose deux mines tout seul avant chaque vague.",
-    "Nouvelle compétence, Équipe de nuit : tes défenses se réparent entre deux vagues."
+    "Des parties plus courtes : quatre à huit vagues par mission, aussi intenses à la fin.",
+    "Au saillant, l'ennemi apporte des bouteilles de gaz. Casse-les avant qu'il les ouvre !",
+    "Le vent pousse le nuage, et il tourne : le gaz endort aussi l'ennemi."
   ]
 }
