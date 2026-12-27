@@ -152,7 +152,7 @@ function tuto(){
   if(!enTuto()||pause)return '';if(film)return 'film';
   if(phase==='prep'){
     if((vague===0&&defs.length<2||vague===2&&defs.length<3)&&(argent>=DEFENSES.tirailleurs.prix||outil))return outil?'valider':pointRoue?'choisir':'ici';
-    if(vague===1&&(filsBase<0||fils.length-filsBase<5)&&argent>=DEFENSES.barbeles.prix)return outil?'tirer':pointRoue?'choisirB':'iciB';
+    if(vague===1&&(filsBase<0||fils.length-filsBase<(aPlaces()?3:5))&&argent>=DEFENSES.barbeles.prix)return outil?'tirer':pointRoue?'choisirB':'iciB';
     return roue||outil?'':'pret'}
   if(acces('artillerie')&&!vus.obus){if(outil==='artillerie')return 'obus2';if(tirsPrets<=0&&groupe())return 'obus1'}
   if(vague===1&&!vuA.libre&&!stats.tues&&(tVague<4||ennemis[0]&&defs[0]&&ennemis[0].y<defs[0].y-210))return 'voila';if(moral<moralMax&&brefs('coeur',7))return 'coeur';if(vague===1&&stats.tues>1&&brefs('sous',7))return 'sous';return vague===1&&stats.tues<2?'regarde':''}
@@ -197,7 +197,7 @@ const chemin=()=>{const q=prochaine[0]||{x:.5},o=depart(q);return trajet(o.x,o.y
 function chercher(id,X,Y,d){for(let r=d;r<130;r+=6)for(let a=0;a<6.2;a+=.5){const x=X+Math.cos(a)*r,y=Y+Math.sin(a)*r;if(x>X0+50&&x<X1-50&&y<YF-50&&!refusLieu(id,x,y))return{x,y}}return null}
 function viserTuto(e){                           // le prochain endroit à toucher : près du chemin, là où l'on voit
   const t=chemin(),y0=e==='iciB'?610:defs.length===2?650:700;let k=0;for(let i=1;i<t.length;i+=2)if(Math.abs(t[i]-y0)<Math.abs(t[k+1]-y0))k=i-1;const X=t[k],Y=t[k+1];
-  cible=e==='iciB'?chercher('barbeles',X,Y,0):chercher('tirailleurs',X+(defs.length%2?-34:34),Y,0);if(!cible)cible=chercher('tirailleurs',W/2,700,0)||{x:W/2,y:700};cible.e=e+defs.length;if(e==='iciB')filsBase=fils.length;camBut={x:cible.x,y:cible.y-60};if(mode==='manette')curseur={x:cible.x,y:cible.y}}
+  cible=e==='iciB'?chercher('barbeles',X,Y,0):chercher('tirailleurs',X+(defs.length%2?-34:34),Y,0);if(!cible)cible=chercher('tirailleurs',W/2,700,0)||{x:W/2,y:700};if(e!=='iciB'&&aPlaces()){const p=placeA(cible.x,cible.y,40);if(p)cible={x:p.x,y:p.y}}cible.e=e+defs.length;if(e==='iciB')filsBase=fils.length;camBut={x:cible.x,y:cible.y-60};if(mode==='manette')curseur={x:cible.x,y:cible.y}}
 function lancerFilm(){const t=chemin();film={t:T,p:t};figurants=[[-16,54],[0,66],[15,52],[6,84],[-9,88]].map(([a,b])=>({x:clamp(t[0]+a,X0+20,X1-20),y:b}));centrer(t[0],70)}
 function filmer(){                               // trois plans : l'ennemi, sa route, la tranchée. Toucher l'écran passe au suivant.
   const s=T-film.t,p=film.p;if(s>11){film=null;figurants=[];return 'chez'}

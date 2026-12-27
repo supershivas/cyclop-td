@@ -2,7 +2,7 @@
 // et la ligne de vue se calcule sur ce même relief.
 // Le terrain est plus large que le champ de bataille : on se bat entre X0 et X1, le reste est du vrai paysage pour les grands écrans.
 const OX=144,W=416+2*OX,X0=OX,X1=W-OX,HT=1008,CS=4,CW=W/CS,CHh=HT/CS;
-const BOUE=0,HERBE=1,PIERRE=2,BOIS=3,GRAVATS=4,BRULE=5,ECORCE=6,NEIGE=7;
+const BOUE=0,HERBE=1,PIERRE=2,BOIS=3,GRAVATS=4,BRULE=5,ECORCE=6,NEIGE=7,TERRE=8;
 let neige=0,gel=false;                 // manteau de neige (0 à 1) et eau gelée
 let H=new Float32Array(W*HT),M=new Uint8Array(W*HT),N=new Float32Array(W*HT);
 let ch=new Float32Array(CW*CHh),wat=new Float32Array(CW*CHh),mud=new Float32Array(CW*CHh),vu=new Float32Array(CW*CHh);
@@ -69,7 +69,7 @@ function peindre(x0,y0,w,h){
       else if(m===GRAVATS)v+=((x*7+y*13)%11<3?1.3:-.3);
       else if(m===HERBE){if((x*5+y*3+(n*9|0))%7===0)v+=1.1}
       else if(m===BOUE&&mud[cy*CW+cx]>.55&&n>.16&&n<.24)v+=1.8;   // reflets de boue
-      if(neige>.02&&m!==BRULE&&!(m===GRAVATS&&dV[k]<LARGE&&voies)&&n*.7+.5+b*.3-Math.abs(a-c)*.35<neige*1.25-.12){v+=1.3;m=NEIGE}
+      if(neige>.02&&m!==BRULE&&m!==TERRE&&!(m===GRAVATS&&dV[k]<LARGE&&voies)&&n*.7+.5+b*.3-Math.abs(a-c)*.35<neige*1.25-.12){v+=1.3;m=NEIGE}
       d[i*h+h-1-j]=RAMP[m][clamp(Math.floor(v),0,6)]}}
   sg.putImageData(im,HT-y0-h,x0);if(typeof monterMurs==='function')monterMurs(x0,y0,w,h,d);
 }
@@ -96,7 +96,7 @@ function cratere(x,y,R,prof){
     const a=Math.atan2(j-y,i-x),q=Math.hypot(i-x,j-y)/(R*(1+.1*Math.sin(3*a+ph)+.06*Math.sin(5*a-ph))),k=j*W+i;
     if(M[k]===PIERRE&&H[k]>.7&&q<1.45){H[k]=rnd(.1,.45);M[k]=GRAVATS}
     if(q<1){H[k]=Math.max(-2,Math.min(H[k],.6)-prof*(1-q*q));M[k]=q<.45&&N[k]>-.2?BRULE:BOUE}
-    else if(q<1.55){H[k]=Math.min(H[k]+.34*(1-(q-1)/.55)*(1+N[k]),2.1);if(M[k]!==PIERRE&&M[k]!==GRAVATS&&(q<1.25||N[k]>.1))M[k]=BOUE}}
+    else if(q<1.55){H[k]=Math.min(H[k]+.34*(1-(q-1)/.55)*(1+N[k]),2.1);if(M[k]!==PIERRE&&M[k]!==GRAVATS&&M[k]!==TERRE&&(q<1.25||N[k]>.1))M[k]=BOUE}}
   for(let j=y0>>2;j<=(y+r2)>>2;j++)for(let i=x0>>2;i<=(x+r2)>>2;i++)if(i>=0&&j>=0&&i<CW&&j<CHh){const c=j*CW+i;mud[c]=Math.min(1,mud[c]+.35);if(Math.hypot(i*4-x,j*4-y)<R*.8)wat[c]*=.35}
   touche(x0,y0,x+r2,y+r2);
 }
