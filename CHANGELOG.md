@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.32.0 — 2026-12-27
+- Les cinq héros : des regards plus durs, des cheveux en grandes mèches, des habits cousus, boutonnés et plissés.
+- On ne voit plus que les visages : ni mains, ni sabre, ni fusil, ni objets.
+- Le cimier du casque du costaud suit la rotation de sa tête.
+- À l'accueil, le capitaine et la tireuse clignent des yeux proprement.
+- Les soldats à terre sont à l'échelle de ceux qui sont debout.
+- Le cavalier est bien centré dans l'annonce de la vague.
+
 ## 0.31.0 — 2026-12-27
 - Tes unités et ton héros portent un fin contour clair : on les distingue du décor et de l'ennemi.
 - Autour de chaque emplacement, la terre est lisse : plus de cailloux, d'objets ni de trous d'obus. Les grands sapins s'en écartent.

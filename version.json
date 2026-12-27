@@ -1,9 +1,9 @@
 {
-  "version": "0.31.0",
+  "version": "0.32.0",
   "date": "2026-12-27",
   "changes": [
-    "Tes unités se voient mieux : un fin contour clair, et un sol lisse autour d'elles.",
-    "Pour enlever une unité, touche la croix rouge, puis confirme.",
-    "Les cinq héros ont un nouveau visage."
+    "Les cinq héros ont le regard plus dur, de vrais cheveux et de beaux habits.",
+    "À l'accueil, on ne voit plus que leurs visages : ni mains, ni objets.",
+    "Les soldats à terre sont à la bonne taille."
   ]
 }

@@ -14,10 +14,18 @@ POSES=[
  dict(face=1,t=(8,1),e=(3,0),b=(-3,1),bras=[((3,-5),(0,-3)),((3,5),(-1,3))],jambes=[((-7,-5),(-9,1)),((-8,3),(-13,3))],casque=(13,6),fusil=((-10,9),(2,11))),                  # sur le dos, un genou plié, les mains sur le ventre
  dict(face=0,t=(-3,-7),e=(-1,-3),b=(2,2),bras=[((-7,-5),(-9,-9)),((4,-6),(6,-10))],jambes=[((6,5),(8,10)),((1,8),(0,12))],casque=(-10,-12),fusil=((10,-6),(12,6)),sac=1),   # en travers, la tête au loin
 ]
+# Un homme debout fait dix-sept pixels : couché, il ne doit pas en faire trente (demande de Jérôme, 0.32.0). KL réduit les longueurs, KR les épaisseurs.
+KL,KR=.52,.78
+def petit(v): return (v[0]*KL,v[1]*KL) if isinstance(v,tuple) and not isinstance(v[0],tuple) else type(v)(petit(q) for q in v) if isinstance(v,(tuple,list)) else v
+POSES=[{k:petit(v) for k,v in p.items()} for p in POSES]
+for p in POSES:                                    # la tête dépasse du corps, et le casque a roulé plus loin
+    n=math.dist(p['t'],p['e']) or 1; p['t']=(p['t'][0]+(p['t'][0]-p['e'][0])/n*1.8,p['t'][1]+(p['t'][1]-p['e'][1])/n*1.8)
+    if 'casque' in p: n=math.dist(p['casque'],p['t']) or 1; p['casque']=(p['t'][0]+(p['casque'][0]-p['t'][0])/n*6,p['t'][1]+(p['casque'][1]-p['t'][1])/n*5)
 def corps(sp,v):
     p=POSES[v%6]; gauche=v>=6; m=(lambda q:(-q[0],q[1])) if gauche else (lambda q:q)
     im=Image.new('RGBA',(W_,H_),(0,0,0,0)); px=im.load(); peau=['#b87a58','#ecb48a','#f6cba4']; manche=[sp.coat[1],sp.coat[0],sp.coat[2]]; pant=[sp.pant[1],sp.pant[0],sp.pant[0]]; cuir=['#22141c','#3a2c34','#5a4a50']
     def boule(x,y,r,c,ap=.8):
+        r=max(1,r*KR)
         for j in range(-6,7):
             for i in range(-6,7):
                 d=(i/r)**2+(j/(r*ap))**2
@@ -38,30 +46,30 @@ def corps(sp,v):
     morceaux=[]
     long_=math.dist(b,e) or 1; tx,ty=(e[0]-b[0])/long_,(e[1]-b[1])/long_; nx,ny=-ty,tx
     for i,(g,f) in enumerate(p['jambes']):
-        s=-1 if i==0 else 1; h=(b[0]+nx*s*1.3,b[1]+ny*s*1.1); g,f=m(g),m(f)
+        s=-1 if i==0 else 1; h=(b[0]+nx*s*1,b[1]+ny*s*.9); g,f=m(g),m(f)
         def jambe(h=h,g=g,f=f):
             membre(h,g,2,1.7,pant); membre(g,f,1.7,1.4,pant); l=math.dist(g,f) or 1; membre(((f[0]*3+g[0])/4,(f[1]*3+g[1])/4),(f[0]+(f[0]-g[0])/l,f[1]+(f[1]-g[1])/l),1.4,1.5,cuir)
         morceaux.append((max(g[1],f[1])-3,jambe))
     for i,(g,f) in enumerate(p['bras']):
-        s=-1 if i==0 else 1; h=(e[0]+nx*s*2.2,e[1]+ny*s*1.8); g,f=m(g),m(f)
+        s=-1 if i==0 else 1; h=(e[0]+nx*s*1.7,e[1]+ny*s*1.4); g,f=m(g),m(f)
         def bras(h=h,g=g,f=f): membre(h,g,1.6,1.4,manche); membre(g,((f[0]*3+g[0])/4,(f[1]*3+g[1])/4),1.4,1.2,manche); boule(f[0],f[1],1.2,peau)
-        morceaux.append((max(g[1],f[1])+(2 if p['face'] and f[1]<4 and abs(f[0])<8 else 0),bras))
+        morceaux.append((max(g[1],f[1])+(2 if p['face'] and f[1]<4 and abs(f[0])<5 else 0),bras))
     def tronc():
         membre(b,e,2.7,3.1,manche)
-        c=[((b[0]*.75+e[0]*.25)+nx*k,(b[1]*.75+e[1]*.25)+ny*k) for k in(-2,-1,0,1,2)]
+        c=[((b[0]*.75+e[0]*.25)+nx*k,(b[1]*.75+e[1]*.25)+ny*k) for k in(-1,0,1)]
         for q in c: px[round(CX+q[0]),round(CY+q[1])]=rgb('#5a3218')                                          # le ceinturon
-        px[round(CX+c[2][0]),round(CY+c[2][1])]=rgb('#e0b040')
-        if p.get('sac') and sp.sac: q=((b[0]*.3+e[0]*.7),(b[1]*.3+e[1]*.7)-1); d.rectangle([CX+q[0]-2,CY+q[1]-2,CX+q[0]+2,CY+q[1]+1],fill=rgb('#8a6038')); d.line([CX+q[0]-2,CY+q[1]-2,CX+q[0]+2,CY+q[1]-2],fill=rgb('#c8b48c'))
+        px[round(CX+c[1][0]),round(CY+c[1][1])]=rgb('#e0b040')
+        if p.get('sac') and sp.sac: q=((b[0]*.3+e[0]*.7),(b[1]*.3+e[1]*.7)-1); d.rectangle([CX+q[0]-1,CY+q[1]-1,CX+q[0]+1,CY+q[1]+1],fill=rgb('#8a6038')); d.line([CX+q[0]-1,CY+q[1]-1,CX+q[0]+1,CY+q[1]-1],fill=rgb('#c8b48c'))
     morceaux.append((max(b[1],e[1]),tronc))
     chef={'adrian':('#48648a','#6a88b0','#a4bcd8'),'stahl':('#4a5442','#6e7a62','#a4b094'),'kepi':('#8e2224','#c83a2c','#e8664a'),'pique':('#22202a','#33303c','#66647a'),'masque':('#22202a','#33303c','#66647a'),'heaume':('#5c6874','#97a5b2','#dfe8ee')}.get(sp.tete,(sp.xyz[2],sp.xyz[0],sp.xyz[1]))
     def tete():
         if p['face']:
-            boule(t[0],t[1],3,['#3a261a','#4a2e20','#5e3a22'],.95); s=1 if t[0]>=e[0] else -1; boule(t[0]-s*.6,t[1]+.6,2.5,peau,.9); X,Y=round(CX+t[0]-s*.6),round(CY+t[1]+.6)
+            boule(t[0],t[1],3,['#3a261a','#4a2e20','#5e3a22'],.95); s=1 if t[0]>=e[0] else -1; boule(t[0]-s*.5,t[1]+.9,2.9,peau,.85); X,Y=round(CX+t[0]-s*.6),round(CY+t[1]+.6)
             for a in(-1,1): px[X+a,Y]=rgb('#6e4434')                                                               # les yeux fermés
             if sp.mous:
                 for a in(-1,0,1): px[X+a,Y+1]=rgb('#5e3a22')
-        else: boule(t[0],t[1],3.1,chef,.88); boule(t[0]-tx*2.6,t[1]-ty*2.4,1.1,peau)
-    morceaux.append((t[1]+1,tete))
+        else: boule(t[0],t[1],3.1,chef,.88); boule(t[0]-tx*2,t[1]-ty*1.9,1.1,peau)
+    morceaux.append((99,tete))
     for _,f in sorted(morceaux,key=lambda q:q[0]): f(); cerner()
     if 'casque' in p and p['face']:
         q=m(p['casque']); boule(q[0],q[1],2.6,chef,.72); X,Y=round(CX+q[0]),round(CY+q[1])

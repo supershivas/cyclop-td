@@ -114,7 +114,7 @@ function hud(){
 let annonceCle='';
 const PREVUS={gaz:{nom:'Gaz',ic:'o_masque',k:1.3,txt:'Un nuage arrive. Mets les masques !'},barrage:{nom:'Tir de barrage',ic:'i_barrage',k:1.2,txt:'Des obus arrivent. Écarte tes défenses.'},avion:{nom:'Avion',ic:'avion',k:.62,i:4,txt:'Il va lâcher des bombes. Écarte tes défenses.'}};
 const compter=l=>{const n={};for(const q of l)n[q.t]=(n[q.t]||0)+q.n;return n};
-function vignetteEnnemi(t,px){const c=ENNEMIS[t],f=F[c.sprite][0],e=elem('span','tete_'),i=F[c.sprite].length>8?(F[c.sprite].length>16?16:8):4;e.style.width=e.style.height=px+'px';e.style.setProperty('--t',c.teinte);e.append(tq&&D[c.sprite]?iconeDebout(c.sprite,t==='colosse'?32:16,px*.86):icone(c.sprite,px*.84/Math.max(f[2],f[3])*(c.r?1:1.15),i));e.setAttribute('role','img');e.setAttribute('aria-label',c.nom);return e}
+function vignetteEnnemi(t,px){const c=ENNEMIS[t],f=F[c.sprite][0],e=elem('span','tete_'),i=F[c.sprite].length>8?(F[c.sprite].length>16?16:8):4;e.style.width=e.style.height=px+'px';e.style.setProperty('--t',c.teinte);e.append(tq&&D[c.sprite]?iconeDebout(c.sprite,D[c.sprite].length>=64?32:D[c.sprite].length>16?16:0,px*.86):icone(c.sprite,px*.84/Math.max(f[2],f[3])*(c.r?1:1.15),i));e.setAttribute('role','img');e.setAttribute('aria-label',c.nom);return e}
 // La carte s'ouvre là où les boutons et le bord cachent le moins d'emplacements libres
 let aCadrer=0;
 // Une étiquette posée sur un emplacement libre devient transparente et laisse passer le doigt : elle ne cache jamais une place

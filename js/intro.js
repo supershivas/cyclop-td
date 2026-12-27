@@ -68,13 +68,12 @@ function peindreIntro(t){const x=intro.x,l=intro.l,pas=Math.floor(t*12),neuf=pas
   x.fillStyle='#1c0b2e';for(let X=-8;X<l+8;X+=2)x.fillRect(X,168+Math.sin(X/31)*4+Math.sin(X/11)*2|0,2,HI);for(let i=-1;i<l/38+1;i++){const X=i*38+i*i%7,Y=170+Math.sin(X/31)*4|0;for(let j=0;j<22;j++){x.fillRect(X+j*.5|0,Y+4-j,2,1);x.fillRect(X+11-j*.5|0,Y+4-j,2,1)}for(let j=0;j<38;j++)for(const q of[-10,-3])x.fillRect(X+5+j,Y+q+Math.sin(j/38*PI)*4|0,1,1)}
   const lueur=Math.sin(t*2.2)>.2?1:0;x.fillStyle='#fff2b0';for(const q of[-1,1])if(lueur)x.fillRect(m+q*36-9|0,93,18,1);
   // les héros bondissent, puis respirent
-  const R=clamp((l-520)*.18,-52,0),a=sortie(entre(t,1.7,1.9)),b=sortie(entre(t,1.76,1.96)),so=vie%10<5?0:1,cX=R-42+(a-1)*230,tX=l-190-R+(1-b)*230,Yh=28;
+  const R=clamp((l-520)*.18,-52,0),a=sortie(entre(t,1.7,1.9)),b=sortie(entre(t,1.76,1.96)),so=vie%10<5?0:1,cX=R-42+(a-1)*230,tX=l-190-R+(1-b)*230,Yh=44;
   ruban(tX+148,Yh+150,1,74,13,'#d8301e','#8a1622',pas,0);ruban(tX+150,Yh+158,1,54,10,'#ff6a42','#a81c1c',pas,1.4);
-  spI('capitaineT',cX,Yh+so);spI('tireuse',tX,Yh+(so^1));
+  spI('capitaine',cX,Yh+so);spI('tireuse',tX,Yh+(so^1));
   // ils clignent des yeux
-  if(t>3&&t%4.3<.1){x.fillStyle='#b8683c';x.fillRect(cX+75,Yh+so+83,22,10);x.fillRect(cX+113,Yh+so+82,13,8);x.fillStyle='#140a18';x.fillRect(cX+74,Yh+so+92,24,2);x.fillRect(cX+113,Yh+so+89,14,2)}
-  if(t>3&&(t+1.7)%3.7<.1){const q=X=>tX+229-X;x.fillStyle='#b8683c';x.fillRect(q(98),Yh+(so^1)+70,26,18);x.fillRect(q(125),Yh+(so^1)+68,15,17);x.fillStyle='#140a18';x.fillRect(q(98),Yh+(so^1)+87,27,2);x.fillRect(q(125),Yh+(so^1)+84,15,2)}
-  const e=(t-2.5)%6;if(e>0&&e<.35)etoileI(cX+210,Yh+10,Math.sin(e/.35*PI)*17|0);
+  if(t>3&&t%4.3<.1)spI('closC',cX,Yh+so);
+  if(t>3&&(t+1.7)%3.7<.1)spI('closT',tX,Yh+(so^1));
   // braises
   for(let i=0;i<34;i++){const v=(t*(.12+bruitI(i)*.16)+bruitI(i*3))%1,X=(bruitI(i*7)*l+Math.sin(t*1.3+i)*9+v*26)%l,Y=240-v*(HI+20);x.fillStyle=i%3?'#ff9630':'#ffe88a';x.fillRect(X|0,Y|0,i%5?1:2,i%5?1:2)}
   // bas de l'image assombri, pour les boutons
@@ -96,7 +95,7 @@ function ouvrirScene(genre,id,qui){const k=[genre,id,qui].join();if(intro.scene?
 function peindreScene(t){const x=intro.x,l=intro.l,s=intro.scene,pas=Math.floor(t*12);if(s.l!==l||s.h!==HI){s.l=l;s.h=HI;s.c=document.createElement('canvas');affiche(s.c,s.id,Math.ceil(l/2)+1,{issue:s.genre==='mission'?'':s.genre,centre:s.genre==='mission'?(s.qui?.4:.62):.6})}
   x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;const A=AFFICHES[s.id]||AFFICHES.titre;x.fillStyle=A.ciel[0];x.fillRect(0,0,l,HI);x.drawImage(s.c,0,HI-260,s.c.width*2,260);
   if(t<.9){const{u,ang,ray}=intro,n=pas,cr=s.genre==='perdu'?u32(20,10,24):u32(255,244,214),en=u32(20,10,24),b0=50+t*330;for(let i=0;i<u.length;i++){const a=ang[i]*170,k=a|0,h=bruitI(k+n*17),b=b0+bruitI(k*3+n*7)*80,p=Math.abs(a-k-.5)*2;u[i]=ray[i]>b&&h>.4&&p<(ray[i]-b)/80?(h>.72?en:cr):0}intro.fx.putImageData(intro.d,0,0);x.drawImage(intro.fond,0,0)}
-  if(s.qui&&s.genre!=='perdu'){const c=s.qui!=='tireuse',e=sortie(entre(t,.08,.3)),so=Math.floor(t*6)%10<5?0:1,Y=HI-212+so,D=s.genre==='mission',X=D?l-(c?212:204)+(1-e)*240:l*.635-(c?138:196)-(1-e)*l*.8;
+  if(s.qui&&s.genre!=='perdu'){const c=s.qui!=='tireuse',e=sortie(entre(t,.08,.3)),so=Math.floor(t*6)%10<5?0:1,Y=HI-164+so,D=s.genre==='mission',X=D?l-(c?212:204)+(1-e)*240:l*.635-(c?138:196)-(1-e)*l*.8;
     if(!c)ruban(X+148,Y+150,1,Math.max(20,l-X-148|0),13,'#d8301e','#8a1622',pas,0);if(c&&D){x.save();x.translate(X+230|0,0);x.scale(-1,1);spI(s.qui,0,Y);x.restore()}else spI(s.qui,X,Y)}
   }
 /* ---- un regard qui traverse l'écran : pouvoir d'un héros, arrivée du colosse. Le jeu continue dessous ---- */
