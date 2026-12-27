@@ -302,6 +302,11 @@ test('chaque mission a ses emplacements, tous utilisables, et ses routes peintes
   assert.ok(f("voies.places.every(p=>surRoute(p.x,p.y)>=26&&voies.places.every(q=>q===p||dst(p,q)>50))"), id); assert.ok(f("voies.places.every(p=>mAt(p.x,p.y)===TERRE)"), id);
   assert.ok(f("(()=>{const l=voies.routes[0];for(let i=0;i<l.length;i+=20)if(l[i+1]>60&&l[i+1]<840&&surRoute(l[i],l[i+1])>3)return false;return true})()"), 'route ' + id); } });
 test('un pont tombé envoie la route par la rive, jusqu’au pont voisin', () => { f("nouvellePartie('meuse',5);var pontR_=ponts[0];sauterPont(pontR_);chemins()"); assert.ok(f("(()=>{const t=trajetDe({r:0});let ok=false;for(let i=0;i<t.length;i+=2){if(Math.abs(t[i]-ponts[0].x)<14&&Math.abs(t[i+1]-ponts[0].y)<20)return false;if(Math.abs(t[i]-ponts[1].x)<14&&Math.abs(t[i+1]-ponts[1].y)<20)ok=true}return ok&&arrive(t[t.length-2],t[t.length-1],10)})()")); });
+test('une défense perdue laisse une trace à sa place, un piège non, et rien ne se sauve', () => {
+  f("nouvellePartie('meuse',5);argent=9999;var q_=voies.places[0];poser('tirailleurs',q_.x,q_.y);blesserDef(defs[0],1e5)");
+  assert.equal(f('pertes.length'), 1); assert.equal(f('pertes[0].id'), 'tirailleurs'); assert.equal(f('Math.hypot(pertes[0].x-q_.x,pertes[0].y-q_.y)<1'), true);
+  assert.equal(f("refus('tirailleurs',q_.x,q_.y)"), ''); assert.equal(f("'pertes' in etatPartie()"), false);
+  f("poser('tirailleurs',q_.x,q_.y);blesserDef(defs[0],1e5)"); assert.equal(f('pertes.length'), 1); f("nouvellePartie('meuse',5)"); assert.equal(f('pertes.length'), 0); });
 test('les ronds sont espacés, à côté de la route, et à portée d’un tir', () => { f("nouvellePartie('meuse',5)"); assert.ok(f('voies.places.every(p=>surRoute(p.x,p.y)>24&&surRoute(p.x,p.y)<60&&voies.places.every(q=>q===p||dst(p,q)>50))')); });
 test('une défense ne se pose que sur un rond, un piège que sur la route', () => {
   f("nouvellePartie('meuse',5);argent=9999;var lieuR_=voies.places[0]"); assert.ok(f("refus('tirailleurs',lieuR_.x+60,lieuR_.y+40)")); assert.equal(f("poser('tirailleurs',lieuR_.x+9,lieuR_.y-6)"), ''); assert.ok(f('defs[0].x===lieuR_.x&&defs[0].y===lieuR_.y')); assert.ok(f("refus('mitrailleuse',lieuR_.x,lieuR_.y)"), 'déjà pris');

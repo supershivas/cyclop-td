@@ -84,7 +84,7 @@ const bords_={};
 function bordsRouges(dt){for(const k in bords_)bords_[k].but=0;
   const note=(x,y,n)=>{const X=HT-1-y-cam.x,Y=x-cam.y,m=6;if(X>-m&&X<vw+m&&Y>-m&&Y<vh+m)return;const cx=clamp(X,0,vw),cy=clamp(Y,0,vh),cote=X>vw||X<0?(X<0?'g':'d'):Y<0?'h':'b',l=cote==='g'||cote==='d'?cy:cx,k=cote+(l/56|0),h=bords_[k]||(bords_[k]={v:0,x:0,y:0,but:0});if(!h.but){h.x=cote==='g'?0:cote==='d'?vw:((l/56|0)+.5)*56;h.y=cote==='h'?0:cote==='b'?vh:((l/56|0)+.5)*56;h.cote=cote}h.but=Math.min(1,h.but+n)};
   if(etat==='jeu'&&phase==='vague'){for(const e of ennemis)if(!e.mort)note(e.x,e.y,ENNEMIS[e.t].geant?1:.22);const a=assaut();if(departs[a]-tVague<=ALERTE)for(const q of deLAssaut(a)){const p=depart(q);note(clamp(p.x,X0-60,X1+60),p.y,.6)}}
-  const n=nuage(255,34,20),b=.82+.18*Math.sin(T*4);for(const k in bords_){const h=bords_[k];if(!pause)h.v+=clamp(h.but-h.v,-dt*1.4,dt*2.2);if(h.v<.02)continue;const L=h.cote==='g'||h.cote==='d',l=L?40:108,H=L?108:40;g.globalAlpha=(.2+h.v*.5)*Math.min(1,h.v*3)*b;g.drawImage(n,h.x-l/2|0,h.y-H/2|0,l,H)}g.globalAlpha=1}
+  const n=nuage(255,34,20),b=.82+.18*Math.sin(T*4);for(const k in bords_){const h=bords_[k];if(!pause)h.v+=clamp(h.but-h.v,-dt*1.4,dt*2.2);if(h.v<.02)continue;const L=h.cote==='g'||h.cote==='d',l=L?58:124,H=L?124:58;g.globalAlpha=(.3+h.v*.6)*Math.min(1,h.v*3)*b;g.drawImage(n,h.x-l/2|0,h.y-H/2|0,l,H)}g.globalAlpha=1}
 // Le vent du saillant : une manche à air plantée au milieu du champ, et des traits qui filent dans son sens, visibles où que soit la carte
 let mancheP=null;
 function placeManche(){if(mancheP&&mancheP.v===voies&&mancheP.m===mission.id)return mancheP;let b=null,q=1e9;for(let y=230;y<560;y+=12)for(let x=X0+30;x<X1-30;x+=12){if(voies&&(surRoute(x,y)<LARGE+14||voies.places.some(p=>Math.hypot(p.x-x,p.y-y)<54))||eauAt(x,y)>.1)continue;const l=Math.abs(y-380)+Math.abs(x-W/2)*.7;if(l<q){q=l;b={x,y}}}return mancheP={x:W/2,y:380,...b,v:voies,m:mission.id}}
@@ -299,6 +299,20 @@ function dessinerPlaces(){if(!aPlaces())return;for(const p of voies.places)if(en
   const pose=outil&&DEFENSES[outil]&&surPlace(outil)||leconA==='ronds';voies.places.forEach((p,i)=>{if(!enVue(p.x,p.y,30)||placePrise(p))return;const X=PX(p.x,p.y),Y=PY(p.x,p.y);g.drawImage(croixTerre(p),X-21,Y-21);
   spr('sacs_place',p.g==='creux'?2:[0,1,3,4][(p.x*7+p.y*3|0)&3],p.x,p.y,i%2?19:-19,-10);
   if(pose||pointRoue&&pointRoue.x===p.x&&pointRoue.y===p.y){g.fillStyle='#ffd979';for(let a=0;a<44;a++)if(a%4<2){const q=a*PI/22;g.fillRect(Math.round(X+Math.cos(q)*22)-1,Math.round(Y+Math.sin(q)*19)-1,2,2)}}})}
+// Une défense perdue (0.36.1, demande de Jérôme : savoir où la reconstruire). Elle tremble, éclate en planches et en sacs, un cercle rouge s'ouvre ; puis une bulle avec son image flotte au-dessus de sa place, jusqu'à ce qu'on y rebâtisse. Une unité mobile n'a pas de place : sa bulle s'efface en six secondes. Un fantôme transparent a été essayé : il ne se voyait pas.
+const eclatee=new WeakSet(),RESTE_P=6;
+function dessinerPertes(){pertes=pertes.filter(p=>DEFENSES[p.id].mobile||!aPlaces()?T-p.t<RESTE_P:!placePrise(p));for(const p of pertes){const t=T-p.t;if(!enVue(p.x,p.y,50))continue;const X=PX(p.x,p.y),Y=PY(p.x,p.y);
+    if(!eclatee.has(p)){eclatee.add(p);if(t<.4)for(let i=0;i<14;i++)volt_.push({x:X+cam.x+(alea2()-.5)*22,y:p.x+(alea2()-.5)*10,z:4+alea2()*12,vx:(alea2()-.5)*150,vz:55+alea2()*80,t:0,l:3+alea2()*5|0,r:alea2()*4|0,c:['#a8743c','#d8c49a','#7a5230','#b9a27a'][i&3]})}
+    if(t<.9){const k=t/.9,R=8+k*30;g.globalAlpha=1-k;for(const[c,e]of[['#22121a',3],['#ff5a3c',2]]){g.fillStyle=c;for(let a=0;a<72;a++){const q=a*PI/36;g.fillRect(Math.round(X+Math.cos(q)*R)-(e>>1),Math.round(Y+Math.sin(q)*R*.82)-(e>>1),e,e)}}g.globalAlpha=1}
+    if(t<.35){dessinerDef({id:p.id,niv:0,x:p.x,y:p.y-Math.round(Math.sin(t*70)*2),a:p.a,k:p.k,rec:0,pv:1},1);continue}
+    if(!DEFENSES[p.id].mobile&&aPlaces()){g.fillStyle='#ff5a3c';g.globalAlpha=.65+.35*Math.sin(T*3.4);for(let a=0;a<44;a++)if(a%4<2){const q=a*PI/22;g.fillRect(Math.round(X+Math.cos(q)*23)-1,Math.round(Y+Math.sin(q)*20)-1,3,3)}g.globalAlpha=1}}}
+// La bulle : au-dessus de la place si on la voit, sinon au bord de l'écran, du bon côté, pendant cinq secondes
+const bulles_p={};
+function bullesPertes(){for(const p of pertes){const t=T-p.t-.35,X=PX(p.x,p.y),Y=PY(p.x,p.y),vue=X>0&&X<vw&&Y>0&&Y<vh,fin=!vue?5:DEFENSES[p.id].mobile||!aPlaces()?RESTE_P-.35:1e9;if(t<0||t>fin)continue;
+    const x=vue?X|0:clamp(X,24,vw-24)|0,y=vue?Y-34+Math.round(Math.sin(T*3.4)*2)|0:clamp(Y,24,vh-24)|0,n=Math.min(1,t*5,(fin-t)*3),R=Math.max(1,15*n+(t<.35?Math.sin(t*9)*3:0))|0,a=vue?PI/2:Math.atan2(Y-y,X-x),ca=Math.cos(a),sa=Math.sin(a);
+    const c=bulles_p[p.id]||(bulles_p[p.id]=dessinDef(p.id));for(const[e,k]of[[3,'#22121a'],[1,'#ff5a3c']]){g.fillStyle=k;disque_(x,y,R+e);for(let i=0;i<8;i++){const l=8-i+(e>1?3:0);g.fillRect(Math.round(x+ca*(R+i)-l/2),Math.round(y+sa*(R+i)-l/2),l,l)}}g.fillStyle='#f3e6c8';disque_(x,y,R-1);
+    if(n>=1&&c.width){const k=28/c.width;g.drawImage(c,x-14,y-14,28,Math.round(c.height*k))}}}
+const disque_=(x,y,r)=>{for(let j=-r;j<=r;j++){const l=Math.sqrt(r*r-j*j)|0;g.fillRect(x-l,y+j,l*2+1,1)}};
 /* ---------- la scène ---------- */
 let tGoutte=0;
 function rendre(dt){
@@ -315,7 +329,7 @@ function rendre(dt){
   for(const p of ponts)if(p.vif&&enVue(p.x,p.y,50)){const X=PX(p.x,p.y),Y=PY(p.x,p.y);if(p.mine>0){if(T*8&1)spr('a_mine',0,p.x,p.y)}else if(etat==='jeu'&&!pause){cadre4(X,Y,15,p===pontChoisi?'#ffd979':'#ece6d8',4);if(phase==='prep'&&!pontChoisi&&!refusPont(p))spr('a_mine',0,p.x,p.y,0,Math.round(Math.sin(T*3)*1.5)-22);if(p.pv<PONT.pv)jauge(X,Y-20,p.pv/PONT.pv,24)}}
   if(tq)for(const p of ponts)if(p.vif){spr('t_rail',0,p.x-12,p.y);spr('t_rail_bas',0,p.x+12,p.y)}
   for(const c of camions)if(enVue(c.x,c.y)){spr('camion',dE(c.a),c.x,c.y);jauge(PX(c.x,c.y),PY(c.x,c.y)-19,c.pv/CAMION.pv,18)}
-  dessinerPlaces();dessinerFours();dessinerAuras();for(const d of defs)if(enVue(d.x,d.y)){const n=pileD?pileD.length:0;dessinerDef(d);if(pileD&&!DEFENSES[d.id].trait)for(let i=n;i<pileD.length;i++)pileD[i][10]=d}
+  dessinerPlaces();dessinerPertes();dessinerFours();dessinerAuras();for(const d of defs)if(enVue(d.x,d.y)){const n=pileD?pileD.length:0;dessinerDef(d);if(pileD&&!DEFENSES[d.id].trait)for(let i=n;i<pileD.length;i++)pileD[i][10]=d}
   for(const v of ennemis)if(enVue(v.x,v.y,80)){const q=T-v.ne,k=q>=0&&q<2.4?(1-q/2.4)*64:0,e=k&&v.y<120?Object.create(v,{y:{value:v.y-k}}):v,c=ENNEMIS[e.t],i=dE(e.a);qui_(v.k*31.7%1);if(!c.r)spr('ombre',0,e.x,e.y,2,3);
     if(e.c>0&&e.t==='fantassin')spr('de_rampe',i*4+(e.k*4|0),e.x,e.y);else if(c.lourd){const ph=phaseDe(e),br=c.geant&&ph>0,ab=ph&&(F[c.sprite+'_'+ph]?'_'+ph:F[c.sprite+'_x']?'_x':'')||'';spr(c.sprite+ab,e.t==='colosse'?dS(e.a):dS(e.a)*2+(Math.floor(e.p)&1),e.x,e.y,0,c.geant&&!e.stop&&(T*10&1)?1:0);if(e.t==='colosse')spr('e_colosse_t',dS(e.vise??e.a),e.x,e.y);if(c.geant)for(let q=0;q<(br?3:1);q++){const[a,b]=coin(e.a,-c.r*1.1,(q-1)*9);spr(br?'fumee':'vapeur',(T*3+q|0)%4,e.x+a,e.y+b,0,-((T*14+q*7)%16))}}else{
       const t=depuis(e.tire),tenu=e.tenu>0&&!c.r,k=tenu?(T*3+e.k*9)%1:0,[a,b]=tenu?coin(e.a,k<.3?3:0,0):[0,0];   // au contact, il se fend
@@ -357,7 +371,7 @@ function rendre(dt){
   if(A.vent&&!A.averse&&brume>.05){g.fillStyle='rgba(255,240,205,.5)';const n=110*Math.min(1,brume*8)|0;for(let i=0;i<n;i++){const p=pluie[i];p.x-=p.v*.9*dt;p.y+=Math.sin(T*2+i)*10*dt;if(p.x<-12){p.x=vw+8;p.y=alea2()*vh}g.fillRect(p.x%(vw+12)|0,((p.y%vh)+vh)%vh|0,6+i%5,1)}}
   if(A.lucioles)for(let i=0;i<26;i++){const x=(i*137.5+Math.sin(T*.3+i)*26)%W,y=150+(i*211)%620+Math.cos(T*.24+i*2)*22,k=Math.sin(T*1.7+i*2.3);if(k<.1||!enVue(x,y,4))continue;const X=PX(x,y),Y=PY(x,y);g.fillStyle='rgba(214,255,150,.25)';g.fillRect(X-2,Y-2,5,5);g.fillStyle=k>.6?'#f4ffc0':'#b9e070';g.fillRect(X-(k>.8?1:0),Y,k>.8?2:1,k>.8?2:1)}
   if(flocons>.05){g.fillStyle='#eef1f0';for(let i=0;i<neiges.length*flocons;i++){const p=neiges[i];p.y+=p.v*dt;p.x+=Math.sin(T*1.3+i)*9*dt-5*dt;if(p.y>vh)p.y=-2;if(p.x<0)p.x=vw;if(p.x>vw)p.x=0;g.fillRect(p.x|0,p.y|0,i%4?1:2,i%4?1:2)}}
-  bordsRouges(dt);cam.x=gc.x;cam.y=gc.y}
+  bordsRouges(dt);bullesPertes();cam.x=gc.x;cam.y=gc.y}
 let gr2=1;const alea2=()=>(gr2=(gr2*16807)%2147483647)/2147483647;   // hasard du dessin, sans toucher à la graine du jeu
 function fanion(d){const X=PX(d.ox,d.oy),Y=PY(d.ox,d.oy),x=PX(d.x,d.y),y=PY(d.x,d.y),l=Math.hypot(X-x,Y-y);g.fillStyle='#ffd979';for(let i=(T*14%9)+14;i<l-8;i+=9)g.fillRect(x+(X-x)*i/l|0,y+(Y-y)*i/l|0,3,2);spr('i_ordre',0,d.ox,d.oy,4,-8)}
 function dessinerOutil(){

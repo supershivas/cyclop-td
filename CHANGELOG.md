@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.36.1 — 2026-12-27
+
+- Une défense tombe ? Elle éclate, et une bulle montre où la reconstruire.
+- Le halo rouge au bord de l'écran est plus marqué.
+
 ## 0.36.0 — 2026-12-27
 
 - Des parties plus courtes : quatre à huit vagues par mission, aussi intenses à la fin.
