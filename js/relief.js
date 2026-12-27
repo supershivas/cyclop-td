@@ -52,9 +52,17 @@ function poserVoies(){const P=plan;if(!voies)preparerVoies();if(!voies)return;P.
   const D=dV;for(let y=0,k=-1;y<HT&&!rue;y++)for(let x=0;x<W;x++){k++;if(D[k]>20)continue;const d=D[k]+N[k]*2.4;if(d>16||fort_(x,y)||pont_(x,y)||col[k]<-8)continue;const z=col[k];if(d<LARGE){const e=D[k]+N[k]*.8,orn=e>3.6&&e<6.6;   // un lit continu, deux ornières nettes, un filet d'herbe au milieu, un bord qui prend la lumière
       const pre=M[k]===HERBE&&e<1.9&&N[k]>.02;H[k]=z+N[k]*.04+(orn?-.1:0)+(d>LARGE-2?.09:0);M[k]=v.sol==='planches'?BOIS:pre?HERBE:orn&&v.sol!=='neige'?BOUE:GRAVATS}else H[k]=H[k]+(z-H[k])*(16-d)/4}
   if(!rue&&mission.type!=='ponts'&&P.demi)for(const x of v.passages){const y=P.eau(x),d=P.demi+15;for(let j=-d;j<=d;j++)for(let i=-12;i<12;i++){const k=(y+j|0)*W+(x+i|0);H[k]=.34;M[k]=BOIS}}   // une passerelle, là où la route passe l'eau et nulle part ailleurs
-  // Les emplacements : terre piétinée au bord déchiqueté, un bourrelet de déblais autour. La butte se voit à son relief, le creux à son ombre.
-  for(const p of v.places){const z=rue?.2:clamp(haut_(p.x,p.y),.12,.9),h=p.g==='butte'?z+1:p.g==='creux'?z-.42:z-.1,R=p.g==='butte'?34:24,a0=p.x*.7+p.y;for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++){const x=p.x+i|0,y=p.y+j|0;if(!inb(x,y)||surRoute(x,y)<LARGE+2)continue;const k=y*W+x,a=Math.atan2(j,i),l=Math.hypot(i,j)*(1+Math.sin(a*3+a0)*.07+Math.sin(a*5+a0*2)*.05)+N[k]*3;if(l>R)continue;
-    const t=l<15?1:(R-l)/(R-15);H[k]+=(h-H[k])*t+(l>13&&l<19?(p.g==='butte'?.06:.2)*(1-Math.abs(l-16)/3):0)+(l<15?N[k]*.09:0);if(l<17)M[k]=TERRE}}}
+  // Les emplacements : une terre piétinée qui se défait dans le sol par plaques et par miettes, et une croix ouverte à la bêche.
+  // Demandes de Jérôme : aucun bord net, on doit croire à un vrai travail à la pelle. La butte se voit à son relief, le creux à son ombre.
+  for(const p of v.places){const z=rue?.2:clamp(haut_(p.x,p.y),.12,.9),h=p.g==='butte'?z+1:p.g==='creux'?z-.42:z-.1,R=p.g==='butte'?36:32,a0=p.x*.7+p.y,al=(i,j)=>{const q=Math.sin(i*12.9898+j*78.233+a0)*43758.5453;return q-Math.floor(q)},beche=coupsDeBeche(a0);
+    for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++){const x=p.x+i|0,y=p.y+j|0;if(!inb(x,y)||surRoute(x,y)<LARGE+1)continue;const k=y*W+x,a=Math.atan2(j,i),l=Math.hypot(i,j)*(1+Math.sin(a*2+a0)*.1+Math.sin(a*3+a0*2)*.09+Math.sin(a*7+a0*3)*.05)+N[k]*9;if(l>R)continue;
+      const t=l<13?1:Math.max(0,(R-l)/(R-13)),u=t*t*(3-2*t),g=al(x>>1,y>>1)*.62+al(x,y)*.38;H[k]+=(h-H[k])*u+(l<17?N[k]*.12+(al(x>>1,y>>1)-.5)*.07:0);   // de petites mottes, jamais un aplat
+      if(u>.2+g*.75)M[k]=TERRE;else if(M[k]!==PIERRE&&u>.02+g*.62)M[k]=BOUE;
+      const b=beche(i,j);if(b<0){H[k]+=b;M[k]=TERRE}else if(b>0&&l<24){H[k]+=b;M[k]=TERRE}}}}
+// La croix : deux tranchées de quelques coups de bêche. Chacun a sa largeur et sa profondeur, et la terre retournée fait des mottes d'un seul côté.
+function coupsDeBeche(s){const al=n=>{const q=Math.sin(n*127.1+s*3.7)*43758.5453;return q-Math.floor(q)},l=[],mottes=[];
+  for(const d of[0,1]){const a=(d?-1:1)*PI/4+(al(d+1)-.5)*.3,c=Math.cos(a),n=Math.sin(a);for(let k=-3;k<=3;k++){const e=al(k+d*9+20),t=k*3.7+(e-.5)*.8,o=(al(k+d*9+40)-.5)*1.1;l.push({x:c*t-n*o,y:n*t+c*o,c,n,w:2+e*.8,p:.62+al(k+d*9+60)*.25});if(al(k+d*9+80)>.3){const q=(d?-1:1)*(4.3+e*1.3);mottes.push([c*t-n*q,n*t+c*q,1+al(k+d*9+99)*.9])}}}
+  return(i,j)=>{let b=0;for(const q of l){const u=(i-q.x)*q.c+(j-q.y)*q.n,v=-(i-q.x)*q.n+(j-q.y)*q.c;if(Math.abs(u)<2.1&&Math.abs(v)<q.w)b=Math.min(b,-q.p*(1-.45*(u+2)/4))}if(b)return b;for(const[x,y,r]of mottes){const e=Math.hypot(i-x,j-y);if(e<r)b=Math.max(b,.34*(1-e/r*.6))}return b}}
 function fondation(id){voies=null;
   palette(id);const f=fr();if(f.trace)id=f.trace;bruit();nappe=f.eau[0];nappeMax=f.eau[1];wat.fill(0);mud.fill(f.glu>.4?.6:.15);vu.fill(-9);peur.fill(0);
   const ph=rnd(6),P=plan={trace:id,ph,route:()=>-999,eau:()=>-999,demi:0,murs:[],ponts:[],champs:[]};if(mission.type==='ponts')P.eau=x=>500+Math.sin(x/64+ph)*18;   // connue avant les maisons, pour y tracer les routes

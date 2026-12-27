@@ -119,7 +119,7 @@ function poser(id,x,y,o_){
   if(id==='barbeles'){fils.push({x,y,v:alea()*4|0,pv:1});S.coupe();ui.maj();return ''}
   if(!d.trait){for(const t of[...arbres])if(Math.hypot(t.x-x,t.y-y)<13){arbres.splice(arbres.indexOf(t),1);decor.unshift({n:'souche',x:t.x,y:t.y,i:0})}
     feuillage();decor=decor.filter(q=>q.lourd||Math.hypot(q.x-x,q.y-y)>16);fils=fils.filter(f=>Math.hypot(f.x-x,f.y-y)>10);
-    let h=0,n=0;for(let j=-6;j<=6;j+=3)for(let i=-6;i<=6;i+=3){h+=hAt(x+i,y+j);n++}h/=n;const q=id==='sapeurs'?13:10;for(let j=-q;j<=q;j++)for(let i=-q;i<=q;i++)if(inb(x+i|0,y+j|0)&&i*i+j*j<q*q){const k=(y+j|0)*W+(x+i|0);H[k]=h+N[k]*.06;M[k]=id==='sapeurs'?BOIS:BOUE}
+    const z=[];for(let j=-6;j<=6;j+=3)for(let i=-6;i<=6;i+=3)z.push(hAt(x+i,y+j));const h=surPlace(id)?/* la croix creusée ne compte pas */z.sort((a,b)=>a-b)[14]:z.reduce((a,b)=>a+b)/z.length;const q=id==='sapeurs'?13:10;for(let j=-q;j<=q;j++)for(let i=-q;i<=q;i++)if(inb(x+i|0,y+j|0)&&i*i+j*j<q*q){const k=(y+j|0)*W+(x+i|0);H[k]=h+N[k]*.06;M[k]=id==='sapeurs'?BOIS:BOUE}
     touche(x-q,y-q,x+q,y+q)}
   const o={k:idDef++,id,x,y,lieu,niv:MODS.niv[id]||0,base:MODS.niv[id]||0,spe:-1,a:o_??orientDe(x,y),orient:o_??orientDe(x,y),w:0,cd:1.1,ne:T,tc:0,gaz:0,pv:0,mal:0,rec:0,cible:null};o.pv=st(o).pv;defs.push(o);S.pelle();ui.maj();return ''}
 /* ---------- unités mobiles ---------- */

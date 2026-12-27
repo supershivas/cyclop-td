@@ -181,9 +181,10 @@ function dessinerPortee(id,x,y,niv,ok,spe=-1){
     g.globalAlpha=ok?.17:.2;g.imageSmoothingEnabled=true;g.drawImage(voileC,HT-B-8-cam.x-8,a-cam.y-8,w*8,h*8);g.imageSmoothingEnabled=false}
   g.globalAlpha=.45;g.fillStyle=ok?'#cfe4ff':'#ff8a6a';cercle(X,Y,r,Math.max(24,r*.5|0),1);if(c.min)cercle(X,Y,c.min,20,1);g.globalAlpha=1}
 let routes=[],routesK='';
+const graine0_=()=>plan?.ph;                      // deux batailles de suite ne partagent pas leurs flèches
 function dessinerRoutes(){                       // par où passeront les assauts : tous pendant la préparation, puis seulement le prochain, juste avant qu'il parte
   const a=assaut(),bientot=phase==='vague'&&departs[a]!==undefined&&departs[a]-tVague<ALERTE+.1;if(phase!=='prep'&&!bientot)return;
-  const k=[vague,phase,a,fils.length,defs.length,ponts.filter(p=>p.vif).length,fluxSale].join();
+  const k=[mission.id,graine0_(),vague,phase,a,fils.length,defs.length,ponts.filter(p=>p.vif).length,fluxSale].join();
   if(k!==routesK&&!fluxSale){routesK=k;const vus=new Set(),mis=[],brut=[],plusieurs=prochaine.some(q=>q.s);routes=[];
     for(const q of prochaine){const s=q.s||0;if(bientot&&s!==a)continue;const l=ENNEMIS[q.t].lourd?1:0,b=[voies?entreeDe(q):q.x*9|0,q.c||0,l,s].join();if(vus.has(b))continue;vus.add(b);for(const t of voies&&ponts.every(p=>p.vif)?routesDe(q).map(auMilieu):trajetsDe(q))brut.push([l,t,s])}
     brut.sort((a,b)=>a[2]-b[2]);
@@ -215,21 +216,17 @@ function assombrir(){                            // hors du champ de bataille, l
 function voisins(q,f){                           // les copies d'un objet proche du bord
   const x=q.x<BORD?-q.x:q.x>W-BORD?2*W-q.x:null,y=q.y<BORD?-q.y:q.y>HT-BORD?2*HT-q.y:null;if(x!==null&&enVue(x,q.y,40))f(x,q.y);if(y!==null&&enVue(q.x,y,40))f(q.x,y);if(x!==null&&y!==null&&enVue(x,y,40))f(x,y)}
 let figurants=[];                                // ennemis montrés par le tuto avant la bataille : du dessin, pas des assaillants
-// Les emplacements : la terre tassée est peinte dans le terrain (poserVoies), on n'ajoute ici qu'un ou deux sacs de sable jetés au bord.
+// Les emplacements : la terre tassée est peinte dans le terrain (poserVoies), on n'ajoute ici que des sacs de sable (outils/debout_sacs.py), cinq tas différents.
 // Demande de Jérôme : intégrés au sol, rien qui ressemble à un bouton. Un trait doré n'apparaît que lorsqu'on tient une défense, ou pendant la leçon.
-const sacsC=[];
-function dessinSacs(v){if(sacsC[v])return sacsC[v];const c=document.createElement('canvas');c.width=26;c.height=16;const x=c.getContext('2d'),sac=(X,Y,l)=>{   // un sac : bouts noués, dessus éclairé, toile en dessous
-    x.fillStyle='rgba(40,22,30,.35)';x.fillRect(X+1,Y+6,l,2);x.fillStyle='#2a1a12';x.fillRect(X+1,Y,l-2,7);x.fillRect(X,Y+1,l,5);x.fillStyle='#7d6844';x.fillRect(X+1,Y+1,l-2,5);x.fillStyle='#a98f60';x.fillRect(X+1,Y+1,l-2,3);x.fillStyle='#cdb67f';x.fillRect(X+2,Y+1,l-5,1);x.fillStyle='#5e4c30';x.fillRect(X+l-3,Y+2,1,3)};
-  if(v===0){sac(1,7,11);sac(11,5,11)}else if(v===1)sac(6,6,12);else{sac(2,8,11);sac(12,8,11);sac(7,3,11)}return sacsC[v]=c}
 function dessinerPlaces(){if(!aPlaces())return;const pose=outil&&DEFENSES[outil]&&surPlace(outil)||leconA==='ronds';voies.places.forEach((p,i)=>{if(!enVue(p.x,p.y,30)||placePrise(p))return;const X=PX(p.x,p.y),Y=PY(p.x,p.y);
-  g.drawImage(dessinSacs(p.g==='creux'?2:i%2),X-(i%3?20:4),Y-(i%3===2?-5:20));
+  spr('sacs_place',p.g==='creux'?2:[0,1,3,4][(p.x*7+p.y*3|0)&3],p.x,p.y,i%2?19:-19,-10);
   if(pose||pointRoue&&pointRoue.x===p.x&&pointRoue.y===p.y){g.fillStyle='#ffd979';for(let a=0;a<44;a++)if(a%4<2){const q=a*PI/22;g.fillRect(Math.round(X+Math.cos(q)*22)-1,Math.round(Y+Math.sin(q)*19)-1,2,2)}}})}
 /* ---------- la scène ---------- */
 let tGoutte=0;
 function rendre(dt){
   const sx=sec&&secousse?Math.round((alea2()-.5)*2*secousse):0,sy=sec&&secousse?Math.round((alea2()-.5)*2*secousse):0,gc={x:cam.x,y:cam.y};cam.x=Math.round(cam.x)+sx;cam.y=Math.round(cam.y)+sy;
   dtR=pause?0:Math.min(.05,dt)*(vitesse||1);repeindre(90);dessinerSol();
-  tq=deboutPour();vivre(dtR);if(tq){teinter();pileD=[];dessus=[];traces();dessinerBetes()}fumees_(tq?dtR:0);
+  tq=deboutPour();budgetA=pause?30:9;vivre(dtR);if(tq){teinter();pileD=[];dessus=[];traces();dessinerBetes()}fumees_(tq?dtR:0);
   for(const d of decor){if(enVue(d.x,d.y,40))spr(d.n,d.anime?T*6|0:d.i,d.x,d.y);if(!d.anime)voisins(d,(x,y)=>spr(d.n,d.i,x,y))}
   for(const[i,q]of figurants.entries())if(enVue(q.x,q.y)){spr('ombre',0,q.x,q.y,2,3);spr('de_marche',dE(regard(PI/2,i))*4,q.x,q.y)}
   for(const m of morts)if(m.n==='rire')dessinerRire(m);else if(enVue(m.x,m.y,14)&&!(m.ap>T&&m.ap<T+1))spr(m.n,m.i,m.x,m.y);
@@ -250,8 +247,8 @@ function rendre(dt){
       else spr(c.sprite,i*4+(e.stop?(c.r?(T*6|0)&1:0):Math.floor(e.p)&3),e.x+a,e.y+b);
       if(c.tir&&!tenu&&e.but)flamme(e.x,e.y,Math.atan2(e.but.y-e.y,e.but.x-e.x),12,t)}
     if(c.canon&&e.but)flamme(e.x,e.y,Math.atan2(e.but.y-e.y,e.but.x-e.x),c.geant?c.r*1.2:24,depuis(e.tire)*.7)}
-  for(const t of arbres)voisins(t,(x,y)=>spr(tq?nomArbre(t):t.brule?'arbre_brule':fr().arbre,t.v,x,y));
-  for(const t of arbres)if(enVue(t.x,t.y,40)){const pres=!tq&&fr().epais&&(defs.some(d=>Math.abs(d.x-t.x)<26&&Math.abs(d.y-t.y)<26)||ennemis.some(e=>Math.abs(e.x-t.x)<18&&Math.abs(e.y-t.y)<18));if(pres)g.globalAlpha=.5;spr(tq?nomArbre(t):t.brule?'arbre_brule':fr().arbre,t.v,t.x,t.y);g.globalAlpha=1}
+  for(const t of arbres)voisins(t,(x,y)=>tq?arbreDebout(t,x,y):spr(t.brule?'arbre_brule':fr().arbre,t.v,x,y));
+  for(const t of arbres)if(enVue(t.x,t.y,tq?84:40)){const pres=!tq&&fr().epais&&(defs.some(d=>Math.abs(d.x-t.x)<26&&Math.abs(d.y-t.y)<26)||ennemis.some(e=>Math.abs(e.x-t.x)<18&&Math.abs(e.y-t.y)<18));if(pres)g.globalAlpha=.5;tq?arbreDebout(t):spr(t.brule?'arbre_brule':fr().arbre,t.v,t.x,t.y);g.globalAlpha=1}if(tq)pousserEnAvance();
   if(tq)poserDebout();
   tGoutte-=dt;if(tGoutte<0&&pluieF>.3&&!pause){tGoutte=.03;const x=cam.y+alea2()*vh,y=HT-cam.x-alea2()*vw;if(inb(x,y))fx.push(eauAt(x,y)>.05?{n:'goutte',x,y,t:0,v:8,k:3}:{n:'impact',x,y,t:2,v:14,k:3})}
   for(const f of fx)if(f.n!=='explosion'&&!(tq&&f.n==='feu')&&enVue(f.x,f.y))spr(f.n,(f.i||0)+(f.t|0),f.x,f.y);

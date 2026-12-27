@@ -67,6 +67,7 @@ function peindre(x0,y0,w,h){
       if(m===BOIS){if(x%6===0)v-=1.5;else if(x%6===1)v+=.5}
       else if(m===PIERRE){if(y%4===0||(x+((y>>2)&1)*3)%6===0)v-=1.3}
       else if(m===GRAVATS)v+=((x*7+y*13)%11<3?1.3:-.3);
+      else if(m===TERRE&&x>5&&y>5&&x<W-6&&y<HT-6){v-=clamp((a-c)*3.4,-2.6,2.6)*.55;v+=clamp((hh-(H[k-5]+H[k+5]+H[k-5*W]+H[k+5*W])*.25)*6,-2.8,1)}   // un coup de bêche est sombre au fond, quel que soit son sens
       else if(m===HERBE){if((x*5+y*3+(n*9|0))%7===0)v+=1.1}
       else if(m===BOUE&&mud[cy*CW+cx]>.55&&n>.16&&n<.24)v+=1.8;   // reflets de boue
       if(neige>.02&&m!==BRULE&&m!==TERRE&&!(m===GRAVATS&&dV[k]<LARGE&&voies)&&n*.7+.5+b*.3-Math.abs(a-c)*.35<neige*1.25-.12){v+=1.3;m=NEIGE}
