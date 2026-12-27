@@ -10,7 +10,7 @@ const TYPES={
 const MISSIONS={
  lisiere:{nom:'La lisière',front:'ardennes',type:'ligne',date:'Août 1914',txt:'Première bataille. Les bois cachent l’ennemi.',vagues:5,depart:0,k:.98,dure:.03,argent:290,x:.05,y:.5,suites:['meuse','col']},
  meuse:{nom:'Les ponts de la Meuse',front:'ardennes',type:'ponts',date:'Août 1914',txt:'Trois ponts. L’ennemi se cache dans les blés.',vagues:6,depart:1,k:.9,dure:.27,argent:365,x:.16,y:.24,suites:['saillant']},
- col:{nom:'Le col',front:'vosges',type:'convoi',date:'Décembre 1914',txt:'Une route dans la neige. La neige ralentit l’ennemi.',vagues:6,depart:1,k:1.15,dure:.32,argent:350,x:.16,y:.76,suites:['saillant','redoute']},
+ col:{nom:'Le col',front:'vosges',type:'convoi',date:'Décembre 1914',txt:'Une route dans la neige. La neige ralentit l’ennemi.',vagues:6,depart:1,k:.63,dure:.576,argent:350,x:.16,y:.76,suites:['saillant','redoute']},
  saillant:{nom:'Le saillant',front:'ypres',type:'ligne',date:'Avril 1915',txt:'Une ville en ruine. Attention au gaz : mets les masques !',vagues:8,depart:1,k:.92,dure:.36,argent:410,x:.275,y:.24,suites:['canal']},
  redoute:{nom:'La redoute',front:'vosges',type:'fort',date:'Avril 1915',prete:['projecteur'],txt:'Il fait nuit. Le projecteur t’aide à voir.',vagues:7,depart:1,k:.855,dure:.12,argent:380,x:.275,y:.76,suites:['canal','cretes']},
  canal:{nom:'Le canal',front:'ypres',type:'ponts',date:'Mai 1915',txt:'Tout est inondé. Dans l’eau, l’ennemi avance lentement.',vagues:8,depart:2,k:1.4,dure:.52,argent:390,x:.39,y:.24,suites:['fort']},
@@ -18,8 +18,8 @@ const MISSIONS={
  fort:{nom:'Le fort',front:'verdun',type:'fort',date:'Février 1916',txt:'Les obus tombent. Dans le fort, tu es mieux protégé.',vagues:9,boss:'char',depart:2,k:1.32,dure:.115,argent:440,x:.5,y:.5,suites:['voie','coquelicots']},
  voie:{nom:'La route de Verdun',front:'verdun',type:'convoi',date:'Mars 1916',txt:'Nuit noire. Les phares des camions éclairent l’ennemi.',vagues:9,depart:3,k:.8,dure:.12,argent:540,x:.61,y:.76,suites:['casemates','oise']},
  coquelicots:{nom:'Les coquelicots',front:'somme',type:'ligne',date:'Juillet 1916',txt:'Grand soleil. Tes défenses tirent plus loin.',vagues:10,boss:'beute',depart:2,k:1.45,dure:.24,argent:420,x:.61,y:.24,suites:['oise']},
- casemates:{nom:'Les casemates',front:'verdun',type:'fort',date:'Juin 1916',txt:'La forêt brûle ! Reste loin des arbres.',vagues:10,boss:'beute',depart:3,k:.9,dure:.19,argent:480,x:.72,y:.76,suites:['bourbier']},
- oise:{nom:'Les ponts de la Somme',front:'somme',type:'ponts',date:'Septembre 1916',txt:'La nuit finit. La brume se lève peu à peu.',vagues:10,boss:'kwagen',depart:3,k:.83,dure:.1,argent:450,x:.72,y:.24,suites:['bourbier','caillebotis']},
+ casemates:{nom:'Les casemates',front:'verdun',type:'fort',date:'Juin 1916',txt:'La forêt brûle ! Reste loin des arbres.',vagues:10,boss:'beute',depart:3,k:.495,dure:.342,argent:480,x:.72,y:.76,suites:['bourbier']},
+ oise:{nom:'Les ponts de la Somme',front:'somme',type:'ponts',date:'Septembre 1916',txt:'La nuit finit. La brume se lève peu à peu.',vagues:10,boss:'kwagen',depart:3,k:.58,dure:.14,argent:450,x:.72,y:.24,suites:['bourbier','caillebotis']},
  bourbier:{nom:'Le bourbier',front:'passchendaele',type:'ligne',date:'Août 1917',txt:'Orage de nuit. La boue ralentit les hommes, pas les chars.',vagues:10,boss:'kwagen',depart:2,k:1.22,dure:.25,argent:450,x:.835,y:.72,suites:['crete']},
  caillebotis:{nom:'Les caillebotis',front:'passchendaele',type:'convoi',date:'Septembre 1917',txt:'Tempête sur la plage. Le sable ralentit les véhicules.',vagues:10,boss:'kwagen',depart:3,k:1.28,dure:.29,argent:480,x:.835,y:.28,suites:['crete']},
  crete:{nom:'La dernière crête',front:'passchendaele',type:'fort',date:'Novembre 1917',txt:'La dernière nuit. Douze vagues, puis c’est fini !',vagues:12,boss:'colosse',depart:2,k:1.82,dure:.325,argent:540,x:.95,y:.5,suites:[]}
