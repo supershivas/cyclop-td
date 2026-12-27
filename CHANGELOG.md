@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.30.0 — 2026-12-27
+- Les cinq visages sont redessinés, à l'accueil, sur les cartes et dans les regards : mèches qui partent du sommet du crâne, vrais képi, casque, coiffe et lunettes, bouches sans dents séparées, traits à la plume.
+
 ## 0.29.0 — 2026-12-27
 - Cartes pouvoir : on peut toutes les gagner, et on en choisit une avant chaque mission. Sans choix, on garde celle de la dernière fois. En bataille, son bouton a la même taille que l'artillerie.
 - À l'écran-titre, la lame du capitaine ne ressort plus toute seule au-dessus des lettres.
