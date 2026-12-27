@@ -168,6 +168,7 @@ function tuto(){
   if(phase==='prep'){
     if((vague===0&&defs.length<2||vague===1&&defs.length<3||vague===2&&defs.length<4)&&(argent>=DEFENSES.tirailleurs.prix||outil))return outil?'valider':pointRoue?'choisir':'ici';
     return roue||outil?'':'pret'}
+  if((charge||vuA.l_charge)&&brefs('l_charge',8))return 'charge';
   if(acces('artillerie')&&!vus.obus){if(outil==='artillerie')return 'obus2';if(tirsPrets<=0&&groupe())return 'obus1'}
   if(vague===1&&!vuA.libre&&!stats.tues&&(tVague<4||ennemis[0]&&defs[0]&&ennemis[0].y<defs[0].y-210))return 'voila';if(moral<moralMax&&brefs('coeur',7))return 'coeur';if(vague===1&&stats.tues>1&&brefs('sous',7))return 'sous';return vague===1&&stats.tues<2?'regarde':''}
 // [image, phrase au doigt, à la souris, à la manette] : une phrase courte, un seul verbe d'action
@@ -186,6 +187,7 @@ const DITS={
  regarde:['fr_tir','Tes soldats tirent tout seuls. Regarde !'],
  sous:['caisse','Un ennemi arrêté te donne des caisses. Elles servent à construire.'],
  coeur:['i_vie','Aïe, un ennemi est entré. Quand tu n’as plus de cœur, c’est perdu.'],
+ charge:['i_vie','Plus que 8 cœurs ! Tes hommes chargent et repoussent l’ennemi. Une seule fois par mission.'],
  obus1:['i_barrage','Ils sont trop nombreux ! Touche les obus.','Ils sont trop nombreux ! Clique les obus.','Ils sont trop nombreux ! Appuie sur la croix, en bas.'],
  comps0:['i_etoile','Tu as gagné des étoiles ! Touche ici.','Tu as gagné des étoiles ! Clique ici.','Tu as gagné des étoiles ! Va sur Compétences.'],
  comps1:['i_etoile','Choisis ce que tes hommes vont apprendre.'],
@@ -233,6 +235,7 @@ function nouvelleLecon(){
     if(gazPrevu()&&v('masques')){if(couverts())appris('masques');else if(argent>=prixMasques()&&!roue)return 'masques'}
     if(v('niveau2')&&vague>0){const d=choisie&&suite(choisie)&&choisie.niv===0?choisie:defs.find(d=>d.niv===0&&suite(d)&&suite(d)<=argent);if(vus.monter)appris('niveau2');else if(d&&!(roue&&!choisie))return choisie===d?'monter2':'monter1'}
     return ''}
+  if((charge||vuA.l_charge)&&brefs('l_charge',8))return 'charge';
   if(colis.length&&v('colis')&&colis[0].t>.7&&!colis[0].pris)return 'colis';
   if(ennemis.length<4&&!zone)return '';
   if(hero&&v('pouvoir')){if(hero.t>0)appris('pouvoir');else if(!refusPouvoir()&&(hero.id!=='capitaine'||ennemis.some(e=>e.y>420)))return 'pouvoir'}
@@ -269,14 +272,14 @@ function guider(){
   else if(e==='colis'){const c=colis[0];if(vuA.cc!==c){vuA.cc=c;camBut={x:c.x,y:c.y};if(mode==='manette')curseur={x:c.x,y:c.y}}[X,Y]=ecranDe(c);R=44}
   else if(e==='carte1'){const b=[...$('cartesP').children].find(b=>b.dataset.id===cleLecon(e));if(b){[X,Y]=centre(b);R=44}}
   else if(e==='carte2'){const q=groupe()||{x:W/2,y:600};[X,Y]=ecranDe(q);R=BONUS[zone].p.zone*ech*.7}
-  else if(e==='sous'||e==='coeur'){[X,Y]=centre($(e==='sous'?'icA':'icM'));main=false}
+  else if(e==='sous'||e==='coeur'||e==='charge'){[X,Y]=centre($(e==='sous'?'icA':'icM'));main=false}
   else main=false;
   const r=$('tRond');r.hidden=!R;{const z=$('tuto');z.classList.toggle('voile',!!R);z.style.setProperty('--tx',X+'px');z.style.setProperty('--ty',Y+'px');z.style.setProperty('--tr',R+'px');z.style.setProperty('--try',(RY||R)+'px')}r.style.left=X+'px';r.style.top=Y+'px';r.style.width=R*2+'px';r.style.height=(RY||R)*2+'px';
   const t=$('tMain');t.toggleAttribute('hidden',!main);const bas=Y+80>h;t.classList.toggle('dessus',bas);t.style.left=X+(bas?-22:14)+'px';t.style.top=Y+(bas?-100:10)+'px';
   const cp=e.startsWith('carte')?BONUS[cleLecon(e)]:null,d=$('tDit'),l=e==='pouvoir'||e==='heros1'?['p_'+hero.id,...DITS[m]]:cp?[cp.ic,...DITS[m].map(t=>t.replace('§',cp.nom.toLowerCase()))]:m==='heros2'?DITS[m].map(t=>t.replace('§',HEROS[hero.id].place)):DITS[m],phrase=l[mode==='tactile'?1:mode==='clavier'?2:3]||l[1];
   if(messageTuto!==m+mode+phrase){messageTuto=m+mode+phrase;const f=F[l[0]][0],k=Math.min(3,58/Math.max(f[2],f[3])),ic=elem('span','tIm');ic.append(icone(l[0],k,l[0]==='de_marche'?16:cp&&cp.i||0));const b=[ic,elem('span','',phrase)];if(voixFr()){const v=bouton('',()=>{vus.voix=vus.voix?0:1;pref();vus.voix?parler(phrase):speechSynthesis.cancel();v.classList.toggle('non',!vus.voix)},'tVoix',!vus.voix);v.setAttribute('aria-label','Lire à voix haute');v.innerHTML='<svg viewBox="0 0 30 26" width="30" aria-hidden="true"><path d="M3 9h6l7-6v20l-7-6H3z" fill="currentColor"/><path d="M20 8q4 5 0 10M24 4q7 9 0 18" fill="none" stroke="currentColor" stroke-width="3"/></svg>';b.push(v)}d.replaceChildren(...b);if(vus.voix)parler(phrase)}
   // la bulle se tient loin du doigt : en haut, ou en bas quand le geste est en haut
-  const a=d.offsetHeight,haut=e==='film'?h-a-26:e==='sous'||e==='coeur'?74:Y&&Y-(RY||R)-a-20<62&&Y<h*.62?Math.min(h-a-14,Y+Math.max(RY||R,60)+(e==='valider'||e==='choisir'?52:26)):68,L=d.offsetWidth,cote=e==='film'||!X?w/2-L/2:e==='sous'||e==='coeur'?24:X-L/2;
+  const a=d.offsetHeight,haut=e==='film'?h-a-26:e==='sous'||e==='coeur'||e==='charge'?74:Y&&Y-(RY||R)-a-20<62&&Y<h*.62?Math.min(h-a-14,Y+Math.max(RY||R,60)+(e==='valider'||e==='choisir'?52:26)):68,L=d.offsetWidth,cote=e==='film'||!X?w/2-L/2:e==='sous'||e==='coeur'||e==='charge'?24:X-L/2;
   d.style.left=clamp(cote,14,w-L-14)+'px';d.style.top=clamp(haut,62,h-a-12)+'px'}
 // Quitter tout le tuto demande un appui long : un enfant qui touche partout le coupait sans le vouloir. Une leçon isolée se passe d'un toucher
 let tenuP=0;{const b=$('tPasser'),fin=()=>{if(tenuP){b.textContent='Reste appuyé';setTimeout(()=>b.textContent='Passer',1800)}clearTimeout(tenuP);tenuP=0;b.classList.remove('tenu')};b.addEventListener('pointerdown',()=>{if(leconA)return;fin();b.classList.add('tenu');tenuP=setTimeout(()=>{tenuP=0;fin();passerTuto()},900)});for(const t of['pointerup','pointerleave','pointercancel'])b.addEventListener(t,fin);b.addEventListener('contextmenu',e=>e.preventDefault());b.addEventListener('keydown',e=>{if(e.key==='Enter'&&!leconA)passerTuto()})}
