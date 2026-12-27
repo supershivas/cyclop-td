@@ -227,6 +227,7 @@ function rendre(dt){
     if(e.c>0&&e.t==='fantassin')spr('de_rampe',i*4+(e.k*4|0),e.x,e.y);else if(c.lourd){const br=c.geant&&e.pv<e.max*.5;spr(c.sprite,e.t==='colosse'?dS(e.a):dS(e.a)*2+(Math.floor(e.p)&1),e.x,e.y,0,c.geant&&!e.stop&&(T*10&1)?1:0);if(e.t==='colosse')spr('e_colosse_t',dS(e.vise??e.a),e.x,e.y);if(c.geant)for(let q=0;q<(br?3:1);q++){const[a,b]=coin(e.a,-c.r*1.1,(q-1)*9);spr(br?'fumee':'vapeur',(T*3+q|0)%4,e.x+a,e.y+b,0,-((T*14+q*7)%16))}}else{
       const t=depuis(e.tire),tenu=e.tenu>0&&!c.r,k=tenu?(T*3+e.k*9)%1:0,[a,b]=tenu?coin(e.a,k<.3?3:0,0):[0,0];   // au contact, il se fend
       if(c.grenade&&t<.55)spr('e_grenadier_lance',i,e.x,e.y);else if(e.t==='fantassin'&&(tenu||t<.45))spr('de_tir',i*3+(t<.12?1:0),e.x+a,e.y+b);
+      else if(e.t==='cavalier'){const o=(e.k*97|0)%3;e.tenu>0||e.stop&&t<.7?spr('e_cavalier_cabre',o*32+i*4+((T*7+e.k*4|0)&3),e.x,e.y):e.stop?spr('e_cavalier_arret',o*32+i*4+((T*3+e.k*4|0)&3),e.x,e.y):spr('e_cavalier',o*64+i*8+(Math.floor(e.p*2)&7),e.x,e.y)}   // la robe vient de e.k
       else spr(c.sprite,i*4+(e.stop?(c.r?(T*6|0)&1:0):Math.floor(e.p)&3),e.x+a,e.y+b);
       if(c.tir&&!tenu&&e.but)flamme(e.x,e.y,Math.atan2(e.but.y-e.y,e.but.x-e.x),12,t)}
     if(c.canon&&e.but)flamme(e.x,e.y,Math.atan2(e.but.y-e.y,e.but.x-e.x),c.geant?c.r*1.2:24,depuis(e.tire)*.7)}

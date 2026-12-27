@@ -36,12 +36,13 @@ function titreI(t,dx,dy){const x=intro.x,l=intro.l,{haut,bas}=logoI(),X=(l-bas.w
   const g_=coupe*2,p=(a,b)=>{x.save();x.beginPath();if(a){x.moveTo(0,0);x.lineTo(l,0);x.lineTo(l,Y+30);x.lineTo(0,Y+56)}else{x.moveTo(0,HI);x.lineTo(l,HI);x.lineTo(l,Y+31);x.lineTo(0,Y+57)}x.closePath();x.clip();x.drawImage(bas,X+b|0,Y+(a?-.5:.5)*g_|0);x.restore()};p(1,g_*1.5);p(0,-g_*1.5);
   // un reflet passe sur les lettres, toutes les cinq secondes
   const r=(t-2.7)%5;if(r>0&&r<.55){const q=X-60+r/.55*(bas.width+100);if(!logo.r){logo.r=document.createElement('canvas');logo.r.width=bas.width;logo.r.height=bas.height}const c=logo.r,m=c.getContext('2d');m.globalCompositeOperation='source-over';m.clearRect(0,0,c.width,c.height);m.drawImage(bas,0,0);m.globalCompositeOperation='source-in';m.fillStyle='#fffdf0';m.fillRect(0,0,c.width,c.height);x.save();x.beginPath();for(const[o,e]of[[0,16],[24,5]]){x.moveTo(q+o+20,Y);x.lineTo(q+o+e+20,Y);x.lineTo(q+o+e,Y+86);x.lineTo(q+o,Y+86);x.closePath()}x.clip();x.globalAlpha=.75;x.drawImage(c,X|0,Y|0);x.restore()}}
-/* ---- les colonnes de fumée : de grosses volutes, en feu à la base, noires en haut de l'écran. Elles ne dépendent que de t ---- */
+/* ---- les colonnes de fumée : de grandes volutes qui montent lentement, couleur de feu à la base, noires en haut. Elles ne dépendent que de t ---- */
+// La forme d'une volute (s) reste la même toute sa vie : la faire varier avec la hauteur la faisait bouillonner à toute vitesse (0.22.0)
 function fumeeIntro(t){const l=intro.l,m=l/2;let f=intro.f;if(!f||f.w!==l+4||f.h!==HI+4)f=intro.f=new Fumee(l+4,HI+4,{max:9999});f.opaque=1;f.l=[];
-  // [pied x, pied y, rayon au pied, rayon en haut, penche, vitesse]
-  const bas=HAUT+186,C=[[m-l*.27,bas,17,50,-l*.05,.085],[m+l*.27,bas,17,50,l*.05,.078]];if(HAUT>24)C.push([m-56,HAUT+4,9,30,-26,.12],[m+56,HAUT+4,9,30,26,.11]);
-  C.forEach(([X,Y,r0,r1,p,v],c)=>{const H=Y+r1*.8,N=Math.round(H/7.5);for(let i=0;i<N;i++){const a=t*v+i/N,u=a%1,n=(i*7+Math.floor(a)*N+c*31),s=brF(n),r=(r0+(r1-r0)*u**.75)*(.78+s*.44)*Math.min(1,u*9+.35),k=clamp(u*1.12+(s-.5)*.16,0,.999);
-    f.l.push({x:X+p*u*u*2+Math.sin(u*7-t*.5+c*2)*r*.28+(brF(n*3)-.5)*r*1.25+2,y:Y-u*H+2,r:r/1.3,g:'colonne'+(k*6|0),k:1,V:1000,t:300+t*.7,c:0,s:clamp(1-u*.8+s*.2,0,1),vx:0,vy:0})}})}
+  // [pied x, pied y, rayon au pied, rayon en haut, penche, pixels par seconde, écart entre deux volutes]
+  const bas=HAUT+196,C=[[m-l*.25,bas,24,62,-l*.07,9,11],[m+l*.25,bas,24,62,l*.07,8,11]];if(HAUT>24)C.push([m-56,HAUT+6,8,34,-30,8,6],[m+56,HAUT+6,8,34,30,7.4,6]);
+  C.forEach(([X,Y,r0,r1,p,v,e],c)=>{const H=Y+r1*1.3,N=Math.ceil(H/e);for(let i=0;i<N;i++){const a=t*v/H+i/N+c*.37,u=a%1,n=i*7+Math.floor(a)*N+c*31,s=brF(n),s2=brF(n*3+1),r=(r0+(r1-r0)*u**.8)*(.72+s*.5)*Math.min(1,u*7+.2),k=clamp((u-.24)*1.85+(s2-.5)*.08,.07,.999);
+    f.l.push({x:X+p*u*u*2+Math.sin(u*5-t*.12+c*2)*r*.16+(s2-.5)*r*1.5+2,y:Y-u*H+2,r:r/1.3,g:'colonne'+(k*16|0),d:k*16|0,k:1,V:1000,t:300+t*.16,c:0,s,vx:0,vy:0})}})}
 /* ---- une image de la séquence ---- */
 function peindreIntro(t){const x=intro.x,l=intro.l,pas=Math.floor(t*12),neuf=pas!==intro.pas;intro.pas=pas;const fond=()=>x.drawImage(intro.fond,0,-HAUT);x.setTransform(1,0,0,1,0,HAUT);x.globalAlpha=1;
   if(t<1.02){                                 // les deux regards

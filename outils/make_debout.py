@@ -121,30 +121,6 @@ def muret(niv,devant):
         for j in range(2+min(niv,1)): p.ell(x+(j&1)*.6,y-2-j*3,3.6,2.3,SACS)
         if niv==2 and i%2==0: p.lig([(x,y-10),(x,y-14)],1,BO)
     return p.im,22,28
-def cavalier_face(f,dos):                          # le cheval de face ou de croupe, la lance dressée sur le côté
-    p=Pt(70,64,32,53,.6); C=('#5a3420','#8a5632','#b07c4c'); S_=(C[0],C[0],C[1]); N=('#2a1c1c','#3a2828','#5a4040'); b=[0,-2,-3,-1][f]; g,h=[(0,-3),(-2,-7),(-3,0),(-7,-2)][f]; BL_=('#26407c','#3a62b4','#6a90dc')
-    for x,y in((-4,h),(4,g)): p.lig([(x,-14+b),(x,-2+y*.6)],3.4,S_)
-    p.ell(0,-20+b,11 if dos else 10,9.5,C,lum=2) if dos else p.ell(0,-20+b,10,9.5,C)
-    for x,y in((-7,g),(7,h)): p.lig([(x,-15+b),(x*1.05,-1+y)],3.8,C); p.pt(x*1.05,-1+y,'#22141c')
-    if dos: p.lig([(0,-26+b),(f%2,-16+b),([0,2,0,-2][f],-7+b)],2.4,N)
-    sp=Spec('pique',('#3a62b4','#26407c','#6a90dc'),('#3a62b4','#26407c'),sac=0,arme=None); s=homme(sp,'repos',0,6 if dos else 2); l=s[0].copy(); d=ImageDraw.Draw(l); d.rectangle([0,s[2]-3,60,60],fill=(0,0,0,0)); B=round(b*.6)
-    p.im.alpha_composite(l,(32-s[1],53-s[2]-13+B))
-    for x in(-10,10): p.lig([(x*.7,-27+b),(x,-20+b),(x,-12+b)],3,BL_); p.pt(x,-10+b,'#22141c')
-    if not dos:
-        p.poly([(-6,-14+b),(-4.6,-27+b),(4.6,-27+b),(6,-14+b)],C); p.poly([(-5.4,-29+b),(-4.6,-36+b),(-1.6,-30+b)],C); p.poly([(5.4,-29+b),(4.6,-36+b),(1.6,-30+b)],C); p.poly([(-4.8,-31+b),(4.8,-31+b),(4.6,-24+b),(3.2,-14+b),(-3.2,-14+b),(-4.6,-24+b)],C)
-        d=ImageDraw.Draw(p.im); y=53+B; d.line([(32,y-18),(32,y-13)],fill=rgb('#ecdcc4')); d.line([(31,y-19),(33,y-19)],fill=rgb('#2a1c1c')); d.point([(29,y-16),(35,y-16)],fill=rgb('#22141c')); d.point([(31,y-9),(33,y-9)],fill=rgb('#22141c'))
-    d=ImageDraw.Draw(p.im); X=32-9 if not dos else 32+9; y=53+B; d.rectangle([X-1,y-46,X+1,y-8],fill=INK); d.line([(X,y-38),(X,y-9)],fill=rgb('#c8945a')); d.line([(X,y-45),(X,y-39)],fill=rgb('#e0e8ee')); e=X+2 if dos else X-2; k=1 if dos else -1; w=6+(f%2)
-    d.rectangle([min(e,e+k*w),y-38,max(e,e+k*w),y-37],fill=rgb('#f4efe2')); d.rectangle([min(e,e+k*w),y-36,max(e,e+k*w),y-35],fill=rgb('#22141c')); d.point((X-k*2,y-18),fill=rgb('#ecb48a')); return p.im,32,53
-def cavalier(f,r):
-    if r in(3,4,5): return mir(cavalier(f,{3:1,4:0,5:7}[r]))
-    if r in(2,6): return cavalier_face(f,r==6)
-    p=Pt(70,58,32,47,.6); C=('#5a3420','#8a5632','#b07c4c'); k=[(-17,-9,11,18),(-8,-14,17,8),(-4,-16,6,14),(-12,-6,19,10)][f]; b=[0,-2,-3,-1][f]; N=('#2a1c1c','#3a2828','#5a4040')
-    for x0,x1,g in((-11,k[1],1),(10,k[3],1),(-9,k[0],0),(12,k[2],0)): p.lig([(x0,-16+b),((x0+x1)/2+2,-9+b),(x1,-1+(b if f==2 else 0))],3.6,(C[0],C[0],C[1]) if g else C)
-    p.lig([(-14,-23+b),(-22,-20+b),(-24,-10+b+f)],3.4,N); p.ell(0,-21+b,16,7.6,C); p.poly([(6,-24+b),(14,-42+b),(21,-40+b),(17,-19+b)],C); p.poly([(13,-45+b),(21,-45+b),(31,-36+b),(28,-32+b),(17,-35+b)],C); p.pt(21,-41+b,'#22141c'); p.lig([(11,-43+b),(7,-31+b)],2.4,N); p.lig([(0,-28+b),(5,-20+b),(4,-12+b)],4.6,('#26407c','#3a62b4','#6a90dc'))
-    sp=Spec('pique',('#3a62b4','#26407c','#6a90dc'),('#3a62b4','#26407c'),sac=0,arme=None); s=homme(sp,'repos',0,0); h=s[0].copy(); d=ImageDraw.Draw(h); d.rectangle([0,s[2]-3,60,60],fill=(0,0,0,0)); im=p.im; B=round(b*.6); im.alpha_composite(h,(32-s[1]-2,47-s[2]-15+B)) if 47-s[2]-15+B>=0 else im.alpha_composite(h.crop((0,s[2]+15-47-B,44,42)),(32-s[1]-2,0)); d=ImageDraw.Draw(im); y0=24+B
-    for x in range(14,64): y=round(y0-(x-14)*.17); d.rectangle([x,y-1,x,y+1],fill=INK)
-    for x in range(15,63): d.point((x,round(y0-(x-14)*.17)),fill=rgb('#c8945a' if x<56 else '#e0e8ee'))
-    d.rectangle([46,y0-5,53,y0-4],fill=rgb('#f4efe2'));d.rectangle([46,y0-3,53,y0-2],fill=rgb('#22141c'));d.rectangle([31,y0-3,33,y0-2],fill=rgb('#ecb48a')); return im,32,47
 # ---- le décor propre à la base ; les arbres et les objets sont dans debout_decor.py
 from debout_decor import *
 def moyette(g):
@@ -286,7 +262,7 @@ def hommes():
         if n[0]!='d': A[n+'_pelle']=[homme(s,'pelle',f,r) for r in range(8) for f in range(3)]; A[n+'_rampe']=[homme(s,'abri',f,r) for r in range(8) for f in range(4)]
     [A.update({n+'_rampe':[rampe(SP[n],f,r) for r in range(8) for f in range(4)],n+'_chute':[chute(SP[n],f,r) for r in range(8) for f in range(3)]}) for n in('de','d16')]
     for n in('sapeur','grenadier','officier','flamme','mitrailleur','cuirasse'): A['e_'+n]=[homme(SP['e_'+n],'marche',f,r) for r in range(8) for f in range(4)]
-    A['e_grenadier_lance']=[homme(SP['e_grenadier'],'lance',0,r) for r in range(8)]; A['e_cavalier']=[cavalier(f,r) for r in range(8) for f in range(4)]
+    A['e_grenadier_lance']=[homme(SP['e_grenadier'],'lance',0,r) for r in range(8)]; import debout_chevaux; debout_chevaux.ajouter(A,homme,Spec,couche)
     for h in('capitaine','tireuse','dynamiteur','infirmiere','costaud'): A['h_'+h+'_marche']=[heros(h,'marche',f,r) for r in range(8) for f in range(4)]; A['h_'+h+'_tir']=[heros(h,'tir',f,r) for r in range(8) for f in range(2)]
 def pieces():
     from debout_feux import feux; feux(A)

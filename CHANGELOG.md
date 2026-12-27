@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.23.0 — 2026-12-27
+- Les chevaux sont redessinés : vrai galop, trois robes, ils se cabrent et tombent
+- À l’écran-titre, de grandes volutes montent lentement, couleur de feu puis noires
+- La pause tient sur un seul écran ; Options et Commandes ont leur page
+
 ## 0.22.0 — 2026-12-27
 - Un coup de canon troue l’illustration et ouvre la bataille
 - À l’écran-titre, de grosses colonnes de fumée montent et noircissent jusqu’en haut
