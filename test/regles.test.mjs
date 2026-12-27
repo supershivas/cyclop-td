@@ -224,7 +224,7 @@ test('gaz : une bouteille ouverte fait un nuage, cassée avant elle endort les s
   f("nouvellePartie('saillant',3)"); egal(f('evenement(1)'), 'gaz'); vrai(f("prochaine.some(g=>g.t==='gazier')")); egal(f("Object.keys(MISSIONS).filter(m=>Object.values(MISSIONS[m].ev).includes('gaz')).join()"), 'saillant');
   f("phase='vague';vague=1;file=[{t:'fantassin',d:1e9}];const G=(x,y,t)=>ennemis.push({t,x,y,pv:26,max:26,a:PI/2,k:.5,c:0,vu:9,p:0,cd:99,ne:0,r:0});G(W/2,480,'gazier');G(W/2+6,484,'fantassin')"); f('toucher(ennemis[0],999)'); egal(f('gazs.length'), f('GAZ.casse')); f('gazTick(1/60)'); vrai(f('ennemis.find(e=>e.t==="fantassin").endormi>0'));
   f("gazs=[];ennemis=[];ennemis.push({t:'gazier',x:W/2,y:480,pv:26,max:26,a:PI/2,k:.5,c:0,vu:9,p:0,cd:99,ne:0,r:0});for(let i=0;i<60*GAZ.ouvre+2;i++)ouvrir(ennemis[0],1/60)"); egal(f('gazs.length'), f('GAZ.plein')); vrai(f('ennemis[0].vide'));
-  egal(f('vent.s'), 1); f('for(let i=0;i<60*16;i++)ventTick(1/60)'); egal(f('vent.s'), -1); egal(json("compsDe(['masques','fils'])"), ['volonte', 'nuit']);
+  egal(f('vent.s'), 1); f('for(let i=0;i<60*16;i++)ventTick(1/60)'); egal(f('vent.s'), -1); egal(f("compsDe(['masques','fils']).join()"), 'volonte,nuit');
   for (const e of json("[...Object.values(MISSIONS),MISSIONS.treve,MISSIONS.usine].flatMap(m=>Object.entries(m.ev).map(([n,e])=>n<=m.vagues?e:'trop tard'))")) vrai(['gaz', 'barrage', 'avion'].includes(e), e);
 });
 test('moins de vagues, même bataille : la dernière a la force et les caisses de l’ancienne', () => {
