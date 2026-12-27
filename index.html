@@ -53,6 +53,7 @@
 <p id="rman"></p><details><summary>Commandes</summary><p>Doigt : touche le sol pour construire, une défense pour l’améliorer, un pont pour le faire sauter. Pour déplacer une section ou un véhicule, touche-le, puis touche le sol. Les ronds à gauche : artillerie, pouvoir du héros, cartes pouvoir. Un doigt déplace la carte, deux doigts zooment.</p><p>Souris et clavier : clic pour ouvrir la roue, clic droit pour annuler, molette pour zoomer. Chiffres : prendre une défense. Espace : vague. B : artillerie. H : pouvoir du héros. J et K : cartes pouvoir. M : masques. T : tourner. E et R : améliorer. X : démonter. G : envoyer une unité mobile. V : vitesse. F : plein écran. Flèches ou ZQSD : carte.</p><p>Manette : stick gauche pour viser et choisir dans la roue, A pour ouvrir et valider, B pour annuler, stick droit pour la carte. L1 et R1 : prendre une défense. X : améliorer. Y : vague. Croix bas : artillerie. Croix gauche et droite : cartes pouvoir, masques. Stick droit appuyé : pouvoir du héros. Croix haut : vitesse. L2 et R2 : zoom.</p></details>
 <p id="version"></p><details id="histo" hidden><summary>Dernières versions</summary><div id="journal"></div></details></div>
 <div><button class="gros" id="rfer">Reprendre</button><button class="sec" id="rquit">Retour à la campagne</button><button class="sec" id="rtuto">Revoir le tuto</button><button class="sec" id="rdif"></button><button class="sec" id="rplein">Plein écran</button><button class="sec" id="rsec"></button><button class="sec" id="rvoix" hidden></button><button class="sec" id="exp">Exporter la sauvegarde</button><button class="sec" id="imp">Importer une sauvegarde</button><p id="rmsg" role="status"></p><input type="file" id="fic" accept=".json,application/json" hidden></div></div></section>
+<canvas id="passage" hidden aria-hidden="true"></canvas>
 <div id="attente"><div class="une"><b id="atLieu"></b><h2 id="atNom"></h2></div><div id="atBas"><p class="email" id="atBut"></p><span id="atPret">On prépare le terrain</span></div></div>
 <div id="chargement" class="vu" role="status">Chargement</div>
 </div>
@@ -84,6 +85,7 @@
 <script src="js/affiche.js?v=0.21.0"></script>
 <script src="js/intro.js?v=0.21.0"></script>
 <script src="js/volutes.js?v=0.21.0"></script>
+<script src="js/passage.js?v=0.21.0"></script>
 <script src="js/vie.js?v=0.21.0"></script>
 <script src="js/cartes.js?v=0.21.0"></script>
 <script src="js/carte.js?v=0.21.0"></script>

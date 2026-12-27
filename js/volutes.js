@@ -31,8 +31,6 @@ function fumees_(dt){
   k=0;for(const z of gazs){k++;if(enVue(z.x,z.y,40))for(let n=cadence('g'+k,1.5,dt);n>0;n--)fumer('gaz',z.x,z.y,{r:9,etal:12,vie:.9})}
   fuG.pas(dt)}
 function peindreFumees(){if(!fuG)return;fuG.peindre(g,Math.round(cam.x),Math.round(cam.y),vw,vh,.9)}
-// Début de bataille : la fumée couvre l'écran, puis un coup de vent la chasse
-function leverRideau(){fumees_(0);if(!sec||!fuG)return;const w=Math.min(vw,620),n=Math.min(150,w*vh/900|0);for(let i=0;i<n;i++)fuG.emettre(mission.neige||blanche()?'blanche':fr().sombre||mission.usine?'noire':'terre',cam.x+fuG.al()*vw,cam.y+fuG.al()*vh*1.05,{r:15*Math.max(1,vh/330),vie:.5+fuG.al()*.4,etal:6});fuG.souffle(cam.x+vw/2,cam.y+vh/2,230,vw*.7)}
 /* ---------- les écrans : une fumée légère entre l'affiche et les cartes ---------- */
 // Couleur des volutes d'après la mission, puis d'où elles viennent
 const TON_F={col:'blanche',treve:'rose',saillant:'gaz',canal:'blanche',redoute:'nuit',cretes:'or',fort:'blanche',voie:'nuit',oise:'nuit',caillebotis:'nuit',lisiere:'blanche',meuse:'or',coquelicots:'blanche'};

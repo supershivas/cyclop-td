@@ -5,7 +5,7 @@
 // Il ne connaît que des pixels : la bataille, la carte, l'intro, les scènes et les cartes bonus en ont chacune un exemplaire. La simulation du jeu n'en sait rien.
 // Par genre : du creux à la lumière, l'encre, l'opacité, la poussée (vers le haut), et la durée de vie en secondes
 const GENRES_F={noire:[['#1a141a','#2a222a','#41363e','#6e5e64'],'#0e080e',.86,1.15,4.6],grise:[['#4c424a','#736870','#9c9094','#cabfba'],'#231a22',.8,.8,2.6],blanche:[['#8c93b2','#b9c1d6','#dfe6f0','#ffffff'],'#3c3c60',.84,.9,2.2],terre:[['#4a3324','#705136','#9a744c','#c89e6c'],'#24160e',.74,.35,1.7],
- gaz:[['#57661a','#87972a','#b2c242','#dde97c'],'#2c340c',.7,-.05,2.4],soir:[['#1c0b2e','#33143e','#5c1c44','#b8432e'],'#12061e',1,.9,3.6],nuit:[['#181d32','#1f263f','#28304e','#343f62'],'#12162a',.9,.05,5],or:[['#8a3408','#e87a14','#ffc03a','#fff4c0'],'#3a1404',.95,.6,1.6],rose:[['#7a4a8a','#b478ac','#e4a8c4','#ffe0e4'],'#3a1c4a',.85,.3,3.2]};
+ gaz:[['#57661a','#87972a','#b2c242','#dde97c'],'#2c340c',.7,-.05,2.4],soir:[['#1c0b2e','#33143e','#5c1c44','#b8432e'],'#12061e',1,.9,3.6],nuit:[['#181d32','#1f263f','#28304e','#343f62'],'#12162a',.9,.05,5],poudre:[['#8f6236','#c4965c','#ecca92','#fff4d4'],'#2c1610',1,.4,1.6],or:[['#8a3408','#e87a14','#ffc03a','#fff4c0'],'#3a1404',.95,.6,1.6],rose:[['#7a4a8a','#b478ac','#e4a8c4','#ffe0e4'],'#3a1c4a',.85,.3,3.2]};
 const CHAUD=[['#a01a10','#e8461a','#ffa22e','#fff0a0'],['#3c1012','#7c2014','#c4421a','#ff8c2e']];   // en feu, puis braise
 const paletteF=(()=>{const h=(c,a)=>((Math.round(a*255)<<24)|(parseInt(c.slice(5,7),16)<<16)|(parseInt(c.slice(3,5),16)<<8)|parseInt(c.slice(1,3),16))>>>0,o={};let i=0;for(const k in GENRES_F){const[t,e,a]=GENRES_F[k];o[k]={i:i++,plein:[...CHAUD.map(l=>l.map(c=>h(c,.96))),t.map(c=>h(c,a)),t.map(c=>h(c,a*.62))],encre:[h(e,.96),h(e,.96),h(e,Math.min(1,a+.08)),h(e,a*.6)]}}return o})();
 const genresF=Object.keys(GENRES_F);
@@ -52,7 +52,7 @@ class Fumee{
           const dx=i-X,s=Math.sqrt(m-dx*dx),H=zc+s;if(H>z[k]){z[k]=H;const u=(dx*.62+(i-QX)*.38*r/R)/r,v=(dy*.62+(j-QY)*.38*r/R)/r,t=-u*.5-v*.78+s/r*.4;n[k]=code+(t>.74?3:t>.3?2:t>-.18?1:0)}}}}}
     if(x1<x0){this.b=[0,0,0,0];return}x0=Math.max(1,x0-1);y0=Math.max(1,y0-1);x1=Math.min(w-1,x1+2);y1=Math.min(h-1,y1+2);this.b=[x0,y0,x1,y1];
     for(let y=y0;y<y1;y++)for(let x=x0,k=y*w+x0;x<x1;x++,k++){const H=z[k];if(!H){const m=z[k-1]?k-1:z[k+1]?k+1:z[k-w]?k-w:z[k+w]?k+w:-1;if(m>=0){const c=n[m];o[k]=paletteF[genresF[c>>4]].encre[c>>2&3]}continue}
-      const c=n[k],P=paletteF[genresF[c>>4]];let t=c&3;if(z[k-w]>H+2||z[k-1]>H+2.8||z[k+1]>H+2.8)t=t>1?t-1:0;o[k]=P.plein[c>>2&3][t]}
+      const c=n[k],P=paletteF[genresF[c>>4]];let t=c&3;if(z[k-w]>H+2||z[k-1]>H+2.8||z[k+1]>H+2.8)t=t>1?t-1:0;o[k]=P.plein[c>>2&3][t];if(this.opaque)o[k]|=0xff000000}
     this.cx.putImageData(this.im,0,0,x0,y0,x1-x0,y1-y0);const al=g.globalAlpha;g.globalAlpha=al*alpha;g.drawImage(this.cv,x0,y0,x1-x0,y1-y0,x0,y0,x1-x0,y1-y0);g.globalAlpha=al}
   vider(){this.l.length=0;this.u.fill(0);this.v.fill(0)}
 }
