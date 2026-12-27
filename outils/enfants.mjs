@@ -13,7 +13,7 @@ function enfant(id,g){
   let s=g*7919+13;const al=()=>(s=(s*16807)%2147483647)/2147483647,pris=a=>a[al()*a.length|0],r=rang_(id),b={},comps=[];
   for(let i=0;i<r;i++){const o=offreBonus(b,g*31),k=pris(o);b[k]=(b[k]||0)+1}
   let e=r*2;for(let i=0;i<40;i++){const k=pris(Object.keys(COMPETENCES)),c=COMPETENCES[k];if(comps.includes(k)||c.prix>e||c.apres&&!c.apres.some(a=>comps.includes(a)))continue;e-=c.prix;comps.push(k)}
-  const hs=Object.keys(HEROS).filter(k=>HEROS[k].m<=r);nouvellePartie(id,g,comps,r,'${dif}',b,r?{id:pris(hs),niv:Math.min(5,1+(r>>1))}:null);
+  const hs=Object.keys(HEROS).filter(k=>HEROS[k].m<=r);nouvellePartie(id,g,comps,r,'${dif}',bonusPour(b,pris(pouvoirsDe(b).concat(''))),r?{id:pris(hs),niv:Math.min(5,1+(r>>1))}:null);
   const coeurs=[],construire=max=>{for(let k=0;k<max;k++){
     if(al()<P.ameli){const l=defs.filter(d=>suite(d)&&suite(d)<=argent);if(l.length){ameliorer(pris(l),al()*2|0);continue}}
     const id=pris(arsenal().filter(i=>DEFENSES[i].prix<=argent&&(DEFENSES[i].prix>20||al()<.4)));if(!id)return;

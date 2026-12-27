@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.29.0 — 2026-12-27
+- Cartes pouvoir : on peut toutes les gagner, et on en choisit une avant chaque mission. Sans choix, on garde celle de la dernière fois. En bataille, son bouton a la même taille que l'artillerie.
+- L'écran « Qui vient avec toi ? » montre les héros en buste, avec ce qu'ils tiennent.
+- Le capitaine a un bras et une main gantée pour lever son sabre, et porte ses médailles.
+- À l'écran-titre, la lame du capitaine ne ressort plus toute seule au-dessus des lettres.
+
 ## 0.28.0 — 2026-12-27
 - Les croix des emplacements reprennent la couleur de la terre, et les obus ne les effacent plus.
 - Les ruines montent deux fois plus haut : crête cassée, brique, restes d'enduit, fenêtres vides. Les obus les ébrèchent.

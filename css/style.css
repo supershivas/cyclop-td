@@ -232,3 +232,10 @@ button.tVoix{flex:none}.neuf>.tVoix{position:absolute;right:10px;top:10px;z-inde
 @keyframes decouvre{0%,60%{opacity:0;transform:scale(.3)}85%{opacity:1;transform:scale(1.25)}100%{opacity:1}}
 .noeud.neuf_n{animation:decouvre 2.4s both}
 @media(prefers-reduced-motion:reduce){.noeud.neuf_n{animation:none}}
+
+/* le pouvoir emmené en mission, sur l'écran de départ ; en bataille, son bouton a la taille de l'artillerie */
+#choixP{display:flex;align-items:center;gap:14px;margin-right:8px}#choixP b{color:var(--creme);font-size:20px;text-align:right;line-height:1.05;max-width:150px}#choixP .rond{width:50px;height:50px;min-height:50px!important;padding:0!important;background:radial-gradient(circle,#fbf4e2 56%,#e6d9b8 62%,var(--b2) 64%);box-shadow:0 0 0 3px var(--ink);opacity:.72}#choixP .rond.sel{opacity:1;box-shadow:0 0 0 3px var(--ink),0 0 0 7px var(--or),0 0 0 9px var(--ink)}
+#choixP.neuf_ b{color:var(--or)}#choixP.neuf_ .rond{opacity:1;animation:appelP 1.1s ease-in-out infinite alternate}@keyframes appelP{to{transform:scale(1.1)}}@media(prefers-reduced-motion:reduce){#choixP .rond{animation:none!important}}
+@media(max-width:760px){#choixP b{display:none}#choixP.neuf_ b{display:block;max-width:90px;font-size:17px}#herosE .tete h2{font-size:25px}}
+@media(min-width:1500px) and (min-height:800px){#choixP b{font-size:28px;max-width:260px}#choixP .rond{width:74px;height:74px}}
+#cartesP{left:calc(16px + var(--g))}#cartesP .carteP{width:74px;height:74px}

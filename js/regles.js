@@ -38,9 +38,13 @@ const rendable=(id,comps)=>{if(!comps.includes(id))return false;const r=comps.fi
 // Bonus : b = {id: niveau}. Un choix est dû par mission gagnée ; le tirage se déduit de la campagne, donc recharger la page ne le change pas.
 const niveauxBonus=b=>Object.values(b).reduce((a,n)=>a+n,0);
 const bonusDus=(res,b)=>Math.max(0,Math.min(gagneesDe(res),Object.keys(BONUS).length*3)-niveauxBonus(b));
+// Les cartes pouvoir se collectionnent, une seule part en mission (demande de Jérôme, 0.29.0) : celle qu'on choisit au départ, sinon celle d'avant.
+const pouvoirsDe=b=>Object.keys(b).filter(k=>BONUS[k]?.p&&b[k]>0);
+const carteDe=(b,c)=>{const l=pouvoirsDe(b);return l.includes(c)?c:l[0]||''};
+const bonusPour=(b,c)=>Object.fromEntries(Object.entries(b).filter(([k])=>!BONUS[k]?.p||k===carteDe(b,c)));
 function offreBonus(b,g){                             // trois bonus différents ; dès qu'on en a un, l'un des trois permet de le monter
   const n=niveauxBonus(b);let s=(g^(n+1)*2654435761)>>>0;const al=()=>{s=(s+0x6D2B79F5)>>>0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-  const nbP=Object.keys(b).filter(k=>BONUS[k]?.p).length,l=Object.keys(BONUS).filter(k=>(b[k]||0)<3&&n+1>=(BONUS[k].m||0)&&(!BONUS[k].p||b[k]||nbP<POUVOIRS_MAX)),tire=q=>q.splice(al()*q.length|0,1)[0],o=[],connus=l.filter(k=>b[k]);
+  const nbP=Object.keys(b).filter(k=>BONUS[k]?.p).length,l=Object.keys(BONUS).filter(k=>(b[k]||0)<3&&n+1>=(BONUS[k].m||0)),tire=q=>q.splice(al()*q.length|0,1)[0],o=[],connus=l.filter(k=>b[k]);
   if(connus.length)o.push(tire(connus));const neufs=l.filter(k=>BONUS[k].p&&!b[k]);if(!nbP&&neufs.length)o.push(tire(neufs));   // tant qu'il n'a aucune carte pouvoir, on lui en propose une
   const reste=l.filter(k=>!o.includes(k));while(o.length<3&&reste.length)o.push(tire(reste));
   for(let i=o.length-1;i>0;i--){const j=al()*(i+1)|0;[o[i],o[j]]=[o[j],o[i]]}return o}

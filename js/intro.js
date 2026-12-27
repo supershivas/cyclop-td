@@ -70,7 +70,7 @@ function peindreIntro(t){const x=intro.x,l=intro.l,pas=Math.floor(t*12),neuf=pas
   // les héros bondissent, puis respirent
   const R=clamp((l-520)*.18,-52,0),a=sortie(entre(t,1.7,1.9)),b=sortie(entre(t,1.76,1.96)),so=vie%10<5?0:1,cX=R-42+(a-1)*230,tX=l-190-R+(1-b)*230,Yh=28;
   ruban(tX+148,Yh+150,1,74,13,'#d8301e','#8a1622',pas,0);ruban(tX+150,Yh+158,1,54,10,'#ff6a42','#a81c1c',pas,1.4);
-  spI('capitaine',cX,Yh+so);spI('tireuse',tX,Yh+(so^1));
+  spI('capitaineT',cX,Yh+so);spI('tireuse',tX,Yh+(so^1));
   // ils clignent des yeux
   if(t>3&&t%4.3<.1){x.fillStyle='#b8683c';x.fillRect(cX+75,Yh+so+83,22,10);x.fillRect(cX+113,Yh+so+82,13,8);x.fillStyle='#140a18';x.fillRect(cX+74,Yh+so+92,24,2);x.fillRect(cX+113,Yh+so+89,14,2)}
   if(t>3&&(t+1.7)%3.7<.1){const q=X=>tX+229-X;x.fillStyle='#b8683c';x.fillRect(q(98),Yh+(so^1)+70,26,18);x.fillRect(q(125),Yh+(so^1)+68,15,17);x.fillStyle='#140a18';x.fillRect(q(98),Yh+(so^1)+87,27,2);x.fillRect(q(125),Yh+(so^1)+84,15,2)}

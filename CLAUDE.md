@@ -26,7 +26,7 @@
 | Lancer la vague | Espace | bouton rouge | Y |
 | Artillerie | B puis clic | bouton rouge, puis la zone | croix bas, puis A |
 | Pouvoir du héros | H | toucher son portrait | R3 |
-| Cartes pouvoir | J, K | rond, puis la zone | croix gauche, croix droite (sans gaz) |
+| Carte pouvoir (choisie avant la mission) | J | rond, puis la zone | croix gauche |
 | Masques à gaz (si du gaz est annoncé) | M | bouton Masques | croix droite |
 | Vitesse | V | bouton x1 | croix haut |
 | Carte, zoom | flèches ou ZQSD, molette | un doigt, deux doigts | stick droit, L2 et R2 |
@@ -144,7 +144,7 @@ node outils/stamp-version.mjs     # après chaque changement de version.json
 - Carte de campagne : `js/carte.js`. Un paysage peint à l'ouverture (`preparerCarte`, gardé tant que les étoiles ne changent pas), puis animé (`animerCarte`). `FLORE` dit ce qui pousse autour de chaque mission. Les boutons `.noeud` restent du DOM pour le clavier et la manette ; le canvas lit leur place.
 - Murs : `hautMur()` donne la hauteur au pixel (jusqu'à seize ; six devant un emplacement, sinon il cache la croix), `faceMur()` la brique, l'enduit, les fenêtres ou les créneaux du fort. `monterMurs()` relève la pierre à chaque bloc repeint, `poserMurs()` la range avec les hommes.
 - Missions sombres (oise, bourbier, caillebotis, crete) : `sombre` teinte une copie de l'atlas pour le décor seul, `noir` et `averse` ne changent que le dessin. Les hommes gardent leurs couleurs, et la vue des défenses ne change pas.
-- Cartes pouvoir : `cartesP()` les liste, `jouerCarte(id,x,y)` agit. Deux au plus par campagne (`POUVOIRS_MAX`), une proposée tôt. Celles à zone reprennent l'outil artillerie avec `zone`. L'attente ne baisse que pendant les vagues.
+- Cartes pouvoir : `cartesP()` les liste, `jouerCarte(id,x,y)` agit. On peut toutes les gagner, une seule part en mission (0.29.0, demande de Jérôme : pas de pouvoirs à l'infini) : `campagne.carteP`, choisie sur l'écran des héros (`choixPouvoir`), sinon celle d'avant (`carteDe`, `bonusPour`). Une bataille sauvée avec deux cartes les garde. Celles à zone reprennent l'outil artillerie avec `zone`. L'attente ne baisse que pendant les vagues.
 - Bords de l'écran : `--g`, `--d`, `--b` et `--h` (haut : la barre d'état de l'iPad, vue en 0.18.0 par-dessus les boutons). Tout ce qui se colle en haut ajoute `var(--h)`. Se simule dans Chromium par `Emulation.setSafeAreaInsetsOverride`.
 - Taille de l'écran : toujours `fenetre()`, jamais `innerHeight`, qui oublie la barre d'état quand le jeu est installé sur iPhone.
 - Vérifier aussi dans WebKit, le moteur de Safari (paquet Ubuntu `gir1.2-webkit2-4.1`), à 1280, 1512 et 1728 de large : Chromium ne montre pas ses défauts.
@@ -175,7 +175,7 @@ node outils/stamp-version.mjs     # après chaque changement de version.json
 - `routes` : la clé du dessin doit contenir la mission. En 0.24.1, les flèches de la mission d'avant restaient à l'écran et l'ennemi semblait marcher hors du chemin.
 - Boutons et emplacements : rien au milieu de l'écran en préparation. L'annonce de la vague est dans la barre du haut ; `bienCadrer()` ouvre la carte là où les boutons cachent le moins de places ; `voiler()` rend transparente une étiquette posée sur une place.
 - Icônes des améliorations : `outils/intro_icones.py`, quarante-huit pixels, noms `k_…`, rangées dans l'image de l'intro ; `F[n].intro` les fait passer par `icone()`. Un test refuse une amélioration sans icône.
-- Portraits : `finir()` dans `make_intro.py` ajoute demi-teintes, traits colorés et contre-jour. Les yeux en sont exclus : ils se délavaient.
+- Portraits : `p_…` cadre la tête (petits ronds), `b_…` le buste (cartes de héros, 0.29.0) : coupés au menton, tout le travail sur les bustes restait invisible. `finir()` dans `make_intro.py` ajoute demi-teintes, traits colorés et contre-jour. Les yeux en sont exclus : ils se délavaient.
 - Carte : une mission fermée n'apparaît pas, ni son décor ni sa route. La fumée qui la cache défile sans arrêt (`peindreMer` : trois bancs sans raccord, un pochoir, des volutes en lisière) ; `campagne.vuC` retient ce qui était ouvert, et le vent chasse la fumée des missions neuves (`mer.part`). Des boules cernées une à une ressemblaient à des galets : une volute est une grappe avec un seul contour. Coût : 6 ms par image, treize fois par seconde.
 - Un seul chemin (0.27.0, demande de Jérôme) : `ouverte()` n'ouvre que les suites de la mission gagnée la plus avancée (`etapeDe`). Rien de plus ne se sauve. Perdre ne ferme rien ; une bataille en cours se finit toujours (`ouv`). Conséquences : neuf missions, vingt-sept étoiles, `ETOILES_USINE` à 18 (30 était devenu impossible), une lanterne à chaque étape des deux côtés. Un test parcourt tous les chemins.
 - Croix des places (`croixTerre`) : couleur de terre, dessinée par-dessus le sol, sinon la brique du Saillant et les obus l'effacent. Le jaune vif de la 0.27.0 a été essayé puis refusé par Jérôme : trop explicite.

@@ -78,11 +78,17 @@ def proche(a,b):                             # même matière : teintes voisines
     A,B=[colorsys.rgb_to_hsv(*(v/255 for v in c[:3])) for c in(a,b)];d=abs(A[0]-B[0]);return min(d,1-d)<.09 or A[1]<.16 and B[1]<.3 or B[1]<.16 and A[1]<.3
 PE,PO,PC='#f0b88c','#b8683c','#ffe0b8'       # peau, ombre, lumière
 
-def capitaine(k=1,ox=0,oy=0,w=230,h=215):
+def capitaine(k=1,ox=0,oy=0,w=230,h=215,arme=1):
     t=T(w,h,k,ox,oy)
-    # sabre levé
-    t.f('M176 214 L160 168 L172 164 L190 214 Z','#8a5a32');t.f('M168 170 L206 6 L215 2 L213 14 L181 172 Z','#cfe0ee');t.f('M168 170 L206 6 L210 8 L174 171 Z','#7f9ab8',None);t.l('M206 6 L215 2 L213 14 L181 172')
-    t.f('M154 172 Q172 156 198 172 L196 180 Q174 168 156 182 Z','#f0c04a');t.l('M160 172 Q174 163 190 171','#fff0b0',1.5)
+    # sabre levé (sauf à l'écran-titre, où la lame ressortait seule au-dessus des lettres) : la lame, la main gantée qui serre la poignée sous sa garde, puis l'avant-bras et le bras jusqu'à l'épaule
+    if arme:
+        B='M190 110 Q200 58 213 3 Q219 56 203 110 Z';t.f(B,'#dcebf6');t.dans(B,('M186 112 Q196 60 213 3 Q207 60 197 112 Z','#86a2c0'));t.l('M200 104 Q208 58 212 22','#ffffff',1.2)
+        t.f('M194 136 L206 135 L207 147 L195 148 Z','#c88a2a')
+        V='M140 154 Q170 160 202 182 L210 215 L146 215 Z';t.f(V,'#2c4690');t.dans(V,('M136 176 Q168 186 214 204 L212 216 L140 216 Z','#18265a'))
+        V='M184 146 L212 143 Q222 164 228 188 Q226 210 206 211 Q186 206 180 190 Z';t.f(V,'#2c4690');t.dans(V,('M180 146 L193 144 Q194 176 206 212 L176 208 Z','#18265a'),('M207 142 L214 142 Q226 170 229 192 L220 200 Q218 168 207 142 Z','#5878c8'));t.l('M194 186 L204 192 M192 176 L200 180',E,1.2)
+        V='M182 136 L212 133 L215 149 L184 153 Z';t.f(V,'#c0281c');t.dans(V,('M180 134 L192 134 L194 154 L182 154 Z','#7a1420'));t.l('M184 140 L213 137','#f0c04a',1.8)
+        V='M185 114 Q184 109 190 109 L206 108 Q212 109 211 115 L212 133 Q198 138 185 135 Z';t.f(V,'#f4ead0');t.dans(V,('M183 108 L191 108 L192 138 L184 138 Z','#b8a88c'));t.l('M190 116 L210 115 M190 122 L211 121 M190 128 L211 127',E,1.2)
+        t.f('M178 108 Q196 100 216 105 L217 111 Q198 107 180 114 Z','#f0c04a');t.l('M184 108 Q198 103 212 106','#fff0b0',1.2);t.l('M214 108 Q224 124 208 140',E,5);t.l('M214 108 Q223 124 208 139','#f0c04a',2.4)
     # buste
     t.f('M2 215 L10 172 Q18 152 46 146 L70 138 L112 138 L136 146 Q158 154 164 180 L170 215 Z','#2c4690')
     t.dans('M2 215 L10 172 Q18 152 46 146 L70 138 L112 138 L136 146 Q158 154 164 180 L170 215 Z',('M0 215 L8 168 L44 146 L66 142 L60 178 L70 215 Z','#18265a'),('M146 150 L166 180 L172 215 L160 215 L152 182 Z','#5878c8'))
@@ -96,6 +102,9 @@ def capitaine(k=1,ox=0,oy=0,w=230,h=215):
     # baudrier, boutons
     t.f('M40 150 L52 146 L132 215 L112 215 Z','#7a4a2a');t.l('M50 147 L130 215','#c08850',1.5)
     for y in(182,198):t.f(f'M{76} {y} L{82} {y} L{82} {y+6} L{76} {y+6} Z','#ffd860')
+    # décorations : deux rubans et leurs médailles, un brandebourg d'or
+    for x,c in((124,'#c0281c'),(138,'#3a8a4a')):t.f(f'M{x} 178 L{x+10} 179 L{x+9} 190 L{x+1} 189 Z',c);t.l(f'M{x+5} 179 L{x+5} 189','#fff0b0',1.4);t.f(f'M{x+5} 189 L{x+10} 195 L{x+5} 201 L{x} 195 Z','#ffd860')
+    t.l('M20 190 Q44 214 70 196','#c88a2a',3);t.l('M22 184 Q46 206 72 188','#f0c04a',2)
     # cou, tête
     t.f('M74 112 L72 134 Q92 148 112 134 L110 114 Z',PO)
     V='M56 62 L57 92 Q59 108 72 120 L90 134 Q100 139 109 132 L122 116 Q130 102 131 86 L130 58 Z'
@@ -304,11 +313,11 @@ if __name__=='__main__':
     import base64,io,os
     from fontTools.ttLib import TTFont
     ici=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..');ft=TTFont(ici+'/assets/polices/barlow-condensed-latin-700-normal.woff2');ft.flavor=None;ft.save('/tmp/bc7.ttf')
-    I={'capitaine':capitaine(),'tireuse':tireuse(),'colosse':colosse(),'yeuxC':capitaine(4.6,-32,-64,560,126),'yeuxT':tireuse(4.6,-34,-55,560,126),'dynamiteur':dynamiteur(),'infirmiere':infirmiere(),'costaud':costaud(),'yeuxD':dynamiteur(4.6,20,-67,800,126),'yeuxI':infirmiere(4.6,20,-67,800,126),'yeuxB':costaud(4.6,20,-68,800,126)};L={}
+    I={'capitaine':capitaine(),'capitaineT':capitaine(arme=0),'tireuse':tireuse(),'colosse':colosse(),'yeuxC':capitaine(4.6,-32,-64,560,126),'yeuxT':tireuse(4.6,-34,-55,560,126),'dynamiteur':dynamiteur(),'infirmiere':infirmiere(),'costaud':costaud(),'yeuxD':dynamiteur(4.6,20,-67,800,126),'yeuxI':infirmiere(4.6,20,-67,800,126),'yeuxB':costaud(4.6,20,-68,800,126)};L={}
     for n,t,h in(('haut','ON NE',36),('bas','PASSE PAS',58)):
         l,w=lettres(t,h,'/tmp/bc7.ttf');L[n]={'w':w,'x':[int(a) for a,_ in l]}
         for i,(_,o) in enumerate(l):I[f'{n}{i}']=o
-    for n in('capitaine','tireuse','dynamiteur','infirmiere','costaud'): I[n]=finir(I[n],(102,62,166,92) if n=='tireuse' else (70,74,130,98))
+    for n in('capitaine','capitaineT','tireuse','dynamiteur','infirmiere','costaud'): I[n]=finir(I[n],(102,62,166,92) if n=='tireuse' else (70,74,130,98))
     for n in I:
         if n.startswith('yeux'): I[n]=finir(I[n],(0,0,999,999))
     from intro_icones import icones

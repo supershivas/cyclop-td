@@ -174,6 +174,9 @@ test('bonus : trois propositions différentes, stables, qui montent jusqu’au n
   for (const [k, d] of Object.entries(json("Object.fromEntries(Object.entries(BONUS).map(([k,d])=>[k,{ic:d.ic,n:d.n,t:d.n.map(d.dit)}]))"))) { vrai(d.ic, k); egal(d.n.length, 3); vrai(d.n[0] < d.n[1] && d.n[1] < d.n[2], k); vrai(d.t.every(t => t.endsWith('.') && !/NaN|undefined/.test(t)), k); }
   egal(json("bonusDus({lisiere:{e:2},meuse:{e:1},col:{e:0}},{pivot:1})"), 1);
 });
+test('cartes pouvoir : on les garde toutes, une seule part, et sans choix c’est la dernière', () => {
+  const b = "{tir:2,fumee:1,appui:3}"; assert.deepEqual(json(`bonusPour(${b},'appui')`), { tir: 2, appui: 3 }); assert.deepEqual(json(`bonusPour(${b},'genie')`), { tir: 2, fumee: 1 }); assert.deepEqual(json("bonusPour({tir:1},undefined)"), { tir: 1 }); assert.equal(json(`carteDe(${b},undefined)`), 'fumee');
+  assert.ok(json("(()=>{for(let g=1;g<60;g++){const o=offreBonus({fumee:1,appui:1},g);if(o.some(k=>BONUS[k].p&&k!=='fumee'&&k!=='appui'))return true}return false})()"), 'une troisième carte peut venir'); });
 test('bonus : ils agissent et se sauvent', () => {
   f("nouvellePartie('meuse',5,[],99,'normal',{mines:2,colis:3})"); egal(f("defs.filter(d=>d.id==='fougasse').length"), 6); egal(f('argent===MISSIONS.meuse.argent+difD().argent'), true);
   f("moral=10;vague=2;passesV=stats.passes;finVague()"); egal(f('moral'), 13); egal(json('etatPartie().bonus.mines'), 2);
@@ -218,8 +221,8 @@ test('dynamiteur, infirmière, costaud : chacun son pouvoir', () => {
   egal(f('xpRecrue({capitaine:181})'), 90);
   for (const k of json('Object.keys(HEROS)')) { for (const n of [f(`HEROS.${k}.pouvoir.ic`), `h_${k}_marche`, `h_${k}_tir`]) vrai(ATLAS_.includes('"' + n + '"'), n); }
 });
-test('cartes pouvoir : deux au plus, une proposée tôt, et chacune agit', () => {
-  for (let g = 1; g < 60; g++) { const b = {}; for (let i = 0; i < 15; i++) { const o = json(`offreBonus(${JSON.stringify(b)},${g})`); if (i === 1) vrai(o.some(k => json(`!!BONUS['${k}'].p`)), 'graine ' + g); const k = o.find(k => json(`!!BONUS['${k}'].p`) && !b[k]) || o[g % 3]; b[k] = (b[k] || 0) + 1; } vrai(Object.keys(b).filter(k => json(`!!BONUS['${k}'].p`)).length <= 2); }
+test('cartes pouvoir : une proposée tôt, une seule en mission, et chacune agit', () => {
+  for (let g = 1; g < 60; g++) { const b = {}; for (let i = 0; i < 15; i++) { const o = json(`offreBonus(${JSON.stringify(b)},${g})`); if (i === 1) vrai(o.some(k => json(`!!BONUS['${k}'].p`)), 'graine ' + g); const k = o.find(k => json(`!!BONUS['${k}'].p`) && !b[k]) || o[g % 3]; b[k] = (b[k] || 0) + 1; } egal(json(`Object.keys(bonusPour(${JSON.stringify(b)},'genie')).filter(k=>BONUS[k].p).length`), 1); }
   f("nouvellePartie('meuse',5,[],99,'normal',{fumee:2,appui:3,ravitaille:1,genie:3})"); vrai(f("jouerCarte('fumee')")); f("lancerVague();argent=0"); egal(f("jouerCarte('ravitaille')"), ''); egal(f('argent'), 50); vrai(f("jouerCarte('ravitaille')"), 'attente');
   f("jouerCarte('fumee',300,500);ennemis.push({t:'fantassin',x:300,y:500,pv:9,max:9,a:0,k:.5,c:0,vu:0,p:0,cd:0,v:0});ennemiTick(ennemis[ennemis.length-1],1/60)"); egal(f('ennemis[ennemis.length-1].fumee'), true); vrai(f('ennemis[ennemis.length-1].cd>0')); const n = f('obus.length'); f("jouerCarte('appui',300,400)"); egal(f('obus.length') - n, 9);
   f("argent=999;for(let i=0;i<60&&!defs.length;i++)poser('tirailleurs',X0+60+i*5,660);defs[0].pv=1;jouerCarte('genie')"); egal(f('defs[0].pv'), f('st(defs[0]).pv')); egal(f("refusCarte('genie').includes('encore')"), true);
