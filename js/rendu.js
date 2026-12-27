@@ -270,12 +270,12 @@ function voisins(q,f){                           // les copies d'un objet proche
 let figurants=[];                                // ennemis montrés par le tuto avant la bataille : du dessin, pas des assaillants
 // Les emplacements : la terre tassée est peinte dans le terrain (poserVoies), on n'ajoute ici que des sacs de sable (outils/debout_sacs.py), cinq tas différents.
 // Demande de Jérôme : intégrés au sol, rien qui ressemble à un bouton. Un trait doré n'apparaît que lorsqu'on tient une défense, ou pendant la leçon.
-// La croix jaune des places libres (demande de Jérôme : on doit savoir tout de suite où poser). Les mêmes coups de bêche que dans la terre, mais dessinés par-dessus : ni les obus ni la brique ne l'effacent.
-const croixJ=new Map();
-function croixJaune(p){const cle=(p.x|0)+','+(p.y|0);let c=croixJ.get(cle);if(c)return c;const L=21,n=L*2+1,b=coupsDeBeche(p.x*.7+p.y),P=(X,Y)=>b(Y-L,L-X);c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),plein=(X,Y)=>P(X,Y)<0;
-  for(let Y=0;Y<n;Y++)for(let X=0;X<n;X++){const v=P(X,Y);if(v<0)x.fillStyle=!plein(X,Y-1)?'#fff9a8':!plein(X,Y+1)?'#e8a80c':v<-.62?'#ffd200':'#ffe62e';else if(v>0)x.fillStyle='#ffdc3c';else if(plein(X-1,Y)||plein(X+1,Y)||plein(X,Y-1)||plein(X,Y+1)||plein(X,Y-2))x.fillStyle='#2a1408';else continue;x.fillRect(X,Y,1,1)}
-  if(croixJ.size>90)croixJ.clear();croixJ.set(cle,c);return c}
-function dessinerPlaces(){if(!aPlaces())return;const pose=outil&&DEFENSES[outil]&&surPlace(outil)||leconA==='ronds';voies.places.forEach((p,i)=>{if(!enVue(p.x,p.y,30)||placePrise(p))return;const X=PX(p.x,p.y),Y=PY(p.x,p.y);g.drawImage(croixJaune(p),X-21,Y-21);
+// La croix des places libres, couleur de terre (Jérôme a refusé le jaune vif de la 0.27.0, trop voyant). Les mêmes coups de bêche que dans le sol, mais dessinés par-dessus : ni les obus ni la brique ne les effacent.
+const croixT=new Map();
+function croixTerre(p){const cle=mission.id+(p.x|0)+','+(p.y|0);let c=croixT.get(cle);if(c)return c;const L=21,n=L*2+1,b=coupsDeBeche(p.x*.7+p.y),P=(X,Y)=>b(Y-L,L-X),R=RAMP[TERRE];c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),im=x.createImageData(n,n),d=new Uint32Array(im.data.buffer);
+  for(let Y=0;Y<n;Y++)for(let X=0;X<n;X++){const v=P(X,Y);if(v<0)d[Y*n+X]=R[P(X,Y-1)>=0||v<-.62?0:1];else if(v>0)d[Y*n+X]=R[5];else if(P(X,Y-1)<0)d[Y*n+X]=R[5]}
+  x.putImageData(im,0,0);if(croixT.size>90)croixT.clear();croixT.set(cle,c);return c}
+function dessinerPlaces(){if(!aPlaces())return;const pose=outil&&DEFENSES[outil]&&surPlace(outil)||leconA==='ronds';voies.places.forEach((p,i)=>{if(!enVue(p.x,p.y,30)||placePrise(p))return;const X=PX(p.x,p.y),Y=PY(p.x,p.y);g.drawImage(croixTerre(p),X-21,Y-21);
   spr('sacs_place',p.g==='creux'?2:[0,1,3,4][(p.x*7+p.y*3|0)&3],p.x,p.y,i%2?19:-19,-10);
   if(pose||pointRoue&&pointRoue.x===p.x&&pointRoue.y===p.y){g.fillStyle='#ffd979';for(let a=0;a<44;a++)if(a%4<2){const q=a*PI/22;g.fillRect(Math.round(X+Math.cos(q)*22)-1,Math.round(Y+Math.sin(q)*19)-1,2,2)}}})}
 /* ---------- la scène ---------- */

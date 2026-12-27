@@ -1,9 +1,9 @@
 {
-  "version": "0.27.0",
+  "version": "0.28.0",
   "date": "2026-12-27",
   "changes": [
-    "Une croix jaune vif marque chaque endroit où poser une défense.",
-    "Sur la carte, une mer de fumée cache la suite, et le vent la chasse quand une mission s'ouvre.",
-    "Il faut choisir son chemin : gagner d'un côté ferme l'autre."
+    "Les maisons en ruine ont de vrais murs cassés, en brique, avec leurs fenêtres vides.",
+    "Le fort a des murs droits et des créneaux de tir.",
+    "Les croix des emplacements reprennent la couleur de la terre."
   ]
 }

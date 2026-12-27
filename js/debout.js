@@ -54,13 +54,26 @@ function debout(n,i,x,y,ox,oy){
   const hq=f[5]-2,cache=(o,m)=>Math.abs(PX(o.x,o.y)-X)<f[2]/2+m&&sol-PY(o.x,o.y)>-2&&sol-PY(o.x,o.y)<hq,a=/^(ar_|sapin_fete)/.test(n)&&!/(mort|brule)$/.test(n)&&(ennemis.some(e=>!e.mort&&cache(e,-3))||defs.some(d=>cache(d,2)))?.4:g.globalAlpha;
   pileD.push([sol+(BIAIS[n]||0),f,X-f[4],Y-f[5],a,h,coupe?0:rayonO(n),X,Y,src]);return true}
 const DECOR_=/^(caisse|t_)/;
-// Les murs montent de huit pixels : le dessus glisse vers le haut, la face du bas apparaît. Rangés par bandes de quatre lignes pour passer devant ou derrière les hommes.
-const HM=8,mursC=document.createElement('canvas'),murT=new Uint8Array(64*64);mursC.width=HT;mursC.height=W/4*(HM+4);const mursG=mursC.getContext('2d');
+// Les murs montent jusqu'à seize pixels (0.28.0) : le dessus glisse vers le haut, la face du bas apparaît. Rangés par bandes de quatre lignes pour passer devant ou derrière les hommes.
+// Une ruine a sa crête cassée, sa brique, ses restes d'enduit et ses fenêtres vides ; un fort est droit, en béton, avec des créneaux de tir. Un mur reste bas devant un emplacement : il ne doit pas le cacher.
+const HM=16,mursC=document.createElement('canvas'),murT=new Uint8Array(64*64);mursC.width=HT;mursC.height=W/4*(HM+4);const mursG=mursC.getContext('2d');
 const estMur=(x,y)=>{if(x<0||y<0||x>=W||y>=HT)return false;const k=y*W+x;return M[k]===PIERRE&&H[k]>1.15&&H[k]<2.6};
+const teint=(c,k)=>(255<<24)|(Math.min(255,((c>>16)&255)*k)<<16)|(Math.min(255,((c>>8)&255)*k)<<8)|Math.min(255,(c&255)*k);
+const grainM=(x,y)=>{const q=Math.sin(x*12.9898+y*78.233)*43758.5453;return q-Math.floor(q)},ondeM=(x,y,n)=>{const a=Math.floor(x/n),b=Math.floor(y/n),u=x/n-a,v=y/n-b,m=(p,q,t)=>p+(q-p)*t*t*(3-2*t);return m(m(grainM(a,b),grainM(a+1,b),u),m(grainM(a,b+1),grainM(a+1,b+1),u),v)};
+const auFort=(x,y)=>mission.type==='fort'&&Math.abs(x-FX)<FL+4&&Math.abs(y-FY)<FH+4;
+function hautMur(x,y){if(auFort(x,y))return 10;const bas=voies&&voies.places.some(p=>x>p.x-6&&x-p.x<44&&Math.abs(y-p.y)<34);const h=4+ondeM(x+7,y+3,11)*15+grainM(x>>1,y>>1)*2.4;return Math.round(Math.min(bas?6:HM,h))}
+const BRIQUE_=['#54261d','#7e3a2a','#a04e38','#bd6c4e'].map(hex),ENDUIT_=['#7d6c58','#a8926f','#cbb48c','#e4d2ac'].map(hex);
+const mele=(a,b,k)=>{let r=255<<24;for(const s of[0,8,16])r|=Math.round(((a>>s)&255)*(1-k)+((b>>s)&255)*k)<<s;return r};
+function faceMur(x,y,z,z0){const X=HT-1-y,sol=z0-z,p=RAMP[PIERRE];   // sol : la hauteur au-dessus du sol
+  if(auFort(x,y)){const u=((X%26)+26)%26;if(sol>3&&sol<7&&u>7&&u<17)return p[sol===6?1:0];return p[z===1?5:sol===0?0:u===0?1:sol<3?2:3]}
+  const c=Math.floor(X/19),u=X-c*19;if(z0>9&&grainM(c,3)>.35&&u>6&&u<13&&sol>2&&sol<9)return sol===3?ENDUIT_[1]:hex('#171019');   // une fenêtre vide et son appui
+  const joint=sol%3===0||(X+((sol/3|0)&1)*3)%6===0,ton=(joint?1:2)+(z===1?1:0)-(sol===0?1:0),enduit=ondeM(X+40,sol*1.6,7)>.55;return mele((enduit?ENDUIT_[clamp(z===1?3:sol<2?1:2,0,3)]:BRIQUE_[clamp(ton,0,3)]),p[clamp(ton+1,0,6)],(p[4]&255)+((p[4]>>8)&255)+((p[4]>>16)&255)<330?.74:.42)}
 function monterMurs(x0,y0,w,h,d){if(w>16||h>16){for(let i=0;i<w;i+=16)for(let j=0;j<h;j+=16){const l=Math.min(16,w-i),m=Math.min(16,h-j),q=new Uint32Array(l*m);for(let a=0;a<l;a++)for(let b=0;b<m;b++)q[a*m+m-1-b]=d[(i+a)*h+h-1-j-b];monterMurs(x0+i,y0+j,l,m,q)}return}
   const lourds=decor.filter(q=>q.lourd||q.n==='tourelle').filter(q=>q.x>x0-34&&q.x<x0+w+34&&q.y>y0-34&&q.y<y0+h+34),mur=(x,y)=>estMur(x,y)&&!lourds.some(q=>{const[a,b]=LOURD[q.n]||(q.n==='peniche'?[33,11]:[19,19]);return Math.abs(q.x-x)<=a+1&&Math.abs(q.y-y)<=b+1});
-  let o=null,im=null;const L=HM+4;for(let i=0;i<w;i++)for(let j=0;j<h;j++){if(!mur(x0+i,y0+j))continue;if(!o){im=mursG.createImageData(h,w/4*L);o=new Uint32Array(im.data.buffer)}
-    const r=i&3,b=(i>>2)*L,X=h-1-j;o[(b+r)*h+X]=d[i*h+h-1-j];if(!mur(x0+i+1,y0+j))for(let z=1;z<=HM;z++){const joint=z%4===0||(X+((z>>2)&1)*4)%8===0,k=joint?.55:.8-z*.018,c=RAMP[PIERRE][3];o[(b+r+z)*h+X]=(255<<24)|(((c>>16)&255)*k<<16)|(((c>>8)&255)*k<<8)|((c&255)*k)}}
+  const h_=(x,y)=>mur(x,y)?hautMur(x,y):0;let o=null,im=null;const L=HM+4,pose=(X,Y,c)=>{o[Y*h+X]=c};
+  for(let i=0;i<w;i++)for(let j=0;j<h;j++){const x=x0+i,y=y0+j,z0=h_(x,y);if(!z0)continue;if(!o){im=mursG.createImageData(h,w/4*L);o=new Uint32Array(im.data.buffer)}
+    const Y=(i>>2)*L+(i&3)+HM-z0,X=h-1-j,vis=z0-h_(x+1,y);pose(X,Y,teint(d[i*h+X],h_(x,y+1)<z0-1?1.25:h_(x-1,y)<z0-1?1.14:1));   // la lumière vient du haut à gauche
+    for(let z=1;z<=vis;z++)pose(X,Y+z,faceMur(x,y,z,z0))}
   const t=(y0>>4)*64+(x0>>4);murT[t]=o?1:0;if(o)mursG.putImageData(im,HT-y0-h,(x0>>2)*L)}
 function poserMurs(){const L=HM+4;for(let bx=Math.max(0,cam.y>>4);bx<=(cam.y+vh+HM)>>4&&bx<W>>4;bx++)for(let by=0;by<HT>>4;by++)if(murT[by*64+bx]){const sx=HT-(by<<4)-16,X=sx-cam.x|0;if(X>vw||X<-16)continue;for(let b=0;b<4;b++){const x=bx*16+b*4,Y=x-cam.y-HM|0;pileD.push([x-cam.y+3,[sx,(bx*4+b)*L,16,L],X,Y,1,L,0,X,Y,mursC])}}}
 function poserDebout(){poserMurs();const l=pileD;pileD=null;l.sort((a,b)=>a[0]-b[0]);

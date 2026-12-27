@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.28.0 — 2026-12-27
+- Les croix des emplacements reprennent la couleur de la terre, et les obus ne les effacent plus.
+- Les ruines montent deux fois plus haut : crête cassée, brique, restes d'enduit, fenêtres vides. Les obus les ébrèchent.
+- Le fort a des murs droits, en béton, percés de créneaux de tir.
+- Un mur reste bas devant un emplacement, et les arbres s'en écartent davantage : toutes les croix se voient.
+
 ## 0.27.0 — 2026-12-27
 - Les emplacements libres portent une croix jaune vif, dessinée par-dessus le terrain : les obus et les ruines ne la cachent plus.
 - Sur la carte de campagne, la fumée défile sans arrêt sur ce qui n'est pas découvert. Après une victoire, un coup de vent la chasse et les nouvelles missions apparaissent.
