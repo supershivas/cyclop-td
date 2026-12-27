@@ -5,6 +5,9 @@
 - Des parties plus courtes : quatre à huit vagues par mission, aussi intenses à la fin.
 - Au saillant, l'ennemi apporte des bouteilles de gaz. Casse-les avant qu'il les ouvre !
 - Le vent pousse le nuage, et il tourne : le gaz endort aussi l'ennemi.
+- Beaucoup moins de messages pendant la bataille.
+- Un halo rouge au bord de l'écran montre d'où viennent les ennemis qu'on ne voit pas.
+- La dernière crête est moins dure.
 - Plus de masques à acheter. Le gaz disparaît des autres missions.
 - La compétence Masques à gaz devient Tir à volonté : les tirailleurs tirent plus vite.
 - Chaque vague rapporte plus de caisses, puisqu'il y en a moins.

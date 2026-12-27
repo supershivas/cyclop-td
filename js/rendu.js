@@ -79,6 +79,12 @@ function dessinerSection(d,fantome){
     else if(d.prises&&d.cible&&dst(d.cible,d)<24){const k=(T*3.2+i*.37)%1;const[a,b]=coin(d.a,k<.3?4:0,0);spr(poilu('tir'),dE(d.a)*3,p.x+a,p.y+b);if(k<.12)flamme(p.x+a,p.y+b,d.a,14,.06)}
     else if(l&&i===0)spr(poilu('lance'),dE(d.a)*2+(depuis(d.lance)<.18?0:1),p.x,p.y);
     else soldat_(p.x,p.y,d.cible?d.a:regard(c,i+d.k),d.tirs?depuis(d.tirs[i]):99,!!d.cible)}}
+// Un halo rouge au bord de l'écran, du côté des ennemis qu'on ne voit pas, et de l'assaut qui arrive (0.36.0, demande de Jérôme : à la place des annonces). Des tranches le long des quatre bords, qui s'allument et s'éteignent doucement.
+const bords_={};
+function bordsRouges(dt){for(const k in bords_)bords_[k].but=0;
+  const note=(x,y,n)=>{const X=HT-1-y-cam.x,Y=x-cam.y,m=6;if(X>-m&&X<vw+m&&Y>-m&&Y<vh+m)return;const cx=clamp(X,0,vw),cy=clamp(Y,0,vh),cote=X>vw||X<0?(X<0?'g':'d'):Y<0?'h':'b',l=cote==='g'||cote==='d'?cy:cx,k=cote+(l/56|0),h=bords_[k]||(bords_[k]={v:0,x:0,y:0,but:0});if(!h.but){h.x=cote==='g'?0:cote==='d'?vw:((l/56|0)+.5)*56;h.y=cote==='h'?0:cote==='b'?vh:((l/56|0)+.5)*56;h.cote=cote}h.but=Math.min(1,h.but+n)};
+  if(etat==='jeu'&&phase==='vague'){for(const e of ennemis)if(!e.mort)note(e.x,e.y,ENNEMIS[e.t].geant?1:.22);const a=assaut();if(departs[a]-tVague<=ALERTE)for(const q of deLAssaut(a)){const p=depart(q);note(clamp(p.x,X0-60,X1+60),p.y,.6)}}
+  const n=nuage(255,34,20),b=.82+.18*Math.sin(T*4);for(const k in bords_){const h=bords_[k];if(!pause)h.v+=clamp(h.but-h.v,-dt*1.4,dt*2.2);if(h.v<.02)continue;const L=h.cote==='g'||h.cote==='d',l=L?40:108,H=L?108:40;g.globalAlpha=(.2+h.v*.5)*Math.min(1,h.v*3)*b;g.drawImage(n,h.x-l/2|0,h.y-H/2|0,l,H)}g.globalAlpha=1}
 // Le vent du saillant : une manche à air plantée au milieu du champ, et des traits qui filent dans son sens, visibles où que soit la carte
 let mancheP=null;
 function placeManche(){if(mancheP&&mancheP.v===voies&&mancheP.m===mission.id)return mancheP;let b=null,q=1e9;for(let y=230;y<560;y+=12)for(let x=X0+30;x<X1-30;x+=12){if(voies&&(surRoute(x,y)<LARGE+14||voies.places.some(p=>Math.hypot(p.x-x,p.y-y)<54))||eauAt(x,y)>.1)continue;const l=Math.abs(y-380)+Math.abs(x-W/2)*.7;if(l<q){q=l;b={x,y}}}return mancheP={x:W/2,y:380,...b,v:voies,m:mission.id}}
@@ -321,13 +327,13 @@ function rendre(dt){
   qui_(null);dessinerColis();
   for(const t of arbres)voisins(t,(x,y)=>tq?arbreDebout(t,x,y):spr(t.brule?'arbre_brule':fr().arbre,t.v,x,y));
   for(const t of arbres)if(enVue(t.x,t.y,tq?84:40)){const pres=!tq&&fr().epais&&(defs.some(d=>Math.abs(d.x-t.x)<26&&Math.abs(d.y-t.y)<26)||ennemis.some(e=>Math.abs(e.x-t.x)<18&&Math.abs(e.y-t.y)<18));if(pres)g.globalAlpha=.5;tq?arbreDebout(t):spr(t.brule?'arbre_brule':fr().arbre,t.v,t.x,t.y);g.globalAlpha=1}if(tq)pousserEnAvance();
-  if(tq&&fr().vent)dessinerManche();if(tq)poserDebout();
+  if(tq&&fr().manche)dessinerManche();if(tq)poserDebout();
   tGoutte-=dt;if(tGoutte<0&&pluieF>.3&&!pause){tGoutte=.03;const x=cam.y+alea2()*vh,y=HT-cam.x-alea2()*vw;if(inb(x,y))fx.push(eauAt(x,y)>.05?{n:'goutte',x,y,t:0,v:8,k:3}:{n:'impact',x,y,t:2,v:14,k:3})}
   for(const f of fx)if(f.n!=='explosion'&&!(tq&&f.n==='feu')&&enVue(f.x,f.y))spr(f.n,(f.i||0)+(f.t|0),f.x,f.y);
   if(!tq)for(const f of fumees)if(f.t>=0&&enVue(f.x,f.y))spr(f.n,Math.min(3,f.t/f.d*4|0),f.x,f.y);
   eclairer();assombrir();
   if(!tq)for(const z of gazs)if(enVue(z.x,z.y))spr('gaz',(T*2+z.f|0)%4,z.x,z.y);g.globalAlpha=1;
-  if(fr().vent&&etat==='jeu')dessinerVent();
+  if(fr().manche&&etat==='jeu')dessinerVent();
   if(tq)incendies();else for(const t of arbres)if(t.feu&&enVue(t.x,t.y))for(let i=0;i<4;i++)spr('feu',(T*9+i*2|0)%6,t.x,t.y,Math.cos(i*1.9+t.x)*i*4,Math.sin(i*1.9+t.x)*i*4-3);
   if(!tq)for(const f of feux)if(enVue(f.x,f.y))spr('feu',(T*9+f.s|0)%6,f.x,f.y,0,-3);
   lueurs();for(const f of fx)if(f.n==='explosion'&&f.t>=0&&enVue(f.x,f.y)){if(tq){mission.neige?pouf(PX(f.x,f.y),PY(f.x,f.y),f.R||12,f.t/8,f.x|0):f.t<2.8&&dessinerExplosion(g,f.R||12,PX(f.x,f.y),PY(f.x,f.y),f.t/8,f.x|0);continue}spr(f.n,f.t|0,f.x,f.y);gerbe(f)}
@@ -351,7 +357,7 @@ function rendre(dt){
   if(A.vent&&!A.averse&&brume>.05){g.fillStyle='rgba(255,240,205,.5)';const n=110*Math.min(1,brume*8)|0;for(let i=0;i<n;i++){const p=pluie[i];p.x-=p.v*.9*dt;p.y+=Math.sin(T*2+i)*10*dt;if(p.x<-12){p.x=vw+8;p.y=alea2()*vh}g.fillRect(p.x%(vw+12)|0,((p.y%vh)+vh)%vh|0,6+i%5,1)}}
   if(A.lucioles)for(let i=0;i<26;i++){const x=(i*137.5+Math.sin(T*.3+i)*26)%W,y=150+(i*211)%620+Math.cos(T*.24+i*2)*22,k=Math.sin(T*1.7+i*2.3);if(k<.1||!enVue(x,y,4))continue;const X=PX(x,y),Y=PY(x,y);g.fillStyle='rgba(214,255,150,.25)';g.fillRect(X-2,Y-2,5,5);g.fillStyle=k>.6?'#f4ffc0':'#b9e070';g.fillRect(X-(k>.8?1:0),Y,k>.8?2:1,k>.8?2:1)}
   if(flocons>.05){g.fillStyle='#eef1f0';for(let i=0;i<neiges.length*flocons;i++){const p=neiges[i];p.y+=p.v*dt;p.x+=Math.sin(T*1.3+i)*9*dt-5*dt;if(p.y>vh)p.y=-2;if(p.x<0)p.x=vw;if(p.x>vw)p.x=0;g.fillRect(p.x|0,p.y|0,i%4?1:2,i%4?1:2)}}
-  cam.x=gc.x;cam.y=gc.y}
+  bordsRouges(dt);cam.x=gc.x;cam.y=gc.y}
 let gr2=1;const alea2=()=>(gr2=(gr2*16807)%2147483647)/2147483647;   // hasard du dessin, sans toucher à la graine du jeu
 function fanion(d){const X=PX(d.ox,d.oy),Y=PY(d.ox,d.oy),x=PX(d.x,d.y),y=PY(d.x,d.y),l=Math.hypot(X-x,Y-y);g.fillStyle='#ffd979';for(let i=(T*14%9)+14;i<l-8;i+=9)g.fillRect(x+(X-x)*i/l|0,y+(Y-y)*i/l|0,3,2);spr('i_ordre',0,d.ox,d.oy,4,-8)}
 function dessinerOutil(){

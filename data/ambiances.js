@@ -5,7 +5,7 @@
 // Effets de jeu : sable (frein des roues et des chenilles hors des planches), brasier (le feu gagne d'arbre en arbre et brûle les positions voisines).
 // bois : [x, y, rayon, combien] ; semis : arbres dispersés ; voile : [couleur, part] posée en multiplication sur toute l'image, hommes compris.
 // sombre : [couleur, part] qui teinte arbres et objets, jamais les hommes ; noir : pénombre dessinée autour des lanternes, sans effet sur la vue ; averse : pluie dessinée seulement.
-// Autres effets : bles (les blés cachent l'infanterie), poudreuse, vent (il pousse le gaz, et il tourne), gue (impossible de se coucher dans l'eau), bancs (brouillard qui va et vient), beton (le fort encaisse), phares, clarte, aube (la brume se lève), poussiere (la craie aveugle).
+// Autres effets : bles (les blés cachent l'infanterie), poudreuse, manche (le vent pousse le gaz, et il tourne), gue (impossible de se coucher dans l'eau), bancs (brouillard qui va et vient), beton (le fort encaisse), phares, clarte, aube (la brume se lève), poussiere (la craie aveugle).
 const AMBIANCES={
  lisiere:{lieu:'Les Ardennes, un matin d’été',heure:8.5,fixe:1,meteos:['accalmie'],pollen:1,arbre:'ete',voile:['#fff6d8',.5],
   sols:{0:['#2f2a14','#4a4220','#66592c','#84733a','#a18e4c','#bfac66','#dccb8c'],1:['#17360f','#275218','#3b7022','#558e2e','#74ab3e','#9ac657','#c4e080'],4:['#4a3318','#6b4c24','#8f6a36','#b08a4c','#c7a363','#dabb7e','#ecd6a0']},eau6:['#1c4a52','#28636a','#378084','#58a39e','#94cdbd','#f2fff0'],
@@ -16,7 +16,7 @@ const AMBIANCES={
  col:{lieu:'Les Vosges, dans la neige',trace:'col',heure:11,fixe:1,meteos:['neige','accalmie','neige'],poudreuse:1,voile:['#dceaff',.3],arbre:'sapin_neige',
   sols:{0:['#5d6a80','#7a88a0','#98a6bc','#b4c2d4','#cfdae8','#e6eef7','#fbfdff'],1:['#66758c','#8494ab','#a2b1c6','#bccadb','#d6e1ed','#ebf2f9','#ffffff'],4:['#59627a','#717a90','#8a92a5','#a0a6b4','#b2b6c0','#c4c6cd','#dadbe0']},eau6:['#5b87a8','#7ba5c2','#9cc2d8','#bedbe9','#def0f7','#ffffff'],
   bois:[[OX+60,250,80,26],[OX+350,300,86,30],[60,420,80,26],[W-60,560,80,26],[OX+200,170,60,12],[OX+70,480,70,20],[OX+350,520,70,22],[OX+110,770,60,12],[OX+330,760,60,14],[60,700,70,20],[W-60,760,60,16]],semis:14,lourds:{rocher:8},petits:{givre:150,souche:9,croix:4,fanion:8}},
- saillant:{terre:'claire',lieu:'Ypres, ville en ruine',heure:15,fixe:1,meteos:['accalmie'],vent:1,voile:['#f0e08a',.55],brumeC:[190,180,96],
+ saillant:{terre:'claire',lieu:'Ypres, ville en ruine',heure:15,fixe:1,meteos:['accalmie'],manche:1,voile:['#f0e08a',.55],brumeC:[190,180,96],
   sols:{0:['#2e2216','#493420','#674a2c','#87633c','#a57f50','#c19c6a','#dcbd8c'],1:['#363014','#4e471d','#6a6129','#877c37','#a3974a','#bdb265','#d8ce8c'],4:['#3a1a12','#5a281a','#7d3a24','#9e5234','#b96f4a','#d09468','#e6bd94']},eau6:['#2c3416','#434d20','#5d692e','#838f44','#b4bc6e','#eef0b8'],
   petits:{debris:50,reverbere:9,tonneau:6,brique:190,caisse:4}},
  canal:{lieu:'L’Yser, la plaine inondée',trace:'inondee',heure:13,fixe:1,meteos:['accalmie','pluie','accalmie'],gue:1,mares:1,voile:['#cddde0',.55],arbre:'saule',relief:.42,herbe:-.15,glu:.18,

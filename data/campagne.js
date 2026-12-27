@@ -22,7 +22,7 @@ const MISSIONS={
  oise:{nom:'Les ponts de la Somme',front:'somme',type:'ponts',date:'Septembre 1916',txt:'La nuit finit. La brume se lève peu à peu.',vagues:7,av:10,ev:{1:'avion',3:'barrage',5:'avion',7:'barrage'},boss:'kwagen',depart:3,k:.58,dure:.14,argent:450,x:.72,y:.24,suites:['bourbier','caillebotis']},
  bourbier:{nom:'Le bourbier',front:'passchendaele',type:'ligne',date:'Août 1917',txt:'Orage de nuit. La boue ralentit les hommes, pas les chars.',vagues:7,av:10,ev:{2:'barrage',4:'avion',6:'barrage'},boss:'kwagen',depart:2,k:1.22,dure:.25,argent:450,x:.835,y:.72,suites:['crete']},
  caillebotis:{nom:'Les caillebotis',front:'passchendaele',type:'convoi',date:'Septembre 1917',txt:'Tempête sur la plage. Le sable ralentit les véhicules.',vagues:7,av:10,ev:{1:'barrage',4:'avion',6:'barrage'},boss:'kwagen',depart:3,k:.64,dure:.348,argent:480,x:.835,y:.28,suites:['crete']},
- crete:{nom:'La dernière crête',front:'passchendaele',type:'fort',date:'Novembre 1917',txt:'La dernière nuit. Huit vagues, puis c’est fini !',vagues:8,av:12,ev:{2:'barrage',4:'avion',5:'barrage',7:'barrage'},boss:'colosse',depart:2,k:.51,dure:.175,geant:{facile:.35,normal:.5},passe:{facile:10,normal:13},argent:540,x:.95,y:.5,suites:[]}
+ crete:{nom:'La dernière crête',front:'passchendaele',type:'fort',date:'Novembre 1917',txt:'La dernière nuit. Huit vagues, puis c’est fini !',vagues:8,av:12,ev:{2:'barrage',4:'avion',5:'barrage',7:'barrage'},boss:'colosse',depart:2,k:.5,dure:.16,geant:{facile:.35,normal:.5},passe:{facile:10,normal:13},argent:540,x:.95,y:.5,suites:[]}
 };
 const PREMIERE='lisiere';
 // Les vagues du tuto (première mission, aucune victoire) : toujours les mêmes, un seul chemin d'abord, une idée par vague.

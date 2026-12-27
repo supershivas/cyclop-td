@@ -30,7 +30,7 @@ let tA=0,tB=0;
 const dureeLue=t=>clamp(1400+t.split(/\s+/).length*520,3400,7500);
 ui.dire=(t,cle)=>{if(enTuto())return;if(cle){if(vus[cle])return;vus[cle]=1}const a=$('astuce');a.textContent=t;a.classList.add('vu');clearTimeout(tA);tA=setTimeout(()=>a.classList.remove('vu'),dureeLue(t))};
 ui.bandeau=(t,p)=>{if(enTuto()&&phase==='vague')return;texte('evtT',t);texte('evtP',p||'');$('evt').classList.add('vu');clearTimeout(tB);lire(t+'. '+(p||''));tB=setTimeout(()=>$('evt').classList.remove('vu'),dureeLue(t+' '+(p||'')))};
-ui.passe=()=>{ui.dire('Un ennemi est passé ! Il te reste '+moral+(moral>1?' cœurs.':' cœur.'));$('moral').classList.add('choc');setTimeout(()=>$('moral').classList.remove('choc'),500);if(navigator.vibrate)try{navigator.vibrate(40)}catch(e){}};
+ui.passe=()=>{$('moral').classList.add('choc');setTimeout(()=>$('moral').classList.remove('choc'),500);if(navigator.vibrate)try{navigator.vibrate(40)}catch(e){}};
 /* ---------- la roue ---------- */
 // Tout ce qui se construit ou s'améliore s'ouvre en cercle autour du point touché.
 let majNec=true,pointRoue=null,fixe=false,roue=null;   // pointRoue : lieu à construire ; fixe : la défense reste où on l'a posée du doigt ; roue : ce qui est affiché
@@ -90,7 +90,7 @@ function placer(){                               // suit la caméra, et garde la
   const p=$('plaque');if(p.classList.contains('bas')){p.style.left=p.style.top=''}else if(!p.hidden){const l=p.offsetWidth,droite=x+m+l+14<w-8?x+m+(choisie?-14:14):x-m-l+(choisie?14:-14);p.style.left=clamp(droite,8,w-l-8)+'px';p.style.top=clamp(choisie?y+30:y-p.offsetHeight/2,60,h-p.offsetHeight-8)+'px'}}
 function monter(d,k){if(!d||!defs.includes(d))return;if(dit(ameliorer(d,k))){vus.monter=1;if(!suite(d))return lacher()}panneau()}   // plus rien à améliorer : le menu se ferme (demande de Jérôme). On retouche l'unité pour l'enlever
 /* ---------- affichage ---------- */
-const nomVague=()=>etat==='fini'?'Vague '+vague+' sur '+mission.vagues:phase==='prep'?(enTuto()?'Vague '+(vague+1)+' sur '+mission.vagues:vague===0?'Prends ton temps':compte>0?'Vague '+(vague+1)+' dans '+Math.ceil(compte)+' s':'Vague '+(vague+1)+' sur '+mission.vagues):departs[assaut()]-tVague<=ALERTE?'Assaut '+(assaut()+1)+' '+secteur(deLAssaut(assaut()))+' dans '+Math.ceil(departs[assaut()]-tVague)+' s':'Vague '+vague+' sur '+mission.vagues+(departs.length>1?', assaut '+assaut()+' sur '+departs.length:'');
+const nomVague=()=>etat==='fini'?'Vague '+vague+' sur '+mission.vagues:phase==='prep'?(enTuto()?'Vague '+(vague+1)+' sur '+mission.vagues:vague===0?'Prends ton temps':compte>0?'Vague '+(vague+1)+' dans '+Math.ceil(compte)+' s':'Vague '+(vague+1)+' sur '+mission.vagues):'Vague '+vague+' sur '+mission.vagues;
 let geantVu=false;
 function hud(){
   const gg=etat==='jeu'&&ennemis.some(e=>ENNEMIS[e.t].geant&&!e.mort);if(gg&&!geantVu&&!pause){geantVu=true;bandeau_('colosse')}else if(!gg)geantVu=false;
