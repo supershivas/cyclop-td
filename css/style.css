@@ -227,3 +227,8 @@ button.tVoix{flex:none}.neuf>.tVoix{position:absolute;right:10px;top:10px;z-inde
 #detail{top:calc(66px + var(--h));bottom:auto;right:auto;left:50%;transform:translateX(-50%);max-height:calc(100% - 80px)}#detail.bas_{transform:none}
 #annonce,#vag{transition:opacity .2s}#haut #annonce.leger,#suite #vag.leger{opacity:.38;pointer-events:none}
 .scene:has(#evt.vu) #annonce{opacity:0;pointer-events:none}
+
+/* une mission que le vent vient de découvrir */
+@keyframes decouvre{0%,60%{opacity:0;transform:scale(.3)}85%{opacity:1;transform:scale(1.25)}100%{opacity:1}}
+.noeud.neuf_n{animation:decouvre 2.4s both}
+@media(prefers-reduced-motion:reduce){.noeud.neuf_n{animation:none}}

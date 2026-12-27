@@ -1,5 +1,5 @@
 'use strict';
-// La campagne : quinze missions sur une carte à embranchements. Finir une mission ouvre ses suites ; les autres branches restent jouables.
+// La campagne : quinze missions sur une carte à embranchements. Gagner une mission ouvre ses suites et ferme l'autre branche (voir ouverte()) : neuf missions par campagne.
 // type : voir TYPES ; vagues : combien ; depart : décalage dans la courbe de difficulté ; k : intensité ; dure : durcissement à chaque vague après la première ; boss : le géant de la dernière ; geant : sa solidité selon la difficulté ; passe : les cœurs qu'il coûte s'il arrive au but (sinon, tous) vague ; x, y : place sur la carte (0 à 1).
 const TYPES={
  ligne:{nom:'Tenir la tranchée',but:'Personne ne doit atteindre ta tranchée.',ic:'i_ligne'},

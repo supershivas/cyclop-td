@@ -8,8 +8,9 @@ const SECRETES={
 for(const id in SECRETES)Object.defineProperty(MISSIONS,id,{value:SECRETES[id],enumerable:false});
 TYPES.usine={nom:'Trois fourneaux',but:'Détruis les trois fourneaux. Un fourneau, une étoile.',ic:'i_barrage'};
 // Cinq lanternes cachées dans le décor de cinq missions : [x, y] souhaités, décalés jusqu'à un endroit dégagé
-const LANTERNES={col:[OX+352,470],saillant:[OX+40,360],redoute:[OX+380,300],cretes:[OX+60,430],fort:[OX+392,340]};
-const nbLanternes=l=>Object.keys(LANTERNES).filter(k=>l&&l[k]).length,ETOILES_USINE=30;
+// Il y en a une à chaque étape, des deux côtés : chaque chemin en croise cinq.
+const LANTERNES={meuse:[OX+60,380],canal:[OX+350,330],voie:[OX+60,420],coquelicots:[OX+356,430],col:[OX+352,470],saillant:[OX+40,360],redoute:[OX+380,300],cretes:[OX+60,430],fort:[OX+392,340]};
+const nbLanternes=l=>Math.min(5,Object.keys(LANTERNES).filter(k=>l&&l[k]).length),ETOILES_USINE=18;   // un chemin rapporte vingt-sept étoiles au plus
 const decouverte=(id,res,l)=>id==='treve'?nbLanternes(l)>0||!!res.treve?.e:!!res.crete?.e;             // se voit sur la carte
 const secreteOuverte=(id,res,l)=>!!res[id]?.e||(id==='treve'?nbLanternes(l)===5:!!res.crete?.e&&totalEtoiles(res)>=ETOILES_USINE);
 const cadeauxDe=res=>({bonnet:res.treve?.e?1:0,robot:res.usine?.e?1:0});

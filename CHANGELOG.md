@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.27.0 — 2026-12-27
+- Les emplacements libres portent une croix jaune vif, dessinée par-dessus le terrain : les obus et les ruines ne la cachent plus.
+- Sur la carte de campagne, la fumée défile sans arrêt sur ce qui n'est pas découvert. Après une victoire, un coup de vent la chasse et les nouvelles missions apparaissent.
+- Un vrai choix de chemin : gagner une mission ferme l'autre branche pour toute la campagne. Perdre ne ferme rien, et une mission gagnée se rejoue toujours.
+- Une campagne compte donc neuf missions et vingt-sept étoiles. L'usine secrète s'ouvre à dix-huit étoiles, et chaque chemin croise cinq lanternes.
+
 ## 0.26.0 — 2026-12-27
 - Le Colosse porte une seule grosse croix, emboutie dans sa carapace. À chaque tiers de vie perdu, il explose, des plaques s'envolent et il change : troué, puis une épaule arrachée et un œil éteint. Vaincu, il tombe à genoux et s'écroule.
 - Les chars ont un chef qui sort de la trappe, les camions un chauffeur. Boue, rouille et peinture écaillée partout. Touchés, ils se trouent et fument ; presque détruits, ils brûlent.
