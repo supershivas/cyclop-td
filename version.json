@@ -1,13 +1,12 @@
 {
-  "version": "0.21.0",
-  "date": "2026-12-26",
+  "version": "0.22.0",
+  "date": "2026-12-27",
   "changes": [
-    "Deux secrets sont cachés dans la campagne : ouvre l’œil, quelque chose brille dans le décor",
-    "Une vraie fumée, qui tourbillonne et que les explosions bousculent : en bataille, sur la carte, au titre et dans les écrans",
-    "Le champ de bataille vit : corbeaux, lapins, rats, chien messager, traces de pas, soldats qui mangent, saluent et sautent de joie",
-    "Des munitions faciles à distinguer, un lance-flammes brûlant et des incendies de toutes les tailles",
-    "Les cartes bonus sont de petites scènes animées, plus spectaculaires à chaque niveau",
-    "La carte de campagne est un paysage peint et animé",
-    "Les étoiles s’envolent vers la compétence apprise, et reviennent si tu l’oublies"
+    "Un coup de canon troue l’illustration et ouvre la bataille",
+    "À l’écran-titre, de grosses colonnes de fumée montent et noircissent jusqu’en haut",
+    "Les animaux sont moins nombreux, à la taille des soldats, et s’enfuient dès que la vague part",
+    "Les ennemis s’arrêtent pour tirer en arrivant, au lieu d’attendre d’avoir dépassé tes défenses",
+    "L’écran de pause est rangé et centré",
+    "La petite fumée devant les illustrations a disparu"
   ]
 }

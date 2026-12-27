@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.22.0 — 2026-12-27
+- Un coup de canon troue l’illustration et ouvre la bataille
+- À l’écran-titre, de grosses colonnes de fumée montent et noircissent jusqu’en haut
+- Les animaux sont moins nombreux, à la taille des soldats, et s’enfuient dès que la vague part
+- Les ennemis s’arrêtent pour tirer en arrivant, au lieu d’attendre d’avoir dépassé tes défenses
+- L’écran de pause est rangé et centré
+- La petite fumée devant les illustrations a disparu
+
 ## 0.21.0 — 2026-12-26
 - Deux secrets sont cachés dans la campagne : ouvre l’œil, quelque chose brille dans le décor
 - Une vraie fumée, qui tourbillonne et que les explosions bousculent : en bataille, sur la carte, au titre et dans les écrans

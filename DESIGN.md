@@ -111,7 +111,7 @@ Commander une position, pas un soldat. On lit un terrain, on devine par où l'en
 - Les regards qui traversent l'écran restent courts et rares : un pouvoir, un géant.
 
 ## Fumée, vie et secrets (v0.21.0)
-- Fumée : l'air est simulé, le dessin reste manga (quatre aplats, un trait d'encre, des bourgeons qui roulent). Elle occupe les temps morts : rideau au début d'une bataille, volutes derrière les cartes, colonnes noires après une défaite.
+- Fumée : l'air est simulé, le dessin reste manga (quatre aplats, un trait d'encre, des bourgeons qui roulent). Elle sert en bataille, sur la carte et à l'écran-titre (de grosses colonnes, en feu à la base, noires en haut). Jamais de petites volutes devant une illustration. Le passage à la bataille est un coup de canon.
 - Une carte bonus se lit de loin : cadre et ciel changent à chaque niveau, et la scène montre plus d'hommes, plus de feu.
 - Dépenser une étoile se voit : elle part du compteur et arrive sur la compétence. Oublier fait le chemin inverse.
 - Trêve de Noël : aucun mort, des boules de neige, des rires. Usine : le joueur attaque, il ne fait pas que tenir.
