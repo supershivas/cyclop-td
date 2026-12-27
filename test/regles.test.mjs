@@ -198,6 +198,10 @@ test('niveau 2 : chaque unité a son action, et les neuf se vérifient', () => {
   vrai(essai('tirailleurs', 60).obus >= 1, 'grenades'); egal(essai('crapouillot', 100, 4).obus % 2, 0); vrai(essai('crapouillot', 100, 4).obus >= 2, 'coup double'); vrai(essai('schneider', 60).balles >= 4, 'mitrailleuse de caisse'); vrai(essai('section', 70, 3).y < 625, 'la section charge');
   f("nouvellePartie('somme',4);gagnees=99;argent=9999;for(let i=0;i<60&&!defs.length;i++)poser('sapeurs',X0+60+i*5,640)"); const av = f('argent-prixNiveau("sapeurs",0)'); f('ameliorer(defs[0])'); vrai(f('fils.length') >= 3, 'barbelés'); egal(f('argent'), av);
 });
+test('au repos : une défense suit d’elle-même l’ennemi le plus proche, puis revient face au front', () => {
+  f("nouvellePartie('meuse',5,[],99);argent=9999;poser('canon',voies.places[4].x,voies.places[4].y)"); const m = (x, y) => f(`(()=>{const d=defs.find(d=>d.id==='canon');ennemis.length=0;${x === null ? '' : `ennemis.push({x:d.x+${x},y:d.y+${y}},{x:d.x+900,y:d.y})`};return versQui(d)-(${x === null ? 'orientDe(d.x,d.y)' : `Math.atan2(${y},${x})`})})()`);
+  egal(m(-300, 200), 0); egal(m(300, -500), 0); egal(m(null), 0); f('ennemis.length=0');
+});
 test('gaz : annoncé avant la vague, localisé, et les masques couvrent la ligne une vague', () => {
   f("nouvellePartie('saillant',3);argent=500"); egal(f('evenement(1)'), 'gaz'); egal(f('gazPrevu()'), true); egal(f('mettreMasques()'), ''); egal(f('argent'), 460); vrai(f('mettreMasques()')); egal(json('etatPartie().masques'), 1);
   f("var zone_=nuageGaz(1).x;lancerVague();EVS.gaz()"); egal(f('nuageGaz(1).x'), f('zone_')); vrai(f('(()=>{const z=nuageGaz(1);return gazs.every(q=>Math.abs(q.x-z.x)<=z.l)})()')); f('finVague()'); egal(f('masques'), 0);

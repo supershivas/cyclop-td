@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.32.1 — 2026-12-27
+- Quand une unité atteint son dernier niveau, son petit menu se ferme. En la touchant de nouveau, on peut l'enlever.
+- Plus de bouton Tourner : une défense sans cible se tourne d'elle-même vers l'ennemi le plus proche.
+
 ## 0.32.0 — 2026-12-27
 - Les cinq héros : des regards plus durs, des cheveux en grandes mèches, des habits cousus, boutonnés et plissés.
 - On ne voit plus que les visages : ni mains, ni sabre, ni fusil, ni objets.

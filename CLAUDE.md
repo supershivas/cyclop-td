@@ -20,7 +20,6 @@
 | Barbelés, fougasses | glisser | glisser | A maintenu |
 | Annuler | clic droit, Échap | toucher ailleurs | B |
 | Améliorer, spécialité, démonter | clic sur la défense ; E, R, X | toucher la défense | A sur la défense ; X améliore |
-| Tourner une pièce | T | bouton Tourner de la roue | X avant de poser |
 | Envoyer une unité mobile | clic sur l'unité puis sur le sol, ou G | toucher l'unité puis le sol | A sur l'unité, Envoyer, puis A |
 | Faire sauter un pont | clic, E | toucher le pont | A dessus |
 | Lancer la vague | Espace | bouton rouge | Y |
@@ -124,7 +123,7 @@ node outils/stamp-version.mjs     # après chaque changement de version.json
 - Niveau 2 : une action nouvelle par unité (`NIVEAU2`), jamais une protection contre un danger qui ne viendra peut-être pas. Demande de Jérôme : les masques à gaz comme première amélioration, « c'est pas fun ». `st(d).appris` dit si l'action est là.
 - Événements : `evenement(n)` les donne avant la vague ; tout ce qui frappe doit figurer dans la prévision (`PREVUS`). Le gaz passe dans un tiers du front (`nuageGaz`), dessiné pendant la préparation. `couverts()` dit si la ligne est masquée.
 - Pause entre vagues : 35 vraies secondes, hors vitesse x2 ou x3 (boucle de `interface.js`). La première vague attend le joueur.
-- Rythme de tir : demande de Jérôme, rien ne tire en continu et rien ne se retourne en un instant. Peu de coups qui comptent ; `rafale` et `pause` pour les mitrailleuses, `tour` pour la rotation, `pivoter()` donne l'élan et le freinage, `mire` le temps de visée. Une défense garde sa cible jusqu'au bout (`viser`) et revient à `orient` au repos. `base` est déjà pris : c'est le niveau offert.
+- Rythme de tir : demande de Jérôme, rien ne tire en continu et rien ne se retourne en un instant. Peu de coups qui comptent ; `rafale` et `pause` pour les mitrailleuses, `tour` pour la rotation, `pivoter()` donne l'élan et le freinage, `mire` le temps de visée. Une défense garde sa cible jusqu'au bout (`viser`) et, sans cible, se tourne seule vers l'ennemi le plus proche (`versQui`), ou face au front s'il n'y a personne. Pas de bouton Tourner (0.32.1, demande de Jérôme). Au dernier niveau, le menu de l'unité se ferme (`monter`) ; on la retouche pour l'enlever. `base` est déjà pris : c'est le niveau offert.
 - Directions : les hommes ont huit rangées (`dE`), les pièces et les véhicules seize (`dS`).
 - Ambiances : demande de Jérôme, quinze cartes qui ne se ressemblent pas. Changer les couleurs ne suffit pas : chacune a son sol (`sols`, `eau6`, `teinte`), ses arbres, ses objets, sa lumière (`heure`, `fixe`, `clair`, `nuitC`, `brumeC`), son relief (`trace`, lu dans `relief.js`) et un seul effet de jeu (`sable`, `brasier`, nuit et `prete`). `palette()` remet toutes les rampes à zéro : une ambiance ne doit jamais déteindre sur la suivante, un test le vérifie.
 - Trame : une brume au-dessus de .15 en plein jour pose une grille de points visible sur le sable et l'eau. Le vent de sable reste à .12.

@@ -114,14 +114,14 @@ function refusLieu(id,x,y){
   if(!d.trait&&ennemis.some(e=>Math.hypot(e.x-x,e.y-y)<22))return 'L’ennemi est dessus.';
   return ''}
 const orientDe=(x,y)=>mission.type==='fort'?Math.round(Math.atan2(y-FY,x-FX)/(PI/4))*PI/4:-PI/2;   // vers l'ennemi, ou dos au fort
-function poser(id,x,y,o_){
+function poser(id,x,y){
   const r=refus(id,x,y);if(r)return r;const d=DEFENSES[id];let lieu='';if(surPlace(id)){const p=placeA(x,y);x=p.x;y=p.y;lieu=p.g}argent-=d.prix;if(d.mobile)return sortir(id,x,y);fluxSale=true;
   if(id==='barbeles'){fils.push({x,y,v:alea()*4|0,pv:1});S.coupe();ui.maj();return ''}
   if(!d.trait){for(const t of[...arbres])if(Math.hypot(t.x-x,t.y-y)<13){arbres.splice(arbres.indexOf(t),1);decor.unshift({n:'souche',x:t.x,y:t.y,i:0})}
     feuillage();decor=decor.filter(q=>q.lourd||Math.hypot(q.x-x,q.y-y)>16);fils=fils.filter(f=>Math.hypot(f.x-x,f.y-y)>10);
     const z=[];for(let j=-6;j<=6;j+=3)for(let i=-6;i<=6;i+=3)z.push(hAt(x+i,y+j));const h=surPlace(id)?/* la croix creusée ne compte pas */z.sort((a,b)=>a-b)[14]:z.reduce((a,b)=>a+b)/z.length;const q=id==='sapeurs'?13:10;for(let j=-q;j<=q;j++)for(let i=-q;i<=q;i++)if(inb(x+i|0,y+j|0)&&i*i+j*j<q*q){const k=(y+j|0)*W+(x+i|0);H[k]=h+N[k]*.06;M[k]=id==='sapeurs'?BOIS:BOUE}
     touche(x-q,y-q,x+q,y+q)}
-  const o={k:idDef++,id,x,y,lieu,niv:MODS.niv[id]||0,base:MODS.niv[id]||0,spe:-1,a:o_??orientDe(x,y),orient:o_??orientDe(x,y),w:0,cd:1.1,ne:T,tc:0,gaz:0,pv:0,mal:0,rec:0,cible:null};o.pv=st(o).pv;defs.push(o);S.pelle();ui.maj();return ''}
+  const o={k:idDef++,id,x,y,lieu,niv:MODS.niv[id]||0,base:MODS.niv[id]||0,spe:-1,a:orientDe(x,y),w:0,cd:1.1,ne:T,tc:0,gaz:0,pv:0,mal:0,rec:0,cible:null};o.pv=st(o).pv;defs.push(o);S.pelle();ui.maj();return ''}
 /* ---------- unités mobiles ---------- */
 function refusOrdre(id,x,y,moi){                 // moi : l'unité qui reçoit l'ordre, absente quand on l'achète
   const d=DEFENSES[id];if(!moi&&defs.filter(q=>q.id===id).length>=d.max)return d.nom+' : '+d.max+' au plus à la fois.';
@@ -227,7 +227,8 @@ function tirer(x,y,R,deg,ami,vol=1.5,o,perce=0){obus.push({x,y,R,deg,ami,perce,t
 const ecartA=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
 // Une pièce a du poids : elle s'ébranle, tourne à sa vitesse, puis freine en arrivant. Rend l'écart qui reste.
 function pivoter(d,but,dt,tour){const da=ecartA(but,d.a),v=clamp(da*4,-tour,tour),ac=tour*4*dt;d.w=clamp(v,(d.w||0)-ac,(d.w||0)+ac);d.a+=d.w*dt;return Math.abs(da)}
-function tourner(d){d.orient=(d.orient??-PI/2)+PI/4;d.repos=0;S.prend();ui.maj()}
+// Personne à portée : la pièce se tourne d'elle-même vers l'ennemi le plus proche, puis revient face au front quand il n'y a plus personne (0.32.1, demande de Jérôme : plus de bouton pour la tourner)
+function versQui(d){let m=null,q=1e9;for(const e of ennemis)if(!e.mort){const l=dst(e,d);if(l<q){q=l;m=e}}return m?Math.atan2(m.y-d.y,m.x-d.x):orientDe(d.x,d.y)}
 function defenseTick(d,dt){
   const c=DEFENSES[d.id],s=st(d);d.mal-=dt;d.rec=Math.max(0,d.rec-dt*5);d.gaz=Math.max(0,d.gaz-dt);
   if(phase==='prep'&&d.pv<s.pv)d.pv=Math.min(s.pv,d.pv+s.pv*dt*.05);else if(phase!=='prep'&&d.pv<s.pv&&bon('soin'))d.pv=Math.min(s.pv,d.pv+s.pv*dt*bon('soin'));
@@ -237,7 +238,7 @@ function defenseTick(d,dt){
   if(d.id==='infirmiere'){for(const q of defs)if(q!==d&&!DEFENSES[q.id].trait&&dst(q,d)<c.r){const m=st(q).pv;if(q.pv<m)q.pv=Math.min(m,q.pv+m*dt*(.012+.003*hero.niv))}return}
   d.cd-=dt;d.tc-=dt;if(s.appris&&d.id==='schneider')caisseMitr(d,dt);
   if(d.tc<0||d.cible&&d.cible.mort){d.tc=.22;const n=viser(d,s);if(n!==d.cible){d.cible=n;d.neuf=1;d.mire=(c.rafale?.15:.35)/(1+bon('pivot'))}}
-  const e=d.cible;if(!e){if((d.repos=(d.repos||0)-dt)<0){if(c.rafale)d.raf=0;pivoter(d,(c.mobile?d.cap:d.orient??-PI/2)+(c.lampe?Math.sin(T*.4+d.k)*.5:0),dt,c.tour*.7)}return}
+  const e=d.cible;if(!e){if((d.repos=(d.repos||0)-dt)<0){if(c.rafale)d.raf=0;pivoter(d,(c.mobile?d.cap:versQui(d))+(c.lampe?Math.sin(T*.4+d.k)*.5:0),dt,c.tour*.7)}return}
   d.repos=1.6;
   if(s.appris&&d.id==='tirailleurs'&&!ENNEMIS[e.t].geant&&(d.gr=(d.gr??1.5)-dt)<0&&dst(d,e)<100){d.gr=5.5;tirer(e.x+rnd(-5,5),e.y+rnd(-5,5),8,17*NIVEAUX[d.niv].deg/1.45,true,.8,{x:d.x,y:d.y,n:'oeuf'})}
   if(s.gren&&(d.gr-=dt)<0){d.gr=3.2;d.lance=T;tirer(e.x+rnd(-4,4),e.y+rnd(-4,4),8,15*NIVEAUX[d.niv].deg/2,true,.8,{x:d.x,y:d.y,n:'oeuf'})}

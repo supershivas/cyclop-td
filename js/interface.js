@@ -39,9 +39,6 @@ const elem=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=
 function bouton(t,f,cl='sec',non){const b=elem('button',cl,t);if(non)b.classList.add('non');return appui(b,f)}
 const dit=r=>{if(r){ui.dire(r);S.vide()}return !r};
 const COCHE='<svg viewBox="0 0 34 30" width="34" aria-hidden="true"><path d="M4 16l9 9L30 5" fill="none" stroke="currentColor" stroke-width="6"/></svg>',CROIX='<svg viewBox="0 0 30 30" width="24" aria-hidden="true"><path d="M5 5l20 20M25 5L5 25" fill="none" stroke="currentColor" stroke-width="5"/></svg>';
-const TOURNE='<svg viewBox="0 0 34 32" width="30" aria-hidden="true"><path d="M27 9A12 12 0 1 0 29 18" fill="none" stroke="currentColor" stroke-width="5"/><path d="M31 1v12H19z" fill="currentColor"/></svg>';
-const tournable=id=>!!DEFENSES[id]&&!DEFENSES[id].mobile&&!!DEFENSES[id].tour;let orient;   // orient : direction choisie avant de poser ; sinon, face à l'ennemi
-function pivote(){if(outil&&tournable(outil)&&fantome){orient=(orient??orientDe(fantome.x,fantome.y))+Math.PI/4;fantome.a=orient;S.prend()}else if(choisie&&tournable(choisie.id))tourner(choisie)}
 const signe=h=>{const s=elem('span');s.innerHTML=h;return s};
 const portrait=(id,niv)=>{if(HEROS[id])return icone('p_'+id,1);const c=dessinDef(id,niv);if(id==='fougasse'||id==='projecteur')c.classList.add('petit');return c};
 // Chaque élément : {ic, prix, nom, txt, non, f, rouge}
@@ -49,13 +46,13 @@ const portrait=(id,niv)=>{if(HEROS[id])return icone('p_'+id,1);const c=dessinDef
 let aOter=null;function oter(d){if(aOter===d){aOter=null;demonter(d);lacher()}else{aOter=d;majNec=true;panneau()}}
 function choix(){
   if(outil){if(!fixe||!fantome||DEFENSES[outil]?.trait||outil==='artillerie'||outil==='ordre')return null;
-    return{lieu:fantome,l:[{ic:signe(COCHE),prix:DEFENSES[outil].prix,nom:'Poser',non:fantome.non||argent<DEFENSES[outil].prix,f:valider,rouge:1},{ic:signe(CROIX),nom:'Annuler',f:lacher},...(tournable(outil)&&!enTuto()?[{ic:signe(TOURNE),nom:'Tourner',f:pivote}]:[])]}}
+    return{lieu:fantome,l:[{ic:signe(COCHE),prix:DEFENSES[outil].prix,nom:'Poser',non:fantome.non||argent<DEFENSES[outil].prix,f:valider,rouge:1},{ic:signe(CROIX),nom:'Annuler',f:lacher}]}}
   if(choisie&&DEFENSES[choisie.id].heros)return{lieu:choisie,l:[{ic:icone('i_ordre',1.5),nom:'Envoyer',f:()=>commander(choisie)},{ic:icone(DEFENSES[choisie.id].pouvoir.ic,1.4),nom:DEFENSES[choisie.id].pouvoir.nom,f:lancerPouvoir}]};
   if(choisie&&aOter===choisie){const d=choisie,v=valeurReprise(d.id,d.niv,d.pv/st(d).pv,d.base||0);return{lieu:d,l:[{ic:portrait(d.id,d.niv),nom:'Garder',txt:'Elle reste là.',f:()=>{aOter=null;majNec=true;panneau()}},{ic:signe(CROIX),rouge:1,prix:'+'+v,nom:'Enlever ?',txt:'Tu récupères '+v+' caisses.',f:()=>oter(d)}]}}
   if(choisie){const d=choisie,q=suite(d),s=st(d),l=[],mob=DEFENSES[d.id].mobile;if(mob)l.push({ic:icone('i_ordre',1.5),nom:'Envoyer',f:()=>commander(d)});
     if(q&&d.niv===1)SPECIALITES[d.id].forEach((o,k)=>l.push({ic:portrait(d.id,2),prix:q,nom:o.nom,niv:2,spe:k,txt:o.txt[0].toUpperCase()+o.txt.slice(1),non:argent<q,f:()=>monter(d,k)}));
     else if(q)l.push({ic:icone('k_n_'+d.id,.72),prix:q,nom:NIVEAU2[d.id].nom,niv:d.niv+1,spe:d.spe,txt:NIVEAU2[d.id].txt[0].toUpperCase()+NIVEAU2[d.id].txt.slice(1),non:argent<q,f:()=>monter(d,0)});
-    l.push({ic:signe(CROIX),oter:1,prix:'+'+valeurReprise(d.id,d.niv,d.pv/s.pv,d.base||0),nom:mob?'Renvoyer':'Démonter',f:()=>oter(d)});if(tournable(d.id)&&!enTuto())l.push({ic:signe(TOURNE),nom:'Tourner',f:pivote});return{lieu:d,l}}
+    l.push({ic:signe(CROIX),oter:1,prix:'+'+valeurReprise(d.id,d.niv,d.pv/s.pv,d.base||0),nom:mob?'Renvoyer':'Démonter',f:()=>oter(d)});return{lieu:d,l}}
   if(pontChoisi){const c=PONT.prix*MODS.pont,non=refusPont(pontChoisi);return{lieu:pontChoisi,l:[{ic:portrait('fougasse'),prix:c||'0',nom:'Faire sauter',txt:non||'Les vagues passeront ailleurs',non,f:()=>{if(dit(minerPont(pontChoisi)))lacher()},rouge:0}]}}
   if(pointRoue)return{lieu:pointRoue,l:arsenal().filter(id=>!aPlaces()||surPlace(id)===!!placeA(pointRoue.x,pointRoue.y,2)).map(id=>({ic:portrait(id,0),id,prix:DEFENSES[id].prix,nom:DEFENSES[id].nom,mob:DEFENSES[id].mobile,non:refus(id,pointRoue.x,pointRoue.y),f:()=>choisirDef(id)}))};
   return null}
@@ -91,7 +88,7 @@ const tailleScene=()=>{const[w,h]=fenetre();return debout_?[h,w]:[w,h]},ecranDe=
 function placer(){                               // suit la caméra, et garde la roue entière à l'écran
   if(!roue)return;const[w,h]=tailleScene(),[X,Y]=ecranDe(roue.lieu),z=$('roue'),m=roue.R+36,mx=Math.max(m,roue.marge),x=clamp(X,mx,Math.max(mx,w-mx)),y=clamp(Y,m,Math.max(m,h-m-8));z.style.left=x+'px';z.style.top=y+'px';
   const p=$('plaque');if(p.classList.contains('bas')){p.style.left=p.style.top=''}else if(!p.hidden){const l=p.offsetWidth,droite=x+m+l+14<w-8?x+m+(choisie?-14:14):x-m-l+(choisie?14:-14);p.style.left=clamp(droite,8,w-l-8)+'px';p.style.top=clamp(choisie?y+30:y-p.offsetHeight/2,60,h-p.offsetHeight-8)+'px'}}
-function monter(d,k){if(!d||!defs.includes(d))return;if(dit(ameliorer(d,k)))vus.monter=1;panneau()}
+function monter(d,k){if(!d||!defs.includes(d))return;if(dit(ameliorer(d,k))){vus.monter=1;if(!suite(d))return lacher()}panneau()}   // plus rien à améliorer : le menu se ferme (demande de Jérôme). On retouche l'unité pour l'enlever
 /* ---------- affichage ---------- */
 const nomVague=()=>etat==='fini'?'Vague '+vague+' sur '+mission.vagues:phase==='prep'?(enTuto()?'Vague '+(vague+1)+' sur '+mission.vagues:vague===0?'Prends ton temps':compte>0?'Vague '+(vague+1)+' dans '+Math.ceil(compte)+' s':'Vague '+(vague+1)+' sur '+mission.vagues):departs[assaut()]-tVague<=ALERTE?'Assaut '+(assaut()+1)+' '+secteur(deLAssaut(assaut()))+' dans '+Math.ceil(departs[assaut()]-tVague)+' s':'Vague '+vague+' sur '+mission.vagues+(departs.length>1?', assaut '+assaut()+' sur '+departs.length:'');
 let geantVu=false;
@@ -134,16 +131,16 @@ function barreGeant(){const e=ennemis.find(e=>ENNEMIS[e.t].geant&&!e.mort),b=$('
 /* ---------- outils ---------- */
 /* un ordre : l'unité choisie suit le doigt, la souris ou le curseur, et part au toucher */
 function commander(d){lacher();unite=d;outil='ordre';if(mode==='manette')viserFantome(curseur.x,curseur.y);S.pelle();panneau()}
-function lacher(){zone=null;outil=null;orient=undefined;unite=null;fantome=null;fixe=false;choisie=null;pontChoisi=null;pointRoue=null;panneau()}
+function lacher(){zone=null;outil=null;unite=null;fantome=null;fixe=false;choisie=null;pontChoisi=null;pointRoue=null;panneau()}
 function prendre(id){                            // par une touche, une gâchette ou le bouton d'artillerie : la défense suit le pointeur
   if(etat!=='jeu'||pause)return;S.init();if(outil===id&&!zone)return lacher();zone=null;if(!acces(id))return;if(id!=='artillerie'&&argent<DEFENSES[id].prix)return void dit('Il manque '+(DEFENSES[id].prix-argent)+' caisses.');
   if(id==='artillerie'&&tirsPrets>0)return void dit('L’artillerie recharge : '+Math.ceil(tirsPrets)+' s.');
   lacher();outil=id;if(mode==='manette')viserFantome(curseur.x,curseur.y);panneau()}
 function choisirDef(id){                         // depuis la roue
   const p=pointRoue;lacher();outil=id;if(DEFENSES[id].trait){poser(id,p.x,p.y);if(argent<DEFENSES[id].prix)return lacher();viserFantome(p.x,p.y)}else{fixe=mode!=='manette';viserFantome(p.x,p.y)}if(mode==='manette')curseur={...p};S.pelle();panneau()}
-function viserFantome(x,y){x=clamp(x,X0+2,X1-2);y=clamp(y,40,HT-4);if(outil&&DEFENSES[outil]&&surPlace(outil)){const p=placeA(x,y,70);if(p){x=p.x;y=p.y}}const non=outil==='artillerie'?'':outil==='ordre'?refusOrdre(unite.id,x,y,unite):refus(outil,x,y),av=fantome&&fantome.non,neuf=!fantome;fantome={x,y,non,a:orient};if(roue)roue.lieu=fantome;if(neuf||non!==av)panneau()}
+function viserFantome(x,y){x=clamp(x,X0+2,X1-2);y=clamp(y,40,HT-4);if(outil&&DEFENSES[outil]&&surPlace(outil)){const p=placeA(x,y,70);if(p){x=p.x;y=p.y}}const non=outil==='artillerie'?'':outil==='ordre'?refusOrdre(unite.id,x,y,unite):refus(outil,x,y),av=fantome&&fantome.non,neuf=!fantome;fantome={x,y,non};if(roue)roue.lieu=fantome;if(neuf||non!==av)panneau()}
 function valider(){if(!outil||!fantome)return;if(outil==='ordre'){if(dit(ordonner(unite,fantome.x,fantome.y)))lacher();return}if(outil==='artillerie'&&zone){if(dit(jouerCarte(zone,fantome.x,fantome.y)))lacher();return}if(outil==='artillerie'){if(enTuto()&&!vus.obus){const q=groupe();if(q)fantome={...q,non:''};vus.obus=1;pref()}if(dit(artillerie(fantome.x,fantome.y)))lacher();return}
-  const id=outil,r=poser(id,fantome.x,fantome.y,orient);if(!dit(r))return;if(DEFENSES[id].trait){if(argent<DEFENSES[id].prix)lacher();else viserFantome(fantome.x,fantome.y);return}lacher()}
+  const id=outil,r=poser(id,fantome.x,fantome.y);if(!dit(r))return;if(DEFENSES[id].trait){if(argent<DEFENSES[id].prix)lacher();else viserFantome(fantome.x,fantome.y);return}lacher()}
 function semer(a,b){const n=Math.max(1,Math.hypot(b.x-a.x,b.y-a.y)/4|0);for(let i=1;i<=n;i++){const x=a.x+(b.x-a.x)*i/n,y=a.y+(b.y-a.y)*i/n;if(!refus(outil,x,y))poser(outil,x,y)}viserFantome(b.x,b.y)}
 const prendreColis=p=>{const c=colisSous(p.x,p.y,Math.max(COLIS.rayon,30/ech));if(!c)return false;ramasser(c);appris('colis');return true};
 function toucherTerrain(p){if(prendreColis(p)||toucherLanterne(p))return;const eT=tuto();if((eT==='ici'||eT==='iciB')&&cible){lacher();pointRoue={x:cible.x,y:cible.y};S.pelle();return panneau()}if(eT==='choisir'||eT==='choisirB'||eT==='valider'&&fixe||eT==='obus1')return;
@@ -203,7 +200,6 @@ const DITS={
  masques:['o_masque','Du gaz arrive ! Touche Masques pour protéger tes soldats.','Du gaz arrive ! Clique Masques pour protéger tes soldats.','Du gaz arrive ! Croix droite : tes soldats mettent leur masque.'],
  monter1:['k_niveau','Une flèche verte ? Touche cette défense.','Une flèche verte ? Clique cette défense.','Une flèche verte ? Vise cette défense et appuie sur A.'],
  monter2:['k_niveau','Touche la flèche : elle apprend quelque chose de nouveau.','Clique la flèche : elle apprend quelque chose de nouveau.','Choisis la flèche : elle apprend quelque chose de nouveau.'],
- tourner:['a_canon','Ce bouton la tourne vers l’ennemi.'],
  carte1:['Tu as un pouvoir : §. Touche-le !','Tu as un pouvoir : §. Clique-le !','Tu as un pouvoir : §. Croix gauche ou droite !'],
  colis:['colis','Une caisse bonus ! Touche‑la avant qu’elle disparaisse.','Une caisse bonus ! Clique‑la avant qu’elle disparaisse.','Une caisse bonus ! Vise‑la et appuie sur A.'],
  carte2:['Touche les ennemis.','Clique les ennemis.','Vise les ennemis et appuie sur A.'],
@@ -240,7 +236,6 @@ function nouvelleLecon(){
     if(h&&v('heros')){if(vuA.hx===undefined){vuA.hx=h.ox;vuA.hy=h.oy}if(h.ox!==vuA.hx||h.oy!==vuA.hy)appris('heros');else return choisie===h||outil==='ordre'?'heros2':'heros1'}
     if(gazPrevu()&&v('masques')){if(couverts())appris('masques');else if(argent>=prixMasques()&&!roue)return 'masques'}
     if(v('niveau2')&&vague>0){const d=choisie&&suite(choisie)&&choisie.niv===0?choisie:defs.find(d=>d.niv===0&&suite(d)&&suite(d)<=argent);if(vus.monter)appris('niveau2');else if(d&&!(roue&&!choisie))return choisie===d?'monter2':'monter1'}
-    if(v('tourner')&&vus.monter&&choisie&&tournable(choisie.id)&&roue){vuA.tr=vuA.tr===undefined?horl():vuA.tr;if(horl()-vuA.tr>7000)appris('tourner');else return 'tourner'}
     return ''}
   if(colis.length&&v('colis')&&colis[0].t>.7&&!colis[0].pris)return 'colis';
   if(ennemis.length<4&&!zone)return '';
@@ -275,7 +270,7 @@ function guider(){
   else if(e==='fours'){const f=fours[1];[X,Y]=ecranDe(f);Y-=30;R=70;main=false;if(vuA.cf!==1){vuA.cf=1;camBut={x:f.x,y:f.y+90}}}
   else if(e==='masques'){[X,Y]=centre($('masques'));R=66}
   else if(e==='monter1'){const d=defs.find(d=>d.niv===0&&suite(d)&&suite(d)<=argent);if(vuA.mt!==d){vuA.mt=d;camBut={x:d.x,y:d.y-40}}[X,Y]=ecranDe(d);R=46}
-  else if(e==='monter2'||e==='tourner'){const b=roue&&roue.l.find(i=>e==='tourner'?i.nom==='Tourner':i.niv===1);if(b){[X,Y]=centre(b.b);R=42}else main=false}
+  else if(e==='monter2'){const b=roue&&roue.l.find(i=>i.niv===1);if(b){[X,Y]=centre(b.b);R=42}else main=false}
   else if(e==='pouvoir'){[X,Y]=centre($('heros'));R=52}
   else if(e==='colis'){const c=colis[0];if(vuA.cc!==c){vuA.cc=c;camBut={x:c.x,y:c.y};if(mode==='manette')curseur={x:c.x,y:c.y}}[X,Y]=ecranDe(c);R=44}
   else if(e==='carte1'){const b=[...$('cartesP').children].find(b=>b.dataset.id===cleLecon(e));if(b){[X,Y]=centre(b);R=44}}
@@ -325,7 +320,7 @@ const K={};
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;K[e.code]=1;if(e.repeat)return;S.init();if($('attente').classList.contains('vu')){if(suiteAttente)suiteAttente();return}if(e.code==='KeyF'){pleinEcran();return}if(e.code==='Escape'){if(outil||roue)lacher();else basculerPause();return}
   if(etat!=='jeu'||pause)return;if(/^(Arrow|Space)/.test(e.code)){e.preventDefault()}
   if(/^(Digit|Numpad)[0-9]$/.test(e.code)){changerMode('clavier');const id=arsenal()[(+e.code.slice(-1)+9)%10];if(id)prendre(id)}
-  else if(e.code==='Space')vagueSuivante();else if(e.code==='KeyE'&&choisie)monter(choisie,0);else if(e.code==='KeyR'&&choisie)monter(choisie,1);else if(e.code==='KeyE'&&pontChoisi){if(dit(minerPont(pontChoisi)))lacher()}else if(e.code==='KeyG'&&choisie&&DEFENSES[choisie.id].mobile)commander(choisie);else if(e.code==='KeyX'&&choisie){if(!DEFENSES[choisie.id].heros)oter(choisie)}else if(e.code==='KeyB')prendre('artillerie');else if(e.code==='KeyJ')activer(cartesP()[0]);else if(e.code==='KeyK')activer(cartesP()[1]);else if(e.code==='KeyH')lancerPouvoir();else if(e.code==='KeyM')dit(mettreMasques());else if(e.code==='KeyT')pivote();else if(e.code==='KeyV')changerVitesse();else if(e.code==='KeyP')basculerPause();else if(e.code==='Equal'||e.code==='NumpadAdd')zoomer(1);else if(e.code==='Minus'||e.code==='NumpadSubtract')zoomer(-1)});
+  else if(e.code==='Space')vagueSuivante();else if(e.code==='KeyE'&&choisie)monter(choisie,0);else if(e.code==='KeyR'&&choisie)monter(choisie,1);else if(e.code==='KeyE'&&pontChoisi){if(dit(minerPont(pontChoisi)))lacher()}else if(e.code==='KeyG'&&choisie&&DEFENSES[choisie.id].mobile)commander(choisie);else if(e.code==='KeyX'&&choisie){if(!DEFENSES[choisie.id].heros)oter(choisie)}else if(e.code==='KeyB')prendre('artillerie');else if(e.code==='KeyJ')activer(cartesP()[0]);else if(e.code==='KeyK')activer(cartesP()[1]);else if(e.code==='KeyH')lancerPouvoir();else if(e.code==='KeyM')dit(mettreMasques());else if(e.code==='KeyV')changerVitesse();else if(e.code==='KeyP')basculerPause();else if(e.code==='Equal'||e.code==='NumpadAdd')zoomer(1);else if(e.code==='Minus'||e.code==='NumpadSubtract')zoomer(-1)});
 addEventListener('keyup',e=>{K[e.code]=0});addEventListener('blur',()=>{for(const k in K)K[k]=0;pts.clear();geste=null});
 /* ---------- manette (Backbone, Xbox, DualSense) ---------- */
 let pad=null,avantB=[],navT=0,padErreur='';
@@ -349,7 +344,7 @@ function manette(dt){
     if(outil&&!R&&(l>.18||!fantome))viserFantome(curseur.x,curseur.y);
     if(!R&&(vient(4)||vient(5))){const l=arsenal(),i=l.indexOf(outil),s=vient(5)?1:-1;for(let k=1;k<=l.length;k++){const n=l[((i<0?(s>0?-1:0):i)+s*k+l.length*4)%l.length];if(argent>=DEFENSES[n].prix){prendre(n);break}}if(!outil)dit('Pas assez de caisses.')}
     if(film){if(vient(0)||vient(1))planSuivant();avantB=B;return}if(vient(0)){if(R){const b=roue.l[Math.max(0,roue.sel)].b;tAppui=-1e9;b.click()}else if(outil)valider();else toucherTerrain(curseur)}else if(B[0]&&outil&&DEFENSES[outil]&&DEFENSES[outil].trait&&!refus(outil,curseur.x,curseur.y))poser(outil,curseur.x,curseur.y);
-    if(vient(1))lacher();if(vient(2)&&outil)pivote();else if(vient(2)&&choisie)monter(choisie,0);if(vient(2)&&pontChoisi&&dit(minerPont(pontChoisi)))lacher();if(vient(3))vagueSuivante();if(vient(13))prendre('artillerie');if(vient(12))changerVitesse();if(vient(11))lancerPouvoir();if(phase==='vague'&&!R){if(vient(14))activer(cartesP()[0]);if(vient(15)){if(gazPrevu()&&!couverts())dit(mettreMasques());else activer(cartesP()[1])}}else if(vient(15)&&!R)dit(mettreMasques());if(vient(14)&&!R&&phase==='prep')$('detail').hidden=!$('detail').hidden;if(vient(7))zoomer(1);if(vient(6))zoomer(-1)}
+    if(vient(1))lacher();if(vient(2)&&choisie&&!outil)monter(choisie,0);if(vient(2)&&pontChoisi&&dit(minerPont(pontChoisi)))lacher();if(vient(3))vagueSuivante();if(vient(13))prendre('artillerie');if(vient(12))changerVitesse();if(vient(11))lancerPouvoir();if(phase==='vague'&&!R){if(vient(14))activer(cartesP()[0]);if(vient(15)){if(gazPrevu()&&!couverts())dit(mettreMasques());else activer(cartesP()[1])}}else if(vient(15)&&!R)dit(mettreMasques());if(vient(14)&&!R&&phase==='prep')$('detail').hidden=!$('detail').hidden;if(vient(7))zoomer(1);if(vient(6))zoomer(-1)}
   avantB=B}
 const boutonsMenu=()=>{const m=document.querySelector('.ecran.vu');return m?[...m.querySelectorAll('button,input,summary')].filter(b=>!b.hidden&&b.offsetParent!==null):[]};
 function viserMenu(){if(mode!=='manette')return;const l=boutonsMenu();if(l.length&&!l.includes(document.activeElement))(l.find(b=>b.matches('.noeud.sel,.comp.sel'))||l.find(b=>b.matches('.gros'))||l[0]).focus({preventScroll:true})}
@@ -365,7 +360,7 @@ let enCours=false,avant='',missionSel=PREMIERE,compSel='tireurs';
 const commencee=()=>enCours||Object.keys(campagne.etoiles).length>0||campagne.comps.length>0;
 // L'essai : les quinze missions ouvertes, rien n'est enregistré, et la vraie campagne revient quand on repasse par le titre
 let essai_=0;$('essai').hidden=location.hash!=='#toutes';   // bouton de travail : absent pour les joueurs, visible avec #toutes au bout de l'adresse
-$('essai').onclick=()=>{S.init();essai_=1;enCours=false;vus={...vus,tuto:1,passe:1,obus:1,sous:1,coeur:1,monter:1};for(const h in HEROS)vus['h_'+h]=1;for(const k of['colis','heros','masques','niveau2','tourner','pouvoir','comps','fumee','appui','ravitaille','genie'])vus['l_'+k]=1;campagne={etoiles:Object.fromEntries(Object.keys(MISSIONS).map(k=>[k,{e:2,v:6}])),comps:['tireurs'],bonus:{fumee:1,appui:1,seul:2,mines:2,colis:2,primes:2,soin:2,pivot:2,carre:1},graine:42,hero:'capitaine',heros:{capitaine:190},dif:'normal',lanternes:Object.fromEntries(Object.keys(LANTERNES).map(k=>[k,1]))};missionSel=PREMIERE;ecranCarte()};
+$('essai').onclick=()=>{S.init();essai_=1;enCours=false;vus={...vus,tuto:1,passe:1,obus:1,sous:1,coeur:1,monter:1};for(const h in HEROS)vus['h_'+h]=1;for(const k of['colis','heros','masques','niveau2','pouvoir','comps','fumee','appui','ravitaille','genie'])vus['l_'+k]=1;campagne={etoiles:Object.fromEntries(Object.keys(MISSIONS).map(k=>[k,{e:2,v:6}])),comps:['tireurs'],bonus:{fumee:1,appui:1,seul:2,mines:2,colis:2,primes:2,soin:2,pivot:2,carre:1},graine:42,hero:'capitaine',heros:{capitaine:190},dif:'normal',lanternes:Object.fromEntries(Object.keys(LANTERNES).map(k=>[k,1]))};missionSel=PREMIERE;ecranCarte()};
 function titre(){if(essai_){location.reload();return}etat=etat==='jeu'?'jeu':'titre';pause=true;$('continuer').hidden=!commencee();$('nouvelle').className=commencee()?'sec':'gros';montrer('titre')}
 function demander(t,oui,f,retour){$('confT').textContent=t;$('confO').textContent=oui;$('confO').onclick=f;$('confN').onclick=retour;montrer('conf')}
 /* --- les missions secrètes : ce qu'on voit d'elles sur la carte --- */
