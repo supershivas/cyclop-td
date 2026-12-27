@@ -2,8 +2,8 @@
 // Les missions secrètes. Elles vivent dans MISSIONS en propriétés non énumérables : lisibles par MISSIONS[id], absentes des quinze, de leurs étoiles et des bonus dus.
 // neige : on se bat à coups de boules de neige, personne ne meurt ; usine : trois fourneaux à détruire, d'où sortent les ennemis.
 const SECRETES={
- treve:{nom:'La trêve de Noël',front:'ardennes',type:'ligne',secret:1,neige:1,date:'Décembre 1914',txt:'Pas de fusils ce soir : une bataille de boules de neige !',vagues:8,boss:'bonhomme',depart:1,k:1.7,dure:.45,argent:420,x:.05,y:.81,suites:[],don:{ic:'bonnet',i:0,nom:'Bonnets de Noël',txt:'Tes héros en portent un dans toutes les missions.'}},
- usine:{nom:'L’usine du Colosse',front:'passchendaele',type:'usine',secret:1,usine:1,date:'Novembre 1917',txt:'Trois fourneaux fabriquent des robots. Fais-les sauter !',vagues:9,boss:'colosse',depart:3,k:1.8,dure:.4,argent:620,x:.95,y:.81,suites:[],don:{ic:'m_robot',i:8,nom:'Le petit robot',txt:'Il se bat avec toi : pose-le comme une unité mobile.'}}
+ treve:{nom:'La trêve de Noël',front:'ardennes',type:'ligne',secret:1,neige:1,date:'Décembre 1914',txt:'Pas de fusils ce soir : une bataille de boules de neige !',vagues:8,boss:'bonhomme',depart:1,k:1.7,dure:.45,argent:420,x:.05,y:.81,suites:[],don:{ic:'bonnet',i:0,nom:'Bonnets de Noël',txt:'Tes héros en portent un dans toutes les missions.',demo:'bonnet'}},
+ usine:{nom:'L’usine du Colosse',front:'passchendaele',type:'usine',secret:1,usine:1,date:'Novembre 1917',txt:'Trois fourneaux fabriquent des robots. Fais-les sauter !',vagues:9,boss:'colosse',depart:3,k:1.8,dure:.4,argent:620,x:.95,y:.81,suites:[],don:{ic:'m_robot',i:8,nom:'Le petit robot',txt:'Il se bat avec toi : pose-le comme une unité mobile.',demo:'robot'}}
 };
 for(const id in SECRETES)Object.defineProperty(MISSIONS,id,{value:SECRETES[id],enumerable:false});
 TYPES.usine={nom:'Trois fourneaux',but:'Détruis les trois fourneaux. Un fourneau, une étoile.',ic:'i_barrage'};

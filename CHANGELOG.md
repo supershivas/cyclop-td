@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.34.0 — 2026-12-27
+- Les barres de vie sont rouges pour tout le monde, ennemis, défenses, camions et ponts. Elles clignotent quand il reste moins d'un tiers.
+- Le héros montre toujours sa barre de vie et, dessous, une barre jaune : son expérience. Elle avance à chaque ennemi arrêté.
+- Un niveau gagné arrive en pleine bataille : une colonne d'or, « Niveau 2 ! » au-dessus de lui, et il repart en pleine forme. Le total gagné par victoire ne change pas ; une défaite rapporte un peu plus qu'avant.
+- Écran des compétences : le nombre d'étoiles est en grand dans un badge doré. Récupérer ses étoiles est un petit bouton, sous une compétence déjà apprise.
+
+## 0.33.0 — 2026-12-27
+- Après une victoire, chaque nouveauté (défense, unité, héros, compétences, spécialités, cadeau) s'affiche sur une carte presque plein écran : une scène animée la montre en action, une phrase dit ce qu'elle fait, une autre comment s'en servir. « Suivant » passe à la prochaine.
+
 ## 0.32.1 — 2026-12-27
 - Quand une unité atteint son dernier niveau, son petit menu se ferme. En la touchant de nouveau, on peut l'enlever.
 - Plus de bouton Tourner : une défense sans cible se tourne d'elle-même vers l'ennemi le plus proche.

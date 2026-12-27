@@ -39,6 +39,19 @@ test('un trou d’obus grandit quand on retire dessus, de moins en moins, et se 
 group('campagne');
 test('toutes les missions se rejoignent depuis la première', () => assert.ok(f("(()=>{const v=new Set([PREMIERE]);let n=0;while(v.size>n){n=v.size;for(const m of[...v])MISSIONS[m].suites.forEach(s=>v.add(s))}return v.size===Object.keys(MISSIONS).length})()")));
 test('front, type et icônes de chaque mission existent', () => assert.ok(f('Object.values(MISSIONS).every(m=>FRONTS[m.front]&&TYPES[m.type]&&ATLAS.frames[TYPES[m.type].ic])&&Object.values(COMPETENCES).every(c=>ARBRES[c.arbre]&&(c.apres||[]).every(a=>COMPETENCES[a]))')));
+test('expérience : elle avance à chaque ennemi, le total d’une victoire ne change pas, et un niveau compte tout de suite', () => {
+  f("nouvellePartie('meuse',5,[],99,'normal',{},{id:'capitaine',niv:1,xp:28})"); egal(f('partXp()').toFixed(2), '0.93');
+  const total = f(`(()=>{for(let v=0;v<mission.vagues;v++){hero.reste=xpVague(mission.vagues);hero.pas=hero.reste/7;for(let i=0;i<9;i++)gagnerXp(Math.min(hero.reste,hero.pas));gagnerXp(hero.reste)}return hero.gain})()`);
+  egal(Math.round(total), f('12+mission.vagues')); egal(f('hero.niv'), 2); vrai(f('hero.monte>=0'));
+  const p = json('etatPartie().hero'); egal(p.monte, -99); egal(Math.round(p.gain), Math.round(total));
+  f("restaurer({...etatPartie(),hero:{id:'capitaine',niv:3,t:0,blesse:0}})"); egal(f('hero.gain'), 0); egal(f('hero.xp'), 90);
+});
+test('chaque nouveauté a sa grande carte : une scène, et une phrase courte qui dit comment s’en servir', () => {
+  const js = readFileSync(new URL('../js/demos.js', import.meta.url), 'utf8'), scene = k => new RegExp(`^ ${k}:\\[`, 'm').test(js);
+  for (const d of json('DEBLOCAGES.filter(d=>d.id!=="tirailleurs")')) { vrai(scene(d.id), d.id); vrai(d.geste && d.geste.split(' ').length <= 11, d.id + ' geste'); }
+  for (const h of json('Object.keys(HEROS)')) vrai(scene(h), h);
+  for (const d of json("Object.getOwnPropertyNames(MISSIONS).map(k=>MISSIONS[k].don).filter(Boolean)")) vrai(scene(d.demo), d.nom);
+});
 test('chaque amélioration a son icône', () => { for (const n of [...json('Object.values(COMPETENCES).map(c=>c.ic)'), ...json('Object.values(BONUS).map(c=>c.ic)'), ...json('DEBLOCAGES.filter(d=>d.ic).map(d=>d.ic)'), ...json("Object.keys(NIVEAU2).map(k=>'k_n_'+k)")]) assert.ok(icoOk(n) || DEB[n], n); });
 test('toutes les étoiles suffisent juste à tout apprendre', () => assert.equal(f('depensees(Object.keys(COMPETENCES))'), f('Object.keys(MISSIONS).length*3')));
 test('une mission s’ouvre quand une précédente est gagnée', () => { assert.equal(f("ouverte('meuse',{})"), false); assert.equal(f("ouverte('meuse',{lisiere:{e:0,v:4}})"), false); assert.equal(f("ouverte('meuse',{lisiere:{e:1,v:5}})"), true); });
