@@ -3,7 +3,7 @@
 // type : voir TYPES ; vagues : combien ; depart : décalage dans la courbe de difficulté ; k : intensité ; dure : durcissement à chaque vague après la première ; boss : le géant de la dernière vague ; x, y : place sur la carte (0 à 1).
 const TYPES={
  ligne:{nom:'Tenir la tranchée',but:'Personne ne doit atteindre ta tranchée.',ic:'i_ligne'},
- fort:{nom:'Forteresse',but:'Protège le drapeau. Ils arrivent de trois côtés.',ic:'i_fort'},
+ fort:{nom:'Forteresse',but:'Protège le drapeau. Regarde les flèches rouges.',ic:'i_fort'},
  ponts:{nom:'Chemins et ponts',but:'Tiens les ponts. Touche un pont pour le faire sauter.',ic:'i_pont'},
  convoi:{nom:'Convoi',but:'Protège les camions. Un camion perdu, trois cœurs en moins.',ic:'i_convoi'}
 };
@@ -27,11 +27,11 @@ const MISSIONS={
 const PREMIERE='lisiere';
 // Les vagues du tuto (première mission, aucune victoire) : toujours les mêmes, un seul chemin d'abord, une idée par vague.
 const LECON=[
- [{t:'fantassin',n:4,x:.5,d:1}],
- [{t:'fantassin',n:7,x:.5,d:1}],
- [{t:'fantassin',n:6,x:.5,d:1},{t:'fantassin',n:4,x:.72,d:16,s:1}],
- [{t:'fantassin',n:13,x:.5,d:1}],
- [{t:'fantassin',n:8,x:.5,d:1},{t:'cavalier',n:2,x:.4,d:18,s:1},{t:'fantassin',n:7,x:.72,d:19,s:1}]
+ [{t:'fantassin',n:4,x:.5,e:0,d:1}],
+ [{t:'fantassin',n:7,x:.5,e:0,d:1}],
+ [{t:'fantassin',n:6,x:.5,e:0,d:1},{t:'fantassin',n:4,x:.72,e:1,d:16,s:1}],
+ [{t:'fantassin',n:13,x:.5,e:0,d:1}],
+ [{t:'fantassin',n:8,x:.5,e:0,d:1},{t:'cavalier',n:2,x:.4,e:1,d:18,s:1},{t:'fantassin',n:7,x:.72,e:1,d:19,s:1}]
 ];
 const missionLibre=id=>({nom:FRONTS[id].nom,front:id,type:'ligne',date:FRONTS[id].date,txt:FRONTS[id].txt,vagues:NB_VAGUES,depart:0,k:1,argent:FRONTS[id].argent,suites:[]});   // essais et tests
 const CAMION={pv:60,v:17,prime:18,moral:3},PONT={prix:40,pv:130};            // pv : ce qu'un pont encaisse d'obus avant de tomber

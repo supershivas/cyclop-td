@@ -117,8 +117,14 @@ Commander une position, pas un soldat. On lit un terrain, on devine par où l'en
 - Trêve de Noël : aucun mort, des boules de neige, des rires. Usine : le joueur attaque, il ne fait pas que tenir.
 - Un secret se laisse trouver : la lanterne brille et se balance, la carte montre ce qui manque.
 
+## Routes et emplacements (v0.24.0)
+
+- Demande de Jérôme : des chemins définis pour l'ennemi et des emplacements limités pour les défenses, comme dans Frontiers. Cela remplace le placement libre de la 0.1.0, mission par mission ; essai complet sur la Meuse.
+- Ce qui reste à nous : barbelés et mines libres sur la route, unités mobiles et héros partout, ponts à faire sauter, obus qui creusent. Le terrain décide encore : une butte voit loin, un creux protège.
+- Une route est logique : elle va d'une ligne à l'autre et passe l'eau par un pont. Un pont sans route n'existe pas.
+- Un emplacement fait partie du sol : de la terre tassée, un ou deux sacs. Jamais un bouton.
+
 ## Ce que le jeu refuse
 
-- Un chemin tracé d'avance : c'est le relief qui le trace.
 - Bloquer complètement la carte.
 - Célébrer la guerre : les morts restent au sol, le ton reste sobre.

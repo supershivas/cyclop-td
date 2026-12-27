@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.24.0 — 2026-12-27
+- L’ennemi suit de vraies routes, différentes à chaque mission : elles arrivent de droite, du haut ou du bas, se rejoignent, se séparent et passent par les ponts
+- Essai aux ponts de la Meuse : on bâtit sur la terre tassée, les pièges se posent sur la route
+- Routes et flèches redessinées, vrais champs de blé à la lisière
+- Le gaz tombe enfin là où il est annoncé
+- Une butte porte plus loin, un creux protège
+
 ## 0.23.0 — 2026-12-27
 - Les chevaux sont redessinés : vrai galop, trois robes, ils se cabrent et tombent
 - À l’écran-titre, de grandes volutes montent lentement, couleur de feu puis noires

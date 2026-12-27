@@ -44,6 +44,7 @@
 - `data/` : tout le réglage. `defenses.js` (prix, portée, cadence, niveaux), `ennemis.js`, `fronts.js` (terrain, troupes, événements, budget des vagues).
 - `data/ennemis.js` : aussi les trois difficultés. `data/campagne.js` : les quinze missions, les quatre types, camions et ponts. `data/competences.js` : les trois arbres. `data/bonus.js` : les quinze bonus à trois niveaux, dont quatre cartes pouvoir (`p`). `data/heros.js` : les héros et leurs niveaux. `data/deblocages.js` : ce que chaque victoire donne.
 - `data/ambiances.js` : une ambiance par mission (couleurs, arbres, objets, heure, relief, effet de jeu). Elle complète le front : `fr()` rend les deux fondus.
+- `data/voies.js` : routes de l'ennemi et emplacements, mission par mission.
 - `js/terrain.js` : relief au pixel (`H`), matières, eau, cratères, ligne de vue (`vue`).
 - `js/relief.js` : fabrique les six champs de bataille, puis `ouvrages()` ajoute ce que la mission demande (fort, rivière et ponts, route).
 - `js/chemins.js` : champ de distances vers la tranchée, cases de 8 px.
@@ -82,10 +83,18 @@ node outils/stamp-version.mjs     # après chaque changement de version.json
 
 - Le monde se calcule nord en haut et s'affiche tourné : écran X = HT-1-y, écran Y = x. Un angle du monde devient une rangée de sprite par `dE(a)`.
 - Le hasard du jeu passe par `alea` et `rnd` (graine) ; le dessin utilise `alea2`, le son `Math.random`. Mélanger les trois casse « même graine, même bataille ».
-- Rien n'est infranchissable dans `chemins.js`, tout a un coût : un joueur ne peut pas bloquer la carte.
+- Rien n'est infranchissable dans `chemins.js` (missions sans routes), tout a un coût : un joueur ne peut pas bloquer la carte.
 - `fluxSale` se lève dès que le relief, les fils ou les défenses changent ; le recalcul (5 ms) est limité à deux par seconde.
 - `ENDURCI` rend les hommes plus solides à chaque vague sans augmenter la prime : augmenter seulement `k` donnait plus d'ennemis, donc plus de matériel, et la fin devenait plus facile que le début.
 - Les compétences agissent par `MODS`, fixé au départ d'une mission et sauvé avec elle : en changer sur la carte ne touche pas la bataille en cours.
+- Routes (`data/voies.js`, 0.24.0, demande de Jérôme : des chemins logiques, comme Kingdom Rush Frontiers). `voies` vaut null dans les missions sans routes : l'ancien système y reste entier. Un champ par route (`fluxR`), que ni les cratères ni les défenses ne changent ; seul un pont tombé envoie par les `liens` de rive. Un pont se pose où une route passe l'eau (`['pont',u]`), jamais au hasard : en 0.23.0 la route peinte butait sur la rivière à la lisière, à la Meuse et à la redoute. Tout calcul de trajet passe par `trajetDe(g)`, `champDe` ou `champE(e)`, jamais par `fluxP` en direct. Une sauvegarde sans `voies` se finit avec les anciennes règles.
+- Quinze tracés différents (demande de Jérôme) : départs à droite, en haut (`u` -140) ou en bas (`u` 556), routes qui se rejoignent ou se séparent. Même premier point : une seule arrivée (`entrees`), le groupe se partage entre ses branches (`routesDe`). Chaque assaut prend une autre arrivée ; pour un fort, la première est celle des blindés. Un test compare les quinze.
+- Dessin des routes : flèches pleines (`fleche`, `jalons`), tous les vingt pixels, au milieu exact (`auMilieu`), immobiles. Jérôme a refusé les grands chevrons espacés. Chaque ambiance sombre ou enneigée a sa rampe de route (`sols` 4, ou 3 pour les planches), sinon la route ne se voit pas.
+- `reserve(x,y,q)` : la distance à la route plafonne à `DV`. Une marge au-delà réservait tout le terrain et la forêt en feu n'avait plus un arbre.
+- Champs (`culture`) : un labour, un talus d'herbe, du blé ou des gerbes en rangs, sans arbre dedans. Jérôme prenait l'ancienne trame en biais pour une zone interdite.
+- `graine` est l'état du générateur, il avance à chaque tirage : ne jamais en déduire une prévision. Le gaz tombait ailleurs qu'annoncé jusqu'à la 0.23.0.
+- Emplacements (`places`, essai sur la Meuse seule, à généraliser après l'avis de Jérôme) : défenses fixes sur la terre tassée (`placeA`, `surPlace`), pièges sur la route, unités mobiles et héros partout. `butte` : portée ; `creux` : `ABRI`. La terre est peinte dans le terrain par `poserVoies()`, avec un ou deux sacs : Jérôme a refusé une couronne de sacs avec une croix, trop bouton. Pas d'arbre devant (`cache` dans `garnir()`).
+- Boucles sur tout le terrain : copier les globales dans des variables locales (`mesurerVoies` : 460 ms sinon, 20 ms ainsi).
 - Où va l'ennemi : `buts()` et `arrive()` dans `chemins.js`, selon `mission.type`. Un nouveau type de mission commence là.
 - Plein écran : l'API est refusée aux pages sur iPhone, `aidePlein()` y explique l'installation ; les boutons se cachent quand le jeu est installé. Le stockage du jeu installé est distinct de celui de Safari, d'où l'export et l'import.
 - Son : pas de bruit blanc brut ni de boucle qui tourne à volume fixe. En 0.3, la pluie partait à son plein volume dès le premier toucher et ne se coupait jamais par temps sec : un souffle à 4 kHz que Jérôme a trouvé très désagréable. Au repos, rester sous -45 dB dans les médiums.

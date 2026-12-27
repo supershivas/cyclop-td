@@ -184,17 +184,27 @@ let routes=[],routesK='';
 function dessinerRoutes(){                       // par où passeront les assauts : tous pendant la préparation, puis seulement le prochain, juste avant qu'il parte
   const a=assaut(),bientot=phase==='vague'&&departs[a]!==undefined&&departs[a]-tVague<ALERTE+.1;if(phase!=='prep'&&!bientot)return;
   const k=[vague,phase,a,fils.length,defs.length,ponts.filter(p=>p.vif).length,fluxSale].join();
-  if(k!==routesK&&!fluxSale){routesK=k;const vus=new Set();routes=[];for(const q of prochaine){const s=q.s||0;if(bientot&&s!==a)continue;const l=ENNEMIS[q.t].lourd?1:0,b=[(q.x*9|0),q.c||0,l,s].join();if(vus.has(b))continue;vus.add(b);routes.push([l,(({x,y})=>trajet(x,y,l?fluxC:fluxP))(depart(q)),s])}routes.sort((a,b)=>a[2]-b[2])}
-  // de grandes flèches posées au sol : elles ne bougent pas, sinon on dirait des balles. Une lueur les parcourt dans le sens de la marche.
-  const mis=[],num=[],plusieurs=prochaine.some(q=>q.s);
-  for(const[l,p,s]of routes)for(let i=8,n=0;i<p.length-4;i+=8,n++){const X=PX(p[i],p[i+1]),Y=PY(p[i],p[i+1]);if(X<-9||X>vw+9||Y<-9||Y>vh+9)continue;
-    if(plusieurs&&n%5===2&&!num.some(q=>q[2]===s&&Math.hypot(q[0]-X,q[1]-Y)<70)&&!num.some(q=>Math.hypot(q[0]-X,q[1]-Y)<17)){num.push([X,Y,s]);continue}
-    const a=Math.atan2(PY(p[i+4],0)-PY(p[i-4],0),PX(0,p[i+5])-PX(0,p[i-3])),k=(n-T*2.2)%7,vif=(k+7)%7<1;if(mis.some(q=>q[2]===l&&Math.abs(q[0]-X)<24&&Math.abs(q[1]-Y)<24))continue;mis.push([X,Y,l]);chevron(X,Y,a,l?10:9,vif?1:.6,l?'#ffd979':'#e8392c')}
-  for(const[X,Y,s]of num)pastille(X,Y,s+1)}
+  if(k!==routesK&&!fluxSale){routesK=k;const vus=new Set(),mis=[],brut=[],plusieurs=prochaine.some(q=>q.s);routes=[];
+    for(const q of prochaine){const s=q.s||0;if(bientot&&s!==a)continue;const l=ENNEMIS[q.t].lourd?1:0,b=[voies?entreeDe(q):q.x*9|0,q.c||0,l,s].join();if(vus.has(b))continue;vus.add(b);for(const t of voies&&ponts.every(p=>p.vif)?routesDe(q).map(auMilieu):trajetsDe(q))brut.push([l,t,s])}
+    brut.sort((a,b)=>a[2]-b[2]);
+    for(const[l,t,s]of brut){const p=jalons(t,20);p.forEach(([x,y,an],n)=>{if(mis.some(q=>q.l===l&&Math.hypot(q.x-x,q.y-y)<16))return;const o={x,y,a:an,l,n,s:-1};if(plusieurs&&n%9===3&&!mis.some(q=>q.s>=0&&Math.hypot(q.x-x,q.y-y)<(q.s===s?80:17)))o.s=s;mis.push(o)})}
+    routes=mis}
+  // des flèches peintes sur la route : elles ne bougent pas, sinon on dirait des balles. Une lueur les parcourt dans le sens de la marche.
+  for(const q of routes){const X=PX(q.x,q.y),Y=PY(q.x,q.y);if(X<-9||X>vw+9||Y<-9||Y>vh+9)continue;if(q.s>=0){pastille(X,Y,q.s+1);continue}const v=((q.n-T*5)%14+14)%14;fleche(X,Y,q.a,q.l,v<1.6?2:v<3?1:0)}}
+// Le tracé exact d'une route, de l'entrée du champ jusqu'au but : le champ de distances, lui, avance par cases de huit pixels et dessinait à côté du milieu
+const auMilieu=r=>{const o=departVoie(r),l=voies.routes[r],t=[];let dedans=false;for(let i=0;i<l.length;i+=2){if(!dedans&&Math.hypot(l[i]-o.x,l[i+1]-o.y)<12)dedans=true;if(!dedans)continue;t.push(l[i],l[i+1]);if(i+2<l.length){const n=Math.hypot(l[i+2]-l[i],l[i+3]-l[i+1])/8|0;for(let k=1;k<n;k++)t.push(l[i]+(l[i+2]-l[i])*k/n,l[i+1]+(l[i+3]-l[i+1])*k/n)}if(arrive(l[i],l[i+1],10))break}return t};
+// Un trajet adouci, puis un jalon tous les « pas » pixels, avec la direction à l'écran
+function jalons(t,pas){const p=[],m=t.length/2;for(let i=0;i<m;i++){let x=0,y=0,n=0;for(let k=-3;k<=3;k++)if(i+k>=0&&i+k<m){x+=t[(i+k)*2];y+=t[(i+k)*2+1];n++}p.push([x/n,y/n])}
+  const r=[];let reste=pas/2;for(let i=0;i<m-1;i++){const[a,b]=p[i],[c,d]=p[i+1],l=Math.hypot(c-a,d-b);while(reste<=l&&l){const e=reste/l,u=p[Math.max(0,i-1)],v=p[Math.min(m-1,i+2)];r.push([a+(c-a)*e,b+(d-b)*e,Math.atan2(v[0]-u[0],u[1]-v[1])]);reste+=pas}reste-=l}return r}
+// Une flèche pleine, au pixel : cernée d'encre, claire en haut, sombre en bas. Trente-deux directions, dessinées une fois.
+const FLECHES={},TEINTES_F=[[['#8f1a1e','#d92f27','#ff6b4a'],['#b32a22','#f0523a','#ff9a70'],['#d9482e','#ff8a5c','#ffd9b0']],[['#a8641a','#eab040','#ffe08a'],['#c07c24','#f7c75c','#ffeeb0'],['#d99a3a','#ffe08a','#fff8dc']]];
+function fleche(X,Y,a,l,v){const n=Math.round(a/(Math.PI/16))&31,k=n+'.'+l+'.'+v;let c=FLECHES[k];if(!c){c=FLECHES[k]=document.createElement('canvas');c.width=c.height=19;const q=c.getContext('2d'),A=n*Math.PI/16,ca=Math.cos(A),sa=Math.sin(A),[bas,mil,haut]=TEINTES_F[l][v];
+    const dans=(x,y)=>{const u=x*ca+y*sa,w=Math.abs(y*ca-x*sa),d=u+w*.8;return w<=5.4&&d<=5.2&&d>=.4&&u>=-4.6};
+    for(let y=-9;y<=9;y++)for(let x=-9;x<=9;x++){let t='';if(dans(x,y))t=!dans(x,y-1)?haut:!dans(x,y+1)?bas:mil;else if(dans(x-1,y)||dans(x+1,y)||dans(x,y-1)||dans(x,y+1)||dans(x,y-2))t='#1a0d0a';if(t){q.fillStyle=t;q.fillRect(x+9,y+9,1,1)}}}
+  g.drawImage(c,Math.round(X)-9,Math.round(Y)-9)}
 // Le numéro d'un assaut, en gros pixels
 const CHIFFRES={1:'010110010010111',2:'111001111100111',3:'111001111001111'};
 function pastille(X,Y,n){g.fillStyle='#1a0d0a';for(let y=-10;y<=10;y++){const w=Math.sqrt(110-y*y)|0;g.fillRect(X-w,Y+y,w*2+1,1)}g.fillStyle='#e8392c';for(let y=-9;y<=9;y++){const w=Math.sqrt(86-y*y)|0;g.fillRect(X-w,Y+y,w*2+1,1)}g.fillStyle='#fbf4e2';[...CHIFFRES[n]].forEach((c,i)=>{if(c==='1')g.fillRect(X-3+i%3*2,Y-5+(i/3|0)*2,2,2)})}
-function chevron(X,Y,a,r,o,c){const ca=Math.cos(a),sa=Math.sin(a);g.globalAlpha=o;for(const[e,k]of[[3,'#1a0d0a'],[0,c]]){g.fillStyle=k;for(let i=0;i<=r;i++)for(const s of[-1,1]){const u=r*.5-i,v=s*i;g.fillRect(Math.round(X+u*ca-v*sa)-(e?2:1),Math.round(Y+u*sa+v*ca)-(e?2:1),e?5:3,e?5:3)}}g.globalAlpha=1}
 // Le terrain se prolonge en miroir au-delà de ses bords : jamais de vide à l'écran, à aucun zoom
 const BORD=150;
 function dessinerSol(){
@@ -205,6 +215,15 @@ function assombrir(){                            // hors du champ de bataille, l
 function voisins(q,f){                           // les copies d'un objet proche du bord
   const x=q.x<BORD?-q.x:q.x>W-BORD?2*W-q.x:null,y=q.y<BORD?-q.y:q.y>HT-BORD?2*HT-q.y:null;if(x!==null&&enVue(x,q.y,40))f(x,q.y);if(y!==null&&enVue(q.x,y,40))f(q.x,y);if(x!==null&&y!==null&&enVue(x,y,40))f(x,y)}
 let figurants=[];                                // ennemis montrés par le tuto avant la bataille : du dessin, pas des assaillants
+// Les emplacements : la terre tassée est peinte dans le terrain (poserVoies), on n'ajoute ici qu'un ou deux sacs de sable jetés au bord.
+// Demande de Jérôme : intégrés au sol, rien qui ressemble à un bouton. Un trait doré n'apparaît que lorsqu'on tient une défense, ou pendant la leçon.
+const sacsC=[];
+function dessinSacs(v){if(sacsC[v])return sacsC[v];const c=document.createElement('canvas');c.width=26;c.height=16;const x=c.getContext('2d'),sac=(X,Y,l)=>{   // un sac : bouts noués, dessus éclairé, toile en dessous
+    x.fillStyle='rgba(40,22,30,.35)';x.fillRect(X+1,Y+6,l,2);x.fillStyle='#2a1a12';x.fillRect(X+1,Y,l-2,7);x.fillRect(X,Y+1,l,5);x.fillStyle='#7d6844';x.fillRect(X+1,Y+1,l-2,5);x.fillStyle='#a98f60';x.fillRect(X+1,Y+1,l-2,3);x.fillStyle='#cdb67f';x.fillRect(X+2,Y+1,l-5,1);x.fillStyle='#5e4c30';x.fillRect(X+l-3,Y+2,1,3)};
+  if(v===0){sac(1,7,11);sac(11,5,11)}else if(v===1)sac(6,6,12);else{sac(2,8,11);sac(12,8,11);sac(7,3,11)}return sacsC[v]=c}
+function dessinerPlaces(){if(!aPlaces())return;const pose=outil&&DEFENSES[outil]&&surPlace(outil)||leconA==='ronds';voies.places.forEach((p,i)=>{if(!enVue(p.x,p.y,30)||placePrise(p))return;const X=PX(p.x,p.y),Y=PY(p.x,p.y);
+  g.drawImage(dessinSacs(p.g==='creux'?2:i%2),X-(i%3?20:4),Y-(i%3===2?-5:20));
+  if(pose||pointRoue&&pointRoue.x===p.x&&pointRoue.y===p.y){g.fillStyle='#ffd979';for(let a=0;a<44;a++)if(a%4<2){const q=a*PI/22;g.fillRect(Math.round(X+Math.cos(q)*22)-1,Math.round(Y+Math.sin(q)*19)-1,2,2)}}})}
 /* ---------- la scène ---------- */
 let tGoutte=0;
 function rendre(dt){
@@ -222,7 +241,7 @@ function rendre(dt){
   for(const p of ponts)if(p.vif&&enVue(p.x,p.y,50)){const X=PX(p.x,p.y),Y=PY(p.x,p.y);if(p.mine>0){if(T*8&1)spr('a_mine',0,p.x,p.y)}else if(etat==='jeu'&&!pause){cadre4(X,Y,15,p===pontChoisi?'#ffd979':'#ece6d8',4);if(phase==='prep'&&!pontChoisi&&!refusPont(p))spr('a_mine',0,p.x,p.y,0,Math.round(Math.sin(T*3)*1.5)-22);if(p.pv<PONT.pv)jauge(X,Y-20,p.pv/PONT.pv,'#ffd979',24)}}
   if(tq)for(const p of ponts)if(p.vif){spr('t_rail',0,p.x-12,p.y);spr('t_rail_bas',0,p.x+12,p.y)}
   for(const c of camions)if(enVue(c.x,c.y)){spr('camion',dE(c.a),c.x,c.y);jauge(PX(c.x,c.y),PY(c.x,c.y)-19,c.pv/CAMION.pv,'#a5bcd4',18)}
-  dessinerFours();dessinerAuras();for(const d of defs)if(enVue(d.x,d.y))dessinerDef(d);
+  dessinerPlaces();dessinerFours();dessinerAuras();for(const d of defs)if(enVue(d.x,d.y))dessinerDef(d);
   for(const v of ennemis)if(enVue(v.x,v.y,80)){const q=T-v.ne,k=q>=0&&q<2.4?(1-q/2.4)*64:0,e=k&&v.y<120?Object.create(v,{y:{value:v.y-k}}):v,c=ENNEMIS[e.t],i=dE(e.a);if(!c.r)spr('ombre',0,e.x,e.y,2,3);
     if(e.c>0&&e.t==='fantassin')spr('de_rampe',i*4+(e.k*4|0),e.x,e.y);else if(c.lourd){const br=c.geant&&e.pv<e.max*.5;spr(c.sprite,e.t==='colosse'?dS(e.a):dS(e.a)*2+(Math.floor(e.p)&1),e.x,e.y,0,c.geant&&!e.stop&&(T*10&1)?1:0);if(e.t==='colosse')spr('e_colosse_t',dS(e.vise??e.a),e.x,e.y);if(c.geant)for(let q=0;q<(br?3:1);q++){const[a,b]=coin(e.a,-c.r*1.1,(q-1)*9);spr(br?'fumee':'vapeur',(T*3+q|0)%4,e.x+a,e.y+b,0,-((T*14+q*7)%16))}}else{
       const t=depuis(e.tire),tenu=e.tenu>0&&!c.r,k=tenu?(T*3+e.k*9)%1:0,[a,b]=tenu?coin(e.a,k<.3?3:0,0):[0,0];   // au contact, il se fend

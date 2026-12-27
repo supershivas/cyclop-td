@@ -113,7 +113,8 @@ test('chaque assaut vise un autre secteur, le géant mène le dernier', () => {
   f("nouvellePartie('crete',5)"); egal(f('new Set(composerVague(1).map(g=>g.s)).size'), 1);
   for (const id of ['meuse', 'oise', 'coquelicots', 'fort', 'crete', 'voie']) for (let g = 1; g < 5; g++) for (const n of [2, 5, 'mission.vagues']) {
     f(`nouvellePartie('${id}',${g});prochaine=composerVague(${n})`); const l = json('prochaine'), k = Math.max(...l.map(q => q.s)); vrai(k >= 1, id + n);
-    const lieux = [...Array(k + 1).keys()].map(s => f(`secteur(deLAssaut(${s}))`)); egal(new Set(lieux).size, k + 1, id + ' ' + n + ' ' + lieux);
+    const lieux = [...Array(k + 1).keys()].map(s => f(`secteur(deLAssaut(${s}))`)); egal(new Set(lieux).size, Math.min(k + 1, f('voies.entrees.length')), id + ' ' + n + ' ' + lieux); vrai(lieux.every((q, i) => !i || q !== lieux[i - 1]), lieux + '');   // autant de côtés que la mission a d’arrivées, jamais deux fois de suite le même
+   
     for (let s = 1; s <= k; s++) vrai(Math.min(...l.filter(q => q.s === s).map(q => q.d)) > Math.max(...l.filter(q => q.s === s - 1).map(q => q.d)));
     const b = l.find(q => ['beute', 'kwagen', 'colosse'].includes(q.t)); if (b) egal(b.s, k); }
 });
@@ -175,7 +176,7 @@ test('niveau 2 : chaque unité a son action, et les neuf se vérifient', () => {
 });
 test('gaz : annoncé avant la vague, localisé, et les masques couvrent la ligne une vague', () => {
   f("nouvellePartie('saillant',3);argent=500"); egal(f('evenement(1)'), 'gaz'); egal(f('gazPrevu()'), true); egal(f('mettreMasques()'), ''); egal(f('argent'), 460); vrai(f('mettreMasques()')); egal(json('etatPartie().masques'), 1);
-  f("lancerVague();EVS.gaz()"); vrai(f('(()=>{const z=nuageGaz(1);return gazs.every(q=>Math.abs(q.x-z.x)<=z.l)})()')); f('finVague()'); egal(f('masques'), 0);
+  f("var zone_=nuageGaz(1).x;lancerVague();EVS.gaz()"); egal(f('nuageGaz(1).x'), f('zone_')); vrai(f('(()=>{const z=nuageGaz(1);return gazs.every(q=>Math.abs(q.x-z.x)<=z.l)})()')); f('finVague()'); egal(f('masques'), 0);
   f("nouvellePartie('meuse',3)"); egal(f('gazPrevu()'), false); vrai(f('mettreMasques()'));
   f("nouvellePartie('saillant',3,['tireurs','masques'])"); vrai(f('!!couverts()')); 
   for (const e of json("[...new Set(Object.values(FRONTS).concat(Object.values(AMBIANCES)).flatMap(a=>(a.ev||[]).map(e=>e[1])))]")) vrai(['gaz', 'barrage', 'avion'].includes(e), e);
@@ -235,3 +236,20 @@ test('trêve : touché, un ennemi rit et rentre chez lui', () => {
   f("nouvellePartie('treve',5);phase='vague';vague=1;naitre({t:'fantassin',x:W/2,y:40,c:0});ennemis[0].y=400;toucher(ennemis[0],999)"); egal(f('morts[morts.length-1].n'), 'rire'); const n = f('arbres.length+decor.length'); f('boum(W/2,400,14,40,true)'); egal(f('arbres.length+decor.length'), n);
 });
 test('le petit robot ne sort que si l’usine est gagnée', () => { f("nouvellePartie('meuse',5)"); egal(f("acces('robot')"), false); f("nouvellePartie('meuse',5,[],99,'normal',{},null,cadeauxDe({usine:{e:1}}))"); egal(f("acces('robot')"), true); });
+
+group('routes et ronds');
+const VOIES_ = json('Object.keys(VOIES)');
+test('les quinze missions ont leurs routes, toutes différentes', () => { assert.deepEqual(VOIES_.slice().sort(), json('Object.keys(MISSIONS)').sort()); assert.equal(new Set(VOIES_.map(id => { f(`nouvellePartie('${id}',5)`); return f("JSON.stringify([voies.entrees,voies.routes.map(l=>l.filter((_,i)=>i%30<2).map(v=>Math.round(v/40)))])"); })).size, 15); });
+for (const id of VOIES_) test(`${id} : chaque route va jusqu’au but, reste sur son tracé et passe l’eau par un pont`, () => {
+  for (const g of [1, 5]) { f(`nouvellePartie('${id}',${g})`);
+    const r = json(`voies.routes.map((l,r)=>{const p=pointsDe(l),t=trajetDe({r}),n=t.length;let hors=0,mur=0,eau=0;for(let i=0;i<n;i+=2){const x=t[i],y=t[i+1],fort=mission.type==='fort'&&Math.hypot(x-FX,y-FY)<95,bord=x<X0-20||x>X1+20;if(!fort&&y>60&&y<YF-24&&Math.min(...p.slice(1).map(([c,d],j)=>{const[a,b]=p[j],u=c-a,v=d-b,e=Math.max(0,Math.min(1,((x-a)*u+(y-b)*v)/(u*u+v*v||1)));return Math.hypot(a+u*e-x,b+v*e-y)}))>22)hors++;if(!fort&&!bord&&mAt(x,y)===PIERRE&&hAt(x,y)>1.15)mur++;if(!bord&&eauAt(x,y)>.6)eau++}return{hors,mur,eau,fin:arrive(t[n-2],t[n-1],10)}})`);
+    r.forEach((q, i) => assert.deepEqual(q, { hors: 0, mur: 0, eau: 0, fin: true }, `graine ${g}, route ${i} ${JSON.stringify(q)}`)); } });
+test('un groupe se partage entre les branches de son arrivée, et les assauts changent d’arrivée', () => {
+  f("nouvellePartie('col',5);lancerVague()"); assert.deepEqual(json('[...new Set(file.map(q=>q.r))].sort()'), [0, 1, 2]);
+  f("nouvellePartie('voie',5);vague=5;prochaine=composerVague(6)"); assert.equal(f('new Set(prochaine.map(g=>g.e)).size'), 3); f('vague=5;lancerVague()'); assert.ok(f('file.some(q=>q.x<X0)&&file.some(q=>q.x>X1)&&file.some(q=>q.y<60)')); });
+test('un pont tombé envoie la route par la rive, jusqu’au pont voisin', () => { f("nouvellePartie('meuse',5);const a_=ponts[0];sauterPont(a_);chemins()"); assert.ok(f("(()=>{const t=trajetDe({r:0});let ok=false;for(let i=0;i<t.length;i+=2){if(Math.abs(t[i]-ponts[0].x)<14&&Math.abs(t[i+1]-ponts[0].y)<20)return false;if(Math.abs(t[i]-ponts[1].x)<14&&Math.abs(t[i+1]-ponts[1].y)<20)ok=true}return ok&&arrive(t[t.length-2],t[t.length-1],10)})()")); });
+test('les ronds sont espacés, à côté de la route, et à portée d’un tir', () => { f("nouvellePartie('meuse',5)"); assert.ok(f('voies.places.every(p=>surRoute(p.x,p.y)>24&&surRoute(p.x,p.y)<60&&voies.places.every(q=>q===p||dst(p,q)>50))')); });
+test('une défense ne se pose que sur un rond, un piège que sur la route', () => {
+  f("nouvellePartie('meuse',5);argent=9999;const p_=voies.places[0]"); assert.ok(f("refus('tirailleurs',p_.x+60,p_.y+40)")); assert.equal(f("poser('tirailleurs',p_.x+9,p_.y-6)"), ''); assert.ok(f('defs[0].x===p_.x&&defs[0].y===p_.y')); assert.ok(f("refus('mitrailleuse',p_.x,p_.y)"), 'déjà pris');
+  assert.ok(f("refus('barbeles',X0+140,250)")); assert.ok(f("(()=>{const t=trajetDe({x:.5}),i=t.length>>2<<1;return refus('barbeles',t[i],t[i+1])===''})()")); f('demonter(defs[0])'); assert.equal(f("refus('mitrailleuse',p_.x,p_.y)"), ''); });
+test('les routes se sauvent, et une bataille d’avant les routes se finit avec les anciennes règles', () => { f("nouvellePartie('meuse',5);var s_=JSON.parse(JSON.stringify({...etatPartie(),H:0,M:0,N:0,wat:0,mud:0}));for(const k of['H','M','N','wat','mud'])s_[k]=etatPartie()[k].slice()"); const t = f("trajetDe({r:0}).join()"); f('restaurer(s_)'); assert.equal(f("trajetDe({r:0}).join()"), t); f('delete s_.voies;restaurer(s_)'); assert.equal(f('voies'), null); f("argent=999"); assert.ok(f("trajetDe({x:.5}).length>20&&!aPlaces()")); });
