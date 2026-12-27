@@ -306,10 +306,10 @@ function dessinerPertes(){pertes=pertes.filter(p=>DEFENSES[p.id].mobile||!aPlace
     if(t<.9){const k=t/.9,R=8+k*30;g.globalAlpha=1-k;for(const[c,e]of[['#22121a',3],['#ff5a3c',2]]){g.fillStyle=c;for(let a=0;a<72;a++){const q=a*PI/36;g.fillRect(Math.round(X+Math.cos(q)*R)-(e>>1),Math.round(Y+Math.sin(q)*R*.82)-(e>>1),e,e)}}g.globalAlpha=1}
     if(t<.35){dessinerDef({id:p.id,niv:0,x:p.x,y:p.y-Math.round(Math.sin(t*70)*2),a:p.a,k:p.k,rec:0,pv:1},1);continue}
     if(!DEFENSES[p.id].mobile&&aPlaces()){g.fillStyle='#ff5a3c';g.globalAlpha=.65+.35*Math.sin(T*3.4);for(let a=0;a<44;a++)if(a%4<2){const q=a*PI/22;g.fillRect(Math.round(X+Math.cos(q)*23)-1,Math.round(Y+Math.sin(q)*20)-1,3,3)}g.globalAlpha=1}}}
-// La bulle : au-dessus de la place si on la voit, sinon au bord de l'écran, du bon côté, pendant cinq secondes
+// La bulle : au-dessus de la place si on la voit (dessous tout en haut de l'écran, à cause des compteurs), sinon au bord de l'écran, du bon côté, pendant cinq secondes
 const bulles_p={};
 function bullesPertes(){for(const p of pertes){const t=T-p.t-.35,X=PX(p.x,p.y),Y=PY(p.x,p.y),vue=X>0&&X<vw&&Y>0&&Y<vh,fin=!vue?5:DEFENSES[p.id].mobile||!aPlaces()?RESTE_P-.35:1e9;if(t<0||t>fin)continue;
-    const x=vue?X|0:clamp(X,24,vw-24)|0,y=vue?Y-34+Math.round(Math.sin(T*3.4)*2)|0:clamp(Y,24,vh-24)|0,n=Math.min(1,t*5,(fin-t)*3),R=Math.max(1,15*n+(t<.35?Math.sin(t*9)*3:0))|0,a=vue?PI/2:Math.atan2(Y-y,X-x),ca=Math.cos(a),sa=Math.sin(a);
+    const x=vue?X|0:clamp(X,24,vw-24)|0,bas=vue&&Y<82,y=vue?Y+(bas?36:-34)+Math.round(Math.sin(T*3.4)*2)|0:clamp(Y,82,vh-24)|0,n=Math.min(1,t*5,(fin-t)*3),R=Math.max(1,15*n+(t<.35?Math.sin(t*9)*3:0))|0,a=vue?(bas?-PI/2:PI/2):Math.atan2(Y-y,X-x),ca=Math.cos(a),sa=Math.sin(a);
     const c=bulles_p[p.id]||(bulles_p[p.id]=dessinDef(p.id));for(const[e,k]of[[3,'#22121a'],[1,'#ff5a3c']]){g.fillStyle=k;disque_(x,y,R+e);for(let i=0;i<8;i++){const l=8-i+(e>1?3:0);g.fillRect(Math.round(x+ca*(R+i)-l/2),Math.round(y+sa*(R+i)-l/2),l,l)}}g.fillStyle='#f3e6c8';disque_(x,y,R-1);
     if(n>=1&&c.width){const k=28/c.width;g.drawImage(c,x-14,y-14,28,Math.round(c.height*k))}}}
 const disque_=(x,y,r)=>{for(let j=-r;j<=r;j++){const l=Math.sqrt(r*r-j*j)|0;g.fillRect(x-l,y+j,l*2+1,1)}};

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.36.2 — 2026-12-27
+
+- La bulle d'une défense perdue ne se cache plus sous les compteurs, en haut de l'écran.
+
 ## 0.36.1 — 2026-12-27
 
 - Une défense tombe ? Elle éclate, et une bulle montre où la reconstruire.
