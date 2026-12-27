@@ -1,6 +1,6 @@
 'use strict';
 // La campagne : quinze missions sur une carte à embranchements. Finir une mission ouvre ses suites ; les autres branches restent jouables.
-// type : voir TYPES ; vagues : combien ; depart : décalage dans la courbe de difficulté ; k : intensité ; dure : durcissement à chaque vague après la première ; boss : le géant de la dernière vague ; x, y : place sur la carte (0 à 1).
+// type : voir TYPES ; vagues : combien ; depart : décalage dans la courbe de difficulté ; k : intensité ; dure : durcissement à chaque vague après la première ; boss : le géant de la dernière ; geant : sa solidité selon la difficulté ; passe : les cœurs qu'il coûte s'il arrive au but (sinon, tous) vague ; x, y : place sur la carte (0 à 1).
 const TYPES={
  ligne:{nom:'Tenir la tranchée',but:'Personne ne doit atteindre ta tranchée.',ic:'i_ligne'},
  fort:{nom:'Forteresse',but:'Protège le drapeau. Regarde les flèches rouges.',ic:'i_fort'},
@@ -21,8 +21,8 @@ const MISSIONS={
  casemates:{nom:'Les casemates',front:'verdun',type:'fort',date:'Juin 1916',txt:'La forêt brûle ! Reste loin des arbres.',vagues:10,boss:'beute',depart:3,k:.495,dure:.342,argent:480,x:.72,y:.76,suites:['bourbier']},
  oise:{nom:'Les ponts de la Somme',front:'somme',type:'ponts',date:'Septembre 1916',txt:'La nuit finit. La brume se lève peu à peu.',vagues:10,boss:'kwagen',depart:3,k:.58,dure:.14,argent:450,x:.72,y:.24,suites:['bourbier','caillebotis']},
  bourbier:{nom:'Le bourbier',front:'passchendaele',type:'ligne',date:'Août 1917',txt:'Orage de nuit. La boue ralentit les hommes, pas les chars.',vagues:10,boss:'kwagen',depart:2,k:1.22,dure:.25,argent:450,x:.835,y:.72,suites:['crete']},
- caillebotis:{nom:'Les caillebotis',front:'passchendaele',type:'convoi',date:'Septembre 1917',txt:'Tempête sur la plage. Le sable ralentit les véhicules.',vagues:10,boss:'kwagen',depart:3,k:1.28,dure:.29,argent:480,x:.835,y:.28,suites:['crete']},
- crete:{nom:'La dernière crête',front:'passchendaele',type:'fort',date:'Novembre 1917',txt:'La dernière nuit. Douze vagues, puis c’est fini !',vagues:12,boss:'colosse',depart:2,k:1.82,dure:.325,argent:540,x:.95,y:.5,suites:[]}
+ caillebotis:{nom:'Les caillebotis',front:'passchendaele',type:'convoi',date:'Septembre 1917',txt:'Tempête sur la plage. Le sable ralentit les véhicules.',vagues:10,boss:'kwagen',depart:3,k:.64,dure:.348,argent:480,x:.835,y:.28,suites:['crete']},
+ crete:{nom:'La dernière crête',front:'passchendaele',type:'fort',date:'Novembre 1917',txt:'La dernière nuit. Douze vagues, puis c’est fini !',vagues:12,boss:'colosse',depart:2,k:.57,dure:.31,geant:{facile:.4,normal:.65},passe:{facile:12,normal:18},argent:540,x:.95,y:.5,suites:[]}
 };
 const PREMIERE='lisiere';
 // Les vagues du tuto (première mission, aucune victoire) : toujours les mêmes, un seul chemin d'abord, une idée par vague.

@@ -1,9 +1,8 @@
 {
-  "version": "0.24.0",
+  "version": "0.24.1",
   "date": "2026-12-27",
   "changes": [
-    "L’ennemi suit de vraies routes, différentes à chaque mission : elles arrivent de droite, du haut ou du bas, se rejoignent, se séparent et passent par les ponts",
-    "On bâtit sur des emplacements de terre tassée, les pièges se posent sur la route",
-    "Routes et flèches redessinées, vrais champs de blé à la lisière"
+    "Le col, les casemates, l’Oise, les caillebotis et la dernière crête pardonnent plus au début",
+    "Le Colosse qui passe ne fait plus tout perdre en facile et en normal : il coûte 12 ou 18 cœurs"
   ]
 }

@@ -167,7 +167,7 @@ function lancerVague(){
   departs=[];for(const g of prochaine){const k=g.s||0;departs[k]=Math.min(departs[k]??1e9,g.d)}departs=departs.filter(d=>d!==undefined);departs[0]=0;
   file.sort((a,b)=>b.d-a.d);const e=evenement(vague);evVague=e?{n:e,t:(departs[1]!==undefined?departs[1]-3:0)+rnd(6,9)}   /* après le départ du deuxième assaut, pour ne pas couvrir son annonce */:null;S.sifflet();ui.maj();return true}
 // La première vague ne change pas ; ensuite chaque vague est plus coriace de « dure », réglé par mission. Les blindés, déjà épais, n'en profitent pas.
-const pvVague=t=>pvEnnemi(t,ENNEMIS[t].geant?1:rang(vague))*difD().pv*(ENNEMIS[t].lourd?1:1+(mission.dure||0)*difD().dure*(vague-1));
+const pvVague=t=>pvEnnemi(t,ENNEMIS[t].geant?1:rang(vague))*difD().pv*(ENNEMIS[t].geant&&mission.geant?.[dif]||1)*(ENNEMIS[t].lourd?1:1+(mission.dure||0)*difD().dure*(vague-1));
 function naitre(q){const c=ENNEMIS[q.t];ennemis.push({t:q.t,r:q.r,x:q.x,y:q.r!==undefined||q.c||q.f>=0?q.y:rnd(14,34),a:q.r!==undefined?q.a:q.c===1?0:q.c===2?PI:PI/2,p:rnd(4),pv:pvVague(q.t),max:pvVague(q.t),c:0,k:rnd(),cd:rnd(1,2),nf:rnd(.12),vu:0,f:null,ne:T})}
 function finVague(){
   phase='prep';masques=0;if(hero)hero.actif=-99;const s=Math.round(solde(rang(vague))*difD().solde);argent+=s;const aide=renfort(moralV-moral);argent+=aide;peur.forEach((v,i)=>peur[i]=v*.5);
@@ -260,7 +260,7 @@ function viser(d,s){                             // le plus avancé qu'on voit v
 function ennemiTick(e,dt){
   const c=ENNEMIS[e.t],g=gAt(e.x,e.y);e.mal-=dt;e.vu-=dt;e.elan=0;e.fumee=rideaux.length>0&&!c.geant&&enfume(e);if(e.fumee)e.cd=Math.max(e.cd,.3);
   if(e.sonne>0){e.sonne-=dt;e.stop=1;return}
-  e.marque=(e.marque||0)-dt;if(arrive(e.x,e.y)){e.mort=1;stats.passes++;ui.passe(e);perdreMoral(c.moral||1);return}
+  e.marque=(e.marque||0)-dt;if(arrive(e.x,e.y)){e.mort=1;stats.passes++;ui.passe(e);perdreMoral(c.geant&&mission.passe?.[dif]||c.moral||1);return}
   if(!c.lourd)for(const o of officiers)if(o!==e&&!o.mort&&Math.hypot(o.x-e.x,o.y-e.y)<ENNEMIS.officier.elan){e.elan=1;break}
   e.cd-=dt;e.stop=0;if((e.tenu=(e.tenu||0)-dt)>0)e.stop=1;
   // il s'en prend aux défenses à portée

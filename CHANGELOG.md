@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.24.1 — 2026-12-27
+- Le col, les casemates, l’Oise, les caillebotis et la dernière crête pardonnent plus au début
+- Le Colosse qui passe ne fait plus tout perdre en facile et en normal : il coûte 12 ou 18 cœurs
+- La redoute a moins d’ennemis
+
 ## 0.24.0 — 2026-12-27
 - L’ennemi suit de vraies routes, différentes à chaque mission : elles arrivent de droite, du haut ou du bas, se rejoignent, se séparent et passent par les ponts
 - On bâtit sur des emplacements de terre tassée, les pièges se posent sur la route

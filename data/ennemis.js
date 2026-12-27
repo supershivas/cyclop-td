@@ -20,7 +20,7 @@ const ENNEMIS={
  beute:{nom:'Mark V capturé',sprite:'e_beute',pv:1000,v:10,cout:0,prime:150,armure:3,canon:165,canons:2,obus:[10,30],cad:3.2,moral:10,r:20,lourd:1,geant:1,teinte:'#6b6038',txt:'Un géant avec deux canons.',conseil:'Garde tes obus pour lui.'},
  kwagen:{nom:'K-Wagen',sprite:'e_kwagen',pv:2100,v:7.5,cout:0,prime:260,armure:3.4,canon:185,canons:3,obus:[11,34],cad:3,moral:15,r:28,lourd:1,geant:1,teinte:'#465044',txt:'Énorme ! Il traverse les murs.',conseil:'Écarte bien tes défenses.'},
  bonhomme:{nom:'Bonhomme de neige géant',sprite:'e_bonhomme',pv:1300,v:9,cout:0,prime:150,armure:1.5,canon:165,canons:2,obus:[11,22],cad:3.2,moral:10,r:22,lourd:1,geant:1,teinte:'#7a94c8',txt:'Il lance d’énormes boules de neige.',conseil:'Vise-le avec tout ce que tu as !'},
- colosse:{nom:'Le Colosse',sprite:'e_colosse',pv:4600,v:6,cout:0,prime:500,armure:3.8,canon:215,canons:5,obus:[13,40],cad:3.2,moral:99,r:40,lourd:1,geant:1,teinte:'#26282b',txt:'S’il passe, c’est perdu !',conseil:'Utilise tout ce que tu as.'}
+ colosse:{nom:'Le Colosse',sprite:'e_colosse',pv:4600,v:6,cout:0,prime:500,armure:3.8,canon:215,canons:5,obus:[13,40],cad:3.2,moral:99,r:40,lourd:1,geant:1,teinte:'#26282b',txt:'Ne le laisse pas passer !',conseil:'Utilise tout ce que tu as.'}
 };
 // Les trois difficultés. k : nombre d'ennemis, pente : combien en plus à chaque vague, pv : solidité,
 // dure : part du durcissement de la mission, lecon : effectif des vagues du tuto, argent : matériel de départ, solde : prime de fin de vague
