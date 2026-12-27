@@ -1,7 +1,8 @@
 {
-  "version": "0.36.2",
+  "version": "0.36.3",
   "date": "2026-12-27",
   "changes": [
+    "Pour poser une unité, touche-la deux fois au même endroit : la coche apparaît sous ton doigt.",
     "La bulle d'une défense perdue ne se cache plus sous les compteurs, en haut de l'écran."
   ]
 }

@@ -59,12 +59,12 @@ function choix(){
 let roueCle='',plaqueCle='';
 function panneau(){                              // (re)dessine la roue et la plaque d'après l'état
   if(aOter!==choisie)aOter=null;
-  const z=$('roue'),c=choix(),cle=c?c.l.map(i=>i.nom+(i.txt||'')+(i.rouge||'')).join('|')+(choisie?choisie.k+','+choisie.niv:''):'';
+  const z=$('roue'),c=choix(),cle=c?c.l.map(i=>i.nom+(i.txt||'')+(i.rouge||'')).join('|')+(outil&&ancre?ancre.a:'')+(choisie?choisie.k+','+choisie.niv:''):'';
   if(c&&roue&&cle===roueCle){                    // même roue : on met à jour les prix sur place. La reconstruire à chaque ennemi abattu la faisait clignoter.
     c.l.forEach((it,i)=>{const o=roue.l[i];o.non=it.non;o.prix=it.prix;o.f=it.f;o.b.classList.toggle('non',!!it.non);const p=o.b.querySelector('.prix');if(p&&p.textContent!==''+it.prix)p.textContent=it.prix});roue.lieu=c.lieu}
   else{roue=c;roueCle=cle;z.hidden=!c;
-  if(c){$('evt').classList.remove('vu');const n=c.l.length,deux=!!choisie&&!DEFENSES[choisie.id].mobile&&c.l.filter(i=>i.spe>=0&&i.niv===2).length===2,mob=!!choisie&&DEFENSES[choisie.id].mobile,etiq=c.l.some(i=>i.txt);c.R=n>9?Math.min(124,tailleScene()[1]/2-46):n>6?98:n>2||deux?84:74;c.marge=etiq?196:0;
-    z.replaceChildren($('anneau'),...c.l.map((it,i)=>{const a=deux?(n>3?[-2.5,-.64,2.2,.94]:[-2.5,-.64,PI/2])[i]:mob&&n===4?[-PI/2,2.75,.39,PI/2][i]:mob&&n===3?[-PI/2,.39,PI/2][i]:-PI/2+i*2*PI/n,b=bouton('',()=>{if(it.non&&it.non!==true)dit(it.non);else if(it.non)dit('Il manque '+(it.prix-argent)+' caisses.');else it.f()},'pose'+(it.rouge?' rouge':'')+(it.oter?' oter':''),it.non);
+  if(c){$('evt').classList.remove('vu');const n=c.l.length,deux=!!choisie&&!DEFENSES[choisie.id].mobile&&c.l.filter(i=>i.spe>=0&&i.niv===2).length===2,mob=!!choisie&&DEFENSES[choisie.id].mobile,etiq=c.l.some(i=>i.txt);c.R=n>9?Math.min(124,tailleScene()[1]/2-46):n>6?98:n>2||deux?84:74;if(outil&&ancre)c.R=ancre.R;c.marge=etiq?196:0;
+    z.replaceChildren($('anneau'),...c.l.map((it,i)=>{const a=outil&&ancre?ancre.a+i*PI:deux?(n>3?[-2.5,-.64,2.2,.94]:[-2.5,-.64,PI/2])[i]:mob&&n===4?[-PI/2,2.75,.39,PI/2][i]:mob&&n===3?[-PI/2,.39,PI/2][i]:-PI/2+i*2*PI/n,b=bouton('',()=>{if(it.non&&it.non!==true)dit(it.non);else if(it.non)dit('Il manque '+(it.prix-argent)+' caisses.');else it.f()},'pose'+(it.rouge?' rouge':'')+(it.oter?' oter':''),it.non);
       b.style.left=Math.cos(a)*c.R+'px';b.style.top=Math.sin(a)*c.R+'px';b.setAttribute('aria-label',it.nom+(it.prix!==undefined?', '+it.prix+' caisses':''));if(it.id)b.dataset.id=it.id;b.append(it.ic);if(it.prix!==undefined)b.append(elem('span','prix',''+it.prix));
       if(it.txt){const e=elem('span','etiq'+(Math.cos(a)<-.1?' gauche':''));e.append(elem('b','',it.nom),elem('i','',it.txt));b.append(e)}
       it.a=a;it.b=b;b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')nommer(i)});b.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')nommer(-1)});return b}));
@@ -130,13 +130,14 @@ function barreGeant(){const e=ennemis.find(e=>ENNEMIS[e.t].geant&&!e.mort),b=$('
 /* ---------- outils ---------- */
 /* un ordre : l'unité choisie suit le doigt, la souris ou le curseur, et part au toucher */
 function commander(d){lacher();unite=d;outil='ordre';if(mode==='manette')viserFantome(curseur.x,curseur.y);S.pelle();panneau()}
-function lacher(){zone=null;outil=null;unite=null;fantome=null;fixe=false;choisie=null;pontChoisi=null;pointRoue=null;panneau()}
+let ancre=null;                                  // où l'on a touché l'unité dans la roue : la coche se met là, un second toucher au même endroit la pose (0.36.3, demande de Jérôme)
+function lacher(){ancre=null;zone=null;outil=null;unite=null;fantome=null;fixe=false;choisie=null;pontChoisi=null;pointRoue=null;panneau()}
 function prendre(id){                            // par une touche, une gâchette ou le bouton d'artillerie : la défense suit le pointeur
   if(etat!=='jeu'||pause)return;S.init();if(outil===id&&!zone)return lacher();zone=null;if(!acces(id))return;if(id!=='artillerie'&&argent<DEFENSES[id].prix)return void dit('Il manque '+(DEFENSES[id].prix-argent)+' caisses.');
   if(id==='artillerie'&&tirsPrets>0)return void dit('L’artillerie recharge : '+Math.ceil(tirsPrets)+' s.');
   lacher();outil=id;if(mode==='manette')viserFantome(curseur.x,curseur.y);panneau()}
 function choisirDef(id){                         // depuis la roue
-  const p=pointRoue;lacher();outil=id;if(DEFENSES[id].trait){poser(id,p.x,p.y);if(argent<DEFENSES[id].prix)return lacher();viserFantome(p.x,p.y)}else{fixe=mode!=='manette';viserFantome(p.x,p.y)}if(mode==='manette')curseur={...p};S.pelle();panneau()}
+  const p=pointRoue,o=roue&&roue.l.find(i=>i.id===id),q=o&&{a:o.a,R:roue.R};lacher();ancre=q;outil=id;if(DEFENSES[id].trait){poser(id,p.x,p.y);if(argent<DEFENSES[id].prix)return lacher();viserFantome(p.x,p.y)}else{fixe=mode!=='manette';viserFantome(p.x,p.y)}if(mode==='manette')curseur={...p};S.pelle();panneau()}
 function viserFantome(x,y){x=clamp(x,X0+2,X1-2);y=clamp(y,40,HT-4);if(outil&&DEFENSES[outil]&&surPlace(outil)){const p=placeA(x,y,70);if(p){x=p.x;y=p.y}}const non=outil==='artillerie'?'':outil==='ordre'?refusOrdre(unite.id,x,y,unite):refus(outil,x,y),av=fantome&&fantome.non,neuf=!fantome;fantome={x,y,non};if(roue)roue.lieu=fantome;if(neuf||non!==av)panneau()}
 function valider(){if(!outil||!fantome)return;if(outil==='ordre'){if(dit(ordonner(unite,fantome.x,fantome.y)))lacher();return}if(outil==='artillerie'&&zone){if(dit(jouerCarte(zone,fantome.x,fantome.y)))lacher();return}if(outil==='artillerie'){if(enTuto()&&!vus.obus){const q=groupe();if(q)fantome={...q,non:''};vus.obus=1;pref()}if(dit(artillerie(fantome.x,fantome.y)))lacher();return}
   const id=outil,r=poser(id,fantome.x,fantome.y);if(!dit(r))return;if(DEFENSES[id].trait){if(argent<DEFENSES[id].prix)lacher();else viserFantome(fantome.x,fantome.y);return}lacher()}

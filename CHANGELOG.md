@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.36.3 — 2026-12-27
+
+- Pour poser une unité, touche-la deux fois au même endroit : la coche apparaît sous ton doigt.
+
 ## 0.36.2 — 2026-12-27
 
 - La bulle d'une défense perdue ne se cache plus sous les compteurs, en haut de l'écran.
