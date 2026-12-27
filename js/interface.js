@@ -18,7 +18,7 @@ const SERVANTS={canon:[['charge',2,-15,1],['charge',1,-10,10]],mitrailleuse:[['s
 function dessinDef(id,niv=0){                    // portrait d'une défense, composé comme sur le terrain
   const debout=deboutPour(),c=document.createElement('canvas');c.className='ic';c.width=c.height=46;const x=c.getContext('2d'),p=(n,i,X,Y)=>{if(debout&&HOMMES.test(n)){const k=imageHomme(n,i,INDIV+(X*31+Y*17+90)%INDIV,0);x.drawImage(pageH,k[0],k[1],k[2],k[3],23+X-k[4],30+Y-k[5],k[2],k[3]);return}if(debout&&portraitDebout(x,n,i,23+X,23+Y))return;const f=F[n][i%F[n].length];x.drawImage(img,f[0],f[1],f[2],f[3],23+X-f[2]/2|0,23+Y-f[3]/2|0,f[2],f[3])},d=DEFENSES[id];
   if(d.heros){p(d.sprite+'_tir',0,0,0);return c}
-  if(d.icone){if(id==='barbeles'){p('barbele',0,-9,0);p('barbele',1,4,-2)}else p('a_mine',0,0,0);return c}
+  if(d.icone){p('a_mine',0,0,0);return c}
   if(id==='sapeurs')p('cagna',0,0,0);if(d.camp)p('a_poste',niv,0,0);if(id==='section')for(const[X,Y]of[[6,-6],[6,6],[-6,-10],[-6,10]])p('fr_tir',0,X,Y);if(id==='auto'){p('m_auto',0,0,0);p('m_tourelle',0,-3,0)}if(id==='schneider')p('m_char',0,0,0);if(id==='robot')p('m_robot',8,0,0);if(id==='tirailleurs')for(const[X,Y]of[[3,0],[-4,-7],[-4,7]])p('fr_marche',0,X,Y);if(debout&&SERVANTS[id])for(const[n,r,X,Y]of SERVANTS[id])if(HOMMES.test('fr_'+n)){const k=imageHomme('fr_'+n,r,INDIV+40+X+Y,ARMES_[id]);x.drawImage(pageH,k[0],k[1],k[2],k[3],23+X-k[4],27+Y-k[5],k[2],k[3])}if(d.arme)p(d.arme,0,0,0);if(debout&&d.camp)p('t_devant',niv,0,0);return c}
 // Un bouton de jeu répond au lever du doigt : après un glissement, le navigateur avale le premier « click »
 let tAppui=-1e9;                                 // commun à tous : le clic fantôme retombe parfois sur le bouton qui vient d'apparaître
@@ -143,7 +143,7 @@ function valider(){if(!outil||!fantome)return;if(outil==='ordre'){if(dit(ordonne
   const id=outil,r=poser(id,fantome.x,fantome.y);if(!dit(r))return;if(DEFENSES[id].trait){if(argent<DEFENSES[id].prix)lacher();else viserFantome(fantome.x,fantome.y);return}lacher()}
 function semer(a,b){const n=Math.max(1,Math.hypot(b.x-a.x,b.y-a.y)/4|0);for(let i=1;i<=n;i++){const x=a.x+(b.x-a.x)*i/n,y=a.y+(b.y-a.y)*i/n;if(!refus(outil,x,y))poser(outil,x,y)}viserFantome(b.x,b.y)}
 const prendreColis=p=>{const c=colisSous(p.x,p.y,Math.max(COLIS.rayon,30/ech));if(!c)return false;ramasser(c);appris('colis');return true};
-function toucherTerrain(p){if(prendreColis(p)||toucherLanterne(p))return;const eT=tuto();if((eT==='ici'||eT==='iciB')&&cible){lacher();pointRoue={x:cible.x,y:cible.y};S.pelle();return panneau()}if(eT==='choisir'||eT==='choisirB'||eT==='valider'&&fixe||eT==='obus1')return;
+function toucherTerrain(p){if(prendreColis(p)||toucherLanterne(p))return;const eT=tuto();if(eT==='ici'&&cible){lacher();pointRoue={x:cible.x,y:cible.y};S.pelle();return panneau()}if(eT==='choisir'||eT==='valider'&&fixe||eT==='obus1')return;
   let m=null,q=22;for(const d of defs){const l=Math.hypot(d.x-p.x,d.y-p.y);if(l<q&&!DEFENSES[d.id].trait){q=l;m=d}}if(!m&&choisie&&DEFENSES[choisie.id].mobile&&mode!=='manette'){if(dit(ordonner(choisie,p.x,p.y)))lacher();return}const pt=!m&&ponts.find(o=>o.vif&&Math.abs(o.x-p.x)<17&&Math.abs(o.y-p.y)<o.demi+4),ouverte_=!!roue,av=choisie;lacher();
   if(m){if(m!==av){choisie=m;panneau()}return}if(ouverte_)return;if(pt){pontChoisi=pt;return panneau()}
   if(aPlaces()){const q=placeA(p.x,p.y,34);if(q){if(!placePrise(q)){pointRoue={x:q.x,y:q.y};appris('ronds');S.pelle();return panneau()}}else if(!arsenal().some(id=>!surPlace(id)&&!refusLieu(id,p.x,p.y)))return void dit('Bâtis sur la terre tassée.')}
@@ -158,16 +158,15 @@ function vagueSuivante(){if(etat!=='jeu'||pause||phase!=='prep'||GESTES.includes
 const changerVitesse=()=>{vitesse=vitesse===1?2:vitesse===2?3:1;majNec=true};
 /* ---------- le tuto : la première mission entière, pensée pour un enfant de six ans ---------- */
 // Une idée à la fois : on montre l'ennemi et la tranchée, puis une main guide chaque geste. L'étape se déduit de la partie, jamais d'un compteur.
-let cible=null,film=null,camBut=null,arret=false,filsBase=-1,vuA={},lu='';
+let cible=null,film=null,camBut=null,arret=false,vuA={},lu='';
 const enTuto=()=>!vus.tuto&&enCours&&lecon()&&etat==='jeu';
-const GESTES=['film','ici','choisir','valider','iciB','choisirB','tirer','obus1','obus2'];   // ceux qui attendent un geste précis
+const GESTES=['film','ici','choisir','valider','obus1','obus2'];   // ceux qui attendent un geste précis
 const groupe=()=>{const l=ennemis.filter(e=>!e.mort&&e.y>330);if(l.length<5)return null;let v=[];for(const a of l){const w=l.filter(e=>Math.hypot(e.x-a.x,e.y-a.y)<48);if(w.length>v.length)v=w}return v.length>2?{x:v.reduce((a,e)=>a+e.x,0)/v.length,y:v.reduce((a,e)=>a+e.y,0)/v.length+8}:null};   // là où ils sont le plus serrés
 const brefs=(k,d)=>{if(vus[k])return false;if(vuA[k]===undefined||vuA[k]>T)vuA[k]=T;if(T-vuA[k]>d){vus[k]=1;pref();return false}return true};   // un message qui passe une seule fois
 function tuto(){
   if(!enTuto()||pause)return '';if(film)return 'film';
   if(phase==='prep'){
-    if((vague===0&&defs.length<2||vague===2&&defs.length<3)&&(argent>=DEFENSES.tirailleurs.prix||outil))return outil?'valider':pointRoue?'choisir':'ici';
-    if(vague===1&&(filsBase<0||fils.length-filsBase<(aPlaces()?3:5))&&argent>=DEFENSES.barbeles.prix)return outil?'tirer':pointRoue?'choisirB':'iciB';
+    if((vague===0&&defs.length<2||vague===1&&defs.length<3||vague===2&&defs.length<4)&&(argent>=DEFENSES.tirailleurs.prix||outil))return outil?'valider':pointRoue?'choisir':'ici';
     return roue||outil?'':'pret'}
   if(acces('artillerie')&&!vus.obus){if(outil==='artillerie')return 'obus2';if(tirsPrets<=0&&groupe())return 'obus1'}
   if(vague===1&&!vuA.libre&&!stats.tues&&(tVague<4||ennemis[0]&&defs[0]&&ennemis[0].y<defs[0].y-210))return 'voila';if(moral<moralMax&&brefs('coeur',7))return 'coeur';if(vague===1&&stats.tues>1&&brefs('sous',7))return 'sous';return vague===1&&stats.tues<2?'regarde':''}
@@ -181,9 +180,6 @@ const DITS={
  ici2:['fr_marche','Ils reviennent, plus nombreux. Ajoute des soldats ici.'],
  choisir:['fr_marche','Choisis les soldats.'],
  valider:['fr_marche','Touche le bouton rouge.','Clique le bouton rouge.','Appuie sur A.'],
- iciB:['barbele','Les barbelés ralentissent l’ennemi. Touche ici.','Les barbelés ralentissent l’ennemi. Clique ici.','Les barbelés ralentissent l’ennemi. Appuie sur A.'],
- choisirB:['barbele','Choisis les barbelés.'],
- tirer:['barbele','Glisse ton doigt pour barrer le chemin.','Garde le bouton appuyé et barre le chemin.','Garde A appuyé et barre le chemin.'],
  pret:['i_vague','C’est prêt ! Appuie sur le bouton rouge.','C’est prêt ! Clique le bouton rouge.','C’est prêt ! Appuie sur Y.'],
  plus:['caisse','Tu as des caisses. Pose encore des soldats, puis appuie sur Prêt !','Tu as des caisses. Pose encore des soldats, puis clique Prêt !','Tu as des caisses. Pose encore des soldats, puis appuie sur Y.'],
  voila:['de_marche','Les voilà !'],
@@ -211,8 +207,8 @@ const DITS={
 const chemin=()=>{const q=prochaine[0]||{x:.5},o=depart(q);return trajet(o.x,o.y,champDe(q))};
 function chercher(id,X,Y,d){for(let r=d;r<130;r+=6)for(let a=0;a<6.2;a+=.5){const x=X+Math.cos(a)*r,y=Y+Math.sin(a)*r;if(x>X0+50&&x<X1-50&&y<YF-50&&!refusLieu(id,x,y))return{x,y}}return null}
 function viserTuto(e){                           // le prochain endroit à toucher : près du chemin, là où l'on voit
-  const t=chemin(),y0=e==='iciB'?610:defs.length===2?650:700;let k=0;for(let i=1;i<t.length;i+=2)if(Math.abs(t[i]-y0)<Math.abs(t[k+1]-y0))k=i-1;const X=t[k],Y=t[k+1];
-  cible=e==='iciB'?chercher('barbeles',X,Y,0):chercher('tirailleurs',X+(defs.length%2?-34:34),Y,0);if(!cible)cible=chercher('tirailleurs',W/2,700,0)||{x:W/2,y:700};if(e!=='iciB'&&aPlaces()){const p=placeA(cible.x,cible.y,40);if(p)cible={x:p.x,y:p.y}}cible.e=e+defs.length;if(e==='iciB')filsBase=fils.length;camBut={x:cible.x,y:cible.y-60};if(mode==='manette')curseur={x:cible.x,y:cible.y}}
+  const t=chemin(),y0=[700,700,650,610][defs.length]||650;let k=0;for(let i=1;i<t.length;i+=2)if(Math.abs(t[i]-y0)<Math.abs(t[k+1]-y0))k=i-1;const X=t[k],Y=t[k+1];
+  cible=chercher('tirailleurs',X+(defs.length%2?-34:34),Y,0);if(!cible)cible=chercher('tirailleurs',W/2,700,0)||{x:W/2,y:700};if(aPlaces()){const p=placeA(cible.x,cible.y,40);if(p)cible={x:p.x,y:p.y}}cible.e=e+defs.length;camBut={x:cible.x,y:cible.y-60};if(mode==='manette')curseur={x:cible.x,y:cible.y}}
 function lancerFilm(){const t=chemin();film={t:T,p:t};figurants=[[-16,54],[0,66],[15,52],[6,84],[-9,88]].map(([a,b])=>({x:clamp(t[0]+a,X0+20,X1-20),y:b}));centrer(t[0],70)}
 function filmer(){                               // trois plans : l'ennemi, sa route, la tranchée. Toucher l'écran passe au suivant.
   const s=T-film.t,p=film.p;if(s>11){film=null;figurants=[];return 'chez'}
@@ -247,19 +243,17 @@ function guider(){
   const z=$('tuto'),nl=nouvelleLecon();if(!enTuto()&&!nl){leconA='';if(!z.hidden){z.hidden=true;scene.classList.remove('apprend','apprend1');arret=false;figurants=[];film=null;camBut=null}return}
   let e=nl||tuto();leconA=nl;z.classList.toggle('menus',e.startsWith('comps'));arret=['obus1','obus2','pouvoir','colis','carte1','carte2'].includes(e);z.hidden=!e;scene.classList.toggle('apprend',GESTES.includes(e));scene.classList.toggle('apprend1',GESTES.includes(e)&&!e.startsWith('obus'));
   if(camBut&&!pause){const x=HT-1-camBut.y-vw/2-cam.x,y=camBut.x-vh/2-cam.y;cam.x+=x*.09;cam.y+=y*.09;borner();if(Math.abs(x)+Math.abs(y)<3)camBut=null}
-  if(!nl&&outil==='barbeles'&&phase==='prep'&&vague===1&&e!=='tirer'&&!vuA.fils){vuA.fils=1;lacher();return}   // assez de fil : on range l'outil pour lui
   if(!e){messageTuto='';return}
-  if(e==='valider'&&outil!=='tirailleurs'||e==='tirer'&&outil!=='barbeles'){lacher();return}
-  if(e==='ici'||e==='iciB'){if(!cible||cible.e!==e+defs.length)viserTuto(e)}
+  if(e==='valider'&&outil!=='tirailleurs'){lacher();return}
+  if(e==='ici'){if(!cible||cible.e!==e+defs.length)viserTuto(e)}
   let m=e==='film'?filmer():e;if(e==='ici')m='ici'+Math.min(2,defs.length);if(e==='pret'&&vague>2&&argent>=90)m='plus';if(e==='voila'){const q=ennemis[0];if(q)camBut={x:q.x,y:Math.min(q.y+70,defs[0]?defs[0].y-80:600)}}
   if(e==='obus1'&&(vuA.o===undefined||vuA.o!==vague)){vuA.o=vague;const q=groupe();if(q)camBut=q}
   const[w,h]=tailleScene(),centre=b=>{const r=b.getBoundingClientRect();return debout_?[r.top+r.height/2,innerWidth-r.left-r.width/2]:[r.left+r.width/2,r.top+r.height/2]};
   if(e==='carte2'&&vuA.cz!==zone){vuA.cz=zone;const q=groupe();if(q){camBut=q;if(mode==='manette')viserFantome(q.x,q.y)}}
   let X=0,Y=0,R=0,RY=0,main=mode!=='manette';const bout=id=>roue&&roue.l.find(i=>i.id===id);
-  if(e==='ici'||e==='iciB'){[X,Y]=ecranDe(cible);R=62}
-  else if(e==='choisir'||e==='choisirB'){const b=bout(e==='choisir'?'tirailleurs':'barbeles');if(!b){lacher();return}[X,Y]=centre(b.b);R=42}
+  if(e==='ici'){[X,Y]=ecranDe(cible);R=62}
+  else if(e==='choisir'){const b=bout('tirailleurs');if(!b){lacher();return}[X,Y]=centre(b.b);R=42}
   else if(e==='valider'){const b=roue&&roue.l[0];if(b){[X,Y]=centre(b.b);R=42}else{[X,Y]=ecranDe(fantome||cible);R=60}}
-  else if(e==='tirer'){const k=(horl()/1700)%1,q=Math.min(1,k*1.3);[X,Y]=ecranDe({x:cible.x-34+q*68,y:cible.y})}
   else if(e==='pret'){[X,Y]=centre($('vague'));R=vague===0?52:0}
   else if(e==='obus1'){[X,Y]=centre($('barrage'));R=52}
   else if(e==='obus2'){const q=groupe()||{x:W/2,y:600};[X,Y]=ecranDe(q);R=ARTILLERIE.rayon*ech+8}
@@ -278,11 +272,11 @@ function guider(){
   else if(e==='sous'||e==='coeur'){[X,Y]=centre($(e==='sous'?'icA':'icM'));main=false}
   else main=false;
   const r=$('tRond');r.hidden=!R;{const z=$('tuto');z.classList.toggle('voile',!!R);z.style.setProperty('--tx',X+'px');z.style.setProperty('--ty',Y+'px');z.style.setProperty('--tr',R+'px');z.style.setProperty('--try',(RY||R)+'px')}r.style.left=X+'px';r.style.top=Y+'px';r.style.width=R*2+'px';r.style.height=(RY||R)*2+'px';
-  const t=$('tMain');t.toggleAttribute('hidden',!main);t.classList.toggle('glisse',e==='tirer');const bas=Y+80>h;t.classList.toggle('dessus',bas);t.style.left=X+(bas?-22:e==='tirer'?0:14)+'px';t.style.top=Y+(bas?-100:e==='tirer'?0:10)+'px';
+  const t=$('tMain');t.toggleAttribute('hidden',!main);const bas=Y+80>h;t.classList.toggle('dessus',bas);t.style.left=X+(bas?-22:14)+'px';t.style.top=Y+(bas?-100:10)+'px';
   const cp=e.startsWith('carte')?BONUS[cleLecon(e)]:null,d=$('tDit'),l=e==='pouvoir'||e==='heros1'?['p_'+hero.id,...DITS[m]]:cp?[cp.ic,...DITS[m].map(t=>t.replace('§',cp.nom.toLowerCase()))]:m==='heros2'?DITS[m].map(t=>t.replace('§',HEROS[hero.id].place)):DITS[m],phrase=l[mode==='tactile'?1:mode==='clavier'?2:3]||l[1];
   if(messageTuto!==m+mode+phrase){messageTuto=m+mode+phrase;const f=F[l[0]][0],k=Math.min(3,58/Math.max(f[2],f[3])),ic=elem('span','tIm');ic.append(icone(l[0],k,l[0]==='de_marche'?16:cp&&cp.i||0));const b=[ic,elem('span','',phrase)];if(voixFr()){const v=bouton('',()=>{vus.voix=vus.voix?0:1;pref();vus.voix?parler(phrase):speechSynthesis.cancel();v.classList.toggle('non',!vus.voix)},'tVoix',!vus.voix);v.setAttribute('aria-label','Lire à voix haute');v.innerHTML='<svg viewBox="0 0 30 26" width="30" aria-hidden="true"><path d="M3 9h6l7-6v20l-7-6H3z" fill="currentColor"/><path d="M20 8q4 5 0 10M24 4q7 9 0 18" fill="none" stroke="currentColor" stroke-width="3"/></svg>';b.push(v)}d.replaceChildren(...b);if(vus.voix)parler(phrase)}
   // la bulle se tient loin du doigt : en haut, ou en bas quand le geste est en haut
-  const a=d.offsetHeight,haut=e==='film'?h-a-26:e==='sous'||e==='coeur'?74:Y&&Y-(RY||R)-a-20<62&&Y<h*.62?Math.min(h-a-14,Y+Math.max(RY||R,60)+(e==='valider'||e==='choisir'||e==='choisirB'?52:26)):68,L=d.offsetWidth,cote=e==='film'||!X?w/2-L/2:e==='sous'||e==='coeur'?24:X-L/2;
+  const a=d.offsetHeight,haut=e==='film'?h-a-26:e==='sous'||e==='coeur'?74:Y&&Y-(RY||R)-a-20<62&&Y<h*.62?Math.min(h-a-14,Y+Math.max(RY||R,60)+(e==='valider'||e==='choisir'?52:26)):68,L=d.offsetWidth,cote=e==='film'||!X?w/2-L/2:e==='sous'||e==='coeur'?24:X-L/2;
   d.style.left=clamp(cote,14,w-L-14)+'px';d.style.top=clamp(haut,62,h-a-12)+'px'}
 // Quitter tout le tuto demande un appui long : un enfant qui touche partout le coupait sans le vouloir. Une leçon isolée se passe d'un toucher
 let tenuP=0;{const b=$('tPasser'),fin=()=>{if(tenuP){b.textContent='Reste appuyé';setTimeout(()=>b.textContent='Passer',1800)}clearTimeout(tenuP);tenuP=0;b.classList.remove('tenu')};b.addEventListener('pointerdown',()=>{if(leconA)return;fin();b.classList.add('tenu');tenuP=setTimeout(()=>{tenuP=0;fin();passerTuto()},900)});for(const t of['pointerup','pointerleave','pointercancel'])b.addEventListener(t,fin);b.addEventListener('contextmenu',e=>e.preventDefault());b.addEventListener('keydown',e=>{if(e.key==='Enter'&&!leconA)passerTuto()})}
@@ -305,7 +299,7 @@ $('neufF').onclick=()=>{pause=false;dernier=0;majNec=true;montrer('')};
 const pts=new Map();let geste=null;
 cv.addEventListener('pointerdown',e=>{S.init();if(e.pointerType==='touch')changerMode('tactile');else changerMode('clavier');if(etat!=='jeu'||pause)return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}
   if(!$('detail').hidden){$('detail').hidden=true;if(e.pointerType==='touch')return}
-  if(film){planSuivant();return}if(tuto()==='valider'&&fixe)return;if(tuto()!=='tirer'){camBut=null;vuA.libre=1}
+  if(film){planSuivant();return}if(tuto()==='valider'&&fixe)return;camBut=null;vuA.libre=1
   pts.set(e.pointerId,{x:e.clientX,y:e.clientY});const p=versMonde(e.clientX,e.clientY);
   if(pts.size===2){const[a,b]=[...pts.values()];geste={t:'pince',d:Math.hypot(a.x-b.x,a.y-b.y)};return}
   if(e.button===2){lacher();geste=null;return}
@@ -456,7 +450,7 @@ function apprendre(){S.init();if(volComp)return;const id=compSel,k=campagne.comp
   volComp=1;S.prend();compteurE(resteE()-n);pulse($('aReste'));volEtoiles($('aReste'),b,n,()=>{volComp=0;k.push(id);appris('comps');pref();choisirComp(compSel);joue('gagne');eclatEtoiles(b);S.sifflet?.();const v=$('aCarte').firstChild;if(compSel===id){v.classList.remove('pris');void v.offsetWidth;v.classList.add('pris');setTimeout(()=>v.classList.remove('pris'),700)}})}
 const pulse=e=>{e.classList.remove('pulse_');void e.offsetWidth;e.classList.add('pulse_')};
 $('aOk').onclick=apprendre;$('aRaz').onclick=()=>{if(volComp)return;const k=campagne.comps;let n=k.length;volComp=1;S.pelle();for(const id of k){const b=document.querySelector('.comp[data-id="'+id+'"]');b.classList.add('perdu_');volEtoiles(b,$('aReste'),1,()=>{if(--n)return;volComp=0;campagne.comps=[];pref();choisirComp(compSel);pulse($('aReste'))})}};$('partir').onclick=partir;$('versArbre').onclick=()=>{S.init();ecranArbre()};$('retCarte').onclick=ecranCarte;$('bR').onclick=ecranCarte;$('hR').onclick=ecranCarte;$('versBonus').onclick=()=>{S.init();ecranBonus(1)};$('retTitre').onclick=titre;
-function commencer(id,revoir){S.init();if(revoir||id===PREMIERE&&!gagneesDe(campagne.etoiles)&&!vus.passe)for(const k of['tuto','passe','obus','sous','coeur'])delete vus[k];if(revoir)for(const k in vus)if(k.startsWith('l_')||k==='monter')delete vus[k];vuA={};filsBase=-1;cible=film=camBut=null;arret=false;montrer('');missionSel=id;annoncer(id);const debut=performance.now();setTimeout(()=>{nouvellePartie(id,revoir?7:undefined,revoir?[]:campagne.comps,revoir?0:gagneesDe(campagne.etoiles),campagne.dif||'normal',revoir?{}:bonusPour(campagne.bonus,campagne.carteP),revoir?null:avecHeros(),revoir?{}:cadeauxDe(campagne.etoiles));if(campagne.sansBonnet)cadeaux.bonnet=0;missionSel=id;pause=true;peindre(0,0,W,HT);patienter(debut,()=>{passer('canon');entrer();centrer(W/2,mission.type==='fort'?560:mission.type==='convoi'?610:mission.type==='ponts'?620:650);if(enTuto())lancerFilm();else aCadrer=majNec=true,ui.bandeau(mission.nom,TYPES[mission.type].but);ui.sauver()})},60)}
+function commencer(id,revoir){S.init();if(revoir||id===PREMIERE&&!gagneesDe(campagne.etoiles)&&!vus.passe)for(const k of['tuto','passe','obus','sous','coeur'])delete vus[k];if(revoir)for(const k in vus)if(k.startsWith('l_')||k==='monter')delete vus[k];vuA={};cible=film=camBut=null;arret=false;montrer('');missionSel=id;annoncer(id);const debut=performance.now();setTimeout(()=>{nouvellePartie(id,revoir?7:undefined,revoir?[]:campagne.comps,revoir?0:gagneesDe(campagne.etoiles),campagne.dif||'normal',revoir?{}:bonusPour(campagne.bonus,campagne.carteP),revoir?null:avecHeros(),revoir?{}:cadeauxDe(campagne.etoiles));if(campagne.sansBonnet)cadeaux.bonnet=0;missionSel=id;pause=true;peindre(0,0,W,HT);patienter(debut,()=>{passer('canon');entrer();centrer(W/2,mission.type==='fort'?560:mission.type==='convoi'?610:mission.type==='ponts'?620:650);if(enTuto())lancerFilm();else aCadrer=majNec=true,ui.bandeau(mission.nom,TYPES[mission.type].but);ui.sauver()})},60)}
 // L'affiche de la mission reste le temps de la lire ; toucher l'écran passe tout de suite
 function annoncer(id){const m=MISSIONS[id];texte('atLieu',m?(AMBIANCES[id]?.lieu||'')+', '+m.date.toLowerCase():'');texte('atNom',m?m.nom:'');texte('atBut',m?TYPES[m.type].but:'');texte('atPret','On prépare le terrain');$('attente').classList.remove('la');$('atBas').classList.toggle('seul',!campagne.hero);$('attente').classList.add('vu');scene.classList.remove('encours');decorer('attente')}
 let suiteAttente=null;
@@ -507,7 +501,7 @@ for(const v of['fullscreenchange','webkitfullscreenchange'])document.addEventLis
 $('plein').onclick=$('rplein').onclick=pleinEcran;$('aideF').onclick=()=>montrer(avantAide);
 /* ---------- sauvegarde ---------- */
 // 0.1.x gardait un record par front : ses étoiles passent à la mission « tranchée » de ce front
-function migrer(p){if(p.campagne)return{vuC:Array.isArray(p.campagne.vuC)?p.campagne.vuC.filter(k=>MISSIONS[k]):undefined,lanternes:Object.fromEntries(Object.keys(LANTERNES).filter(k=>p.campagne.lanternes?.[k]).map(k=>[k,1])),sansBonnet:p.campagne.sansBonnet?1:0,echecs:p.campagne.echecs||{},dif:p.campagne.dif||'normal',etoiles:p.campagne.etoiles||{},comps:(p.campagne.comps||[]).filter(c=>COMPETENCES[c]),bonus:Object.fromEntries(Object.entries(p.campagne.bonus||{}).filter(([k,n])=>BONUS[k]&&n>0).map(([k,n])=>[k,Math.min(3,n|0)])),carteP:BONUS[p.campagne.carteP]?.p?p.campagne.carteP:undefined,graine:p.campagne.graine||Date.now()>>>0,hero:HEROS[p.campagne.hero]?p.campagne.hero:undefined,heros:Object.fromEntries(Object.entries(p.campagne.heros||{}).filter(([k,x])=>HEROS[k]&&x>0))};const e={};for(const f in p.records||{}){const m=Object.keys(MISSIONS).find(m=>MISSIONS[m].front===f&&MISSIONS[m].type==='ligne');if(m&&p.records[f].e)e[m]={e:p.records[f].e,v:MISSIONS[m].vagues}}return{etoiles:e,comps:[],bonus:{},graine:Date.now()>>>0}}
+function migrer(p){if(p.campagne)return{vuC:Array.isArray(p.campagne.vuC)?p.campagne.vuC.filter(k=>MISSIONS[k]):undefined,lanternes:Object.fromEntries(Object.keys(LANTERNES).filter(k=>p.campagne.lanternes?.[k]).map(k=>[k,1])),sansBonnet:p.campagne.sansBonnet?1:0,echecs:p.campagne.echecs||{},dif:p.campagne.dif||'normal',etoiles:p.campagne.etoiles||{},comps:compsDe(p.campagne.comps).filter(c=>COMPETENCES[c]),bonus:Object.fromEntries(Object.entries(p.campagne.bonus||{}).filter(([k,n])=>BONUS[k]&&n>0).map(([k,n])=>[k,Math.min(3,n|0)])),carteP:BONUS[p.campagne.carteP]?.p?p.campagne.carteP:undefined,graine:p.campagne.graine||Date.now()>>>0,hero:HEROS[p.campagne.hero]?p.campagne.hero:undefined,heros:Object.fromEntries(Object.entries(p.campagne.heros||{}).filter(([k,x])=>HEROS[k]&&x>0))};const e={};for(const f in p.records||{}){const m=Object.keys(MISSIONS).find(m=>MISSIONS[m].front===f&&MISSIONS[m].type==='ligne');if(m&&p.records[f].e)e[m]={e:p.records[f].e,v:MISSIONS[m].vagues}}return{etoiles:e,comps:[],bonus:{},graine:Date.now()>>>0}}
 const pref=()=>{if(essai_)return;try{localStorage.setItem(CLE,JSON.stringify({v:2,volumes,sec,campagne,vus}))}catch(e){}};
 try{const p=JSON.parse(localStorage.getItem(CLE));if(p){Object.assign(volumes,p.volumes);sec=p.sec;campagne=migrer(p);vus=p.vus||{}}}catch(e){}
 const base=()=>new Promise((ok,ko)=>{const r=indexedDB.open('cyclop-td',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)});

@@ -154,7 +154,7 @@ const ARMES_={canon:1,crapouillot:1,mitrailleuse:2,projecteur:2,sapeurs:2};
 function dessinerDef(d,fantome){qui_(d.k*.377%1,ARMES_[d.id]);dessinerDef_(d,fantome);qui_(null)}
 function dessinerDef_(d,fantome){
   const c=DEFENSES[d.id];
-  if(d.id==='fougasse'){spr('a_mine',0,d.x,d.y);if(!fantome&&depuis(d.ne)<.8)chantier(d,depuis(d.ne),.8);return}if(d.id==='barbeles'){spr('barbele',0,d.x,d.y);return}
+  if(d.id==='fougasse'){spr('a_mine',0,d.x,d.y);if(!fantome&&depuis(d.ne)<.8)chantier(d,depuis(d.ne),.8);return}
   if(c.mobile){c.heros?dessinerHeros(d,fantome):d.id==='robot'?dessinerRobot(d,fantome):d.id==='section'?dessinerSection(d,fantome):dessinerVehicule(d,fantome)}
   else{
     const t=fantome?99:depuis(d.tire),ne=fantome?99:depuis(d.ne),neuf=ne<1.05,vise=!fantome&&!!d.cible,a=fantome?d.a:vise||t<1.5?d.a:regard(d.a,d.k);
@@ -242,7 +242,7 @@ let routes=[],routesK='';
 const graine0_=()=>plan?.ph;                      // deux batailles de suite ne partagent pas leurs flèches
 function dessinerRoutes(){                       // par où passeront les assauts : tous pendant la préparation, puis seulement le prochain, juste avant qu'il parte
   const a=assaut(),bientot=phase==='vague'&&departs[a]!==undefined&&departs[a]-tVague<ALERTE+.1;if(phase!=='prep'&&!bientot)return;
-  const k=[mission.id,graine0_(),vague,phase,a,fils.length,defs.length,ponts.filter(p=>p.vif).length,fluxSale].join();
+  const k=[mission.id,graine0_(),vague,phase,a,defs.length,ponts.filter(p=>p.vif).length,fluxSale].join();
   if(k!==routesK&&!fluxSale){routesK=k;const vus=new Set(),mis=[],brut=[],plusieurs=prochaine.some(q=>q.s);routes=[];
     for(const q of prochaine){const s=q.s||0;if(bientot&&s!==a)continue;const l=ENNEMIS[q.t].lourd?1:0,b=[voies?entreeDe(q):q.x*9|0,q.c||0,l,s].join();if(vus.has(b))continue;vus.add(b);for(const t of voies&&ponts.every(p=>p.vif)?routesDe(q).map(auMilieu):trajetsDe(q))brut.push([l,t,s])}
     brut.sort((a,b)=>a[2]-b[2]);
@@ -302,7 +302,6 @@ function rendre(dt){
   if(etat==='jeu'&&!pause)dessinerRoutes();
   coupe=5;if(mission.type!=='fort')for(let i=0;i<13;i++){const q=i%3===1,k=(T*.11+i*.37)%1,x=32+i*58+(q?(k<.5?k:1-k)*60-15:0);if(enVue(x,yTr(x))){qui_(i*.2371%1);q?spr(poilu('marche'),dE(k<.5?0:PI)*4+((T*5|0)&3),x,yTr(x)-3):auRepos(x,yTr(x)-3,regard(-PI/2,i),i);qui_(null)}}coupe=0;
   if(fr().trace==='dunes')ecume();
-  for(const f of fils)if(enVue(f.x,f.y,14))spr(f.pv<.5?'barbele_bas':'barbele',f.v,f.x,f.y);
   ombres();
   for(const p of ponts)if(p.vif&&enVue(p.x,p.y,50)){const X=PX(p.x,p.y),Y=PY(p.x,p.y);if(p.mine>0){if(T*8&1)spr('a_mine',0,p.x,p.y)}else if(etat==='jeu'&&!pause){cadre4(X,Y,15,p===pontChoisi?'#ffd979':'#ece6d8',4);if(phase==='prep'&&!pontChoisi&&!refusPont(p))spr('a_mine',0,p.x,p.y,0,Math.round(Math.sin(T*3)*1.5)-22);if(p.pv<PONT.pv)jauge(X,Y-20,p.pv/PONT.pv,24)}}
   if(tq)for(const p of ponts)if(p.vif){spr('t_rail',0,p.x-12,p.y);spr('t_rail_bas',0,p.x+12,p.y)}

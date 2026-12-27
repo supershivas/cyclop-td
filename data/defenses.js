@@ -9,7 +9,6 @@ const DEFENSES={
  canon:{nom:'Canon de 75',txt:'Tire très loin et perce les chars.',prix:185,r:235,min:40,cad:4,deg:66,tour:1,R:11,z:1.9,pv:110,ecart:21,arme:'a_canon'},
  projecteur:{nom:'Projecteur',txt:'Éclaire l’ennemi la nuit et dans la brume.',prix:60,r:225,tour:1.2,z:2.6,pv:50,ecart:15,lampe:1,arme:'a_projecteur'},
  sapeurs:{nom:'Abri des sapeurs',txt:'Répare tout autour de lui.',prix:90,r:95,z:1.5,pv:140,ecart:22,repare:4},
- barbeles:{nom:'Barbelés',txt:'Ralentissent l’ennemi. Glisse le doigt pour en poser.',prix:8,ecart:9,trait:1,icone:'barbele'},
  fougasse:{nom:'Mine',txt:'Une mine : elle explose quand on marche dessus.',prix:30,ecart:9,trait:1,deg:70,R:13,icone:'a_mine'},
  // Unités mobiles : elles sortent de la tranchée et vont où on les envoie. v : vitesse ; bloque : hommes retenus au contact ; max : combien à la fois.
  section:{nom:'Section',txt:'Quatre soldats qui vont où tu veux et bloquent l’ennemi.',prix:80,r:80,cad:1.2,deg:11.5,tour:4,z:1.6,pv:110,ecart:12,mobile:1,v:27,bloque:4,max:4},
@@ -27,7 +26,7 @@ const NIVEAU2={
  crapouillot:{nom:'Coup double',txt:'tire deux obus à la suite'},
  canon:{nom:'Pivot rapide',txt:'tourne deux fois plus vite',tour:2},
  projecteur:{nom:'Éblouir',txt:'l’ennemi éclairé avance moins vite'},
- sapeurs:{nom:'Barbelés gratuits',txt:'en posent avant chaque vague'},
+ sapeurs:{nom:'Mines gratuites',txt:'posent deux mines avant chaque vague'},
  section:{nom:'À la baïonnette',txt:'court au contact de l’ennemi proche'},
  auto:{nom:'Plein gaz',txt:'roule presque deux fois plus vite',v:1.8},
  schneider:{nom:'Mitrailleuse',txt:'fauche aussi les hommes autour de lui'},

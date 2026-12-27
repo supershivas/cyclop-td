@@ -1,9 +1,9 @@
 {
-  "version": "0.34.0",
+  "version": "0.35.0",
   "date": "2026-12-27",
   "changes": [
-    "Après une victoire, chaque nouveauté a sa grande carte, avec une scène qui la montre en action.",
-    "Barres de vie rouges pour tous. Le héros a aussi sa barre jaune : il gagne de l'expérience et monte de niveau en pleine bataille.",
-    "Compétences : tes étoiles se voient en grand, et les récupérer devient un petit bouton."
+    "Plus de barbelés : moins de gestes, plus de place pour toucher les caisses et tes unités.",
+    "L'abri des sapeurs, amélioré, pose deux mines tout seul avant chaque vague.",
+    "Nouvelle compétence, Équipe de nuit : tes défenses se réparent entre deux vagues."
   ]
 }

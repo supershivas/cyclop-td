@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.35.0 — 2026-12-27
+- Les barbelés disparaissent, avec le sapeur ennemi qui les coupait.
+- Première mission : à la place, on ajoute des soldats entre les vagues.
+- L'abri des sapeurs, au niveau 2, pose deux mines sur la route avant chaque vague.
+- « Fil épais » devient « Équipe de nuit » : les défenses se réparent entre deux vagues. Tes étoiles déjà dépensées restent.
+
 ## 0.34.0 — 2026-12-27
 - Les barres de vie sont rouges pour tout le monde, ennemis, défenses, camions et ponts. Elles clignotent quand il reste moins d'un tiers.
 - Le héros montre toujours sa barre de vie et, dessous, une barre jaune : son expérience. Elle avance à chaque ennemi arrêté.

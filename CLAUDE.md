@@ -16,8 +16,8 @@
 
 | Action | Clavier et souris | Doigt | Manette |
 |---|---|---|---|
-| Construire | clic sur le sol (roue), ou 1 à 8 puis clic | toucher le sol, choisir, valider | A (roue, stick pour choisir), ou L1, R1 puis A |
-| Barbelés, fougasses | glisser | glisser | A maintenu |
+| Construire | clic sur le sol (roue), ou 1 à 7 puis clic | toucher le sol, choisir, valider | A (roue, stick pour choisir), ou L1, R1 puis A |
+| Mines | glisser | glisser | A maintenu |
 | Annuler | clic droit, Échap | toucher ailleurs | B |
 | Améliorer, spécialité, démonter | clic sur la défense ; E, R, X | toucher la défense | A sur la défense ; X améliore |
 | Envoyer une unité mobile | clic sur l'unité puis sur le sol, ou G | toucher l'unité puis le sol | A sur l'unité, Envoyer, puis A |
@@ -85,7 +85,7 @@ node outils/stamp-version.mjs     # après chaque changement de version.json
 - Le monde se calcule nord en haut et s'affiche tourné : écran X = HT-1-y, écran Y = x. Un angle du monde devient une rangée de sprite par `dE(a)`.
 - Le hasard du jeu passe par `alea` et `rnd` (graine) ; le dessin utilise `alea2`, le son `Math.random`. Mélanger les trois casse « même graine, même bataille ».
 - Rien n'est infranchissable dans `chemins.js` (missions sans routes), tout a un coût : un joueur ne peut pas bloquer la carte.
-- `fluxSale` se lève dès que le relief, les fils ou les défenses changent ; le recalcul (5 ms) est limité à deux par seconde.
+- `fluxSale` se lève dès que le relief ou les défenses changent ; le recalcul (5 ms) est limité à deux par seconde.
 - `ENDURCI` rend les hommes plus solides à chaque vague sans augmenter la prime : augmenter seulement `k` donnait plus d'ennemis, donc plus de matériel, et la fin devenait plus facile que le début.
 - Les compétences agissent par `MODS`, fixé au départ d'une mission et sauvé avec elle : en changer sur la carte ne touche pas la bataille en cours.
 - Routes (`data/voies.js`, 0.24.0, demande de Jérôme : des chemins logiques, comme Kingdom Rush Frontiers). `voies` vaut null dans les missions sans routes : l'ancien système y reste entier. Un champ par route (`fluxR`), que ni les cratères ni les défenses ne changent ; seul un pont tombé envoie par les `liens` de rive. Un pont se pose où une route passe l'eau (`['pont',u]`), jamais au hasard : en 0.23.0 la route peinte butait sur la rivière à la lisière, à la Meuse et à la redoute. Tout calcul de trajet passe par `trajetDe(g)`, `champDe` ou `champE(e)`, jamais par `fluxP` en direct. Une sauvegarde sans `voies` se finit avec les anciennes règles.
@@ -136,6 +136,7 @@ node outils/stamp-version.mjs     # après chaque changement de version.json
 - Expérience : `gagnerXp` la donne ennemi par ennemi (`xpVague` par vague, `XP_ETOILE` par étoile à la fin), le niveau monte pendant la bataille (`hero.monte`, `dessinerMontee`, `suivreNiveau`) et se garde à chaque vague (`verserXp`, `hero.verse`), sinon abandonner reprenait un niveau déjà fêté.
 - Mots : « cœurs » et « caisses » partout à l'écran, jamais « moral » ni « matériel » (gardés dans le code). Une fiche tient en deux phrases courtes. `dureeLue()` règle la durée d'un message, `hautParleur()` et `lire()` la voix. Un test compte les mots.
 - Enfants : `node outils/enfants.mjs 5 meuse,fort 6 facile` simule trois âges. Mesure 0.18.0 : facile 29 et 31 sur 35 ; normal 14 et 16 sur 35, un mur dès la quatrième mission, d'où « Plus facile » après deux défaites (`campagne.echecs`).
+- Plus de barbelés (0.35.0, demande de Jérôme : pas très utiles, et ces touchers gênaient les caisses bonus et la pose des unités). Partis avec eux : le sapeur ennemi, la compétence « Fil épais » (`fils`, devenue « Équipe de nuit », `nuit` ; `compsDe` convertit les vieilles parties) et la pose en glissant du tuto. L'abri des sapeurs de niveau 2 pose deux mines (`minerAutour`). Restent hors des emplacements : mines, unités mobiles, héros, tirs de zone. Les barbelés du décor et des illustrations restent.
 - Équilibrage avec routes et emplacements (0.24.1) : les enfants perdaient dès les premières vagues quand le robot soigneux gardait vingt cœurs. Le levier est donc moins de `k` et plus de `dure`. Mesure : 6 ans facile, 5 sur 6 au moins au col, casemates, Oise, caillebotis, crête ; 8 ans normal, 4 sur 6 au moins (caillebotis : 6 sur 10 en tout, la plus dure). Choix : ne pas durcir ce qu'un bon joueur trouve facile, le mode Dur est là pour lui. `mission.geant` et `mission.passe` : solidité du Colosse et cœurs qu'il coûte, par difficulté ; avant, un enfant perdait ses vingt cœurs d'un coup à la dernière vague.
 - Tests : lancer toute la suite d'un seul tenant avant de pousser sur `main`. Les tests partagent un même monde : un `const` de même nom dans deux tests passe groupe par groupe et bloque le déploiement (0.24.0).
 - Corps : `fin` les efface après 2,6 s dans un nuage. En 0.18, plus de cent s'entassaient sur le terrain.

@@ -30,7 +30,6 @@ const SONS=(()=>{
     tonnerre:[2,()=>{const d=3.6,x=pb(bruit_(d),t=>110+620*Math.exp(-t/.5));let e=0,b=1;for(let i=0;i<x.length;i++){if(i%3200===0)b=r(.25,1);e+=(b-e)*.0006;const t=i/FE;x[i]*=e*Math.min(1,t/.05)*Math.exp(-t/1.1)*Math.min(1,(d-t)/.3)}return niveau(x,.9)}],
     avion:[1,()=>{const d=4.6,x=neuf(d);let p=0,q=0;for(let i=0;i<x.length;i++){const t=i/FE,f=88-16*t/d;p+=f/FE;q+=f*1.011/FE;x[i]=((p%1)+(q%1)-1)*(.75+.25*Math.sin(TP*13*t))*Math.sin(Math.PI*t/d)**1.5}return niveau(pb(x,620),.6)}],
     pelle:[3,()=>niveau(mix([env(pb(ph(bruit_(.22),300),1500*r(.8,1.2)),.03,.045),1],[env(pb(ph(bruit_(.22),200),850),.012,.05),.9,.13]),.5)],
-    fil:[3,()=>{const k=r(.9,1.15);return niveau(mix([env(onde(.25,587*k,580*k,.1),.004,.04),.4],[env(onde(.2,905*k,900*k,.1),.003,.022),.16],[env(pb(bruit_(.1),1300),.004,.022),.8]),.32)}],
     prend:[2,()=>niveau(mix([bois(293.7,.11),1],[bois(440,.13),.85,.085]),.42)],
     vide:[2,()=>niveau(mix([bois(147*r(.97,1.03),.05),1],[bois(131,.04),.6,.07]),.4)],
     alerte:[2,()=>niveau(mix([peau(98,.13),1],[peau(82,.17),.9,.19],[vague_(air(.8,196,26),.12,.6),.16]),.55)],     // un cœur qui bat

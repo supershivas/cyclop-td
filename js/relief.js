@@ -1,7 +1,7 @@
 'use strict';
 // Construit un champ de bataille : relief (fondation), puis arbres, murs, décors (garnir).
 let front='ardennes',plan={},haut=60;            // haut : limite nord du terrain disputé
-let arbres=[],fils=[],decor=[],ponts=[],mission=missionLibre('ardennes');
+let arbres=[],decor=[],ponts=[],mission=missionLibre('ardennes');
 // Zones réservées par la mission : ni arbre, ni épave, ni ruine
 // La distance à la route s'arrête à DV : une marge plus grande réservait tout le terrain, et la forêt en feu n'avait plus un arbre
 const reserve=(x,y,q)=>voies&&(surRoute(x,y)<Math.min(DV-1,LARGE+4+q)||voies.places.some(p=>Math.hypot(p.x-x,p.y-y)<22+q))||(mission.type==='fort'?Math.abs(x-FX)<FL+14+q&&Math.abs(y-FY)<FH+14+q:mission.type==='convoi'?Math.abs(y-routeC(x))<12+q:mission.type==='ponts'?plan.ponts.some(p=>Math.abs(p-x)<20+q&&Math.abs(y-plan.eau(x))<60):false);
@@ -195,7 +195,7 @@ function fondation(id){voies=null;trous_=[];
 const LOURD={char:[14,20,1.7],canon:[9,9,1.2],charrette:[11,8,1.1],puits:[8,8,1],meule:[9,9,1.3],rocher:[10,8,1.6],barque:[9,20,1.1],moyette:[8,8,1.2],bloc_beton:[12,10,1.6]};
 const duree=(x,y,q)=>{for(let a=0;a<6.2;a+=.785)if(mAt(x+Math.cos(a)*q,y+Math.sin(a)*q)===PIERRE&&hAt(x+Math.cos(a)*q,y+Math.sin(a)*q)>.8)return true;return false};
 function garnir(){
-  const f=fr(),P=plan;arbres=[];decor=[];fils=[];
+  const f=fr(),P=plan;arbres=[];decor=[];
   const pose=(n,x,y,i=0)=>{const d={n,x,y,i};decor.push(d);return d};
   const auChamp=(x,y,q)=>(P.champs||[]).some(c=>x>c.x-q&&x<c.x+c.l+q&&y>c.y-q&&y<c.y+c.h+q);
   const libre=(x,y,q)=>!reserve(x,y,q)&&!auChamp(x,y,q)&&Math.abs(y-P.eau(x))>q+20&&Math.abs(x-P.route(y))>q+12&&!duree(x,y,q)&&!(P.planches||[]).some(p=>Math.abs(p(y)-x)<q+10)&&!decor.some(d=>Math.abs(d.x-x)<q+8&&Math.abs(d.y-y)<q+8);

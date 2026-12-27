@@ -4,7 +4,6 @@
 // geste : comment s'en servir, en une phrase, sur la grande carte de fin de mission.
 const DEBLOCAGES=[
  {id:'tirailleurs',m:0},
- {id:'barbeles',m:0,v:2,txt:'Ils ralentissent l’ennemi. Glisse le doigt pour en poser.',geste:'Glisse le doigt sur le chemin de l’ennemi.'},
  {id:'artillerie',m:0,v:4,nom:'Tir d’artillerie',txt:'Touche le bouton rouge, puis les ennemis.',ic:'i_barrage',geste:'Vise là où ils sont le plus serrés.'},
  {id:'mitrailleuse',m:1,geste:'Pose-la sur une croix, face à la route.'},
  {id:'competences',m:1,nom:'Compétences',txt:'Dépense tes étoiles pour devenir plus fort.',ic:'i_etoile',geste:'Ouvre « Compétences » sur la carte.'},

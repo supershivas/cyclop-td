@@ -132,7 +132,7 @@ function creuser_(n,L,prof){
 function trainees(n){const r=n.R;for(let i=0;i<9;i++){const a=rnd(6.28),d=r*rnd(1.45,2.1),l=r*rnd(.12,.3),ca=Math.cos(a),sa=Math.sin(a);for(let j=0;j<l;j+=.7){const X=n.x+ca*(d+j)|0,Y=n.y+sa*(d+j)|0;if(!inb(X,Y))continue;const p=Y*W+X;if(M[p]!==PIERRE&&M[p]!==TERRE&&H[p]>-.3){M[p]=BOUE;H[p]=Math.min(2.1,H[p]+.07)}}}const e=Math.ceil(r*2.5);touche(n.x-e|0,n.y-e|0,n.x+e|0,n.y+e|0)}
 // Les trous du relief de départ
 function cratere(x,y,R,prof){const n={x,y,R,ph:rnd(6)};trous_.push(n);creuser_(n,[],prof)}
-function tronc(x,y,a,L,ep,mat){        // un arbre couché devient du relief : abri, pont, écrase-barbelés
+function tronc(x,y,a,L,ep,mat){        // un arbre couché devient du relief : abri, pont
   const ca=Math.cos(a),sa=Math.sin(a),x2=x+ca*L,y2=y+sa*L,h1=hAt(x,y),h2=hAt(x2,y2);
   const seg=(ax,ay,bx,by,e,z)=>{const x0=Math.min(ax,bx)-e|0,x1=Math.max(ax,bx)+e+1|0,y0=Math.min(ay,by)-e|0,y1=Math.max(ay,by)+e+1|0,dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy;
     for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){if(!inb(i,j))continue;const t=clamp(((i-ax)*dx+(j-ay)*dy)/l,0,1),d=Math.hypot(i-ax-t*dx,j-ay-t*dy),ee=e*(1-t*.35);

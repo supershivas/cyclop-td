@@ -23,12 +23,6 @@ def icones(T):
     def marteau(t):t.f('M-2.6 -8 L2.6 -8 L3 21 L-3 21 Z',BO[1],E,1.5);t.l('M-1 -4 L-1 19',BO[2],1.2);forme(t,'M-13 -18 L7 -18 L13 -13 L7 -8 L-13 -8 Z',FE,'M-14 -12 L14 -12 L14 -6 L-14 -6 Z','M-12 -17 L6 -17 L6 -15 L-12 -15 Z')
     def mitr(t):
         t.f('M-4 6 L-12 19 L-9 19 L0 9 L9 19 L12 19 L4 6 Z',FE[0],E,1.4);forme(t,'M-16 -5 L4 -5 L4 6 L-16 6 Z',FE,'M-17 1 L5 1 L5 8 L-17 8 Z','M-15 -4 L3 -4 L3 -2 L-15 -2 Z');t.f('M4 -3 L21 -3 L21 3 L4 3 Z',AC[1],E,1.4);[t.l(f'M{x} -2 L{x} 2',E,1.1) for x in(8,12,16)];t.l('M5 -2 L20 -2',AC[2],1);t.l('M-16 -3 L-20 -6 M-16 3 L-20 7',E,2.6)
-    def fils(t):
-        for y in(-11,1,13):
-            t.l(f'M-20 {y} L20 {y}',E,4.6);t.l(f'M-20 {y} L20 {y}',AC[2],2)
-            for x in(-9,0,9):
-                for w,c in((3.8,E),(1.7,AC[1])):t.l(f'M{x-3} {y-4} L{x+3} {y+4} M{x-3} {y+4} L{x+3} {y-4}',c,w)
-        for x in(-18,18):forme(t,f'M{x-3} -21 L{x} -23 L{x+3} -21 L{x+3} 21 L{x-3} 21 Z',BO,f'M{x+.5} -24 L{x+5} -22 L{x+5} 22 L{x+.5} 22 Z')
     def boite(t,w=15,h=11):
         forme(t,f'M{-w} {-h} L{w} {-h} L{w} {h} L{-w} {h} Z',BO,f'M{-w} {h*.35} L{w} {h*.35} L{w} {h} L{-w} {h} Z',f'M{-w} {-h} L{w} {-h} L{w} {-h+3} L{-w} {-h+3} Z');t.l(f'M{-w} {-h*.3} L{w} {-h*.3} M{-w} {h*.35} L{w} {h*.35}',E,1.1)
         for x in(-w+3,w-3):t.f(f'M{x-2} {-h} L{x+2} {-h} L{x+2} {h} L{x-2} {h} Z',FE[2],E,1.2)
@@ -62,7 +56,8 @@ def icones(T):
     neuf('salve',lambda t:[(t.l(f'M{x} {y-22} L{x} {y-10}',FEU[1],3.4),t.l(f'M{x} {y-22} L{x} {y-10}',FEU[2],1.4),en(t,x,y,math.pi,.78,obus)) for x,y in((10,20),(38,20),(24,31))])
     neuf('contre',lambda t:(en(t,24,24,0,1.02,bouclier,VE),en(t,24,23,math.pi,.72,obus),t.l('M10 36 L38 10',E,6.4),t.l('M10 36 L38 10',RO[1],3)))
     neuf('depot',lambda t:(en(t,14,34,0,.84,boite),en(t,35,34,0,.74,boite),en(t,24,15,0,.9,boite),eti(t,24,15,.9)))
-    neuf('fils',lambda t:en(t,24,24,0,1,fils))
+    def lune(t):forme(t,'M27 2 Q4 6 5 26 Q7 44 26 46 Q36 46 42 39 Q22 40 19 24 Q17 10 27 2 Z',OR,'M12 40 Q22 46 42 38 L42 48 L10 48 Z','M9 26 Q8 12 20 7 L18 11 Q11 17 12 28 Z',2);eti(t,38,9,.75)
+    neuf('nuit',lambda t:(lune(t),en(t,30,27,.6,.84,marteau)))
     def beton(t):
         [t.l(f'M{x} 12 L{x} 3',E,4) or t.l(f'M{x} 12 L{x} 3',CU[1],1.7) for x in(13,24,35)];forme(t,'M4 12 L44 12 L44 44 L4 44 Z',GR,'M4 34 L46 34 L46 46 L4 46 Z','M5 13 L43 13 L43 16 L5 16 Z');t.f('M12 22 L36 22 L33 29 L15 29 Z','#241c2a',E,1.4);t.l('M8 38 L13 34 L17 39 M36 18 L39 20',GR[0],1.4);[t.f(rond(x,y,1),GR[2],None) for x,y in((9,20),(40,31),(28,38),(21,34))]
     neuf('beton',beton)
@@ -82,7 +77,9 @@ def icones(T):
     neuf('n_canon',lambda t:(en(t,24,25,0,1,fleche,18,-2.9,-.5),en(t,24,25,0,1,fleche,18,.24,2.64),en(t,24,25,.6,.66,obus)))
     def lampe(t):t.f('M20 14 L48 0 L48 40 L20 32 Z',FEU[2],None);t.f('M20 19 L48 12 L48 28 L20 27 Z','#ffffff',None);t.l('M14 36 L8 46 M14 36 L22 46',E,4.4);forme(t,'M6 12 Q4 23 6 34 L20 37 L20 9 Z',FE,'M4 25 L22 25 L22 40 L4 40 Z','M7 14 L18 11 L18 14 L8 17 Z');t.f('M20 8 Q25 23 20 38 Q16 23 20 8 Z','#fffbe0',E,1.6)
     neuf('n_projecteur',lampe)
-    I['k_n_sapeurs']=I['k_fils']
+    def mine(t):                                            # une mine à demi enterrée, son plateau et sa mèche de fer
+        t.f('M2 34 Q24 24 46 34 L46 46 L2 46 Z',BO[0],E,1.6);forme(t,'M7 30 Q7 17 24 17 Q41 17 41 30 Q41 38 24 38 Q7 38 7 30 Z',VE,'M4 30 L44 30 L44 42 L4 42 Z','M11 28 Q12 21 22 20 L22 23 Q15 24 14 29 Z');forme(t,'M15 18 Q15 12 24 12 Q33 12 33 18 Q33 22 24 22 Q15 22 15 18 Z',RO,'M24 10 L36 10 L36 24 L22 24 Z','M18 17 Q19 14 23 14 L23 16 Q20 16 19 18 Z');[t.l(d,FEU[2],2.2) for d in('M24 8 L24 2','M11 13 L6 8','M37 13 L42 8')]
+    neuf('n_sapeurs',mine)
     def baio(t):forme(t,'M4 4 L10 5 L34 31 L30 35 Z',AC,'M4 4 L30 35 L34 31 L20 16 Z','M6 5 L9 6 L30 28 L29 29 Z');t.l('M26 38 L38 26',E,6);t.l('M26 38 L38 26',OR[1],3);forme(t,'M32 35 L36 31 L46 41 L41 46 Z',BO,'M33 36 L36 34 L48 46 L40 48 Z');[t.l(d,FEU[2],2) for d in('M20 4 L26 10','M4 20 L10 26','M28 4 L31 7','M4 28 L7 31')]
     neuf('n_section',baio)
     def roue(t):[t.l(f'M1 {y} L{x} {y}',CR[1],2.6) for y,x in((14,14),(24,9),(34,13))];forme(t,rond(29,24,17),FE,'M30 4 L48 4 L48 46 L18 46 Q42 30 30 4 Z');forme(t,rond(29,24,10),OR,'M30 10 L42 10 L42 38 L22 38 Q36 28 30 10 Z');[t.l(f'M29 24 L{29+math.cos(a)*9:.1f} {24+math.sin(a)*9:.1f}',E,1.8) for a in[i*math.pi/3 for i in range(6)]];t.f(rond(29,24,3.4),RO[1],E,1.4)

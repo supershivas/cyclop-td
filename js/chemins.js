@@ -11,7 +11,6 @@ function couts(){
     coutP[j*GW+i]=1+p*1.3+(h>.6?h*.8:0)+(e>.6?7:e>.15?2:0)+boue_+(mur_?22:0)+Math.min(6,peur[j*GW+i]);
     coutC[j*GW+i]=1+p*.5+(e>.6?16:e>.15?1:0)+(mur_?3:0)}
   for(let j=0;j<GH;j++)for(let i=0;i<GW;i++)if(i*8+4<X0||i*8+4>X1){coutP[j*GW+i]+=9;coutC[j*GW+i]+=9}   // hors du champ de bataille : on n'y fait que passer
-  for(const f of fils){const k=gAt(f.x,f.y);coutP[k]+=6}
   for(const t of arbres){const k=gAt(t.x,t.y);coutP[k]+=.8;coutC[k]+=2}
   for(const p of ponts)if(p.vif)for(let j=-p.demi;j<=p.demi;j+=6)for(let i=-8;i<=8;i+=8){const k=gAt(p.x+i,p.y+j);coutP[k]=Math.min(coutP[k],1.1);coutC[k]=Math.min(coutC[k],1.1)}
   for(const d of defs){if(DEFENSES[d.id].mobile)continue;const q=DEFENSES[d.id].ecart>16?1:0;for(let j=-q;j<=q;j++)for(let i=-q;i<=q;i++){const k=gAt(d.x+i*8,d.y+j*8);coutP[k]+=14;coutC[k]+=6}}

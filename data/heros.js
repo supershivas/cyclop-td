@@ -8,7 +8,7 @@ const HEROS={
   prix:0,r:96,cad:1.5,deg:13,tour:4,z:1.7,pv:190,ecart:9,mobile:1,heros:1,v:27,max:1,sprite:'h_capitaine'},
  tireuse:{nom:'La tireuse d’élite',m:3,f:1,place:'loin derrière : elle voit tout.',txt:'Elle vise de très loin, les officiers et les mitrailleurs d’abord.',phrase:'« Montre-moi lequel. »',
   pouvoir:{nom:'Tir parfait',txt:'Abat l’ennemi le plus fort à portée, sauf un géant, qu’il blesse.',attente:40,ic:'i_tir'},
-  prix:0,r:225,cad:4.4,deg:44,tour:3,z:2.6,pv:110,ecart:9,mobile:1,heros:1,v:23,max:1,sprite:'h_tireuse',prio:{officier:900,mitrailleur:700,flamme:600,grenadier:300,sapeur:150}},
+  prix:0,r:225,cad:4.4,deg:44,tour:3,z:2.6,pv:110,ecart:9,mobile:1,heros:1,v:23,max:1,sprite:'h_tireuse',prio:{officier:900,mitrailleur:700,flamme:600,grenadier:300}},
  dynamiteur:{nom:'Le dynamiteur',m:4,place:'derrière tes soldats : il lance par-dessus.',txt:'Il lance des bâtons de dynamite dans les groupes, même derrière un mur.',phrase:'« Bouchez-vous les oreilles ! »',
   pouvoir:{nom:'Terrain miné',txt:'Cinq mines sortent de terre juste devant les ennemis.',attente:45,ic:'a_mine'},
   prix:0,r:118,min:20,cad:4.2,deg:27,R:11,courbe:1,tour:4,z:1.7,pv:150,ecart:9,mobile:1,heros:1,v:27,max:1,sprite:'h_dynamiteur'},
