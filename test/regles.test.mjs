@@ -10,6 +10,7 @@ test('trois étoiles demandent presque tout le moral', () => { assert.equal(f('e
 test('le budget des vagues monte toujours', () => assert.ok(f('Array.from({length:NB_VAGUES-1},(_,i)=>budget(i+2,1)>budget(i+1,1)).every(Boolean)')));
 group('données');
 test('chaque front cite des défenses, des ennemis et des événements qui existent', () => assert.ok(f('Object.values(FRONTS).every(f=>f.troupe.every(t=>ENNEMIS[t[0]])&&f.ev.every(e=>EVS[e[1]]))')));
+const ICO = readFileSync(new URL('../data/intro.js', import.meta.url), 'utf8'), icoOk = n => ICO.includes(`"${n}":[`) || f(`!!ATLAS.frames['${n}']`);
 const DEB = new Function(readFileSync(new URL('../js/debout-atlas.js', import.meta.url), 'utf8').replace("'use strict';", '') + ';return DEBOUT')().frames;
 test('chaque sprite cité existe', () => assert.ok(json('Object.values(ENNEMIS).map(e=>[e.sprite,!!ATLAS.frames[e.sprite]])').every(([n, a]) => a || DEB[n]) && f('Object.values(DEFENSES).every(d=>!d.arme||ATLAS.frames[d.arme])')));
 group('champ de bataille');
@@ -20,10 +21,18 @@ test('des barbelés détournent la vague', () => { f("nouvellePartie('somme',9);
 test('un mur cache la cible', () => { f("nouvellePartie('somme',9);H.fill(0);M.fill(0);feuil.fill(0)"); assert.equal(f('vue(344,700,1.8,344,600,1.5)'), true); f('mur(324,640,40,12,[])'); assert.equal(f('vue(344,700,1.8,344,600,1.5)'), false); });
 group('sauvegarde');
 test('reprendre redonne la même bataille', () => { f("nouvellePartie('verdun',3);poser('tirailleurs',344,700);argent=321;moral=12;vague=4;compte=20"); f('var copie=structuredClone_(etatPartie())'.replace('structuredClone_', '(o=>({...o,H:o.H.slice(),M:o.M.slice(),N:o.N.slice(),wat:o.wat.slice(),mud:o.mud.slice(),defs:o.defs}))')); f("nouvellePartie('somme',8)"); assert.equal(f('restaurer(copie)'), true); assert.deepEqual(json('[front,argent,moral,vague,defs.length,phase]'), ['verdun', 321, 12, 4, 1, 'prep']); });
+test('caisses bonus : une tous les onze ennemis, à toucher, et sauvées', () => {
+  f("nouvellePartie('meuse',7,[],3)"); f("for(let i=0;i<COLIS.tous*4;i++)lacherColis({x:X0+60+i,y:400})"); assert.equal(f('colis.length'), 4); assert.equal(f('colis[3].c'), 1);
+  const a0 = f('argent'); assert.ok(f('ramasser(colisSous(colis[0].x+5,colis[0].y))')); assert.equal(f('argent'), a0 + f('colis[0].v')); assert.equal(f('ramasser(colis[0])'), false);
+  f('moral=moralMax-2;ramasser(colis[3])'); assert.equal(f('moral'), f('moralMax-1')); assert.equal(f('etatPartie().colis.length'), 2);
+  f('for(let i=0;i<COLIS.duree*30+60;i++)tick(1/30)'); assert.equal(f('colis.length'), 0);
+  f("nouvellePartie('lisiere',7,[],0);for(let i=0;i<40;i++)lacherColis({x:X0+60,y:400})"); assert.equal(f('colis.length'), 0, 'pas de caisse pendant le tuto');
+});
 test('une sauvegarde abîmée est refusée', () => assert.equal(f('restaurer({v:1,front:"lune"})'), false));
 group('campagne');
 test('toutes les missions se rejoignent depuis la première', () => assert.ok(f("(()=>{const v=new Set([PREMIERE]);let n=0;while(v.size>n){n=v.size;for(const m of[...v])MISSIONS[m].suites.forEach(s=>v.add(s))}return v.size===Object.keys(MISSIONS).length})()")));
-test('front, type et icônes de chaque mission existent', () => assert.ok(f('Object.values(MISSIONS).every(m=>FRONTS[m.front]&&TYPES[m.type]&&ATLAS.frames[TYPES[m.type].ic])&&Object.values(COMPETENCES).every(c=>ATLAS.frames[c.ic]&&ARBRES[c.arbre]&&(c.apres||[]).every(a=>COMPETENCES[a]))')));
+test('front, type et icônes de chaque mission existent', () => assert.ok(f('Object.values(MISSIONS).every(m=>FRONTS[m.front]&&TYPES[m.type]&&ATLAS.frames[TYPES[m.type].ic])&&Object.values(COMPETENCES).every(c=>ARBRES[c.arbre]&&(c.apres||[]).every(a=>COMPETENCES[a]))')));
+test('chaque amélioration a son icône', () => { for (const n of [...json('Object.values(COMPETENCES).map(c=>c.ic)'), ...json('Object.values(BONUS).map(c=>c.ic)'), ...json('DEBLOCAGES.filter(d=>d.ic).map(d=>d.ic)'), ...json("Object.keys(NIVEAU2).map(k=>'k_n_'+k)")]) assert.ok(icoOk(n) || DEB[n], n); });
 test('toutes les étoiles suffisent juste à tout apprendre', () => assert.equal(f('depensees(Object.keys(COMPETENCES))'), f('Object.keys(MISSIONS).length*3')));
 test('une mission s’ouvre quand une précédente est gagnée', () => { assert.equal(f("ouverte('meuse',{})"), false); assert.equal(f("ouverte('meuse',{lisiere:{e:0,v:4}})"), false); assert.equal(f("ouverte('meuse',{lisiere:{e:1,v:5}})"), true); });
 test('une compétence demande ses étoiles et sa branche', () => { assert.match(f("refusComp('bandes',[],{lisiere:{e:3}})"), /Apprends/); assert.match(f("refusComp('bandes',['tireurs'],{lisiere:{e:2}})"), /manque/); assert.equal(f("refusComp('bandes',['tireurs'],{lisiere:{e:3}})"), ''); assert.equal(f("rendable('tireurs',['tireurs','bandes'])"), false); assert.equal(f("rendable('bandes',['tireurs','bandes'])"), true); });
@@ -150,7 +159,7 @@ test('rythme : une mitrailleuse tire par rafales, un canon tourne lentement, une
 });
 test('bonus : trois propositions différentes, stables, qui montent jusqu’au niveau 3', () => {
   for (let g = 1; g < 40; g++) { const b = {}; for (let i = 0; i < 15; i++) { const o = json(`offreBonus(${JSON.stringify(b)},${g})`); egal(new Set(o).size, 3); assert.deepEqual(json(`offreBonus(${JSON.stringify(b)},${g})`), o); if (Object.values(b).some(n => n < 3)) vrai(o.some(k => b[k]), 'aucun à monter'); for (const k of o) vrai((b[k] || 0) < 3, k); const k = o[(g + i) % 3]; b[k] = (b[k] || 0) + 1; } }
-  for (const [k, d] of Object.entries(json("Object.fromEntries(Object.entries(BONUS).map(([k,d])=>[k,{ic:!!ATLAS.frames[d.ic],n:d.n,t:d.n.map(d.dit)}]))"))) { vrai(d.ic, k); egal(d.n.length, 3); vrai(d.n[0] < d.n[1] && d.n[1] < d.n[2], k); vrai(d.t.every(t => t.endsWith('.') && !/NaN|undefined/.test(t)), k); }
+  for (const [k, d] of Object.entries(json("Object.fromEntries(Object.entries(BONUS).map(([k,d])=>[k,{ic:d.ic,n:d.n,t:d.n.map(d.dit)}]))"))) { vrai(d.ic, k); egal(d.n.length, 3); vrai(d.n[0] < d.n[1] && d.n[1] < d.n[2], k); vrai(d.t.every(t => t.endsWith('.') && !/NaN|undefined/.test(t)), k); }
   egal(json("bonusDus({lisiere:{e:2},meuse:{e:1},col:{e:0}},{pivot:1})"), 1);
 });
 test('bonus : ils agissent et se sauvent', () => {

@@ -32,6 +32,50 @@ class T:
         s.c.restore()
     def im(s):
         s.su.flush();d=bytes(s.su.get_data());return Image.frombytes('RGBA',(s.w,s.h),d,'raw','BGRA',s.su.get_stride())
+def finir(im,yeux=None):                       # finition au pixel (demande de Jérôme) : demi-teintes entre l'ombre et la lumière, traits intérieurs colorés, liseré de contre-jour, reflets
+    w,h=im.size;s=im.load();o=im.copy();p=o.load();ink=(20,10,24);est=lambda x,y:0<=x<w and 0<=y<h and s[x,y][3]>127;noir=lambda c:c[:3]==ink
+    lum=lambda c:c[0]*.3+c[1]*.59+c[2]*.11;mel=lambda a,b,k:tuple(round(a[i]*(1-k)+b[i]*k) for i in(0,1,2))+(255,);V=((1,0),(-1,0),(0,1),(0,-1))
+    bord=set()                               # l'encre du contour, à deux pixels du vide
+    for y in range(h):
+        for x in range(w):
+            if est(x,y) and any(not est(x+a,y+b) for a in(-2,-1,0,1,2) for b in(-2,-1,0,1,2) if abs(a)+abs(b)<3): bord.add((x,y))
+    for y in range(h):
+        for x in range(w):
+            if not est(x,y): continue
+            c=s[x,y]
+            if noir(c):
+                if (x,y) in bord: continue
+                l=[s[x+a,y+b] for a in(-2,-1,0,1,2) for b in(-2,-1,0,1,2) if est(x+a,y+b) and not noir(s[x+a,y+b])]
+                n=sum(1 for a in(-1,0,1) for b in(-1,0,1) if est(x+a,y+b) and noir(s[x+a,y+b]))
+                if len(l)>9 and n<7: m=min(l,key=lum); p[x,y]=mel(ink,m,.34) # un trait fin prend la couleur de ce qu'il borde
+                continue
+            # demi-teinte : à moins de trois pixels d'une teinte voisine de la même matière, on tend vers elle, en trame
+            best=None
+            for d in(1,2,3):
+                for a,b in V:
+                    if est(x+a*d,y+b*d):
+                        e=s[x+a*d,y+b*d]
+                        if e!=c and not noir(e) and all(not noir(s[x+a*k,y+b*k]) for k in range(1,d+1)) and proche(c,e): best=(d,e);break
+                if best: break
+            if best and yeux and yeux[0]<x<yeux[2] and yeux[1]<y<yeux[3]: best=None   # les yeux restent nets
+            if best:
+                d,e=best;k=(.42,.27,.14)[d-1]
+                if lum(e)>lum(c): k*=.6
+                if d<3 or (x+y)%2==0: p[x,y]=mel(c,e,k)
+    for y in range(h):                       # contre-jour chaud à droite, reflet froid à gauche, dégradé vers le bas
+        for x in range(w):
+            if not est(x,y) or noir(s[x,y]): continue
+            c=p[x,y];dr=next((d for d in range(1,7) if not est(x+d,y)),0);ga=next((d for d in range(1,6) if not est(x-d,y)),0);ht=next((d for d in range(1,6) if not est(x,y-d)),0)
+            if dr and dr<5 and lum(c)>30: c=mel(c,(255,232,176,255),.5 if dr<4 else .26)
+            elif ht and ht<4 and lum(c)>60: c=mel(c,(255,246,214,255),.28)
+            elif ga and ga<5: c=mel(c,(110,150,255,255),.34 if ga<4 else .16)
+            t=max(0,(y-h*.72)/(h*.28))
+            if t>0 and h<230: c=mel(c,(40,16,60,255),t*.34 if (x+y)%2 else t*.26)
+            p[x,y]=c
+    return o
+def proche(a,b):                             # même matière : teintes voisines
+    import colorsys
+    A,B=[colorsys.rgb_to_hsv(*(v/255 for v in c[:3])) for c in(a,b)];d=abs(A[0]-B[0]);return min(d,1-d)<.09 or A[1]<.16 and B[1]<.3 or B[1]<.16 and A[1]<.3
 PE,PO,PC='#f0b88c','#b8683c','#ffe0b8'       # peau, ombre, lumière
 
 def capitaine(k=1,ox=0,oy=0,w=230,h=215):
@@ -264,6 +308,11 @@ if __name__=='__main__':
     for n,t,h in(('haut','ON NE',36),('bas','PASSE PAS',58)):
         l,w=lettres(t,h,'/tmp/bc7.ttf');L[n]={'w':w,'x':[int(a) for a,_ in l]}
         for i,(_,o) in enumerate(l):I[f'{n}{i}']=o
+    for n in('capitaine','tireuse','dynamiteur','infirmiere','costaud'): I[n]=finir(I[n],(102,62,166,92) if n=='tireuse' else (70,74,130,98))
+    for n in I:
+        if n.startswith('yeux'): I[n]=finir(I[n],(0,0,999,999))
+    from intro_icones import icones
+    I.update({n:finir(o,(0,0,99,99)) for n,o in icones(T).items()})
     W=700;x=y=hl=0;P={}
     for n,o in sorted(I.items(),key=lambda q:-q[1].height):
         b=o.getbbox();c=o.crop(b)

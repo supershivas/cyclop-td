@@ -143,7 +143,9 @@ function chantier(d,t,D){                         // deux hommes creusent pendan
 // Les caisses bonus : elles tombent, rebondissent, brillent, puis clignotent avant de disparaître. Prises, elles rendent des pièces ou un cœur.
 function dessinerColis(){for(const c of colis){if(!enVue(c.x,c.y,30))continue;const X=PX(c.x,c.y),Y=PY(c.x,c.y);if(c.pris){const k=(T-c.pris)/1.1;dessus.push(()=>{g.globalAlpha=clamp((1-k)*2.4,0,1);if(c.c)coeurB(g,X,Y-14-k*22,1.4);else for(let i=0;i<5;i++)pieceB(g,X+(i-2)*k*15,Y-10-Math.sin(k*2.6+i*.3)*24);g.globalAlpha=1;if(!c.c){g.font='700 13px "Barlow Condensed",sans-serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#140a18';g.strokeText('+'+c.v,X,Y-26-k*12);g.fillStyle='#ffe28a';g.fillText('+'+c.v,X,Y-26-k*12)}});continue}
     const h=c.t<.9?Math.abs(Math.cos(c.t*5.2))*22*(1-c.t/.9):0,r=COLIS.duree-c.t;if(r<4&&(T*(r<2?8:5)&1))continue;const p=(T*.9+c.x*.1)%1;g.globalAlpha=.5*(1-p);g.strokeStyle='#ffe28a';g.lineWidth=2;g.beginPath();g.ellipse(X,Y+3,8+p*12,(8+p*12)*.6,0,0,7);g.stroke();g.globalAlpha=1;spr(tq?'colis':'caisse',c.c?1:0,c.x,c.y,0,-h)}}
-function dessinerDef(d,fantome){qui_(d.k*.377%1,d.id==='canon'||d.id==='crapouillot');dessinerDef_(d,fantome);qui_(null)}
+// Qui n'a pas de fusil (demande de Jérôme) : 1, les artilleurs, dans leur uniforme ; 2, les servants d'une pièce et les sapeurs
+const ARMES_={canon:1,crapouillot:1,mitrailleuse:2,projecteur:2,sapeurs:2};
+function dessinerDef(d,fantome){qui_(d.k*.377%1,ARMES_[d.id]);dessinerDef_(d,fantome);qui_(null)}
 function dessinerDef_(d,fantome){
   const c=DEFENSES[d.id];
   if(d.id==='fougasse'){spr('a_mine',0,d.x,d.y);if(!fantome&&depuis(d.ne)<.8)chantier(d,depuis(d.ne),.8);return}if(d.id==='barbeles'){spr('barbele',0,d.x,d.y);return}
@@ -154,19 +156,65 @@ function dessinerDef_(d,fantome){
     if(c.camp||d.id==='canon'&&d.niv){if(neuf)g.globalAlpha=Math.min(1,.25+ne);spr('a_poste',d.niv,d.x,d.y);g.globalAlpha=1}
     if(neuf&&d.id!=='sapeurs'){chantier(d,ne,1.05);if(c.arme&&ne>.6)spr(c.arme,dS(d.a),d.x,d.y)}
     else if(d.id==='tirailleurs')for(const[i,x,y]of[[0,0,-3],[1,-7,3],[2,7,3]])fantome?spr(poilu('marche'),dE(d.a)*4,d.x+x,d.y+y):soldat(d.x+x,d.y+y,vise?d.a:regard(d.a,i+d.k),d.tirs?depuis(d.tirs[i]):99,vise);
-    else if(d.id==='mitrailleuse'){const tr=t<.07?1:0,[x,y]=coin(d.a,-9,5),[u,v]=coin(d.a,-1,-10),[r,q]=coin(d.a,-1.5*tr,0);
-      vise||fantome?spr(poilu('marche'),dE(a)*4,d.x+x+r*.6,d.y+y+q*.6):auRepos(d.x+x,d.y+y,a,d.k);spr(poilu('tir'),dE(d.a+PI/2)*3+(t<.6&&(T*5&1)?2:0),d.x+u,d.y+v);if(tq){const[X,Y]=coin(d.a,3,11);spr('p_bande',0,d.x+X,d.y+Y)}spr(c.arme,dS(d.a),d.x+r,d.y+q);if(!fantome)flamme(d.x,d.y,d.a,19,t)}
-    else if(d.id==='crapouillot'){const pret=vise&&d.cd<.55,r=t<.2?1.5:0,[x,y]=coin(d.a,-10,t<.5?8:5);   // il présente la bombe, puis s'écarte et se baisse
-      if(tq){const[X,Y]=coin(d.a,-13,-10);spr('p_bombe',0,d.x+X,d.y+Y);if(pret)spr('t_bombe',4,d.x+x,d.y+y+.5,2,-14)}spr(c.arme,dS(d.a),d.x,d.y,0,r);const b=Math.atan2(-y,-x);if(t<.5)spr(poilu('rampe'),dE(b)*4,d.x+x,d.y+y);else spr(poilu(pret?'lance':'marche'),pret?dE(b)*2+(d.cd<.2?1:0):dE(vise?b:regard(d.a,d.k))*4,d.x+x,d.y+y);
-      if(!fantome)flamme(d.x,d.y,d.a,9,t*.8)}
-    else if(d.id==='canon'){const q=st(d).cad,k=fantome?1:clamp(1-d.cd/q,0,1),r=t<.45?-5*(1-t/.45):0,[x,y]=coin(d.a,-15,6),[ox,oy]=coin(d.a,r,0),[cx,cy]=coin(d.a,-18,-14);
-      spr(tq?'p_obus':'caisse',0,d.x+cx,d.y+cy);vise||t<2||fantome?spr(poilu('marche'),dE(a)*4,d.x+x,d.y+y):auRepos(d.x+x,d.y+y,a,d.k);
-      const f=vise||t<q?(k<.35?k/.35:k<.75?1-(k-.35)/.4:0):1,[ux,uy]=coin(d.a,-15-3*f,-3-8*f),m=(vise||t<q)&&k<.75;   // le pourvoyeur va à la caisse, revient à la culasse
-      spr(poilu('marche'),dE(k<.35&&m?d.a-PI/2:d.a+(m?PI/2:0))*4+(m?(T*9|0)&3:0),d.x+ux,d.y+uy);if(tq&&m&&k>.33)spr('t_obus',12,d.x+ux,d.y+uy+.5,2,-8);spr(c.arme,dS(d.a),d.x+ox,d.y+oy);if(!fantome)flamme(d.x,d.y,d.a,26,t*.7)}
-    else if(d.id==='projecteur'){const[x,y]=coin(d.a,-10,3);if(tq){const[X,Y]=coin(d.a,-9,-11);spr('p_groupe',0,d.x+X,d.y+Y)}spr(c.arme,dS(d.a),d.x,d.y);if(!fantome)vise?spr(poilu('marche'),dE(a)*4,d.x+x,d.y+y):auRepos(d.x+x,d.y+y,a,d.k)}
+    else if(d.id==='mitrailleuse')servirMitrailleuse(d,c,a,t,vise,fantome);
+    else if(d.id==='crapouillot')servirCrapouillot(d,c,a,t,vise,fantome);
+    else if(d.id==='canon')servirCanon(d,c,a,t,vise,fantome);
+    else if(d.id==='projecteur')servirProjecteur(d,c,a,vise,fantome);
     if(tq&&d.id==='tirailleurs'&&d.niv&&!neuf){const[X,Y]=coin(d.a,-12,9);spr('p_grenade',0,d.x+X,d.y+Y)}
     if(!fantome&&depuis(d.trav)<1)chantier(d,depuis(d.trav),1)}
   if(fantome)return;tq?dessus.push(()=>etiquettes(d)):etiquettes(d)}
+// Le canon de 75 et ses deux servants (demande de Jérôme : on doit voir l'obus entrer dans le canon). k va de 0, le coup part, à 1, prêt à tirer.
+// Le tireur ouvre la culasse, la douille fumante saute ; le pourvoyeur prend un obus au râtelier, le porte, l'enfonce ; la culasse claque, le tireur lève le bras.
+function servirCanon(d,c,a,t,vise,fantome){
+  const q=st(d).cad,k=fantome?1:clamp(1-d.cd/q,0,1),sert=!fantome&&(vise||t<q)&&k<1,r=t<.45?-5*(1-t/.45):0,l=(u,v,w)=>u+(v-u)*lisse_(w),ph=(u,v)=>clamp((k-u)/(v-u),0,1),P=(av,co)=>{const[x,y]=coin(d.a,av,co);return[d.x+x,d.y+y]};
+  const[rx,ry]=P(-21,-15);spr(tq?'p_obus':'caisse',0,rx,ry);
+  const[tx,ty]=P(-11,12);if(!vise&&t>=q&&!fantome)auRepos(tx,ty,a,d.k);else if(sert&&(k<.16||k>.72&&k<.82))spr(poilu('charge'),dE(d.a-PI/2)*3+(tq?1:0),tx,ty);else if(sert&&k>.86)spr(poilu('lance'),dE(d.a)*2,tx,ty);else spr(poilu('marche'),dE(a)*4,tx,ty);
+  // le pourvoyeur : au râtelier, puis derrière la culasse
+  let av=-24,co=-4,dir=d.a,pose='marche',im=0,obus=0;const pas=(T*9|0)&3;
+  if(sert){if(k<.2){const m=ph(.04,.2);av=l(-24,-23,m);co=l(-4,-9,m);dir=d.a-PI/2;im=pas}
+    else if(k<.32){av=-23;co=-9;dir=d.a-PI/2;pose='charge';im=0;obus=k>.27?1:0}
+    else if(k<.52){const m=ph(.32,.52);av=l(-23,-25,m);co=l(-9,0,m);dir=d.a+(m<.7?PI/2:0);pose='charge';im=1;obus=1}
+    else if(k<.7){const m=ph(.56,.66);av=l(-25,-22,m);co=0;pose='charge';im=m>.35?2:1;obus=k<.67?2:0}
+    else{const m=ph(.7,.85);av=l(-22,-24,m);co=l(0,-4,m);im=m<1?pas:0}}
+  const[ux,uy]=P(av,co);if(!fantome&&!vise&&t>=q)auRepos(ux,uy,a,d.k+.37);else spr(poilu(pose),dE(dir)*(pose==='charge'?3:4)+im,ux,uy);
+  // l'obus : dans les bras, puis il glisse dans l'axe du tube jusqu'à disparaître
+  if(tq&&obus){const m=ph(.56,.66),[ox,oy]=obus===2?P(l(av+7,-8,m),0):P(av+Math.cos(dir-d.a)*6,co+Math.sin(dir-d.a)*6),n=dS(obus===2?d.a:dir);spr('t_obus',n,ox,oy+.6,0,obus===2?-9:-8)}
+  const[ox,oy]=P(r,0);spr(c.arme,dS(d.a),ox,oy);
+  if(!fantome&&t<.95&&t>.2){const m=(t-.2)/.75,[x,y]=P(-14-m*10,3+m*7);if(tq)dessus.push(()=>{const X=PX(x,y),Y=PY(x,y)-9*(1-m)-Math.sin(m*3.1)*13;g.fillStyle='#140a18';g.fillRect(X-3|0,Y-2|0,7,4);g.fillStyle=(m*6|0)&1?'#f0c040':'#ffe890';g.fillRect(X-2|0,Y-1|0,5,2)})}
+  if(!fantome&&k>.7&&k<.76&&sert&&tq){const[x,y]=P(-12,0);dessus.push(()=>{g.fillStyle='#fff6c4';const X=PX(x,y)|0,Y=PY(x,y)-9|0;g.fillRect(X-3,Y,7,1);g.fillRect(X,Y-3,1,7)})}
+  if(!fantome)flamme(d.x,d.y,d.a,26,t*.7)}
+const lisse_=x=>x*x*(3-2*x);
+// La mitrailleuse : le tireur à genoux, les deux mains aux poignées, tremble avec la pièce ; le chargeur guide la bande, et en met une neuve pendant la pause.
+function servirMitrailleuse(d,c,a,t,vise,fantome){
+  const s=st(d),rafale=t<.2,P=(av,co)=>{const[x,y]=coin(d.a,av,co);return[d.x+x,d.y+y]},tr=t<.07?1:0,[gx,gy]=P(-10-tr,3),[lx,ly]=P(-2,-11),[bx,by]=P(6,-14);
+  spr(tq?'p_bande':'caisse',0,bx,by);
+  if(fantome||vise||t<s.pause)spr(poilu('sert'),dE(d.a)*4+(rafale?(T*16|0)&1:0),gx,gy);else auRepos(gx,gy,a,d.k);
+  // pendant la pause : il puise, tend la bande, la glisse, puis lève le bras
+  const k=t/s.pause,neuve=!rafale&&vise&&k<1,puise=neuve&&k<.38,tend=neuve&&k>=.38&&k<.62;
+  if(fantome||vise||t<s.pause)spr(poilu('sert'),dE(puise?d.a:d.a+PI/2)*4+(puise?2:neuve&&k>.82?3:rafale?(T*9|0)&1:0),lx,ly);else auRepos(lx,ly,a,d.k+.41);
+  const[ox,oy]=P(-1.5*tr,0);spr(c.arme,dS(d.a),ox,oy);
+  if(tq&&!fantome&&(vise||t<s.pause)&&!puise){const A=[PX(bx,by),PY(bx,by)-9],B=[PX(ox,oy),PY(ox,oy)-7],m=tend?(k-.38)/.24:1;dessus.push(()=>{for(let i=0;i<=8*m;i++){const u=i/8,X=A[0]+(B[0]-A[0])*u,Y=A[1]+(B[1]-A[1])*u+Math.sin(u*PI)*4+(rafale?Math.sin(T*50+i*2):0)*.8;g.fillStyle='#140a18';g.fillRect(X-1|0,Y-1|0,3,4);g.fillStyle=i&1?'#f0c040':'#fff0b0';g.fillRect(X|0,Y|0,1,2)}})}
+  if(tq&&!fantome&&t<.5)dessus.push(()=>{for(let i=0;i<4;i++){const m=(t*2.2+i*.24)%1,[x,y]=P(-3-m*3,4+m*11),X=PX(x,y)|0,Y=PY(x,y)-8-Math.sin(m*PI)*9+m*8|0;if(t+i*.1>.5)continue;g.fillStyle='#140a18';g.fillRect(X-1,Y-1,4,3);g.fillStyle='#ffd860';g.fillRect(X,Y,2,1)}});
+  if(!fantome)flamme(d.x,d.y,d.a,19,t)}
+// Le crapouillot : il prend une bombe au tas, la porte, la lève au-dessus du tube, la lâche dedans, puis s'accroupit et se bouche les oreilles.
+function servirCrapouillot(d,c,a,t,vise,fantome){
+  const q=st(d).cad,k=fantome?1:clamp(1-d.cd/q,0,1),sert=!fantome&&(vise||t<q)&&k<1,ph=(u,v)=>clamp((k-u)/(v-u),0,1),P=(av,co)=>{const[x,y]=coin(d.a,av,co);return[d.x+x,d.y+y]},l=(u,v,w)=>u+(v-u)*lisse_(w),[px,py]=P(-15,-11),pas=(T*9|0)&3;
+  spr(tq?'p_bombe':'caisse',0,px,py);spr(c.arme,dS(d.a),d.x,d.y,0,t<.2?1.5:0);
+  let av=-11,co=5,n='marche',i=dE(d.a)*4,porte=0;
+  if(sert){if(k<.14){n='rampe';co=9}
+    else if(k<.3){const m=ph(.14,.3);av=l(-11,-19,m);co=l(9,-3,m);i=dE(d.a-PI/2)*4+pas}
+    else if(k<.42){av=-19;co=-3;n='charge';i=dE(d.a-PI/2)*3;porte=k>.37?1:0}
+    else if(k<.6){const m=ph(.42,.6);av=l(-19,-11,m);co=l(-3,2,m);n='charge';i=dE(d.a+PI/5)*3+1;porte=1}
+    else if(k<.8){av=-11;co=2;n='leve';i=dE(d.a);porte=k<.7?2:3}
+    else{const m=ph(.8,.88);av=-11;co=l(2,9,m);if(m<1)i=dE(d.a+PI/2)*4+pas;else{n='rampe';i=dE(d.a)*4}}
+    if(n==='rampe')i=dE(d.a)*4}
+  const[x,y]=P(av,co);if(!fantome&&!vise&&t>=q)auRepos(x,y,a,d.k);else spr(poilu(n),i,x,y);
+  if(tq&&porte){const m=porte===3?ph(.7,.8):0,[u,v]=porte===1?P(av+5,co):P(l(av+4,3,porte===2?ph(.6,.7):1),l(co,0,porte===2?ph(.6,.7):1));if(m<.75)spr('t_bombe',porte===1?dS(d.a+PI/5):4,u,v+.6,0,porte===1?-8:-20+m*12)}
+  if(!fantome)flamme(d.x,d.y,d.a,9,t*.8)}
+// Le projecteur : l'un oriente la lampe, l'autre tourne la manivelle du groupe
+function servirProjecteur(d,c,a,vise,fantome){
+  const P=(av,co)=>{const[x,y]=coin(d.a,av,co);return[d.x+x,d.y+y]},[px,py]=P(-9,-12),[x,y]=P(-11,4),[u,v]=P(-18,-7);if(tq)spr('p_groupe',0,px,py);spr(c.arme,dS(d.a),d.x,d.y);
+  if(fantome||vise)spr(poilu('charge'),dE(d.a)*3+1,x,y);else auRepos(x,y,a,d.k);if(tq&&!fantome)vise||nuit()>.4?spr(poilu('charge'),dE(d.a-PI/4)*3+[0,1,2,1][(T*6|0)&3],u,v):auRepos(u,v,a,d.k+.4)}
 // La flèche d'amélioration, les niveaux, la jauge
 function etiquettes(d){const c=DEFENSES[d.id],X=PX(d.x,d.y),Y=PY(d.x,d.y);
   if(etat==='jeu'&&!c.trait&&d!==choisie){const q=suite(d);if(q&&argent>=q){const y=Y+14-(Math.sin(T*4+d.k)>0?1:0);for(const[e,k]of[[1,'#0c0a09'],[0,'#8fe07a']]){g.fillStyle=k;for(let i=0;i<4+e;i++)g.fillRect(X+15-i-e,y+i-e*2,1+i*2+e*2,1+e);g.fillRect(X+14-e,y+4-e,3+e*2,3+e*2)}}}

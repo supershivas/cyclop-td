@@ -1,6 +1,6 @@
 'use strict';
 // Les caisses tombées : un ennemi sur « tous » en laisse une, à toucher avant « duree » secondes. Une sur « coeur » rend un cœur s'il en manque.
-const COLIS={tous:11,duree:14,base:8,vague:1.2,rayon:24,coeur:4};
+const COLIS={tous:11,duree:14,base:12,vague:1.2,rayon:24,coeur:4};
 // Un bonus au choix parmi trois après chaque première victoire. Le reprendre le fait monter, jusqu'au niveau 3.
 // n : la valeur à chaque niveau ; dit : la phrase, avec cette valeur ; m : pas proposé avant autant de victoires ; ic, i : l'image.
 // Les compétences renforcent une arme ; les bonus récompensent une façon de jouer.
@@ -18,9 +18,9 @@ const BONUS={
  fusees:{nom:'Observateur',ic:'i_barrage',n:[.15,.3,.5],dit:v=>'Chaque ennemi abattu avance le tir d’artillerie de '+String(v).replace('.',',')+' s.'},
  mines:{nom:'Travail de nuit',ic:'a_mine',m:2,n:[3,6,9],dit:v=>v+' mines gratuites sur le chemin de l’ennemi.'},
  // Cartes pouvoir (p) : un bouton de plus pendant la bataille. zone : rayon de l'endroit à toucher ; sans zone, l'effet est immédiat. Deux au plus par campagne.
- fumee:{nom:'Écran de fumée',ic:'fumigene',m:2,p:{attente:50,zone:54},n:[8,11,14],dit:v=>'Là où tu touches, pendant '+v+' s, l’ennemi ralentit et ne tire plus.'},
- appui:{nom:'Avion d’appui',ic:'avion_fr',m:2,p:{attente:60,zone:62},n:[5,7,9],dit:v=>'Un avion lâche '+v+' bombes là où tu touches.'},
- ravitaille:{nom:'Ravitaillement',ic:'parachute',m:2,p:{attente:75},n:[50,80,120],dit:v=>'Donne '+v+' caisses, en pleine bataille.'},
- genie:{nom:'Équipe du génie',ic:'cle',m:2,p:{attente:55},n:[.35,.6,1],dit:v=>'Répare d’un coup toutes tes défenses de '+pc(v)+'.'},
+ fumee:{nom:'Écran de fumée',ic:'k_fumee',m:2,p:{attente:50,zone:54},n:[8,11,14],dit:v=>'Là où tu touches, pendant '+v+' s, l’ennemi ralentit et ne tire plus.'},
+ appui:{nom:'Avion d’appui',ic:'k_appui',m:2,p:{attente:60,zone:62},n:[5,7,9],dit:v=>'Un avion lâche '+v+' bombes là où tu touches.'},
+ ravitaille:{nom:'Ravitaillement',ic:'k_ravitaille',m:2,p:{attente:75},n:[50,80,120],dit:v=>'Donne '+v+' caisses, en pleine bataille.'},
+ genie:{nom:'Équipe du génie',ic:'k_genie',m:2,p:{attente:55},n:[.35,.6,1],dit:v=>'Répare d’un coup toutes tes défenses de '+pc(v)+'.'},
  chasse:{nom:'Antichar',ic:'e_char',m:4,n:[.2,.4,.6],dit:v=>'Tous tes tirs font '+pc(v)+' de dégâts en plus aux blindés.'}
 };

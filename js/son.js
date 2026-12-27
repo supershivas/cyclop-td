@@ -1,6 +1,6 @@
 'use strict';
 // Joue les sons de synthese.js : panoramique, éloignement, nombre de voix limité, puis un limiteur. Déverrouillé au premier geste.
-const volumes={effets:.8,ambiance:.6};let son=true;
+const volumes={effets:.8,ambiance:.6,musique:.5};let son=true;
 const S=(()=>{
   let a,eff,amb,pl,plG,voix=0,tLoin=0,pluieV=-1;const pistes={},buf={},der={};
   // volume, délai mini entre deux départs (s), variation de hauteur
@@ -21,8 +21,8 @@ const S=(()=>{
   return{
     init(){if(a){if(a.state!=='running')a.resume().catch(()=>{});return}try{a=new(window.AudioContext||webkitAudioContext)()}catch(e){return}
       const lim=a.createDynamicsCompressor(),doux=a.createBiquadFilter(),sortie=a.createGain();lim.threshold.value=-16;lim.knee.value=14;lim.ratio.value=9;lim.attack.value=.004;lim.release.value=.22;doux.type='lowpass';doux.frequency.value=6500;doux.Q.value=.4;sortie.gain.value=.62;
-      eff=a.createGain();amb=a.createGain();eff.gain.value=amb.gain.value=0;eff.connect(doux);doux.connect(lim).connect(sortie).connect(a.destination);amb.connect(sortie);for(const n in pistes)charger(n);this.vol()},
-    vol(){if(!a)return;const v=son&&!document.hidden?1:0,t=a.currentTime;eff.gain.setTargetAtTime(v*volumes.effets*1.1,t,.04);amb.gain.setTargetAtTime(v*volumes.ambiance*.42,t,.15)},
+      eff=a.createGain();amb=a.createGain();eff.gain.value=amb.gain.value=0;eff.connect(doux);doux.connect(lim).connect(sortie).connect(a.destination);amb.connect(sortie);for(const n in pistes)charger(n);if(typeof Musique!=='undefined')Musique.brancher(a,a.destination);this.vol()},
+    vol(){if(!a)return;const v=son&&!document.hidden?1:0,t=a.currentTime;eff.gain.setTargetAtTime(v*volumes.effets*1.1,t,.04);amb.gain.setTargetAtTime(v*volumes.ambiance*.42,t,.15);if(typeof Musique!=='undefined')Musique.volume(v*volumes.musique)},
     // appelé à chaque pas : la pluie monte et descend sans à-coup, et la canonnade lointaine tonne de temps en temps
     pluie(k){if(!a)return;if(plG&&Math.abs(k-pluieV)>.02){pluieV=k;plG.gain.setTargetAtTime(k<.02?0:.3+k*.4,a.currentTime,.5)}if(a.currentTime>tLoin){if(tLoin)joue('lointain',undefined,0,.35+Math.random()*.6,amb,.75+Math.random()*.5);tLoin=a.currentTime+2+Math.random()*6}},
     boum(R,x,y){if(mou())return joue('pelle',x,y,.9,undefined,.7);joue(R<10.5?'petit':'gros',x,y,clamp(.45+R/26,.5,1))},fusil:(x,y)=>joue(mou()?'pelle':'fusil',x,y,mou()?.4:1),balle:(x,y)=>joue(mou()?'pelle':'rafale',x,y,mou()?.3:1),canon:(x,y)=>joue(mou()?'pelle':'canon',x,y),fusee:(x,y)=>joue(mou()?'pelle':'mortier',x,y),siffle:(x,y)=>{if(!mou())joue('siffle',x,y)},

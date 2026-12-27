@@ -221,3 +221,9 @@ button.tVoix{flex:none}.neuf>.tVoix{position:absolute;right:10px;top:10px;z-inde
 #fcarte,.neuf,.neuf .ligne,.neuf .mot{min-width:0;max-width:100%}.neuf .mot b,.neuf .mot span{max-width:100%;overflow-wrap:anywhere}.neuf .mot b{hyphens:manual;padding-right:.14em}.neuf.deux .mot{flex:1 1 0}
 #fcarte .neuf{padding:14px 20px 18px}#fcarte .neuf.deux .mot b{font-size:clamp(17px,2.1vw,25px)}#fcarte .neuf.deux .mot span{font-size:clamp(15px,1.7vw,18px);line-height:1.12}
 @media(max-width:760px),(max-height:350px){#fcarte .neuf{padding:9px 14px 12px}#fcarte .neuf .surtitre{margin:0;font-size:18px}#fcarte .neuf.deux .vitrine{width:58px;height:58px}#fcarte .neuf.deux .ligne{gap:10px;margin-top:7px}#fcarte .neuf.deux .vitrine .ic{transform:scale(1)}#neufC .neuf{padding:9px 20px 12px}#neuf>div{gap:10px}#neufC .neuf.deux .vitrine{width:70px;height:70px}}
+/* L'annonce de la vague dans la barre du haut : au milieu de l'écran, elle cachait jusqu'à trois emplacements sur iPhone (vu par Jérôme). À gauche du bouton rouge, il ne reste qu'une petite étiquette. */
+#haut #annonce{height:46px;padding:0 11px;gap:9px;margin:0 auto;font-size:20px;min-width:0}#annonce[hidden]{display:none}#annonce+#vit{margin-left:0}#annonce[hidden]+#vit{margin-left:auto}#annonce span{gap:5px}#annonce .danger{margin-left:-4px;padding:2px 4px}
+#suite{gap:6px 9px}#suite #vag{height:32px;padding:0 11px;font-size:17px;align-self:end}#suite #masques{grid-column:1;align-self:end}#suite #vague{grid-column:2;grid-row:1/span 2;align-self:end}#suite #vag{grid-column:1;grid-row:2}#suite #masques{grid-row:1}
+#detail{top:calc(66px + var(--h));bottom:auto;right:auto;left:50%;transform:translateX(-50%);max-height:calc(100% - 80px)}#detail.bas_{transform:none}
+#annonce,#vag{transition:opacity .2s}#haut #annonce.leger,#suite #vag.leger{opacity:.38;pointer-events:none}
+.scene:has(#evt.vu) #annonce{opacity:0;pointer-events:none}

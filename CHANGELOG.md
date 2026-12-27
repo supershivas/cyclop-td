@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.25.0 — 2026-12-27
+- Des caisses bonus tombent parfois des ennemis arrêtés : touche-les avant qu'elles disparaissent. La rouge donne des caisses, la verte rend un cœur.
+- Une musique électronique, lente et profonde, suit la bataille. Son curseur est dans la pause.
+- Chaque soldat a sa tête, sa taille, sa barbe ou son écharpe. Chaque arbre a son tronc et ses branches.
+- Les artilleurs ont leur uniforme, et plus de fusil : on les voit prendre l'obus, le porter et le glisser dans le canon. Mitrailleuse, crapouillot et projecteur ont aussi leurs servants.
+- Les emplacements sont en terre remuée, marqués d'une croix à la pelle, avec de vrais sacs lourds.
+- La tranchée a ses caillebotis, ses claies et ses niches ; tentes, caisses et drapeau sont redessinés.
+- Les soldats tombés ressemblent à des soldats, plus à des formes.
+- Sur la carte, les missions à découvrir restent sous les nuages.
+- Les icônes des améliorations, les portraits des héros et le décor des cartes bonus sont refaits.
+- L'annonce de la vague passe en haut de l'écran : elle ne cache plus les emplacements.
+- Les flèches ne montrent plus le chemin de la mission d'avant.
+- Sur iPhone, le texte des nouveautés tient dans son cadre.
+
 ## 0.24.1 — 2026-12-27
 - Le col, les casemates, l’Oise, les caillebotis et la dernière crête pardonnent plus au début
 - Le Colosse qui passe ne fait plus tout perdre en facile et en normal : il coûte 12 ou 18 cœurs

@@ -51,10 +51,11 @@ def homme(sp,pose,f,r):                            # r : rangée sur huit
     vue={2:1,6:2}.get(r,0); pr=vue==0; t=TETES[sp.tete][vue]; c=CORPS[vue]; P='d' if pr else 'f'; inc={0:0,1:4,7:-4}.get(r,0); dx=dy=0
     if pose=='marche': j=JAMBES[P+str([1,2,3,4 if pr else 2][f])] if f else JAMBES[P+'0']; 
     elif pose=='repos': j=JAMBES[P+'0']
-    elif pose=='genou': j=JAMBES['g' if pr else 'fg']
+    elif pose in('genou','sert'): j=JAMBES['g' if pr else 'fg']
     elif pose in('tir','abri') and sp.arme=='fusil' and sp.tete in('kepi','adrian'): j=JAMBES['g' if pr else 'fg']
     else: j=JAMBES[P+('1' if pose=='lance' and f else '0')]
     if pose=='tir' and f==1: dx=-1 if pr else 0; dy=0 if pr else(-1 if vue==1 else 1)
+    if pose=='charge': dx,dy=[(1,2),(0,0),(1,0)][f] if pr else (0,[2,0,1][f])
     if pose=='pelle': dx,dy=[(0,0),(1,1),(1,2)][f] if pr else (0,[0,1,2][f])
     im,d,q,ox,oy=grille(t+'|'+c+'|'+j,sp,dx,dy); M=sp.armc; bois,acier='#9a6a3c','#d4dce4'
     main=lambda x,y: d.point(q(x,y),fill=rgb(PAL['S']))
@@ -78,6 +79,22 @@ def homme(sp,pose,f,r):                            # r : rangée sur huit
             if f==0: trait(d,q(5,8),q(2,3),M,2);main(2,2);d.rectangle([q(1,-1),q(2,1)],fill=rgb('#5a5a48'));trait(d,q(8,8),q(11,6),M)
             else: trait(d,q(7,8),q(12,6),M,2);main(13,6)
         else: trait(d,q(9,8),q(11,3 if f==0 else (12 if vue==1 else 1)),M,2);main(11,2 if f==0 else(13 if vue==1 else 0))
+    if pose=='charge':                             # le pourvoyeur : 0 il se penche et prend, 1 il porte à deux bras, 2 il pousse à fond
+        if pr:
+            a,b=[((7,9),(11,13)),((7,8),(11,9)),((7,8),(14,8))][f]; trait(d,q(*a),q(*b),M,2); main(b[0]+1,b[1]); main(b[0]+1,b[1]-1)
+        else:
+            y=[14,10,12][f] if vue==1 else [12,8,4][f]
+            for u,v in((3,5),(11,9)): trait(d,q(u,8),q(v,y),M,2);main(v,y+(1 if vue==1 else -1))
+    if pose=='sert':                               # à genoux derrière sa pièce : 0 et 1 les deux mains dessus, qui tremblent ; 2 il puise dans la caisse ; 3 il lève le bras, prêt
+        if pr:
+            b=[(12,9),(11,9),(11,13),(12,8)][f]; trait(d,q(7,8),q(*b),M,2); main(b[0]+1,b[1])
+            if f==3: trait(d,q(6,8),q(4,2),M,2); main(4,1)
+        else:
+            y=([11,12,14,11] if vue==1 else [6,5,8,6])[f]
+            for u,v in((3,5),(11,9)): trait(d,q(u,8),q(v,y),M,2);main(v,y+(1 if vue==1 else -1))
+            if f==3: trait(d,q(11,8),q(12,2),M,2); main(12,1)
+    if pose=='leve':                               # il tient la bombe à bout de bras au-dessus du tube
+        [(trait(d,q(a,8),q(b,1),M,2),main(b,0)) for a,b in(((4,5),(9,9)) if not pr else((6,8),(8,11)))]
     if pose=='pelle':
         if pr: a,b=[((4,12),(12,3)),((5,9),(14,13)),((6,9),(15,16))][f]; trait(d,q(*a),q(*b),bois); X,Y=q(*b); d.rectangle([X,Y-1,X+2,Y+1],fill=rgb('#9aa8b4')); trait(d,q(7,8),q(9,9),M,2);main(9,10)
         else: a,b=[((3,12),(11,4)),((6,8),(7,15)),((6,8),(7,17))][f]; trait(d,q(*a),q(*b),bois); X,Y=q(*b); d.rectangle([X-1,Y,X+1,Y+1],fill=rgb('#9aa8b4'))
@@ -273,7 +290,7 @@ def hommes():
     for n in('f14','fr','f15','de','d16'):
         s=SP[n]; A[n+'_marche']=[homme(s,'marche',f,r) for r in range(8) for f in range(4)]; A[n+'_tir']=[homme(s,'tir',f,r) for r in range(8) for f in range(3)]; A[n+'_lance']=[homme(s,'lance',f,r) for r in range(8) for f in range(2)]; A[n+'_mort']=[couche(s,v) for v in range(8)]
         for p_,k_ in(('joie',2),('salue',1),('fume',4),('mange',4)): A[n+'_'+p_]=[homme(s,p_,f,r) for r in(0,2) for f in range(k_)]
-        if n[0]!='d': k=Spec(s.tete,s.coat,s.pant,s.sac,s.mous,'rien',s.xyz,None,s.armc); A[n+'_canon']=[homme(k,'marche',f,r) for r in range(8) for f in range(4)]; A[n+'_pelle']=[homme(s,'pelle',f,r) for r in range(8) for f in range(3)]; A[n+'_rampe']=[homme(s,'abri',f,r) for r in range(8) for f in range(4)]
+        if n[0]!='d': k=Spec(s.tete,s.coat,s.pant,s.sac,s.mous,'rien',s.xyz,None,s.armc); A[n+'_canon']=[homme(k,'marche',f,r) for r in range(8) for f in range(4)]; A[n+'_charge']=[homme(k,'charge',f,r) for r in range(8) for f in range(3)]; A[n+'_sert']=[homme(k,'sert',f,r) for r in range(8) for f in range(4)]; A[n+'_leve']=[homme(k,'leve',0,r) for r in range(8)]; A[n+'_pelle']=[homme(k,'pelle',f,r) for r in range(8) for f in range(3)]; A[n+'_rampe']=[homme(s,'abri',f,r) for r in range(8) for f in range(4)]
     [A.update({n+'_rampe':[rampe(SP[n],f,r) for r in range(8) for f in range(4)],n+'_chute':[chute(SP[n],f,r) for r in range(8) for f in range(3)]}) for n in('de','d16')]
     for n in('sapeur','grenadier','officier','flamme','mitrailleur','cuirasse'): A['e_'+n]=[homme(SP['e_'+n],'marche',f,r) for r in range(8) for f in range(4)]
     A['e_grenadier_lance']=[homme(SP['e_grenadier'],'lance',0,r) for r in range(8)]; import debout_chevaux; debout_chevaux.ajouter(A,homme,Spec,couche)

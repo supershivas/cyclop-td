@@ -212,7 +212,7 @@ function toucher(e,deg,perce){if(e.t==='fourneau')return toucherFour(e,deg,perce
 let colis=[],colisN=0;
 function lacherColis(e){if(!gagnees||++colisN%COLIS.tous)return;const n=colisN/COLIS.tous,q=mission.type==='fort'?8:0;colis.push({x:clamp(e.x,X0+16+q,X1-16-q),y:clamp(e.y,90,YF-40),t:0,v:Math.round(COLIS.base+COLIS.vague*vague),c:n%COLIS.coeur===0?1:0})}
 const colisSous=(x,y,r=COLIS.rayon)=>{let b=null;for(const c of colis){const d=Math.hypot(c.x-x,c.y-y);if(!c.pris&&d<r){r=d;b=c}}return b};
-function ramasser(c){if(!c||c.pris)return false;c.pris=T;if(c.c&&moral<moralMax)moral++;else{c.c=0;argent+=c.v}stats.colis=(stats.colis||0)+1;S.prend();ui.maj();return true}
+function ramasser(c){if(!c||c.pris)return false;c.pris=T||1e-3;if(c.c&&moral<moralMax)moral++;else{c.c=0;argent+=c.v}stats.colis=(stats.colis||0)+1;S.prend();ui.maj();return true}
 function colisTick(dt){for(const c of colis)if(!c.pris)c.t+=dt;if(colis.length)colis=colis.filter(c=>c.pris?T-c.pris<1.1:c.t<COLIS.duree)}
 const sauver_=d=>{if(bon('sauve'))argent+=Math.round(investi(d.id,d.niv||0,d.base||0)*bon('sauve'))};
 function blesserDef(d,deg){if(d.pv<=0)return;if(d.lieu==='creux')deg*=ABRI;const c=DEFENSES[d.id],av=d.pv;d.pv-=c&&c.armure?degatsRecus(deg,c.armure):deg;d.mal=.15;

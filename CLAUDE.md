@@ -54,6 +54,7 @@
 - `data/intro.js` (images, généré par `python3 outils/make_intro.py apercu.png`, avec cairocffi, Pillow et fonttools) et `js/intro.js` : l'écran-titre animé. Ne pas éditer `data/intro.js` à la main.
 - `js/synthese.js` : fabrique chaque son au chargement, sans fichier. `js/son.js` : le joue (panoramique, voix limitées, limiteur).
 - `js/fumee.js` : le simulateur de fumée. `js/volutes.js` : où il sert. `js/vie.js` : bêtes, repos, traces, secrets à l'écran. `js/cartes.js` : illustrations des bonus. `outils/debout_vie.py` : bêtes, Noël, usine.
+- `js/foret.js` et `data/essences.js` : chaque arbre pousse (tronc, branches, feuillage selon l'essence). `js/hommes.js` : chaque soldat est quelqu'un. `js/musique.js` : la musique, sans fichier.
 - `js/atlas.js` : généré par `python3 outils/make_atlas.py <dossier>` (écrit atlas.js et atlas.png). Ne pas éditer à la main.
 
 ## Vérifier et livrer
@@ -93,7 +94,7 @@ node outils/stamp-version.mjs     # après chaque changement de version.json
 - `reserve(x,y,q)` : la distance à la route plafonne à `DV`. Une marge au-delà réservait tout le terrain et la forêt en feu n'avait plus un arbre.
 - Champs (`culture`) : un labour, un talus d'herbe, du blé ou des gerbes en rangs, sans arbre dedans. Jérôme prenait l'ancienne trame en biais pour une zone interdite.
 - `graine` est l'état du générateur, il avance à chaque tirage : ne jamais en déduire une prévision. Le gaz tombait ailleurs qu'annoncé jusqu'à la 0.23.0.
-- Emplacements (`places`, les quinze missions depuis la 0.24.0, demande de Jérôme ; les secrètes gardent la pose libre). `preparerVoies()` fait glisser chacun vers la place libre la plus proche. Matière `TERRE`, teinte par mission (`terre` dans `ambiances.js`, `TERRES`). `mesurerVoies()` doit suivre tout `tracerVoies()`, sinon la route de la mission précédente reste en mémoire. défenses fixes sur la terre tassée (`placeA`, `surPlace`), pièges sur la route, unités mobiles et héros partout. `butte` : portée ; `creux` : `ABRI`. La terre est peinte dans le terrain par `poserVoies()`, avec un ou deux sacs : Jérôme a refusé une couronne de sacs avec une croix, trop bouton. Pas d'arbre devant (`cache` dans `garnir()`).
+- Emplacements (`places`, les quinze missions depuis la 0.24.0, demande de Jérôme ; les secrètes gardent la pose libre). `preparerVoies()` fait glisser chacun vers la place libre la plus proche. Matière `TERRE`, teinte par mission (`terre` dans `ambiances.js`, `TERRES`). `mesurerVoies()` doit suivre tout `tracerVoies()`, sinon la route de la mission précédente reste en mémoire. défenses fixes sur la terre tassée (`placeA`, `surPlace`), pièges sur la route, unités mobiles et héros partout. `butte` : portée ; `creux` : `ABRI`. La terre est peinte dans le terrain par `poserVoies()`, avec un ou deux sacs lourds (`outils/debout_sacs.py`) et une croix creusée à la pelle, irrégulière (demande de Jérôme, 0.25.0) ; il avait refusé une couronne de sacs avec une croix nette, trop bouton. Pas d'arbre devant (`cache` dans `garnir()`).
 - Boucles sur tout le terrain : copier les globales dans des variables locales (`mesurerVoies` : 460 ms sinon, 20 ms ainsi).
 - Où va l'ennemi : `buts()` et `arrive()` dans `chemins.js`, selon `mission.type`. Un nouveau type de mission commence là.
 - Plein écran : l'API est refusée aux pages sur iPhone, `aidePlein()` y explique l'installation ; les boutons se cachent quand le jeu est installé. Le stockage du jeu installé est distinct de celui de Safari, d'où l'export et l'import.
@@ -166,9 +167,20 @@ node outils/stamp-version.mjs     # après chaque changement de version.json
 - Dessins neufs : ils n'existent que dans l'atlas debout ; `F[n]` les reprend (`neuf`), `icone()` et les fiches les trouvent donc par leur nom.
 - Cartes bonus (`js/cartes.js`) : une scène animée par bonus et par niveau, cadre bleu, argent, puis or et rouge. Niveau 1 de près et de jour, niveau 3 large sous un ciel de feu. Un nouveau bonus demande son entrée dans `SCENES_B` et `CADRE_B`.
 - Étoiles dépensées : elles volent du compteur au médaillon (`volEtoiles`) et reviennent quand on oublie. « Reprendre » n'était pas compris : le bouton dit « Oublier +2 ★ ».
+- Caisses bonus (0.25.0, `COLIS`, `lacherColis`, `ramasser`) : un ennemi sur onze, compté et non tiré au sort, donc même graine, même bataille. Le robot d'équilibrage ne les ramasse pas : c'est un petit plus pour l'enfant qui regarde le terrain. Jamais pendant le tuto. Leçon `l_colis`.
+- Soldats : `qui_(k,arme)` annonce l'homme avant `spr()` ; `ARMES_` dit qui n'a pas de fusil (1 : artilleurs, avec leur uniforme ; 2 : servants et sapeurs). `imageHomme` remplace des couleurs exactes : changer une teinte dans `make_debout.py` demande de changer `js/hommes.js`. Tout appel doit finir par `qui_(null)`.
+- Servants (`servirCanon`, `servirMitrailleuse`, `servirCrapouillot`, `servirProjecteur`) : tout se déduit de `d.cd` et `d.tire`. On doit voir l'obus passer du râtelier aux bras, puis dans le tube (demande de Jérôme).
+- Arbres : poussés au fil des images, avec un budget (`budgetA`), sinon l'ouverture d'une mission se fige (6 ms par arbre).
+- Morts (`debout_morts.py`) : un corps, casque et fusil à côté, jamais de sang.
+- `routes` : la clé du dessin doit contenir la mission. En 0.24.1, les flèches de la mission d'avant restaient à l'écran et l'ennemi semblait marcher hors du chemin.
+- Boutons et emplacements : rien au milieu de l'écran en préparation. L'annonce de la vague est dans la barre du haut ; `bienCadrer()` ouvre la carte là où les boutons cachent le moins de places ; `voiler()` rend transparente une étiquette posée sur une place.
+- Icônes des améliorations : `outils/intro_icones.py`, quarante-huit pixels, noms `k_…`, rangées dans l'image de l'intro ; `F[n].intro` les fait passer par `icone()`. Un test refuse une amélioration sans icône.
+- Portraits : `finir()` dans `make_intro.py` ajoute demi-teintes, traits colorés et contre-jour. Les yeux en sont exclus : ils se délavaient.
+- Carte : une mission fermée n'apparaît pas, ni son décor ni sa route (`nuagesCarte`).
+- Musique : ambient électronique minimale (demande de Jérôme), 96 battements, humeur lue dans l'état (`humeurDe`). Rien au-dessus de 4 kHz.
+- Cartes bonus : décor peint une fois par carte et par niveau (`peindreFondB`), avec de vrais arbres ; `LIEU_B` dit le lieu.
 
 ## Exceptions aux conventions
 
 - Scripts classiques et non modules ES : moteur repris de La traversée, qui partage une portée commune (y compris les tests, par `outils/monde-node.mjs`).
 - Pas de `<dialog>` : la scène pivote quand le téléphone est tenu droit, et un dialogue sortirait de la rotation.
-- Pas de volume « Musique » : il n'y a pas de musique. Le second curseur règle l'ambiance (pluie, canonnade lointaine).
