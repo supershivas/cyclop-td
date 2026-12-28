@@ -9,7 +9,7 @@ const EV_CARTE={
  meuse:{n:'meules',attente:26,une:1,vite:50,fin:3.9,brule:.3,lourd:.06,feu:2.2,tas:[[377,259],[342,354],[304,209],[392,186]]},
  redoute:{n:'tunnel',attente:24,vague:2,parVague:1,sursis:9,nb:4,pts:[[470,322],[478,352],[466,384],[472,414],[454,442],[430,462],[424,490],[416,512]]},
  cretes:{n:'rochers',attente:26,une:1,vague:2,x0:172,y0:172,lourd:.5,pas:[[172,172],[265,244],[345,292],[405,300],[456,310]]},
- voie:{n:'camion',attente:34,vague:2,lourd:.5,arrive:[[440,720],[426,625],[400,580],[388,545]],pts:[[388,545],[362,520],[366,480],[392,440],[401,415],[388,372],[362,334],[326,292],[306,262],[318,228],[352,204]]},
+ voie:{n:'camion',attente:34,vague:2,fusees:18,lourd:.5,arrive:[[440,720],[426,625],[400,580],[388,545]],pts:[[388,545],[362,520],[366,480],[392,440],[401,415],[388,372],[362,334],[326,292],[306,262],[318,228],[352,204]]},
  coquelicots:{n:'mine',attente:22,une:1,vague:4,x0:404,y0:214,mx:478,my:124,R:78,coeur:48,deg:.6,lourd:.6},
  casemates:{n:'rafales',attente:32,vague:2,souffle:1,vite:58,fin:2.5,brule:.32,lourd:.08,feu:1.7,roussit:.3,src:[392,432]}
 };

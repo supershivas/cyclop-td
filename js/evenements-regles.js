@@ -55,7 +55,7 @@ const REGLES_EV={
   tick:rochersTick},
  camion:{pose(v){v.epaves=[];garer(v);const[x,y]=v.pts[0];vide(x,y,36);v.arrive.forEach(q=>vide(q[0],q[1],24))},
  tick(v,dt){const L=v.pts,n=L.length-1;
-  if(v.boum){const a=T-v.boum;for(const f of v.fus)if(!f.mort&&a>f.d+f.vol){f.mort=1;boum(f.x,f.y,11,38,false)}if(v.t>=0){v.t+=dt;if(v.t>9){v.t=-1;v.epaves.push({x:v.x,y:v.y,f:v.epave});garer(v)}}return}
+  if(v.boum){const a=T-v.boum;for(const f of v.fus)if(!f.mort&&a>f.d+f.vol){f.mort=1;boum(f.x,f.y,11,evc.fusees,false)}if(v.t>=0){v.t+=dt;if(v.t>9){v.t=-1;v.epaves.push({x:v.x,y:v.y,f:v.epave});garer(v)}}return}
   if(v.t<0&&v.charge<1){const u=Math.min(1,v.charge/.4),p=surP(v.arrive,u),q=surP(v.arrive,Math.min(1,u+.05));if(u<.95)v.cap=Math.atan2(q[0]-p[0],-(q[1]-p[1]));v.roule=u<1&&chargeEv(v);[v.x,v.y]=p}
   if(v.t<0)return;v.t+=dt;if(v.t<.55)return;v.va=Math.min(118,v.va+dt*105);v.u+=v.va*dt/(n*36);const p=surP(L,v.u),q=surP(L,Math.min(1,v.u+.03));if(v.u<.97){const a=Math.atan2(q[0]-p[0],-(q[1]-p[1]));v.cap=a}[v.x,v.y]=p;
   let gros=0;for(const e of[...ennemis])if(!e.mort){const r=Math.hypot(e.x-v.x,e.y-v.y);if(r<17&&!v.vus.has(e)&&!ENNEMIS[e.t].lourd)jeter(e,v.x,v.y+14,60);if(r<44)gros++}
