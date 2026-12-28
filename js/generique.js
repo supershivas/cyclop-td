@@ -40,7 +40,7 @@ function*bandeSon(){
   // --- l'impact, puis le titre
   pose(explosion(2.2,3000,48,.42),P.impact,1.15);yield;pose(onde_(41,.4),P.impact,.9);pose(env(pb(ph(bruit_(2),300),1000),.02,.5),P.impact,.22,-.6,.6);
   pose(souffle(.16,700,1700),P.haut-.15,.3,-.5,0);coup(P.haut,82,.85);pose(explosion(.9,1900,78,.14),P.haut,.55);pose(corne(.5,[73.4,146.8,220],1500,.02,.4),P.haut,.42);
-  pose(souffle(.18,600,1900),P.bas-.17,.36,.5,0);yield;coup(P.bas,65,1);pose(explosion(1.6,2600,56,.3),P.bas,.95);yield;pose(corne(2.9,[73.4,110,146.8,220,293.7],1700,.02,2.6),P.bas,.62);
+  pose(souffle(.18,600,1900),P.bas-.17,.36,.5,0);yield;coup(P.bas,73,.9);pose(explosion(.7,2200,68,.12),P.bas,.6);yield;coup(P.pas,65,1);pose(explosion(1.6,2600,56,.3),P.pas,.95);yield;pose(corne(2.9,[73.4,110,146.8,220,293.7],1700,.02,2.6),P.pas,.62);
   yield;
   // --- le sabre
   pose(souffle(.24,700,2300),P.sabre-.12,.5,-.9,.9);pose(acier(760,.1),P.sabre,.17,-.2,.5);pose(bois(146.8,.1),P.sabre+.02,.4);coup(P.sabre+.02,73,.5);

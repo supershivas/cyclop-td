@@ -8,5 +8,5 @@ const PLANS=(q=>({
   ombre:12*q,yeux:14*q,                  // le colosse dans le noir, puis ses yeux
   gueule:16*q,noir:17.5*q,               // la gueule du canon ; une image noire, sans un bruit
   impact:18*q,affiche:18.6*q,            // une seule image blanche
-  haut:20*q,bas:22*q,sabre:24*q,         // « On ne » claque, « passe pas » claque, le sabre tranche
+  haut:20*q,bas:22*q,pas:23*q,sabre:24*q,   // « On ne », « passe », « pas » claquent, le sabre tranche « passe »
   fin:26.2*q}))(.15625);
