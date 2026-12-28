@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.42.0 — 2026-12-28
+- L’intro a enfin du son : tambours, clameur, corne grave, explosion et coup de sabre, calés sur l’image. Touche « Jouer » pour la lancer, touche encore pour la passer.
+- Nouveaux plans, en coupes très courtes : le regard des trois autres héros, la charge des poilus, la gueule du canon du colosse.
+
 ## 0.41.0 — 2026-12-28
 - Six cartes de plus ont leur événement. Il se charge pendant la bataille ; quand la bulle devient rouge, touche-la.
 - Meuse : mets le feu aux meules, le champ entier brûle. Route des crêtes : fais tomber les rochers. Coquelicots : la mine géante, à partir de la quatrième vague. Ces trois-là ne servent qu'une fois par bataille : choisis bien ton moment.

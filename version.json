@@ -1,9 +1,8 @@
 {
-  "version": "0.41.0",
+  "version": "0.42.0",
   "date": "2026-12-28",
   "changes": [
-    "Six cartes de plus ont leur événement : meules, tunnel, rochers, camion, mine géante, rafales.",
-    "Quand la bulle devient rouge, touche-la.",
-    "Les explosions projettent de vrais éclats de terre, de bois et de pierre."
+    "Une nouvelle intro, avec du son : touche « Jouer » pour la lancer.",
+    "Trois nouveaux plans : les cinq héros, la charge des poilus et la gueule du canon."
   ]
 }
