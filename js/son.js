@@ -4,7 +4,7 @@ const volumes={effets:.8,ambiance:.6,musique:.5};let son=true;
 const S=(()=>{
   let a,eff,amb,pl,plG,voix=0,tLoin=0,pluieV=-1;const pistes={},buf={},der={};
   // volume, délai mini entre deux départs (s), variation de hauteur
-  const REGLES={fusil:[.34,.05,.1],rafale:[.26,.075,.07],canon:[.62,.06,.08],mortier:[.42,.08,.08],petit:[.6,.05,.12],gros:[.85,.06,.12],siffle:[.11,2.6,.14],tonnerre:[.7,2,.1],avion:[.32,1,.03],pelle:[.32,.06,.1],fil:[.24,.05,.1],prend:[.3,.05,0],caisse:[.36,.08,.02],niveau:[.36,.08,0],ordre:[.32,.08,.05],annonce:[.4,2,.01],tourelle:[.55,1,.02],avalanche:[.85,1,.04],ecluse:[.75,1,.04],flamme:[.42,.9,.08],arbre:[.44,.35,.08],vide:[.35,.05,0],alerte:[.34,.25,0],sifflet:[.3,6,.03],peaux:[.36,3,.05],elan:[.36,1,.02]};
+  const REGLES={fusil:[.34,.05,.1],rafale:[.26,.075,.07],canon:[.62,.06,.08],mortier:[.42,.08,.08],petit:[.6,.05,.12],gros:[.85,.06,.12],siffle:[.11,2.6,.14],tonnerre:[.7,2,.1],avion:[.32,1,.03],pelle:[.32,.06,.1],fil:[.24,.05,.1],prend:[.3,.05,0],caisse:[.36,.08,.02],niveau:[.36,.08,0],ordre:[.32,.08,.05],annonce:[.4,2,.01],tourelle:[.55,1,.02],avalanche:[.85,1,.04],ecluse:[.75,1,.04],meules:[.62,1,.04],tunnel:[.7,1,.04],rochers:[.8,1,.04],camion:[.62,1,.03],mine:[.6,1,.02],rafales:[.7,1,.04],flamme:[.42,.9,.08],arbre:[.44,.35,.08],vide:[.35,.05,0],alerte:[.34,.25,0],sifflet:[.3,6,.03],peaux:[.36,3,.05],elan:[.36,1,.02]};
   const VOIX=16;
   // On prépare un son par tranche de temps libre, dès le chargement, pour ne rien figer au premier toucher
   const reste=typeof SONS==='undefined'?[]:Object.keys(SONS);

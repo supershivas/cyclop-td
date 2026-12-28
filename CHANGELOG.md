@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.41.0 — 2026-12-28
+- Six cartes de plus ont leur événement. Il se charge pendant la bataille ; quand la bulle devient rouge, touche-la.
+- Meuse : mets le feu aux meules, le champ entier brûle. Route des crêtes : fais tomber les rochers. Coquelicots : la mine géante, à partir de la quatrième vague. Ces trois-là ne servent qu'une fois par bataille : choisis bien ton moment.
+- Verdun : lance un camion plein de munitions sur l'ennemi. Casemates : le vent pousse l'incendie sur eux. Attention, le feu blesse aussi tes défenses.
+- La redoute : l'ennemi creuse un tunnel. Fais-le sauter à temps, sinon il en sort derrière tes lignes.
+- Les explosions projettent de vrais éclats de terre, de bois, de fer ou de pierre, selon ce qui est touché.
+- Le bouton du bombardement montre les vrais obus du jeu.
+
 ## 0.40.1 — 2026-12-28
 - Point d'appui : l'avion vole enfin le nez en avant, et ses bombes tombent bien de lui.
 - Tous les coups de feu partent du bout de l'arme, en bataille comme dans les illustrations : tireuse d'élite, mitrailleurs, chars, auto-mitrailleuse, géants. Les balles et les obus aussi.

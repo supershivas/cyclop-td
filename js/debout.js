@@ -81,7 +81,7 @@ const cLis=document.createElement('canvas'),gLis=cLis.getContext('2d');cLis.widt
 function lisere(l,d){const X0_=PX(d.x,d.y)-56|0,Y0_=PY(d.x,d.y)-76|0;gLis.globalCompositeOperation='source-over';gLis.clearRect(0,0,112,112);for(const[,f,X,Y,,h,,,,src,q]of l)if(q===d)gLis.drawImage(src,f[0],f[1],f[2],h,X-X0_,Y-Y0_,f[2],h);gLis.globalCompositeOperation='source-in';gLis.fillStyle='#fff1c4';gLis.fillRect(0,0,112,112);g.globalAlpha=.92;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])g.drawImage(cLis,X0_+a,Y0_+b);g.globalAlpha=1}
 // Un dessin libre (flamme, incendie) rangé avec les autres à sa profondeur : ce qui est devant le cache, il cache ce qui est derrière (0.40.1, demande de Jérôme)
 function empiler(sol,f){pileD?pileD.push([sol,null,0,0,1,0,0,0,0,null,undefined,undefined,f]):f()}
-function poserDebout(){poserMurs();const l=pileD;pileD=null;l.sort((a,b)=>a[0]-b[0]);
+function poserDebout(){monterSol();poserMurs();const l=pileD;pileD=null;l.sort((a,b)=>a[0]-b[0]);
   g.fillStyle='rgba(44,20,46,.34)';g.beginPath();for(const q of l){const r=q[6];if(!r)continue;const X=q[7]+r*.45,Y=q[8]+1;g.moveTo(X+r,Y);g.ellipse(X,Y,r,Math.max(2.4,r*.34),0,0,7)}g.fill();
   const vus_=new Set();for(const q of l){if(q[12]){g.globalAlpha=1;q[12]();continue}const[,f,X,Y,a,h,,,,src,d,mat]=q;if(d&&!vus_.has(d)){vus_.add(d);lisere(l,d)}g.globalAlpha=a;if(mat){g.save();g.transform(...mat);g.drawImage(src,f[0],f[1],f[2],h,X,Y,f[2],h);g.restore()}else g.drawImage(src,f[0],f[1],f[2],h,X,Y,f[2],h)}g.globalAlpha=1;for(const f of dessus)f();dessus=[]}
 // Les portraits de la roue, debout eux aussi

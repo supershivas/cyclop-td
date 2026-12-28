@@ -2,11 +2,15 @@
 // Les événements de carte : la règle, sans écran. evc : l'événement de la mission, ou null. Seule sa charge se sauve.
 // restes (corps emportés) et rec, bain, crue ne servent qu'au dessin.
 let evc=null;
-function preparerEv(charge=.25){const c=EV_CARTE[mission.id];evc=null;if(!c)return;evc={...c,charge,t:-1,pret:charge>=1?0:-9,vus:new Set(),restes:[],crue:0,f:0};
+// charge : 2 dit que l'événement a déjà servi (une seule fois par mission)
+function preparerEv(charge){const c=EV_CARTE[mission.id];evc=null;if(!c)return;const passe=charge>=2?1:0;charge=passe?0:charge??(c.vague?0:.25);evc={...c,passe,charge,t:-1,pret:charge>=1?0:-9,vus:new Set(),restes:[],crue:0,f:0};
   if(c.n==='tourelle'){let q=1e9,m=null;for(const d of decor)if(d.n==='tourelle'){const l=Math.hypot(d.x-FX,d.y-FY);if(l<q){q=l;m=d}}if(!m){evc=null;return}m.fixe=1;Object.assign(evc,{x:m.x,y:m.y,haut:0,rec:[-9,-9],tirs_:0})}
   if(c.n==='avalanche'){Object.assign(evc,{x:c.x0,cy:c.y,y:c.y});arbres=arbres.filter(t=>!(t.x<c.x0+44&&Math.abs(t.y-c.y)<74));decor=decor.filter(t=>!(t.x<c.x0+30&&Math.abs(t.y-c.y)<70))}
-  if(c.n==='ecluse'){evc.eau=x=>500+Math.sin(x/64+plan.ph)*18;evc.x=c.x0;evc.y=evc.eau(c.x0);decor=decor.filter(t=>!(t.x<c.x0+20&&Math.abs(t.y-evc.y)<60));arbres=arbres.filter(t=>!(t.x<c.x0+60&&Math.abs(t.y-evc.y)<64))}}
-const refusEv=()=>!evc?'Pas ici.':phase!=='vague'?'Garde ça pour la bataille.':evc.t>=0?'C’est déjà parti !':evc.charge<1?'Pas encore prêt.':'';
+  if(c.n==='ecluse'){evc.eau=x=>500+Math.sin(x/64+plan.ph)*18;evc.x=c.x0;evc.y=evc.eau(c.x0);decor=decor.filter(t=>!(t.x<c.x0+20&&Math.abs(t.y-evc.y)<60));arbres=arbres.filter(t=>!(t.x<c.x0+60&&Math.abs(t.y-evc.y)<64))}
+  if(REGLES_EV[c.n])REGLES_EV[c.n].pose(evc)}
+// Se charge-t-il pendant cette vague ?
+const chargeEv=v=>phase==='vague'&&v.t<0&&!v.passe&&vague>=(v.vague||0)&&vague!==v.derniere;
+const refusEv=()=>!evc?'Pas ici.':evc.passe?'C’est déjà fait.':phase!=='vague'?'Garde ça pour la bataille.':evc.t>=0?'C’est déjà parti !':evc.charge<1?'Pas encore prêt.':'';
 function lancerEv(){const r=refusEv();if(r)return r;evc.t=0;evc.charge=0;evc.tirs_=0;evc.vus.clear();evc.gronde=evc.fini=0;S.evenement(evc.n,evc.x,evc.y);stats.evs=(stats.evs||0)+1;return ''}
 // Les groupes les plus serrés, pour les obus de la tourelle
 function paquets(){const l=ennemis.filter(e=>!e.mort&&e.y>90),r=[];for(const a of l){let n=0;for(const b of l)if(dst(a,b)<30)n+=ENNEMIS[b.t].lourd?3:1;r.push([n,a])}r.sort((a,b)=>b[0]-a[0]);return r.map(q=>q[1])}
@@ -16,8 +20,9 @@ function emporter(e,loin){const c=ENNEMIS[e.t],v=evc;if(v.vus.has(e))return;v.vu
   for(let i=morts.length-1,n=0;i>=0&&n<2;i--,n++)if(Math.abs(morts[i].x-e.x)<12&&Math.abs(morts[i].y-e.y)<14)morts.splice(i,1);for(let i=fx.length-1;i>=0;i--)if(/_chute$/.test(fx[i].n)&&Math.hypot(fx[i].x-e.x,fx[i].y-e.y)<2)fx.splice(i,1)}
 // Un obus tombé près de la corniche la fait partir aussi, ou la charge un peu
 function ebranler(x,y){const v=evc;if(!v||v.n!=='avalanche'||v.t>=0||phase!=='vague'||Math.hypot(x-v.x,y-v.y)>96)return;if(v.charge>=1)lancerEv();else v.charge=Math.min(.99,v.charge+.12)}
-function evTick(dt){const v=evc;if(phase==='vague'&&v.t<0&&v.charge<1){v.charge=Math.min(1,v.charge+dt/v.attente);if(v.charge>=1){v.pret=T;S.ordre()}}
+function evTick(dt){const v=evc;if(chargeEv(v)&&v.charge<1){v.charge=Math.min(1,v.charge+dt/v.attente);if(v.charge>=1){v.pret=T;S.ordre()}}
   for(const r of v.restes)r.t+=dt;
+  if(REGLES_EV[v.n])return REGLES_EV[v.n].tick(v,dt);
   if(v.n==='tourelle'){v.haut=clamp(v.haut+(phase==='vague'&&v.charge>=1||v.t>=0?dt/.9:-dt/1.2),0,1);if(v.t<0||v.haut<1)return;v.t+=dt;
     while(v.tirs_<v.tirs&&v.t>v.tirs_*.42+.15){const c=v.tirs_&1,l=paquets(),e=l.length?l[Math.min(l.length-1,(v.tirs_>>1)*3)]:null;v.rec[c]=T;v.tirs_++;if(e)tirer(e.x+Math.cos(e.a)*5+rnd(-5,5),e.y+Math.sin(e.a)*5+rnd(-5,5),v.R,v.deg,true,.42,{x:v.x-6+c*4,y:v.y-46+c*8,droit:1,n:'gros'},1);eclairs.push({x:v.x-4,y:v.y-50,r:70,t:.14});secousse=Math.max(secousse,3);S.canon(v.x,v.y)}
     if(v.t>v.tirs*.42+.7)v.t=-1;return}

@@ -177,7 +177,21 @@ test('les événements de carte se chargent, partent une fois, et se sauvent', (
     f('tick(1/60)'); egal(f('lancerEv()'), ''); vrai(f('lancerEv()') !== ''); f('for(let i=0;i<60*16;i++)evTick(1/60)'); egal(f('evc.t'), -1, id);
     f('evc.charge=.6;restaurer({...etatPartie()})'); egal(f('evc.charge'), .6);
   }
-  f("nouvellePartie('meuse',7)"); egal(f('evc'), null);
+  f("nouvellePartie('lisiere',7)"); egal(f('evc'), null);
+});
+test('les six événements suivants : leur vague, leur effet, une reprise', () => {
+  const T0 = { meuse: 1, redoute: 2, cretes: 2, voie: 2, coquelicots: 4, casemates: 2 };
+  for (const [id, v0] of Object.entries(T0)) {
+    f(`nouvellePartie('${id}',7,[],99);vague=${v0 - 1};lancerVague();file=[];ennemis=[];naitre({t:'fantassin',x:.5,d:0});evc.charge=0;for(let i=0;i<60*EV_CARTE[mission.id].attente+30;i++)evTick(1/60)`); egal(f('refusEv()'), '', id);
+    if (v0 > 1) { f(`nouvellePartie('${id}',7,[],99);lancerVague();for(let i=0;i<60*40;i++)evTick(1/60)`); egal(f('evc.charge'), 0, id + ' trop tôt'); }
+    f(`nouvellePartie('${id}',7,[],99);vague=${v0 - 1};lancerVague();file=[];ennemis=[];evc.charge=1;evTick(1/60);globalThis.but=()=>evc.n==='meules'?[evc.tas[0].x+14,evc.tas[0].y]:evc.n==='tunnel'?[evc.x,evc.y]:evc.n==='rochers'?evc.pas[2]:evc.n==='camion'?evc.pts[7]:evc.n==='mine'?[evc.mx,evc.my]:[308,342];for(let i=0;i<3;i++){naitre({t:'fantassin',x:.5,d:0});const[x,y]=but();ennemis[i].x=x+i*3;ennemis[i].y=y}var pv0=ennemis.reduce((a,e)=>a+e.pv,0);lancerEv()`);
+    f('for(let i=0;i<60*14;i++){T+=1/60;evTick(1/60)}'); vrai(f('ennemis.reduce((a,e)=>a+(e.mort?0:e.pv),0)<pv0*.9'), id + ' ne blesse personne'); egal(f('evc.t'), -1, id);
+    if (f('!!evc.une')) { vrai(f('lancerEv()') !== '', id); egal(f('etatPartie().evc'), 2, id); f('restaurer({...etatPartie()})'); vrai(f('evc.passe'), id); f('evTick(1/60)'); }
+    else { f('evc.charge=.6;restaurer({...etatPartie()})'); vrai(f('evc.charge') > .2, id); }
+  }
+});
+test('un tunnel oublié : ils sortent de terre, une seule fois par vague', () => {
+  f("nouvellePartie('redoute',7,[],99);vague=1;lancerVague();file=[];ennemis=[];evc.charge=1;for(let i=0;i<60*20;i++){T+=1/60;evTick(1/60)}"); egal(f('ennemis.length'), f('EV_CARTE.redoute.nb')); f('for(let i=0;i<60*60;i++){T+=1/60;evTick(1/60)}'); egal(f('ennemis.length'), f('EV_CARTE.redoute.nb')); egal(f('evc.charge'), 0);
 });
 test('l’avalanche emporte l’ennemi et ensevelit une défense, l’écluse vide les ponts', () => {
   f("nouvellePartie('col',7,[],99);argent=999;lancerVague();file=[];ennemis=[];for(let i=0;i<4;i++){naitre({t:'fantassin',x:.5,d:0});const e=ennemis[i];e.x=evc.x0+90+i*20;e.y=evc.cy}defs.push({...defs[0],id:'tirailleurs',niv:0,x:evc.x0+150,y:evc.cy,pv:50,k:.3});evc.charge=1;lancerEv();for(let i=0;i<60*3.4;i++)evTick(1/60)"); vrai(f('stats.tues') >= 4); vrai(f('defs.some(d=>d.neige>0)'));

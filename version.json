@@ -1,9 +1,9 @@
 {
-  "version": "0.40.1",
+  "version": "0.41.0",
   "date": "2026-12-28",
   "changes": [
-    "L'avion du Point d'appui vole enfin dans le bon sens.",
-    "Les coups de feu partent tous du bout du canon.",
-    "Les uhlans reviennent par surprise dans trois missions."
+    "Six cartes de plus ont leur événement : meules, tunnel, rochers, camion, mine géante, rafales.",
+    "Quand la bulle devient rouge, touche-la.",
+    "Les explosions projettent de vrais éclats de terre, de bois et de pierre."
   ]
 }
