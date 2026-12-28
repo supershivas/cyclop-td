@@ -168,6 +168,9 @@ test('le canon est fait pour les blindés, pas pour les soldats', () => {
 test('en normal, chaque ennemi rapporte moins à mesure que la bataille avance', () => {
   f("nouvellePartie('voie',5,[],99,{},'normal')".replace(",{},'normal'", ",'normal'")); const b = v => f(`vague=${v};butin()`); egal(b(1), 1); vrai(b(3) < b(2)); vrai(b(6) >= .5); f("nouvellePartie('voie',5,[],99,'facile')"); egal(b(6), 1);
 });
+test('les uhlans reviennent aux crêtes, aux coquelicots et à la dernière crête', () => {
+  for (const id of ['cretes', 'coquelicots', 'crete']) vrai(f(`nouvellePartie('${id}',7,[],99);Object.entries(mission.uhlans).every(([n,k])=>+n<=mission.vagues&&composerVague(+n).filter(g=>g.t==='cavalier').reduce((a,g)=>a+g.n,0)===k)`), id);
+});
 test('les événements de carte se chargent, partent une fois, et se sauvent', () => {
   for (const id of ['fort', 'col', 'canal']) {
     f(`nouvellePartie('${id}',7,[],99)`); vrai(f('!!evc'), id); vrai(f('lancerEv()') !== '', 'jamais en préparation'); f("lancerVague();evc.charge=0;file=[];ennemis=[];naitre({t:'fantassin',x:.5,d:0});ennemis[0].v0=1;for(let i=0;i<60*EV_CARTE[mission.id].attente+30;i++)evTick(1/60)"); egal(f('refusEv()'), '', id);

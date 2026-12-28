@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.40.1 — 2026-12-28
+- Point d'appui : l'avion vole enfin le nez en avant, et ses bombes tombent bien de lui.
+- Tous les coups de feu partent du bout de l'arme, en bataille comme dans les illustrations : tireuse d'élite, mitrailleurs, chars, auto-mitrailleuse, géants. Les balles et les obus aussi.
+- Les flammes et les incendies respectent les plans : ce qui est devant cache ce qui est derrière.
+- Les uhlans reviennent par surprise à la route des crêtes, aux coquelicots et à la dernière crête.
+
 ## 0.40.0 — 2026-12-28
 - Trois cartes ont leur événement : la tourelle du fort sort de terre et tire, l'avalanche du col balaie la route, l'écluse du canal lâche une grande vague. Il se charge pendant la bataille ; quand la bulle devient rouge, touche-la.
 - L'avalanche ensevelit aussi tes défenses un moment, et la crue ralentit celles qui ont les pieds dans l'eau.
