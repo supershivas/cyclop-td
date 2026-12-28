@@ -82,27 +82,29 @@ def proche(a,b):                             # même matière : teintes voisines
 PE,PO,PC='#f0b88c','#b8683c','#ffe0b8'       # peau, ombre, lumière
 
 # Les héros : le visage et les épaules, jamais les mains ni les objets (demande de Jérôme, 0.32.0 : « catastrophiques »)
-def capitaine(k=1,ox=0,oy=0,w=230,h=215):
-    t=T(w*3,h*3,k*3,ox,oy)
-    vis.capitaine(t)
-    return vis.reduit(t.im())
-
-def tireuse(k=1,ox=0,oy=0,w=230,h=215):        # dessinée tournée vers la droite, retournée ensuite
-    t=T(w*3,h*3,k*3,ox,oy)
-    vis.tireuse(t)
-    return vis.reduit(t.im()).transpose(Image.FLIP_LEFT_RIGHT)
-def dynamiteur(k=1,ox=0,oy=0,w=230,h=215):
-    t=T(w*3,h*3,k*3,ox,oy)
-    vis.dynamiteur(t)
-    return vis.reduit(t.im())
-def infirmiere(k=1,ox=0,oy=0,w=230,h=215):
-    t=T(w*3,h*3,k*3,ox,oy)
-    vis.infirmiere(t)
-    return vis.reduit(t.im())
-def costaud(k=1,ox=0,oy=0,w=230,h=215):
-    t=T(w*3,h*3,k*3,ox,oy)
-    vis.costaud(t)
-    return vis.reduit(t.im())
+# Les cinq héros : les dessins à l'encre de Jérôme (0.42.0), scannés puis coloriés dans outils/portraits/ (mille pixels de côté). On les réduit sans lisser.
+def dessin(n,l):                             # l : largeur voulue
+    im=Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'portraits',n+'.png')).convert('RGBA')
+    if vis.FERME: fermer(im,n)
+    return vis.reduit(im.resize((l*5,l*5),Image.NEAREST),5).crop((0,0,l,min(l,215)))
+# Les gros plans (demande de Jérôme : bien cadrés sur les yeux) : la boîte qui tient les deux yeux et les sourcils, gauche, haut, droite, bas. Elle se met au milieu de l'image, à la hauteur voulue.
+YEUX={'capitaine':(478,322,730,448),'tireuse':(278,428,592,580),'dynamiteur':(355,448,700,630),'infirmiere':(395,330,775,540),'costaud':(178,368,565,585)}
+def regard(n,yeux,w,h):                      # yeux : hauteur donnée à la boîte ; w, h : l'image
+    im=Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'portraits',n+'.png')).convert('RGBA');a,b,c,d=YEUX[n]
+    if n=='tireuse': g=Image.new('RGBA',(2400,1000));g.paste(im,(0,0));[g.paste(im.crop((930,0,936,1000)),(q,0)) for q in range(936,2400,6)];im=g   # sa capuche sort de la feuille : on la prolonge
+    k=yeux/(d-b);W,H=w/k,h/k;x,y=(a+c-W)/2,(b+d-H)/2
+    return vis.reduit(im.transform((w*3,h*3),Image.EXTENT,(x,y,x+W,y+H),Image.NEAREST),3)
+PAUPIERES={'capitaine':(('#f3bd90',[(484,412),(498,380),(530,350),(562,347),(604,372),(600,402),(572,430),(528,440),(498,428)],[(480,404),(512,424),(552,430),(604,408)]),('#f3bd90',[(640,352),(652,398),(690,412),(716,404),(718,346),(690,338)],[(644,388),(680,404),(718,396)])),
+ 'tireuse':(('#cc8058',[(284,520),(300,480),(330,470),(388,505),(392,520),(372,552),(338,575),(300,566)],[(280,524),(312,548),(352,552),(396,524)]),('#f8c8a0',[(474,480),(500,446),(540,440),(574,462),(584,512),(545,532),(520,548),(480,530)],[(474,508),(512,530),(550,526),(590,500)]))}
+def fermer(im,n):                            # les yeux clos, pour le clignement : une paupière et un trait
+    from PIL import ImageDraw
+    d=ImageDraw.Draw(im)
+    for c,p,l in PAUPIERES[n]: d.polygon(p,fill=c); d.line(l,fill=E,width=13,joint='curve')
+def capitaine(): return dessin('capitaine',230)
+def tireuse(): return dessin('tireuse',210)
+def dynamiteur(): return dessin('dynamiteur',210)
+def infirmiere(): return dessin('infirmiere',210)
+def costaud(): return dessin('costaud',215)
 def colosse():                                # vu d'en bas, à contre-jour : tout en ombre, un liseré de feu
     t=T(240,175);S='#2a1530';M='#43203e';L='#ff9a3c';H='#ffd98a'
     for m in(0,1):
@@ -156,17 +158,17 @@ if __name__=='__main__':
     import base64,io,os
     from fontTools.ttLib import TTFont
     ici=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..');ft=TTFont(ici+'/assets/polices/barlow-condensed-latin-700-normal.woff2');ft.flavor=None;ft.save('/tmp/bc7.ttf')
-    I={'capitaine':capitaine(),'tireuse':tireuse(),'colosse':colosse(),'yeuxC':capitaine(4.6,-32,-67,560,126),'yeuxT':tireuse(4.6,-34,-58,560,126),'dynamiteur':dynamiteur(),'infirmiere':infirmiere(),'costaud':costaud(),'yeuxD':dynamiteur(4.6,20,-70,800,126),'yeuxI':infirmiere(4.6,20,-70,800,126),'yeuxB':costaud(4.6,20,-70,800,126)};L={}
+    I={'capitaine':capitaine(),'tireuse':tireuse(),'colosse':colosse(),'yeuxC':regard('capitaine',100,600,132),'yeuxT':regard('tireuse',100,600,132),'dynamiteur':dynamiteur(),'infirmiere':infirmiere(),'costaud':costaud(),**{'reg'+k:regard(n,70,600,92) for k,n in(('C','capitaine'),('T','tireuse'),('D','dynamiteur'),('I','infirmiere'),('B','costaud'))}};L={}
     for n,t,h in(('haut','ON NE',36),('bas','PASSE PAS',58)):
         l,w=lettres(t,h,'/tmp/bc7.ttf');L[n]={'w':w,'x':[int(a) for a,_ in l]}
         for i,(_,o) in enumerate(l):I[f'{n}{i}']=o
-    for n in('capitaine','tireuse','dynamiteur','infirmiere','costaud'): I[n]=finir(I[n],(102,62,166,92) if n=='tireuse' else (70,74,130,98))
+    for n in('capitaine','tireuse','dynamiteur','infirmiere','costaud'): I[n]=finir(I[n],{'tireuse':(56,88,126,122),'capitaine':(108,74,170,104),'dynamiteur':(74,92,148,134),'infirmiere':(82,68,164,114),'costaud':(38,78,122,127)}[n])
     # le clignement : le même visage, yeux clos, dont on ne garde que la bande des yeux
     vis.FERME=1
-    for n,f,z in(('closC',capitaine,(68,76,132,104)),('closT',tireuse,(98,66,166,96))): q=finir(f(),z);o=Image.new('RGBA',q.size);o.paste(q.crop(z),z[:2]);I[n]=o
+    for n,f,z in(('closC',capitaine,(108,76,167,103)),('closT',tireuse,(57,92,125,121))): q=finir(f(),z);o=Image.new('RGBA',q.size);o.paste(q.crop(z),z[:2]);I[n]=o
     vis.FERME=0
     for n in I:
-        if n.startswith('yeux'): I[n]=finir(I[n],(0,0,999,999))
+        if n.startswith(('yeux','reg')): I[n]=finir(I[n],(0,0,999,999))
     from intro_icones import icones
     I.update({n:finir(o,(0,0,99,99)) for n,o in icones(T).items()})
     W=700;x=y=hl=0;P={}

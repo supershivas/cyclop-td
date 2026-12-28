@@ -121,7 +121,6 @@ let ventX=0;
 function dessinerVent(){const f=vent.v;if(!pause)ventX-=f*1.9;if(Math.abs(f)<.25)return;const l=vw+120;for(let i=0;i<13;i++){const v=.7+(i*37%10)/16,x=((i*173+ventX*v)%l+l)%l-60|0,y=(i*97+13)%vh+Math.sin(x/38+i)*4|0,n=14+(i*29)%22;g.globalAlpha=.3*Math.abs(f);g.fillStyle='#fffbe0';g.fillRect(x,y,n*Math.abs(f)|0,1);g.globalAlpha*=.5;g.fillRect(x+4,y+2,n*.5|0,1)}g.globalAlpha=1}
 // Endormi par le gaz : trois bulles vertes montent de la tête
 function bulles_(X,Y,k){for(let i=0;i<3;i++){const m=(T*.8+i/3+k)%1,r=m<.3?1:2,x=X+Math.sin(m*6+i*2)*4|0,y=Y-m*12|0;g.fillStyle='#2c340c';g.fillRect(x-r,y-r,r*2+1,r*2+1);g.fillStyle=m<.7?'#dde97c':'#b2c242';g.fillRect(x-r+1,y-r+1,Math.max(1,r*2-1),Math.max(1,r*2-1))}}
-// La contre-attaque : les hommes sortent en ligne, puis reviennent
 // Ombres portées : la silhouette de chacun, étirée à l'opposé du soleil, longue le matin et le soir. Un seul voile, donc deux ombres qui se croisent ne noircissent pas.
 let atlasNoir=null;const voileO=document.createElement('canvas'),go=voileO.getContext('2d');
 function ombres(){if(tq)return;
@@ -141,9 +140,15 @@ function lueurs(){if(!tq&&!eclairs.length&&!feux.length&&!lanterne)return;
   const jour_=tq&&nuit()<.3&&!fr().noir?.55:1;if(!mission.neige)for(const e of eclairs)un(e.x,e.y,e.r*.9,Math.min(.62,e.t*2.1)*(e.r>60?1:.6)*jour_);for(const f of feux)un(f.x,f.y,24,.26+.05*Math.sin(T*7+f.s*2));if(tq)lueursFeu(un);g.globalAlpha=1;g.globalCompositeOperation='source-over'}
 // Des mottes et des braises jaillissent de l'explosion et retombent
 function gerbe(f){const k=f.t/8;if(k>1)return;const X=PX(f.x,f.y),Y=PY(f.x,f.y);for(let i=0;i<9;i++){const a=i*.7+f.x,r=(10+i%3*8)*Math.sqrt(k),h=Math.sin(k*PI)*(8+i%4*5);g.fillStyle=i%3?'#3a2718':k<.5?'#fff0b8':'#ff8a3a';const q=i%3===1&&k<.7?2:1;g.fillRect(X+Math.cos(a)*r|0,Y+Math.sin(a)*r*.7-h|0,q,q)}}
-function dessinerCharge(){const q=charge.t/CHARGE.duree,r=CHARGE.loin*(q<1?q:Math.max(0,1-(q-1)*1.9)),un=(x,y,a,i)=>{spr('ombre',0,x,y,2,3);spr(poilu('marche'),dE(q<1?a:a+PI)*4+((T*9+i)&3),x,y)};
-  if(mission.type==='fort')for(let i=0;i<26;i++){const a=i*PI/13,R=16+r+Math.sin(i*5)*7;un(FX+Math.cos(a)*R,FY+Math.sin(a)*R,a,i)}
-  else for(let x=X0+6,i=0;x<X1;x+=12,i++){const R=r+Math.sin(i*4.3)*8;if(mission.type==='convoi'){un(x,routeC(x)-R,-PI/2,i);if(i%2)un(x,routeC(x)+R,PI/2,i)}else un(x,YF-R,-PI/2,i)}}
+function dessinerCharge(){for(const[i,h]of charge.h.entries()){if(h.d>0||!enVue(h.x,h.y))continue;qui_(h.k);const u=h.etat===0?h.t/CHARGE.grimpe:h.etat===4?1-h.t/.3:1,saut=u<1?Math.sin(u*PI)*5:0;
+    if(u<.5)coupe=5;else spr('ombre',0,h.x,h.y,2,3);
+    if(h.etat===2){const k=h.t<.16?h.t/.16:Math.max(0,1-(h.t-.16)/.2),[a,b]=coin(h.a,-3+k*7,0);if(tq)spr('p_baio',dS(h.a),h.x+a+.8,h.y+b);spr(poilu('tir'),dE(h.a)*3,h.x+a,h.y+b)}
+    else{if(tq&&!coupe){spr('p_baio',dS(h.a),h.x+.8,h.y);if(i===1)spr('p_drap',0,h.x-.6,h.y,-5,-2)}spr(poilu('marche'),dE(h.a)*4+(u<1?1:Math.floor(h.p)&3),h.x,h.y,0,-Math.round(saut))}
+    coupe=0}qui_(null)}
+// L'ennemi qui passe : il court jusqu'à la tranchée, saute dedans et disparaît derrière le parapet. Avant, il s'effaçait net sur une ligne invisible, quelques pas trop tôt (vu par Jérôme, 0.42.0)
+function dessinerEntres(){entres=entres.filter(q=>T-q.t<1.1&&T>=q.t);for(const q of entres){const e=q.e,c=ENNEMIS[e.t],t=T-q.t,fort=mission.type==='fort',l=fort?Math.hypot(FX-q.x,FY-q.y):mission.type==='convoi'?12:Math.max(0,yTr(q.x)-2-q.y)+(c.lourd?22:0),a=fort?Math.atan2(FY-q.y,FX-q.x):PI/2,v=Math.min(l,t*(c.lourd?26:42)),d=l/(c.lourd?26:42),s=clamp((t-d)/.3,0,1);if(s>=1)continue;
+    const x=q.x+Math.cos(a)*v,y=q.y+Math.sin(a)*v,n=pileD?pileD.length:0;if(!enVue(x,y))continue;qui_(e.k*31.7%1);if(c.lourd)spr(c.sprite,dS(a)*(e.t==='colosse'?1:2),x,y);else if(e.t==='cavalier')spr('e_cavalier',(e.k*97|0)%3*64+dE(a)*8+(T*14&7),x,y);else{if(s>.35)coupe=6;spr(c.sprite,dE(a)*4+(s>0?1:T*9&3),x,y,0,s>0?Math.round(s*9-Math.sin(s*PI)*7):0);coupe=0}
+    if(pileD&&(c.lourd||e.t==='cavalier'||s>.6))for(let i=n;i<pileD.length;i++)pileD[i][4]*=1-s}qui_(null)}
 // L'aura d'un héros qui aide les siens : un halo sous chaque unité qui en profite, et la zone entière dès qu'on le choisit, qu'on le déplace ou qu'on pose une défense
 const AURAS={capitaine:['#ffc83c','#fff0a8','255,196,60'],infirmiere:['#ff6f98','#ffe0ea','255,111,152']},halos={};
 function haloAura(q,R){const k=q+R;if(halos[k])return halos[k];const c=document.createElement('canvas'),n=c.width=c.height=R*2+8,x=c.getContext('2d'),[a,b]=AURAS[q];for(let j=0;j<n;j++)for(let i=0;i<n;i++){const l=Math.hypot(i-n/2+.5,j-n/2+.5);if(l>R+2.4)continue;if(l>R+1){x.fillStyle='#2a1408'}else if(l>R-1){x.fillStyle=b}else if(l>R-3.4){x.fillStyle=a}else if((l-R*.3)/(R*.7)>(B4[(j&3)*4+(i&3)]+.5)){x.fillStyle=l>R*.8?b:a}else continue;x.fillRect(i,j,1,1)}return halos[k]=c}
@@ -384,7 +389,7 @@ function rendre(dt){
       else spr(tireur[0],tireur[1],e.x+a,e.y+b);
       if(c.tir&&!tenu&&e.but)flammeH(tireur[0],tireur[1],tireur[2],e.x+a,e.y+b,t)}
     if(c.canon&&e.but)feuEngin(e,depuis(e.tire))}
-  qui_(null);dessinerColis();
+  qui_(null);if(charge)dessinerCharge();if(entres.length)dessinerEntres();dessinerColis();
   for(const t of arbres)voisins(t,(x,y)=>tq?arbreDebout(t,x,y):spr(t.brule?'arbre_brule':fr().arbre,t.v,x,y));
   for(const t of arbres)if(enVue(t.x,t.y,tq?84:40)){const pres=!tq&&fr().epais&&(defs.some(d=>Math.abs(d.x-t.x)<26&&Math.abs(d.y-t.y)<26)||ennemis.some(e=>Math.abs(e.x-t.x)<18&&Math.abs(e.y-t.y)<18));if(pres)g.globalAlpha=.5;tq?arbreDebout(t):spr(t.brule?'arbre_brule':fr().arbre,t.v,t.x,t.y);g.globalAlpha=1}if(tq){dessinerAbattus();pousserEnAvance()}
   if(tq&&fr().manche)dessinerManche();if(tq){deboutEv();incendies();souffles();poserDebout();frontEv()}
@@ -397,7 +402,7 @@ function rendre(dt){
   if(!tq)for(const t of arbres)if(t.feu&&enVue(t.x,t.y))for(let i=0;i<4;i++)spr('feu',(T*9+i*2|0)%6,t.x,t.y,Math.cos(i*1.9+t.x)*i*4,Math.sin(i*1.9+t.x)*i*4-3);
   if(!tq)for(const f of feux)if(enVue(f.x,f.y))spr('feu',(T*9+f.s|0)%6,f.x,f.y,0,-3);
   lueurs();for(const f of fx)if(f.n==='explosion'&&f.t>=0&&enVue(f.x,f.y)){if(tq){mission.neige?pouf(PX(f.x,f.y),PY(f.x,f.y),f.R||12,f.t/8,f.x|0):f.t<2.8&&dessinerExplosion(g,f.R||12,PX(f.x,f.y),PY(f.x,f.y),f.t/8,f.x|0,1);continue}spr(f.n,f.t|0,f.x,f.y);gerbe(f)}
-  if(tq)peindreFumees();if(charge)dessinerCharge();dessinerElan();dessinerOnde();if(hero)dessinerMontee();if(!tq)for(const r of rideaux)if(enVue(r.x,r.y,90)){const k=Math.min(1,r.t,(r.d-r.t)*2+.2),n=nuage(214,218,222);for(let i=0;i<8;i++){const a=i*.785+T*.05,l=i%2?.55:.25,q=r.r*(.8+.1*(i%3)),X=PX(r.x+Math.cos(a)*r.r*l,r.y+Math.sin(a)*r.r*l),Y=PY(r.x+Math.cos(a)*r.r*l,r.y+Math.sin(a)*r.r*l);g.globalAlpha=.55*k;g.drawImage(n,X-q|0,Y-q|0,q*2|0,q*2|0)}g.globalAlpha=1}
+  if(tq)peindreFumees();dessinerElan();dessinerOnde();if(hero)dessinerMontee();if(!tq)for(const r of rideaux)if(enVue(r.x,r.y,90)){const k=Math.min(1,r.t,(r.d-r.t)*2+.2),n=nuage(214,218,222);for(let i=0;i<8;i++){const a=i*.785+T*.05,l=i%2?.55:.25,q=r.r*(.8+.1*(i%3)),X=PX(r.x+Math.cos(a)*r.r*l,r.y+Math.sin(a)*r.r*l),Y=PY(r.x+Math.cos(a)*r.r*l,r.y+Math.sin(a)*r.r*l);g.globalAlpha=.55*k;g.drawImage(n,X-q|0,Y-q|0,q*2|0,q*2|0)}g.globalAlpha=1}
   for(const e of ennemis){const X=PX(e.x,e.y),Y=PY(e.x,e.y),c=ENNEMIS[e.t],h=tq?hauteurDe(e.t):c.geant?c.r+6:c.r?16:9;if(X<-20||X>vw+20)continue;
     if(e.pv<e.max)jauge(X,Y-h-2,e.pv/e.max,c.geant?Math.round(c.r*1.6):c.lourd?26:10);else if(obscur>.4&&!(e.vu>0)){g.fillStyle='#0c0a09';g.fillRect(X-2,Y-h-1,4,4);g.fillStyle='#ff7a45';g.fillRect(X-1,Y-h,2,2)}if(e.endormi>0)bulles_(X,Y-h-2,e.k);if(e.ouvre>0&&!e.vide)barre_(X,Y-h-7,e.ouvre,20,'#f2ffa0','#b2c242','#2c340c');if(e.elan){g.fillStyle='#ffd979';g.fillRect(X-1,Y+(tq?7:h-2),3,1)}}
   if(tq)traits_();

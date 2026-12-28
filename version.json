@@ -1,9 +1,9 @@
 {
-  "version": "0.41.0",
+  "version": "0.42.0",
   "date": "2026-12-28",
   "changes": [
-    "Six cartes de plus ont leur événement : meules, tunnel, rochers, camion, mine géante, rafales.",
-    "Quand la bulle devient rouge, touche-la.",
-    "Les explosions projettent de vrais éclats de terre, de bois et de pierre."
+    "Cinq nouveaux portraits de héros, dessinés à la main",
+    "L'avalanche est refaite, et chaque événement de carte ne sert plus qu'une fois",
+    "Baïonnette au canon : tes hommes sortent vraiment de la tranchée"
   ]
 }

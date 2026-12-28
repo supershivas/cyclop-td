@@ -175,7 +175,6 @@ test('les événements de carte se chargent, partent une fois, et se sauvent', (
   for (const id of ['fort', 'col', 'canal']) {
     f(`nouvellePartie('${id}',7,[],99)`); vrai(f('!!evc'), id); vrai(f('lancerEv()') !== '', 'jamais en préparation'); f("lancerVague();evc.charge=0;file=[];ennemis=[];naitre({t:'fantassin',x:.5,d:0});ennemis[0].v0=1;for(let i=0;i<60*EV_CARTE[mission.id].attente+30;i++)evTick(1/60)"); egal(f('refusEv()'), '', id);
     f('tick(1/60)'); egal(f('lancerEv()'), ''); vrai(f('lancerEv()') !== ''); f('for(let i=0;i<60*16;i++)evTick(1/60)'); egal(f('evc.t'), -1, id);
-    f('evc.charge=.6;restaurer({...etatPartie()})'); egal(f('evc.charge'), .6);
   }
   f("nouvellePartie('lisiere',7)"); egal(f('evc'), null);
 });
@@ -186,16 +185,19 @@ test('les six événements suivants : leur vague, leur effet, une reprise', () =
     if (v0 > 1) { f(`nouvellePartie('${id}',7,[],99);lancerVague();for(let i=0;i<60*40;i++)evTick(1/60)`); egal(f('evc.charge'), 0, id + ' trop tôt'); }
     f(`nouvellePartie('${id}',7,[],99);vague=${v0 - 1};lancerVague();file=[];ennemis=[];evc.charge=1;evTick(1/60);globalThis.but=()=>evc.n==='meules'?[evc.tas[0].x+14,evc.tas[0].y]:evc.n==='tunnel'?[evc.x,evc.y]:evc.n==='rochers'?evc.pas[2]:evc.n==='camion'?evc.pts[7]:evc.n==='mine'?[evc.mx,evc.my]:[308,342];for(let i=0;i<3;i++){naitre({t:'fantassin',x:.5,d:0});const[x,y]=but();ennemis[i].x=x+i*3;ennemis[i].y=y}var pv0=ennemis.reduce((a,e)=>a+e.pv,0);lancerEv()`);
     f('for(let i=0;i<60*14;i++){T+=1/60;evTick(1/60)}'); vrai(f('ennemis.reduce((a,e)=>a+(e.mort?0:e.pv),0)<pv0*.9'), id + ' ne blesse personne'); egal(f('evc.t'), -1, id);
-    if (f('!!evc.une')) { vrai(f('lancerEv()') !== '', id); egal(f('etatPartie().evc'), 2, id); f('restaurer({...etatPartie()})'); vrai(f('evc.passe'), id); f('evTick(1/60)'); }
-    else { f('evc.charge=.6;restaurer({...etatPartie()})'); vrai(f('evc.charge') > .2, id); }
+    vrai(f('lancerEv()') !== '', id); f('for(let i=0;i<60*60;i++)evTick(1/60)'); egal(f('evc.charge'), 0, id + ' se recharge'); egal(f('etatPartie().evc'), 2, id); f('restaurer({...etatPartie()})'); vrai(f('evc.passe'), id); f('evTick(1/60)');
   }
 });
-test('un tunnel oublié : ils sortent de terre, une seule fois par vague', () => {
+test('un tunnel oublié : ils sortent de terre, une seule fois par mission', () => {
   f("nouvellePartie('redoute',7,[],99);vague=1;lancerVague();file=[];ennemis=[];evc.charge=1;for(let i=0;i<60*20;i++){T+=1/60;evTick(1/60)}"); egal(f('ennemis.length'), f('EV_CARTE.redoute.nb')); f('for(let i=0;i<60*60;i++){T+=1/60;evTick(1/60)}'); egal(f('ennemis.length'), f('EV_CARTE.redoute.nb')); egal(f('evc.charge'), 0);
 });
 test('l’avalanche emporte l’ennemi et ensevelit une défense, l’écluse vide les ponts', () => {
   f("nouvellePartie('col',7,[],99);argent=999;lancerVague();file=[];ennemis=[];for(let i=0;i<4;i++){naitre({t:'fantassin',x:.5,d:0});const e=ennemis[i];e.x=evc.x0+90+i*20;e.y=evc.cy}defs.push({...defs[0],id:'tirailleurs',niv:0,x:evc.x0+150,y:evc.cy,pv:50,k:.3});evc.charge=1;lancerEv();for(let i=0;i<60*3.4;i++)evTick(1/60)"); vrai(f('stats.tues') >= 4); vrai(f('defs.some(d=>d.neige>0)'));
   f("nouvellePartie('canal',7,[],99);lancerVague();file=[];ennemis=[];naitre({t:'fantassin',x:.5,d:0});ennemis[0].x=ponts[1].x;ennemis[0].y=ponts[1].y;evc.charge=1;lancerEv();for(let i=0;i<60*4;i++)evTick(1/60)"); egal(f('stats.tues'), 1); vrai(f('evc.crue') > .9);
+});
+test('tourelle, avalanche et écluse : une seule fois par mission, même après une reprise, et un obus ne la gâche pas', () => {
+  for (const id of ['fort', 'col', 'canal']) { f(`nouvellePartie('${id}',7,[],99);lancerVague();file=[];ennemis=[];evc.charge=.6;restaurer({...etatPartie()})`); vrai(f('evc.charge') > .5, id); f("phase='vague';evc.charge=1"); if (id === 'col') { f('ebranler(evc.x,evc.y)'); egal(f('evc.t'), -1); }
+    egal(f('lancerEv()'), '', id); f('for(let i=0;i<60*50;i++){T+=1/60;evTick(1/60)}'); vrai(f('evc.passe'), id); egal(f('evc.charge'), 0, id); vrai(f('lancerEv()') !== '', id); f('restaurer({...etatPartie()})'); vrai(f('evc.passe'), id); }
 });
 test('un trou d’obus ralentit peu, et se souvient après une sauvegarde', () => {
   f("nouvellePartie('saillant',5);bombarder(X0+200,420,14)"); const c = 'troue[cAt(X0+200,420)]'; egal(f(c), 1); f('restaurer({...etatPartie()})'); egal(f(c), 1); f("nouvellePartie('saillant',6);trous_=[];trouer()"); egal(f('troue.some(v=>v)'), false);
@@ -256,6 +258,11 @@ test('renforts : une vague qui a fait mal rapporte plus, sans dépasser le plafo
 test('contre-attaque : une seule fois, elle balaie la ligne et laisse souffler', () => {
   for (const m of ['bourbier', 'fort', 'voie']) { f(`nouvellePartie('${m}',3);phase='vague';vague=4;file=[{t:'fantassin',n:1,x:.5,c:0,d:1e9}];moral=9;ennemis.length=0;var pres=[];for(let i=0;i<10;i++){const x=W/2+i*4-20,y=mission.type==='fort'?FY-70:mission.type==='convoi'?routeC(x)-60:YF-60;const e={t:'fantassin',x,y,pv:50,max:50,a:PI/2,k:.5,c:0,vu:0,p:0,cd:9,v:0};pres.push(e);ennemis.push(e)}perdreMoral(1)`);
     vrai(f('!!charge'), m); f('perdreMoral(5)'); egal(f('moral'), 8); f('for(let i=0;i<60*4;i++)tick(1/60)'); vrai(f('pres.every(e=>e.mort)'), m + ' balayés'); egal(f('charge'), null); f('perdreMoral(1)'); egal(f('charge'), null); }
+});
+test('contre-attaque : chacun sort de la tranchée en face de l’ennemi, le frappe au contact, puis rentre', () => {
+  for (const m of ['meuse', 'fort', 'voie']) { f(`nouvellePartie('${m}',3,[],99);phase='vague';vague=3;file=[{t:'fantassin',n:1,x:.5,c:0,d:1e9}];moral=9;ennemis.length=0;for(let i=0;i<5;i++){naitre({t:i?'fantassin':'char',x:.5,d:0});const e=ennemis[i];e.x=(mission.type==='fort'?FX:W/2)+i*9-18;e.y=mission.type==='fort'?FY-60:mission.type==='convoi'?routeC(e.x)-60:YF-60}var tous=[...ennemis];perdreMoral(1);var loin0=Math.max(...charge.h.map(h=>loinDuBut(h.x,h.y)))`);
+    vrai(f('loin0') < 20, m + ' : ils sortent de chez nous'); f('var pire=0,vif=tous.length;for(let i=0;i<60*5&&charge;i++){T+=1/60;charger(1/60);const v=tous.filter(e=>!e.mort).length;if(v<vif){vif=v;pire=Math.max(pire,Math.min(...charge?.h.filter(h=>h.etat===2).map(h=>Math.min(...tous.filter(e=>e.mort).map(e=>dst(e,h))))))}}');
+    vrai(f('pire') < 16, m + ' : tué de loin'); vrai(f("tous.slice(1).every(e=>e.mort)"), m); vrai(f('tous[0].pv<tous[0].max*.6&&!tous[0].mort'), m + ' : le char est abîmé, pas détruit'); egal(f('charge'), null, m); }
 });
 test('niveau 2 : chaque unité a son action, et les neuf se vérifient', () => {
   const ids = json('Object.keys(DEFENSES).filter(k=>!DEFENSES[k].trait)'); for (const k of ids) vrai(json(`!!NIVEAU2['${k}']&&NIVEAU2['${k}'].txt.length<48`), k);
