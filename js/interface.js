@@ -341,7 +341,7 @@ cv.addEventListener('wheel',e=>{e.preventDefault();if(etat==='jeu'){const p=vers
 document.addEventListener('contextmenu',e=>e.preventDefault());
 /* ---------- clavier ---------- */
 const K={};
-addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;K[e.code]=1;if(e.repeat)return;S.init();if($('attente').classList.contains('vu')){if(suiteAttente)suiteAttente();return}if(e.code==='KeyF'){pleinEcran();return}if(e.code==='Escape'){if(outil||roue)lacher();else basculerPause();return}
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;K[e.code]=1;if(e.repeat)return;S.init();if($('titre').classList.contains('vu')&&!/^(Tab|Escape|KeyF)$/.test(e.code)&&(lancerIntro()||passerIntro())){e.preventDefault();return}if($('attente').classList.contains('vu')){if(suiteAttente)suiteAttente();return}if(e.code==='KeyF'){pleinEcran();return}if(e.code==='Escape'){if(outil||roue)lacher();else basculerPause();return}
   if(etat!=='jeu'||pause)return;if(/^(Arrow|Space)/.test(e.code)){e.preventDefault()}
   if(/^(Digit|Numpad)[0-9]$/.test(e.code)){changerMode('clavier');const id=arsenal()[(+e.code.slice(-1)+9)%10];if(id)prendre(id)}
   else if(e.code==='Space')vagueSuivante();else if(e.code==='KeyE'&&choisie)monter(choisie,0);else if(e.code==='KeyR'&&choisie)monter(choisie,1);else if(e.code==='KeyG'&&choisie&&DEFENSES[choisie.id].mobile)commander(choisie);else if(e.code==='KeyX'&&choisie){if(!DEFENSES[choisie.id].heros)oter(choisie)}else if(e.code==='KeyB')prendre('artillerie');else if(e.code==='KeyJ')activer(cartesP()[0]);else if(e.code==='KeyK')activer(cartesP()[1]);else if(e.code==='KeyH')lancerPouvoir();else if(e.code==='KeyT')declencher();else if(e.code==='KeyV')changerVitesse();else if(e.code==='KeyP')basculerPause();else if(e.code==='Equal'||e.code==='NumpadAdd')zoomer(1);else if(e.code==='Minus'||e.code==='NumpadSubtract')zoomer(-1)});
@@ -360,7 +360,7 @@ function manette(dt){
   if(vient(9)||vient(8)){basculerPause();avantB=B;return}
   const menu=document.querySelector('.ecran.vu');
   if(menu){const x=(B[15]?1:0)-(B[14]?1:0)||(Math.abs(ax(0))>.55?Math.sign(ax(0)):0),y=(B[13]?1:0)-(B[12]?1:0)||(Math.abs(ax(1))>.55?Math.sign(ax(1)):0);if(!x&&!y)navT=0;else if(horl()>navT){navT=horl()+(navT?170:330);naviguer(x,y)}
-    if(vient(0)){S.init();const f=document.activeElement;if(f&&menu.contains(f))f.click();else viserMenu()}if(vient(1)){if(menu.id==='regl')retourReglages();else if(menu.id==='carte')titre();else if(menu.id==='arbre')ecranCarte();else if(menu.id==='aide')$('aideF').click();else if(menu.id==='neuf')$('neufF').click();else if(menu.id==='decouv')$('dS').click();else if(menu.id==='conf')$('confN').click();else if(menu.id==='diff')titre()}avantB=B;return}
+    if(vient(0)){S.init();if(menu.id==='titre'&&(lancerIntro()||passerIntro())){avantB=B;return}const f=document.activeElement;if(f&&menu.contains(f))f.click();else viserMenu()}if(vient(1)){if(menu.id==='regl')retourReglages();else if(menu.id==='carte')titre();else if(menu.id==='arbre')ecranCarte();else if(menu.id==='aide')$('aideF').click();else if(menu.id==='neuf')$('neufF').click();else if(menu.id==='decouv')$('dS').click();else if(menu.id==='conf')$('confN').click();else if(menu.id==='diff')titre()}avantB=B;return}
   if(etat==='jeu'&&!pause){
     const sx=ax(0),sy=ax(1),l=Math.hypot(sx,sy),R=roue&&!outil;if(R){if(l>.5){const a=Math.atan2(sy,sx);let b=0,q=-2;roue.l.forEach((it,i)=>{const c=Math.cos(it.a-a);if(c>q){q=c;b=i}});if(b!==roue.sel)nommer(b)}const s=(vient(15)||vient(5)?1:0)-(vient(14)||vient(4)?1:0);if(s)nommer((roue.sel+s+roue.l.length)%roue.l.length)}else if(l>.18){const v=(l-.18)/.82*(B[10]?420:230)*dt;curseur.y=clamp(curseur.y-sx/l*v,40,HT-6);curseur.x=clamp(curseur.x+sy/l*v,X0+4,X1-4)}
     const rx=ax(2),ry=ax(3);if(Math.hypot(rx,ry)>.2){cam.x+=rx*330*dt;cam.y+=ry*330*dt;borner();curseur.x=clamp(curseur.x,cam.y+HAUTBAR/ech+8,cam.y+vh-BASBAR/ech-8);curseur.y=clamp(curseur.y,HT-cam.x-vw+16,HT-cam.x-16)}
@@ -377,7 +377,7 @@ function naviguer(dx,dy){const l=boutonsMenu(),c=document.activeElement;if(!l.in
 /* ---------- écrans ---------- */
 // L'affiche derrière les menus : on ne la repeint que si la scène ou la taille de l'écran change
 let toileCle='',issueFin='';
-function decorer(id){const sc=id==='titre'?'titre':id==='attente'?'mission':id==='fin'?issueFin:'';$('intro').hidden=!sc;if(sc==='titre')ouvrirIntro();else if(sc)ouvrirScene(sc,sc==='mission'?missionSel:mission.id,sc==='mission'?(campagne.hero&&HEROS[campagne.hero]?campagne.hero:''):hero?.id||'');else intro.actif=false;const c=$('toile'),m=id==='neuf'&&etat==='fini'?mission.id:/^(herosE|bonus|arbre)$/.test(id)?missionSel:'';c.hidden=!m;if(!m)return;
+function decorer(id){const sc=id==='titre'?'titre':id==='attente'?'mission':id==='fin'?issueFin:'';$('intro').hidden=!sc;if(sc==='titre')ouvrirIntro();else if(sc)ouvrirScene(sc,sc==='mission'?missionSel:mission.id,sc==='mission'?(campagne.hero&&HEROS[campagne.hero]?campagne.hero:''):hero?.id||'');else{intro.actif=false;S.taireG()}const c=$('toile'),m=id==='neuf'&&etat==='fini'?mission.id:/^(herosE|bonus|arbre)$/.test(id)?missionSel:'';c.hidden=!m;if(!m)return;
   const[w,h]=tailleScene(),l=clamp(Math.round(HA*w/h),150,340),qui=[],o={qui,issue:'',centre:.73},k=[m,l,qui,o.issue].join();if(k===toileCle)return;toileCle=k;affiche(c,m,l,o)}
 const montrer=id=>{decorer(id);for(const e of document.querySelectorAll('.ecran'))e.classList.toggle('vu',e.id===id);scene.classList.toggle('encours',!id);if(id)setTimeout(viserMenu,30);if(id==='bonus'||id==='herosE')calibrer();if(id==='carte')fixerFiche()};
 let enCours=false,avant='',missionSel=PREMIERE,compSel='tireurs';
@@ -551,4 +551,5 @@ img.onload=async()=>{
   if(!ok){nouvellePartie('somme',1914);etat='titre'}else enCours=true;if(enCours&&MISSIONS[mission.id])missionSel=mission.id;else missionSel=Object.keys(MISSIONS).filter(m=>ouverte(m,campagne.etoiles)&&!campagne.etoiles[m]?.e)[0]||PREMIERE;peindre(0,0,W,HT);centrer(W/2,560);pause=true;titre();$('chargement').classList.remove('vu');window.pret=1;requestAnimationFrame(cadre)};
 if(new URLSearchParams(location.search).get('debug'))window.__jeu={etat:()=>({etat,phase,vague,argent,moral,ennemis:ennemis.length,defs:defs.length}),poser,lancerVague,tick,donner:n=>{argent+=n;majNec=true}};
 img.src=ATLAS.img;
-$('titre').addEventListener('pointerdown',()=>passerIntro());
+// un clic et non un appui : sur iPhone, seul le doigt qui se lève ouvre le son
+$('titre').addEventListener('pointerdown',()=>passerIntro());$('titre').addEventListener('click',()=>lancerIntro());

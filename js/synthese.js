@@ -2,9 +2,10 @@
 // Fabrique les sons du jeu, échantillon par échantillon, une fois au chargement. Aucun fichier, aucun contexte audio : Node peut les mesurer.
 // Principes : pas de bruit blanc brut, une attaque d'au moins 2 ms, une fin à zéro, presque rien au-dessus de 6 kHz.
 const FE=32000;                         // fréquence d'échantillonnage
+let MAT_SON;                           // les matières, prêtées à js/generique.js
 const SONS=(()=>{
   const TP=2*Math.PI,al=()=>Math.random()*2-1,neuf=d=>new Float32Array(Math.ceil(d*FE));
-  const pb=(x,f)=>{let y=0,z=0;for(let i=0;i<x.length;i++){const c=typeof f==='function'?f(i/FE):f,k=1-Math.exp(-TP*c/FE);y+=k*(x[i]-y);z+=k*(y-z);x[i]=z}return x};   // passe-bas doux, 12 dB par octave
+  const pb=(x,f)=>{let y=0,z=0,k=0;const m=typeof f==='function';for(let i=0;i<x.length;i++){if(!(i&15)&&(m||!i))k=1-Math.exp(-TP*(m?f(i/FE):f)/FE);y+=k*(x[i]-y);z+=k*(y-z);x[i]=z}return x};   // passe-bas doux, 12 dB par octave
   const ph=(x,f)=>{let y=0;const k=1-Math.exp(-TP*f/FE);for(let i=0;i<x.length;i++){y+=k*(x[i]-y);x[i]-=y}return x};
   const bruit_=d=>{const x=neuf(d);let a=0,b=0,c=0;for(let i=0;i<x.length;i++){const w=al();a=.997*a+w*.099;b=.963*b+w*.2965;c=.57*c+w*1.0526;x[i]=(a+b+c+w*.1848)*.16}return x};   // bruit rose
   const env=(x,att,tau)=>{const n=x.length,q=Math.min(n,.04*FE|0);for(let i=0;i<n;i++){const t=i/FE;x[i]*=(t<att?.5-.5*Math.cos(Math.PI*t/att):Math.exp(-(t-att)/tau))*(i>n-q?(n-i)/q:1)}return x};
@@ -19,6 +20,7 @@ const SONS=(()=>{
   const boucle=(x,f)=>{const n=f*FE|0,o=x.slice(0,x.length-n);for(let i=0;i<n;i++){const k=i/n;o[i]=x[i]*Math.sqrt(k)+x[x.length-n+i]*Math.sqrt(1-k)}return o};   // fondu : la boucle ne s'entend pas
   const r=(a,b)=>a+Math.random()*(b-a);
   const explosion=(d,f,g,tau)=>niveau(mix([env(pb(bruit_(d),t=>90+f*Math.exp(-t/.11)),.004,tau),1.5],[env(onde(d,g*2.3,g,.07),.003,tau*.6),.5],[env(pb(ph(bruit_(d),180),t=>260+700*Math.exp(-t/.5)),.09,tau*1.3),.55],[env(pb(ph(ph(bruit_(d),380),380),1400),.006,tau*.75),2.2]),.9);
+  MAT_SON={TP,r,neuf,pb,ph,bruit_,env,onde,vague_,air,bois,peau,explosion,mix};
   return{
     fusil:[4,()=>{const k=r(.88,1.14);return niveau(mix([env(pb(ph(bruit_(.5),260),t=>500*k+3600*k*Math.exp(-t/.022)),.002,.045),1.5],[env(onde(.2,300*k,120,.02),.002,.04),.55],[env(pb(ph(bruit_(.5),260),1100*k),.02,.12),1.3]),.7)}],
     rafale:[4,()=>{const k=r(.9,1.12);return niveau(mix([env(pb(ph(bruit_(.2),220),t=>450*k+2300*k*Math.exp(-t/.014)),.002,.026),1.4],[env(onde(.14,330*k,190,.014),.002,.03),.45]),.6)}],

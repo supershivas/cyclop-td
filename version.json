@@ -1,9 +1,8 @@
 {
-  "version": "0.42.0",
+  "version": "0.43.0",
   "date": "2026-12-28",
   "changes": [
-    "Cinq nouveaux portraits de héros, dessinés à la main",
-    "L'avalanche est refaite, et chaque événement de carte ne sert plus qu'une fois",
-    "Baïonnette au canon : tes hommes sortent vraiment de la tranchée"
+    "Une nouvelle intro, avec du son : touche « Jouer » pour la lancer.",
+    "Trois nouveaux plans : les cinq héros, la charge des poilus et la gueule du canon."
   ]
 }

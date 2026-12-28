@@ -268,3 +268,5 @@ button.tVoix{flex:none}.neuf>.tVoix{position:absolute;right:10px;top:10px;z-inde
 @media(max-width:700px){#aReste b{font-size:36px}#aReste span{font-size:16px}.discret,#aOk.discret,#aOk.discret.non{font-size:15px;padding:0 7px}#aActes{gap:6px}}
 @media(max-height:430px){#aReste{padding:1px 14px 1px 10px;box-shadow:0 0 0 2px var(--ink),0 0 0 4px var(--creme),0 0 0 6px var(--ink)}#aReste b{font-size:38px}#aReste .ic{width:36px!important;height:auto!important}#aReste span{font-size:16px}}
 @media(max-height:350px){#arbre>.plein{min-height:0;gap:8px}#aReste b{font-size:32px}#aReste .ic{width:30px!important}}
+/* avant l'intro : un seul bouton, tout l'écran répond */
+#lancer{position:absolute;left:50%;bottom:calc(16px + var(--b));translate:-50% 0;min-width:190px;font-size:32px}#lancer[hidden]{display:none}#titre:has(#lancer:not([hidden])){cursor:pointer}
