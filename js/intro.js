@@ -54,27 +54,35 @@ function creteI(){const x=intro.x,l=intro.l;
   x.fillStyle='#1c0b2e';for(let X=-8;X<l+8;X+=2)x.fillRect(X,168+Math.sin(X/31)*4+Math.sin(X/11)*2|0,2,HI);for(let i=-1;i<l/38+1;i++){const X=i*38+i*i%7,Y=170+Math.sin(X/31)*4|0;for(let j=0;j<22;j++){x.fillRect(X+j*.5|0,Y+4-j,2,1);x.fillRect(X+11-j*.5|0,Y+4-j,2,1)}for(let j=0;j<38;j++)for(const q of[-10,-3])x.fillRect(X+5+j,Y+q+Math.sin(j/38*PI)*4|0,1,1)}}
 function braisesI(t){const x=intro.x,l=intro.l;
   for(let i=0;i<34;i++){const v=(t*(.12+bruitI(i)*.16)+bruitI(i*3))%1,X=(bruitI(i*7)*l+Math.sin(t*1.3+i)*9+v*26)%l,Y=240-v*(HI+20);x.fillStyle=i%3?'#ff9630':'#ffe88a';x.fillRect(X|0,Y|0,i%5?1:2,i%5?1:2)}}
-/* ---- la relève : les unités du jeu passent à contre-jour sur la crête. Ce sont leurs vraies images de marche, ramenées à quatre teintes de nuit, un filet de feu sur le dessus :
-   des silhouettes dessinées exprès étaient « trop éloignées des unités du jeu » (Jérôme). Tout ne dépend que de t ---- */
-const CONTREJ=new Map(),TEINTES_R=['#12061c','#2c1038','#54204e','#94425a'].map(c=>rgbI(c)),FEU_R=rgbI('#ff8a3a');
-function ombreI(n,i){const k=n+i;if(CONTREJ.has(k))return CONTREJ.get(k);const f=D[n]?.[i];if(!f||!deboutPour())return null;const w=f[2],h=f[3],o=document.createElement('canvas');o.width=w;o.height=h;const q=o.getContext('2d',{willReadFrequently:true});q.drawImage(imgD,f[0],f[1],w,h,0,0,w,h);
-  const m=q.getImageData(0,0,w,h),d=m.data,plein=(X,Y)=>Y>=0&&d[(Y*w+X)*4+3]>127;
-  for(let Y=h-1;Y>=0;Y--)for(let X=0;X<w;X++){const a=(Y*w+X)*4;if(d[a+3]<128){d[a+3]=0;continue}const v=(d[a]*.3+d[a+1]*.59+d[a+2]*.11)/255,c=Y<h*.55&&!plein(X,Y-1)?FEU_R:TEINTES_R[v<.17?0:v<.36?1:v<.58?2:3];d[a]=c[0];d[a+1]=c[1];d[a+2]=c[2];d[a+3]=255}
-  q.putImageData(m,0,0);const r=[o,f[4],f[5]];CONTREJ.set(k,r);return r}
+/* ---- la relève : les unités du jeu passent à contre-jour, sur plusieurs profondeurs. Leurs vraies images de marche, en aplat, sans aucun détail dedans (choix de Jérôme ; il a refusé
+   des silhouettes dessinées exprès, trop loin des unités du jeu, puis les mêmes unités avec leurs traits, et le camion). Tout ne dépend que de t ---- */
+const CONTREJ=new Map();
+// l'image sans son contour d'encre : gardé, il faisait du sabre une massue et collait les jambes
+const MAIGRE=new Map();
+function maigreI(n,i,f){const k=n+i;if(MAIGRE.has(k))return MAIGRE.get(k);const w=f[2],h=f[3],o=document.createElement('canvas');o.width=w;o.height=h;const q=o.getContext('2d',{willReadFrequently:true});q.drawImage(imgD,f[0],f[1],w,h,0,0,w,h);const m=q.getImageData(0,0,w,h),s=m.data.slice(),A=(X,Y)=>X<0||Y<0||X>=w||Y>=h?0:s[(Y*w+X)*4+3];
+  for(let Y=0;Y<h-1;Y++)for(let X=0;X<w;X++){const a=(Y*w+X)*4;if(s[a]*.3+s[a+1]*.59+s[a+2]*.11<44&&!(A(X-1,Y)&&A(X+1,Y)&&A(X,Y-1)&&A(X,Y+1)))m.data[a+3]=0}
+  q.putImageData(m,0,0);MAIGRE.set(k,o);return o}
+function ombreI(n,i,k,c){const cle=n+i+'_'+k+c;if(CONTREJ.has(cle))return CONTREJ.get(cle);const f=D[n]?.[i];if(!f||!deboutPour())return null;const w=Math.ceil(f[2]*k),h=Math.ceil(f[3]*k),o=document.createElement('canvas');o.width=w;o.height=h;const q=o.getContext('2d',{willReadFrequently:true});q.imageSmoothingEnabled=k!==1;q.drawImage(maigreI(n,i,f),0,0,f[2]*k,f[3]*k);
+  const m=q.getImageData(0,0,w,h),d=m.data,[r,v,b]=rgbI(c);for(let a=0;a<d.length;a+=4){const p=d[a+3]>(k<1?74:112);d[a]=r;d[a+1]=v;d[a+2]=b;d[a+3]=p?255:0}   // taillé net : la même taille de pixel à toutes les distances
+  q.putImageData(m,0,0);const s=[o,Math.round(f[4]*k),Math.round(f[5]*k)];CONTREJ.set(cle,s);return s}
 const solI=X=>168+Math.sin(X/31)*4+Math.sin(X/11)*2;
 // qui passe, et à combien de pixels derrière le précédent
-const DEFILE=[['h_capitaine_marche',0],['fr_marche',20],['fr_marche',15],['fr_marche',16],['fr_marche',14],['h_costaud_marche',21],['fr_marche',18],['chien',15],['h_tireuse_marche',44],['fr_marche',18],['fr_marche',15],['h_dynamiteur_marche',18],['camion',52],['h_infirmiere_marche',36],['fr_marche',17],['fr_marche',15],['fr_marche',16]],LONG_D=DEFILE.reduce((a,b)=>a+b[1],0)+46;
-function releveI(t,x,l,sol){const cote=dE(-PI/2),v=13,n=Math.ceil((l+90)/LONG_D),tout=LONG_D*n;let q=0;DEFILE.forEach(([g_,e],i)=>{q+=e;for(let j=0;j<n;j++){const X=(((t*v-q+l*.72+j*LONG_D)%tout)+tout)%tout-40;if(X>l+40)continue;
-  const p=Math.floor(t*(g_==='chien'?8:5.5)+bruitI(i*3)*4),o=ombreI(g_,g_==='camion'?cote:g_==='chien'?p%D.chien.length:cote*4+p%4);if(o)x.drawImage(o[0],Math.round(X)-o[1],Math.round(sol(X))-o[2])}})}
+const DEFILE=[['h_capitaine_marche',0],['fr_marche',23],['fr_marche',17],['fr_marche',18],['fr_marche',17],['h_costaud_marche',24],['fr_marche',21],['chien',17],['h_tireuse_marche',58],['fr_marche',21],['fr_marche',18],['h_dynamiteur_marche',21],['h_infirmiere_marche',62],['fr_marche',21],['fr_marche',17],['fr_marche',19]],LONG_D=DEFILE.reduce((a,b)=>a+b[1],0)+66;
+// un rang : k la taille, c la teinte, d le décalage de départ. Plus il est près, plus il est grand, sombre et rapide
+function rangI(t,x,l,sol,k,c,d){const cote=dE(-PI/2),L=LONG_D*k,n=Math.ceil((l+100)/L),tout=L*n;let q=0;DEFILE.forEach(([g_,e],i)=>{q+=e*k;for(let j=0;j<n;j++){const X=(((t*13*k-q+d+j*L)%tout)+tout)%tout-45;if(X>l+45)continue;
+  const p=Math.floor(t*(g_==='chien'?8:5.5)+bruitI(i*3+d)*4),o=ombreI(g_,g_==='chien'?p%D.chien.length:cote*4+p%4,k,c);if(o)x.drawImage(o[0],Math.round(X)-o[1],Math.round(sol(X))+1-o[2])}})}
 /* ---- avant le premier toucher : la nuit, une lueur qui bat comme un cœur derrière la crête ---- */
 const GROS_A=2;   // le plan entier est peint deux fois plus petit, puis agrandi : les unités et le décor gardent la même taille de pixel
 function peindreAttente(t){const c=intro.chaud||0;if(c<5&&deboutPour()){intro.chaud=c+1;c<4?chargeI(PLANS.charge+(c+.1)/14):peindreIntro(FIN_INTRO)}   // la charge et l'affiche se préparent ici : au premier passage, elles perdaient trois images
   const l=Math.ceil(intro.l/GROS_A),h=Math.ceil(HI/GROS_A);let p=intro.att;if(!p||p.c.width!==l||p.c.height!==h){const e=()=>{const k=document.createElement('canvas');k.width=l;k.height=h;return k};p=intro.att={c:e(),f:e(),pas:-1};p.x=p.c.getContext('2d');p.y=p.f.getContext('2d');p.d=p.y.createImageData(l,h);p.u=new Uint32Array(p.d.data.buffer)}
-  const x=p.x,u=p.u,C=PALU.nuit,b=t%1.7,bat=Math.exp(-b*5)+.7*Math.exp(-Math.abs(b-.28)*9),Y0=h-24,sol=X=>Y0+Math.sin(X/23)*1.8+Math.sin(X/9);
-  if(Math.floor(t*12)!==p.pas){p.pas=Math.floor(t*12);for(let y=0;y<h;y++)for(let X=0;X<l;X++){const q=clamp(3.9+bat*.35-Math.hypot((X-l/2)*.36,(y-Y0+4)*1.15)/22,0,4),k=q|0;u[y*l+X]=C[q-k>B4[(y&3)*4+(X&3)]+.5?k+1:k]}p.y.putImageData(p.d,0,0)}
-  x.drawImage(p.f,0,0);x.fillStyle='#1c0b2e';for(let X=0;X<l;X++)x.fillRect(X,Math.round(sol(X)),1,h);releveI(t,x,l,X=>sol(X)+1);
+  const x=p.x,u=p.u,C=PALU.nuit,b=t%1.7,bat=Math.exp(-b*5)+.7*Math.exp(-Math.abs(b-.28)*9),Y0=h-23,sol=X=>Y0+Math.sin(X/23)*1.8+Math.sin(X/9);
+  if(Math.floor(t*12)!==p.pas){p.pas=Math.floor(t*12);for(let y=0;y<h;y++)for(let X=0;X<l;X++){const q=clamp(4.7+bat*.35-Math.hypot((X-l/2)*.3,(y-Y0+16)*1.25)/19,0,4),k=q|0;u[y*l+X]=C[q-k>B4[(y&3)*4+(X&3)]+.5?k+1:k]}p.y.putImageData(p.d,0,0)}
+  // trois crêtes, chacune avec son rang : loin et pâle, au milieu, puis tout près et presque noir
+  x.drawImage(p.f,0,0);const plan=(sol,k,c,d)=>{rangI(t,x,l,sol,k,c,d);x.fillStyle=c;for(let X=0;X<l;X++)x.fillRect(X,Math.round(sol(X)),1,h)};
+  plan(X=>Y0-14+Math.sin(X/37+2)*2.4+Math.sin(X/13),.62,'#6a1c48',l*.55);plan(sol,1,'#300f3a',l*.8);
   // devant eux, des piquets et leur fil, plus bas que les hommes
-  x.fillStyle='#12061c';for(let i=0;i<l/31+1;i++){const X=i*31+i*i%7-6,Y=Math.round(sol(X))+5;for(let j=0;j<10;j++){x.fillRect(X+(j*.5|0),Y-j,1,1);x.fillRect(X+5-(j*.5|0),Y-j,1,1)}for(let j=0;j<31;j++)x.fillRect(X+3+j,Y-6+Math.round(Math.sin(j/31*PI)*3),1,1)}
+  x.fillStyle='#1c0b2e';for(let i=0;i<l/31+1;i++){const X=i*31+i*i%7-6,Y=Math.round(sol(X))+5;for(let j=0;j<10;j++){x.fillRect(X+(j*.5|0),Y-j,1,1);x.fillRect(X+5-(j*.5|0),Y-j,1,1)}for(let j=0;j<31;j++)x.fillRect(X+3+j,Y-6+Math.round(Math.sin(j/31*PI)*3),1,1)}
+  plan(X=>h+2+Math.sin(X/29+4)*1.4,1.5,'#0d0416',l*.3);
   for(let i=0;i<26;i++){const v=(t*(.12+bruitI(i)*.16)+bruitI(i*3))%1,X=(bruitI(i*7)*l+Math.sin(t*1.3+i)*5+v*14)%l;x.fillStyle=i%3?'#ff9630':'#ffe88a';x.fillRect(X|0,h-v*(h+10)|0,1,1)}
   const g_=intro.x;g_.setTransform(1,0,0,1,0,0);g_.globalAlpha=1;g_.imageSmoothingEnabled=false;g_.drawImage(p.c,0,0,l*GROS_A,h*GROS_A)}
 /* ---- la charge : les vrais soldats du jeu, leurs images de marche, agrandis quatre fois avec leur décor. Jérôme a refusé des silhouettes lisses : tout le plan a donc la même taille de pixel ---- */
@@ -136,7 +144,7 @@ function peindreIntro(t){const x=intro.x,l=intro.l,pas=Math.floor(t*12),neuf=pas
   x.fillStyle='#76183f';for(let i=0;i<7;i++){const w=60+i*17%50,X=((i*97+t*(3+i%3*2))%(l+160))-120|0,Y=18+i*19%90|0;for(let j=0;j<4;j++)x.fillRect(X+j*7,Y-j,w-j*15,1)}
   const m=l/2,vie=Math.floor(t*6);x.fillStyle='#2a1530';if(HAUT)for(const q of[-1,1])x.fillRect(m+q*55-6|0,-30,11,40);{const Y=4+(vie%8<4?0:1);spI('colosse',m-120,Y);if(t>P.haut-.05){x.fillStyle='#120814';for(const X of[93,130])x.fillRect(m-120+X|0,Y+34,17,8)}}   // ses petits yeux dépassaient entre les lettres du titre
   fumeeIntro(t);x.save();x.setTransform(1,0,0,1,dx,dy);x.translate(-2,-2);intro.f.peindre(x,0,0,l+4,HI+4);x.restore();
-  if(t>P.affiche)releveI(t,x,l,X=>solI(X)+1);creteI();
+  if(t>P.affiche){rangI(t,x,l,X=>solI(X)-3,1,'#5c1a48',l*.55);rangI(t,x,l,solI,1.55,'#1c0b2e',l*.86)}creteI();
   const lueur=Math.sin(t*2.2)>.2?1:0;x.fillStyle='#fff2b0';for(const q of[-1,1])if(lueur)x.fillRect(m+q*36-9|0,93,18,1);
   // les héros bondissent, puis respirent
   const R=clamp((l-520)*.18,-52,0),a=sortie(entre(t,P.affiche+.02,P.affiche+.2)),b=sortie(entre(t,P.affiche+.08,P.affiche+.26)),so=vie%10<5?0:1,cX=R-42+(a-1)*230,tX=l-182-R+(1-b)*230,Yh=44;

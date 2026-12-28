@@ -1,7 +1,7 @@
 # Changelog
 
 ## 0.44.1 — 2026-12-28
-- Écran de départ : le bouton « Jouer » est au milieu. Derrière, les soldats du jeu, les cinq héros, un camion et un chien passent à contre-jour sur la crête.
+- Écran de départ : le bouton « Jouer » est au milieu. Derrière, les soldats du jeu, les cinq héros et un chien passent à contre-jour, de près et de loin.
 - Un tambour et une corne grave quand l'illustration d'une mission arrive ; une vraie explosion quand elle est trouée pour lancer la bataille. À la trêve, c'est une boule de neige.
 - Un petit bruit de bois sur chaque bouton.
 
