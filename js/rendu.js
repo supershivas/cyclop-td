@@ -11,6 +11,7 @@ const enVue=(x,y,m=34)=>{const X=HT-1-y-cam.x,Y=x-cam.y;return X>-m&&X<vw+m&&Y>-
 const dS=a=>((Math.round(a/(PI/8))+4)%16+16)%16;   // la même en seize, pour les pièces lourdes et les véhicules
 const dE=a=>(dir8(a)+2)%8;                       // angle du monde -> rangée de la planche, un quart de tour plus loin
 function spr(n,i,x,y,ox=0,oy=0){if(tq&&debout(n,i,x,y,ox,oy))return;const q=F[n],f=q[i%q.length];g.drawImage(img,f[0],f[1],f[2],f[3],Math.round(HT-1-y-cam.x-f[2]/2+ox),Math.round(x-cam.y-f[3]/2+oy),f[2],f[3])}
+const COUCHE={fantassin:'de',grenadier:'e_grenadier',officier:'e_officier',flamme:'e_flamme',gazier:'e_gazier',mitrailleur:'e_mitrailleur',cuirasse:'e_cuirasse'};   // qui se plaque au sol sous les balles
 const poilu=s=>(fr().tenue||'fr')+'_'+s;
 function borner(){const a=X0-HAUTBAR/ech-4,b=X1-vh+BASBAR/ech+4;cam.x=vw>HT?(HT-vw)/2:clamp(cam.x,0,HT-vw);cam.y=a>b?(a+b)/2:clamp(cam.y,a,b)}
 let lc,lg,lim,ld,lb,lj,lw,lh;const ombre=document.createElement('canvas');lg=ombre.getContext('2d');
@@ -345,7 +346,7 @@ function rendre(dt){
   for(const c of camions)if(enVue(c.x,c.y)){spr('camion',dE(c.a),c.x,c.y);jauge(PX(c.x,c.y),PY(c.x,c.y)-19,c.pv/CAMION.pv,18)}
   dessinerPlaces();dessinerPertes();dessinerFours();dessinerAuras();for(const d of defs)if(enVue(d.x,d.y)){const n=pileD?pileD.length:0;dessinerDef(d);if(pileD&&!DEFENSES[d.id].trait)for(let i=n;i<pileD.length;i++)pileD[i][10]=d}
   for(const v of ennemis)if(enVue(v.x,v.y,80)){const q=T-v.ne,k=q>=0&&q<2.4?(1-q/2.4)*64:0,e=k&&v.y<120?Object.create(v,{y:{value:v.y-k}}):v,c=ENNEMIS[e.t],i=dE(e.a);qui_(v.k*31.7%1);if(!c.r)spr('ombre',0,e.x,e.y,2,3);
-    if(e.c>0&&e.t==='fantassin')spr('de_rampe',i*4+(e.k*4|0),e.x,e.y);else if(c.lourd){const ph=phaseDe(e),br=c.geant&&ph>0,ab=ph&&(F[c.sprite+'_'+ph]?'_'+ph:F[c.sprite+'_x']?'_x':'')||'';spr(c.sprite+ab,e.t==='colosse'?dS(e.a):dS(e.a)*2+(Math.floor(e.p)&1),e.x,e.y,0,c.geant&&!e.stop&&(T*10&1)?1:0);if(e.t==='colosse')spr('e_colosse_t',dS(e.vise??e.a),e.x,e.y);if(c.geant)for(let q=0;q<(br?3:1);q++){const[a,b]=coin(e.a,-c.r*1.1,(q-1)*9);spr(br?'fumee':'vapeur',(T*3+q|0)%4,e.x+a,e.y+b,0,-((T*14+q*7)%16))}}else{
+    if(e.c>0&&!(e.tenu>0)&&COUCHE[e.t])spr(COUCHE[e.t]+'_rampe',i*4+(e.k*4|0),e.x,e.y);else if(c.lourd){const ph=phaseDe(e),br=c.geant&&ph>0,ab=ph&&(F[c.sprite+'_'+ph]?'_'+ph:F[c.sprite+'_x']?'_x':'')||'';spr(c.sprite+ab,e.t==='colosse'?dS(e.a):dS(e.a)*2+(Math.floor(e.p)&1),e.x,e.y,0,c.geant&&!e.stop&&(T*10&1)?1:0);if(e.t==='colosse')spr('e_colosse_t',dS(e.vise??e.a),e.x,e.y);if(c.geant)for(let q=0;q<(br?3:1);q++){const[a,b]=coin(e.a,-c.r*1.1,(q-1)*9);spr(br?'fumee':'vapeur',(T*3+q|0)%4,e.x+a,e.y+b,0,-((T*14+q*7)%16))}}else{
       const t=depuis(e.tire),tenu=e.tenu>0&&!c.r,k=tenu?(T*3+e.k*9)%1:0,[a,b]=tenu?coin(e.a,k<.3?3:0,0):[0,0];   // au contact, il se fend
       if(c.grenade&&t<.55)spr('e_grenadier_lance',i,e.x,e.y);else if(e.t==='fantassin'&&(tenu||t<.45))spr('de_tir',i*3+(t<.12?1:0),e.x+a,e.y+b);
       else if(e.t==='cavalier'){const o=(e.k*97|0)%3;e.tenu>0||e.stop&&t<.7?spr('e_cavalier_cabre',o*32+i*4+((T*7+e.k*4|0)&3),e.x,e.y):e.stop?spr('e_cavalier_arret',o*32+i*4+((T*3+e.k*4|0)&3),e.x,e.y):spr('e_cavalier',o*64+i*8+(Math.floor(e.p*2)&7),e.x,e.y)}   // la robe vient de e.k

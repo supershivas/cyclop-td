@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.37.1 — 2026-12-28
+
+- Quand le dernier ennemi tombe, la vague est finie : plus de soldats qui s'enfuient, sortis de nulle part.
+- L'ennemi couché sous les balles est redessiné : son vrai casque, son visage, son sac et son fusil, dans toutes les directions. Grenadiers, officiers et autres se couchent aussi.
+
 ## 0.37.0 — 2026-12-28
 
 - Chaque unité change d'aspect à chaque niveau : le petit canon finit géant, la tente des sapeurs devient une usine.

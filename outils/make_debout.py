@@ -124,12 +124,6 @@ def chute(sp,f,r):                                 # il chancelle, tombe à geno
         for x in range(im.width):
             if p[x,y][3] and 0<=x+8+d<o.width and y+e<o.height: q[x+8+d,y+e]=p[x,y]
     s=(o,ox+8,oy); return mir(s) if g else s
-def rampe(sp,f,r):
-    g=r in(3,4,5); im=Image.new('RGBA',(44,42),(0,0,0,0)); d=ImageDraw.Draw(im); y=30; k=[0,1,2,1][f]
-    d.rectangle([5+k,y,12,y+1],fill=rgb(sp.pant[1]));d.rectangle([7-k,y+1,13,y+2],fill=rgb(sp.pant[0]));d.rectangle([4+k,y,5+k,y+1],fill=rgb('#2a2028'))
-    d.rectangle([12,y-2,20,y+1],fill=rgb(sp.coat[0]));d.line([12,y+1,20,y+1],fill=rgb(sp.coat[1]));d.line([13,y-2,19,y-2],fill=rgb(sp.coat[2]));d.line([18,y+1,23+k,y+1],fill=rgb(sp.coat[0]),width=2)
-    d.rectangle([20,y-6,24,y-2],fill=rgb('#ecb48a'));d.point((23,y-4),fill=rgb('#22141c'));c1,c2=('#6e7a62','#a4b094') if sp.tete=='stahl' else('#33303c','#66647a'); d.rectangle([19,y-8,24+(sp.tete=='stahl'),y-6],fill=rgb(c1)); d.line([20,y-9,23,y-9],fill=rgb(c2))
-    s=(cerne(im),17,32); return mir(s) if g else s
 # ---- les solides : des boîtes tournées pour de vrai, donc seize directions justes
 def bouche(r,f):
     s=Sol(26,26,13,13,r*math.pi/4); d=ImageDraw.Draw(s.im); x,y=s.c,s.s
@@ -296,7 +290,7 @@ def hommes():
         s=SP[n]; A[n+'_marche']=[homme(s,'marche',f,r) for r in range(8) for f in range(4)]; A[n+'_tir']=[homme(s,'tir',f,r) for r in range(8) for f in range(3)]; A[n+'_lance']=[homme(s,'lance',f,r) for r in range(8) for f in range(2)]; A[n+'_mort']=[couche(s,v) for v in range(8)]
         for p_,k_ in(('joie',2),('salue',1),('fume',4),('mange',4)): A[n+'_'+p_]=[homme(s,p_,f,r) for r in(0,2) for f in range(k_)]
         if n[0]!='d': k=Spec(s.tete,s.coat,s.pant,s.sac,s.mous,'rien',s.xyz,None,s.armc); A[n+'_canon']=[homme(k,'marche',f,r) for r in range(8) for f in range(4)]; A[n+'_charge']=[homme(k,'charge',f,r) for r in range(8) for f in range(3)]; A[n+'_sert']=[homme(k,'sert',f,r) for r in range(8) for f in range(4)]; A[n+'_leve']=[homme(k,'leve',0,r) for r in range(8)]; A[n+'_pelle']=[homme(k,'pelle',f,r) for r in range(8) for f in range(3)]; A[n+'_rampe']=[homme(s,'abri',f,r) for r in range(8) for f in range(4)]
-    [A.update({n+'_rampe':[rampe(SP[n],f,r) for r in range(8) for f in range(4)],n+'_chute':[chute(SP[n],f,r) for r in range(8) for f in range(3)]}) for n in('de','d16')]
+    [A.update({n+'_chute':[chute(SP[n],f,r) for r in range(8) for f in range(3)]}) for n in('de','d16')]; import debout_couche; debout_couche.ajouter(A,SP)
     for n in('gazier','grenadier','officier','flamme','mitrailleur','cuirasse'): A['e_'+n]=[homme(SP['e_'+n],'marche',f,r) for r in range(8) for f in range(4)]
     A['e_grenadier_lance']=[homme(SP['e_grenadier'],'lance',0,r) for r in range(8)]; import debout_chevaux; debout_chevaux.ajouter(A,homme,Spec,couche)
     for h in('capitaine','tireuse','dynamiteur','infirmiere','costaud'): A['h_'+h+'_marche']=[heros(h,'marche',f,r) for r in range(8) for f in range(4)]; A['h_'+h+'_tir']=[heros(h,'tir',f,r) for r in range(8) for f in range(2)]

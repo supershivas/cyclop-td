@@ -1,16 +1,16 @@
 'use strict';
-// La vie du champ de bataille : hommes au repos, bêtes, traces de pas, joie et fuite. Dessin seul : la simulation n'en sait rien, et le hasard est celui du dessin.
+// La vie du champ de bataille : hommes au repos, bêtes, traces de pas et joie. Dessin seul : la simulation n'en sait rien, et le hasard est celui du dessin.
 const FAUNE={lisiere:{corbeau:3,lapin:2,papillon:4},meuse:{pigeon:3,lapin:1,chien:1},col:{lapin:2,corbeau:3},saillant:{rat:2,corbeau:3,chien:1},redoute:{lapin:1,rat:1,chien:1},canal:{mouette:3,rat:1,chien:1},cretes:{lapin:2,corbeau:3},fort:{corbeau:3,rat:2,chien:1},voie:{rat:2,chien:1},coquelicots:{lapin:2,papillon:6,pigeon:3},casemates:{rat:3,chien:1},oise:{mouette:3,rat:1},bourbier:{rat:2,corbeau:3,chien:1},caillebotis:{mouette:3,rat:1},crete:{corbeau:3,rat:2,chien:1},treve:{lapin:3,corbeau:3,chien:1},usine:{rat:3,chien:1}};   // peu de bêtes : Jérôme en trouvait trop
-let betes=[],vieCle=null,phaseV='',joieT=-99,fuyards=[],pasL=[],colombe=null;const pasDe=new WeakMap(),blanche=()=>['col','treve','fort'].includes(mission.id)||neige>.42;
+let betes=[],vieCle=null,phaseV='',joieT=-99,pasL=[],colombe=null;const pasDe=new WeakMap(),blanche=()=>['col','treve','fort'].includes(mission.id)||neige>.42;
 const dansJeu=(m=20)=>({x:X0+m+alea2()*(X1-X0-2*m),y:210+alea2()*(YF-300)}),secBete=p=>eauAt(p.x,p.y)<.1&&!(mAt(p.x,p.y)===PIERRE&&hAt(p.x,p.y)>.8),coinSec=()=>{let p;for(let i=0;i<12;i++){p=dansJeu();if(secBete(p))return p}return p};
-function peuplerVie(){betes=[];fuyards=[];pasL=[];lanterne=placerLanterne();colombe=null;joieT=-99;phaseV=phase;const f=FAUNE[mission.id]||{};
+function peuplerVie(){betes=[];pasL=[];lanterne=placerLanterne();colombe=null;joieT=-99;phaseV=phase;const f=FAUNE[mission.id]||{};
   for(const n in f)for(let i=0,c=null;i<f[n];i++){const vol=/corbeau|mouette|pigeon/.test(n);if(vol&&i%3===0)c=coinSec();const p=vol?{x:c.x+alea2()*26-13,y:c.y+alea2()*30-15}:n==='chien'?{x:X0+40+i*60,y:YF-22}:n==='rat'?{x:X0+20+alea2()*380,y:YF-40-alea2()*160}:coinSec();betes.push({n,x:p.x,y:p.y,g:i,a:'pose',t:alea2()*4,s:alea2()*9,h:0,vx:0,vy:0,d:alea2()<.5?4:0})}}
 const danger=(b,r)=>ennemis.some(e=>!e.mort&&Math.abs(e.x-b.x)<r&&Math.abs(e.y-b.y)<r)||fx.some(f=>f.n==='explosion'&&Math.hypot(f.x-b.x,f.y-b.y)<r*2.2)||defs.some(d=>(d.va||d.m||T-d.ne<1.5)&&Math.hypot(d.x-b.x,d.y-b.y)<r*.6);
 const versB=(b,x,y,v)=>{const l=Math.hypot(x-b.x,y-b.y)||1;b.vx=(x-b.x)/l*v;b.vy=(y-b.y)/l*v;b.bx=x;b.by=y;if(Math.abs(b.vy)>1)b.d=b.vy<0?0:4};
 function vivre(dt){
   if(plan!==vieCle){vieCle=plan;peuplerVie()}
-  if(phase!==phaseV){if(phase==='prep'&&vague>0){joieT=T;for(let i=0;i<5;i++)fuyards.push({x:X0+50+alea2()*(X1-X0-100),y:190+alea2()*70,p:i,t:0})}else if(phase==='vague')colombe={x:W/2+alea2()*120-60,y:YF-10,t:0};phaseV=phase}
-  if(!dt)return;for(const f of fuyards){f.t+=dt;f.y-=dt*46;f.p+=dt*11}fuyards=fuyards.filter(f=>f.t<4.5&&f.y>8);
+  if(phase!==phaseV){if(phase==='prep'&&vague>0)joieT=T;else if(phase==='vague')colombe={x:W/2+alea2()*120-60,y:YF-10,t:0};phaseV=phase}
+  if(!dt)return;
   if(colombe){colombe.t+=dt;colombe.y+=dt*62;colombe.x-=dt*16;if(colombe.t>7)colombe=null}
   const combat=phase==='vague'||ennemis.length>0;
   for(const b of betes){b.t-=dt;const vol=/corbeau|mouette|pigeon/.test(b.n);
@@ -33,7 +33,6 @@ function dessinerBetes(){
     if(b.n==='chien')spr(b.a==='va'||b.a==='sauve'&&!b.fini?'chien':'chien_assis',b.d+(b.a==='va'||b.a==='sauve'&&!b.fini?(b.p|0)&3:(T*4+b.s|0)&3),b.x,b.y);
     else if(b.a==='va'||b.a==='sauve')spr(b.n,b.d+((b.p||0)&3),b.x,b.y);else if(b.n==='rat'||b.n==='lapin')spr(b.n,b.d,b.x,b.y);
     else spr(b.n,[0,0,1,2,1,0,3,3][(T*2.2+b.s*3|0)&7],b.x,b.y)}
-  for(const f of fuyards)if(enVue(f.x,f.y))spr(mission.usine?'e_robot':'de_marche',dE(-PI/2)*4+(f.p&3),f.x,f.y);
   if(colombe&&enVue(colombe.x,colombe.y,60)){const X=PX(colombe.x,colombe.y),Y=PY(colombe.x,colombe.y),h=Math.min(46,colombe.t*30),i=4+(T*11&3);dessus.push(()=>imgF(g,'pigeon_vol',i,X,Y-h))}}
 // Les traces : des pas dans la neige, la boue ou le sable, des ornières derrière ce qui roule, des ronds dans l'eau
 function marquer(o,r,v){let m=pasDe.get(o);if(!m||Math.hypot(m.x-o.x,m.y-o.y)>40){pasDe.set(o,{x:o.x,y:o.y,c:1});return}const dx=o.x-m.x,dy=o.y-m.y,l=Math.hypot(dx,dy);if(l<(v?3:5))return;m.x=o.x;m.y=o.y;m.c=-m.c;const e=eauAt(o.x,o.y)>.12,s=mAt(o.x,o.y);

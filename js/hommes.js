@@ -21,13 +21,14 @@ function imageHomme(n,i,id,arti=0){const cle=id+n+i+(arti||''),deja=casesH.get(c
   const debout_=!/rampe|chute|mort/.test(pose),o=new Uint32Array(CL*CH_);let dy=0,dx=0;
   // la tête : la première rangée qui montre trois pixels de peau, ou la nuque
   let yt=-1,dos=false;for(let y=0;y<h&&yt<0;y++){let p=0,q=0;for(let x=0;x<w;x++){const c=at(x,y);if(c===C_S||c===C_P)p++;if(c===C_D)q++}if(q>=4){dos=true;yt=y}else if(p>=3)yt=y}
-  const mil=()=>{let a=99,b=-1;for(let x=0;x<w;x++){const c=at(x,yt+1);if(c===C_S||c===C_P||c===C_M){if(x<a)a=x;if(x>b)b=x}}return[a,b]},[fa,fb]=debout_&&yt>=0?mil():[0,0];
+  const mil=()=>{let a=99,b=-1;for(let x=0;x<w;x++){const c=at(x,yt+1);if(c===C_S||c===C_P||c===C_M){if(x<a)a=x;if(x>b)b=x}}return[a,b]},ventre=/^d.*rampe/.test(n),[fa,fb]=(debout_||ventre)&&yt>=0?mil():[0,0];
   const pli=debout_&&yt>=0?Math.min(h-5,yt+8):-1,T_=pli<0?0:I.taille,G_=pli<0||pose==='tir'||pose==='pelle'?0:I.large,pivot=Math.round((fa+fb)/2);   // un grand a une rangée de plus sous la ceinture, un petit une de moins ; un costaud une colonne de plus au tronc
   const src=(x,y)=>{let Y=y;if(T_>0&&y>pli)Y=y-1;else if(T_<0&&y>=pli)Y=y+1;let X=x-1;if(G_){if(Y>yt+2&&X<pivot)X=x;else X=x-1}else X=x-1;return[X,Y]};
   const H2=h+T_,teinte=new Map([[C_S,c_(I.teint[0])],[C_P,c_(I.teint[1])],[C_M,I.visage==='ras'?c_(I.teint[0]):c_(I.poil)],[C_D,melerC(c_(I.poil),C_E,.3)],[COUV_[0],c_(I.couv[0])],[COUV_[1],c_(I.couv[1])]]);
   const Yv=y=>T_>0&&y>pli?y+1:T_<0&&y>pli?y-1:y,Xv=x=>x+1;                 // du patron à l'image finale
   for(let y=0;y<H2;y++)for(let x=0;x<w+2;x++){const[X,Y]=src(x,y);let c=at(X,Y);if(!c)continue;if(arti===1){artiC=artiC||new Map(Object.entries(ARTI).map(([a,b])=>[c_(a),c_(b)]));if(!(CUIRS.has(c)&&Y<=yt+2))c=artiC.get(c)||c;if(debout_&&Y>=h-4&&Y<h-1&&c!==C_N&&c!==C_E&&c!==C_K&&at(X+1,Y)===C_N&&X>pivot)c=c_('#c83a2c')}if(teinte.has(c))c=teinte.get(c);else if(DRAPS.has(c)){c=melerC(c,I.drap>0?0xffc8d8e0:0xff2a1a18,Math.abs(I.drap));if(debout_&&I.boue>.5&&y>=H2-5&&(x*7+y*5)%3!==0)c=melerC(c,0xff30507a,.55)}else if(CUIRS.has(c)&&I.sac>.6)c=melerC(c,I.sac>.8?0xff50605a:0xff182430,.45);o[y*CL+x]=c}
-  if(debout_&&yt>=0&&!dos&&fb>fa){const P=(x,y,c)=>{const X=Xv(x),Y=Yv(y);if(X>=0&&Y>=0&&X<CL&&Y<CH_&&o[Y*CL+X])o[Y*CL+X]=c_(c)},poil=I.poil,av=at(fb,yt+1)===C_P?-1:at(fa,yt+1)===C_P?1:0;   // av : de quel côté il regarde ; la joue de derrière est dans l'ombre
+  if((debout_||ventre)&&yt>=0&&!dos&&fb>fa){   // à plat ventre, l'ennemi garde son visage
+   const P=(x,y,c)=>{const X=Xv(x),Y=Yv(y);if(X>=0&&Y>=0&&X<CL&&Y<CH_&&o[Y*CL+X])o[Y*CL+X]=c_(c)},poil=I.poil,av=at(fb,yt+1)===C_P?-1:at(fa,yt+1)===C_P?1:0;   // av : de quel côté il regarde ; la joue de derrière est dans l'ombre
     const l=fb-fa+1,m0=av>0?fa+2:av<0?fa:fa+1,m1=av>0?fb:av<0?fb-2:fb-1;for(let x=fa;x<=fb;x++){const c=at(x,yt+2);if(I.visage==='barbe'&&(c===C_M||c===C_S||c===C_P))P(x,yt+2,poil);if(I.visage==='fine'&&c===C_M)P(x,yt+2,I.teint[0])}
     if(I.visage==='barbe'){P(av>0?fa:fb,yt+1,poil);if(!av)P(fa,yt+1,poil);for(let x=m0;x<=m1;x++)if(l>4)P(x,yt+3,melerHex(poil,'#22141c',.25))}else if(I.visage==='moustache')for(let x=m0+(av>0?1:0);x<=m1-(av<0?1:0);x++)P(x,yt+2,poil);else if(I.visage==='fine')for(let x=m0+1;x<m1;x++)P(x,yt+1,poil);
     if(I.plus==='lunettes'){for(let x=fa;x<=fb;x++)if(at(x,yt)===C_E)P(x,yt,'#dfe8f4')}

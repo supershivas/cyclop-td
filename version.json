@@ -1,9 +1,8 @@
 {
-  "version": "0.37.0",
+  "version": "0.37.1",
   "date": "2026-12-28",
   "changes": [
-    "Chaque unité change d'aspect à chaque niveau.",
-    "Niveau 4 : une seule unité de chaque sorte devient géante, avec un effet nouveau.",
-    "Deux façons d'arriver au niveau 4, selon la spécialité choisie."
+    "Quand le dernier ennemi tombe, la vague est finie : plus de soldats qui s'enfuient.",
+    "L'ennemi couché sous les balles est redessiné, avec tout son équipement."
   ]
 }
