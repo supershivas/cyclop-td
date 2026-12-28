@@ -2,7 +2,7 @@
   "version": "0.44.1",
   "date": "2026-12-28",
   "changes": [
-    "Écran de départ : le bouton « Jouer » est au milieu, et la relève passe à contre-jour sur la crête",
+    "Écran de départ : le bouton « Jouer » est au milieu, et les unités du jeu passent derrière, à contre-jour",
     "Un son quand l'illustration d'une mission arrive, un autre quand l'explosion lance la bataille",
     "Un petit bruit de bois sur chaque bouton"
   ]
