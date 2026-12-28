@@ -2,7 +2,7 @@
 // Chaque homme est quelqu'un. Demande de Jérôme : comme pour les arbres, deux soldats ne se ressemblent plus.
 // L'image de l'atlas sert de patron ; on la recompose au pixel d'après l'identité de l'homme : taille, carrure, teint, cheveux, moustache ou barbe, drap plus ou moins passé, boue, couverture, et parfois une écharpe, une pipe, des lunettes ou un pansement.
 // Dessin seul : la simulation n'en sait rien. qui_(k) annonce l'homme qu'on va dessiner ; sans identité, on garde le patron.
-const HOMMES=/^(f14|f15|fr|de|d16)_(marche|tir|lance|pelle|charge|sert|leve|rampe|fume|mange|salue|joie|chute|mort)$/;
+const HOMMES=/^(f14|f15|fr|de|d16)_(marche|tir|lance|pelle|charge|sert|leve|rampe|fume|mange|salue|joie|hale|chute|mort)$/;
 let quiK=null,quiN=0,quiA=0;const qui_=(k,artilleur=0)=>{quiK=k;quiN=0;quiA=+artilleur};
 // Les artilleurs (demande de Jérôme) : drap plus sombre, képi bleu nuit à bandeau rouge, bande rouge au pantalon, pas de sac au dos mais une musette. En bleu horizon, le col est écarlate.
 const ARTI={'#c83a2c':'#2c3c6c','#8e2224':'#1c2648','#e8664a':'#4c62a0','#1e2c50':'#c83a2c','#3a5a94':'#2e4478','#263c6a':'#1e2e56','#5f84bc':'#4a6aa4','#7a98c0':'#66809e','#56749c':'#48607e','#a8c4e4':'#8ea8c4','#a8c0dc':'#8ea8c4','#6a88b0':'#5a7698','#a4bcd8':'#90a8c2','#48648a':'#3e5674','#8a6038':'#b8a880','#5a3a24':'#887a58','#a87848':'#d8ccaa'};let artiC=null;

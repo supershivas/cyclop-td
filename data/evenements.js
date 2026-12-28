@@ -11,5 +11,12 @@ const EV_CARTE={
  cretes:{n:'rochers',attente:26,vague:2,x0:172,y0:172,lourd:.5,pas:[[172,172],[265,244],[345,292],[405,300],[456,310]]},
  voie:{n:'camion',attente:34,vague:2,fusees:18,lourd:.5,arrive:[[440,720],[426,625],[400,580],[388,545]],pts:[[388,545],[362,520],[366,480],[392,440],[401,415],[388,372],[362,334],[326,292],[306,262],[318,228],[352,204]]},
  coquelicots:{n:'mine',attente:22,vague:4,x0:404,y0:214,mx:478,my:124,R:78,coeur:48,deg:.6,lourd:.6},
- casemates:{n:'rafales',attente:32,vague:2,souffle:1,vite:58,fin:2.5,brule:.32,lourd:.08,feu:1.7,roussit:.3,src:[392,432]}
+ casemates:{n:'rafales',attente:32,vague:2,souffle:1,vite:58,fin:2.5,brule:.32,lourd:.08,feu:1.7,roussit:.3,src:[392,432]},
+ // 0.44.0, choix de Jérôme sur films. Les deux dernières sont des missions secrètes.
+ oise:{n:'fusees',attente:22,x:330,y:270,lum:[[262,250],[372,300],[318,150]],R:104},
+ bourbier:{n:'boue',attente:18,vague:2,x:378,y:330},
+ caillebotis:{n:'maree',attente:24,vague:2,x:270,y:330,loin:352,x1:999,lourd:.35},
+ crete:{n:'foudre',attente:22,vague:2,x:420,y:520,lourd:.42},
+ treve:{n:'traineau',attente:20,x:424,y:500},
+ usine:{n:'coulee',attente:22,vague:2,x:352,y:210}
 };

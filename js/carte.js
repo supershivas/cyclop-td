@@ -44,34 +44,28 @@ function preparerCarte(){
   const o=document.createElement('canvas');o.width=w;o.height=h;const y=o.getContext('2d');for(const s of S)if(!s.z.o)pose(y,s,0);y.globalCompositeOperation='source-atop';y.fillStyle='rgba(16,20,38,.72)';y.fillRect(0,0,w,h);x.drawImage(o,0,0);const neufs=campagne.vuC?N.filter(n=>n.o&&!n.m.secret&&!campagne.vuC.includes(n.id)).map(n=>n.id):[];campagne.vuC=N.filter(n=>n.o).map(n=>n.id);pref();
   const ici=(X,Y)=>zone(clamp(X,0,w-1),clamp(Y,0,h-1)),mer=merCarte(x,w,h,(X,Y)=>ici(X,Y).k,(X,Y)=>sec&&neufs.includes(ici(X,Y).id));for(const b of $('noeuds').children)b.classList.toggle('neuf_n',mer.part.length>0&&neufs.includes(b.dataset.id));if(mer.part.length)coupDeVent();
   const n=N.find(e=>e.id===missionSel);if(!carteM||carteM.w!==w){carteH.x=n.x-RN-12;carteH.y=n.y+14}
-  carteM={cle,w,h,RN,mer,neufs:mer.part.length?neufs:[],leve:0,bord:mer.bord,N,R,S:S.filter(s=>s.z.o),sol,pose,boss:der.k||res.crete?.e?null:[Math.min(w-46,der.x-8),der.y-26]};carteM.f=new Fumee(w,h,{cell:9,max:260,vent:[8,0]});for(let i=0;i<80;i++)fumerCarte(1/20);carteT=1;animerCarte(0)}
-// Fumées des incendies, vapeur des usines, et nuées sombres sur ce qui reste à ouvrir
+  carteM={cle,w,h,RN,mer,neufs:mer.part.length?neufs:[],leve:0,N,R,S:S.filter(s=>s.z.o),sol,pose,boss:der.k||res.crete?.e?null:[Math.min(w-46,der.x-8),der.y-26]};carteM.f=new Fumee(w,h,{cell:9,max:260,vent:[8,0]});for(let i=0;i<80;i++)fumerCarte(1/20);carteT=1;animerCarte(0)}
+// Fumées des incendies, vapeur des usines
 function fumerCarte(dt){const m=carteM,f=m.f,fois=(k,par)=>{const v=(m['q'+k]||0)+par*dt,n=v|0;m['q'+k]=v-n;return n};let i=0;for(const s of m.S){i++;if(s.n==='feu')for(let n=fois(i,2.2);n>0;n--)f.emettre('noire',s.x,s.y-9,{r:3.2+(s.v&1),vy:-16,chaud:.3,vie:.62});else if(s.n==='tuyau')for(let n=fois(i,1.2);n>0;n--)f.emettre('blanche',s.x-4,s.y-26,{r:2.6,vy:-10,vie:.7});else if(s.boss)for(let n=fois(i,2);n>0;n--)f.emettre('noire',s.x+(n&1?-14:14),s.y-86,{r:4,vy:-14,vie:.6})}
-  if(m.bord.length)for(let n=fois(0,4);n>0;n--){const q=m.bord[f.al()*m.bord.length|0];f.emettre('nuit',q[0],q[1],{r:5,vx:9,vie:.8})}
-  for(const q of m.N)if(!q.o&&!q.k){i++;for(let n=fois(i,1.5);n>0;n--){const a=f.al()*6.28;f.emettre('nuit',q.x+Math.cos(a)*30-8,q.y+Math.sin(a)*24,{r:7.5,vx:3,vie:1.05})}}f.pas(dt)}
-// La mer de fumée (demande de Jérôme : un flux continu qui cache ce qui n'est pas découvert, et que le vent pousse quand une mission s'ouvre).
-// Trois bancs de volutes sans raccord défilent l'un sur l'autre, plus vite devant ; un pochoir les garde au-dessus des terres fermées, et des volutes en route cassent sa lisière.
-const MER=['#0d1226','#1d2544','#303c60','#4c5b84','#7485ac','#a9b7d4'],TM=[320,192];let bancs=null,volutesM=null;
-// Une volute : un cœur et sept bourgeons, un seul contour autour de la grappe, étirée dans le sens du vent. Des boules cernées une à une faisaient un tas de galets.
-function volute(d,l,h,u,v,r,ton,boucle,g_=0){const B=[[0,0,.62]];for(let i=0;i<7;i++){const a=i*.9+brF(i+g_*7)*.8,q=.5+brF(i*3+g_)*.22;B.push([Math.cos(a)*q*1.25,Math.sin(a)*q*.72,.3+brF(i*5+g_*3)*.2])}
-  const L=Math.ceil(r*1.75),K=Math.ceil(r*1.2);for(let b=-K;b<=K;b++)for(let a=-L;a<=L;a++){let m=9,q=0,X=u+a|0,Y=v+b|0;for(const c of B){const x=a/r-c[0],y=b/r-c[1],e=Math.hypot(x,y)/c[2];if(e<m)m=e;if(e<1){const n=(-x*.4-y*.92)/c[2]*(1-c[2]*.3);if(!q||n>q)q=n||.001}}
-    if(m>1)continue;if(boucle){X=(X+l*2)%l;Y=(Y+h*2)%h}else if(X<0||Y<0||X>=l||Y>=h)continue;const t=q*.42-b/r*.55-a/r*.12+ton;d[Y*l+X]=hex(MER[m>1-1.6/r&&b>r*.15&&t<.2?1:t>.72?5:t>.4?4:t>.08?3:t>-.28?2:1])}}
-function preparerMer(){if(bancs)return;const[l,h]=TM;bancs=[[13,1,0,13,-.42],[24,.66,3,17,-.2],[38,.44,7,21,.02]].map(([pas,part,g_,R,ton])=>{const c=document.createElement('canvas');c.width=l;c.height=h;const x=c.getContext('2d'),im=x.createImageData(l,h),d=new Uint32Array(im.data.buffer);
-    for(let j=0;j<h;j+=pas*.8)for(let i=0;i<l;i+=pas){const u=i+(brF(i*3.7+j*9.1+g_)-.5)*pas,v=j+(brF(i*5.3+j*2.9+g_)-.5)*pas,b=.5+.25*Math.sin(u/l*4*PI+g_+Math.sin(v/h*2*PI)*1.4)+.25*Math.sin(v/h*4*PI+g_*2+Math.sin(u/l*2*PI)*1.7);if(b>part)continue;volute(d,l,h,u,v,R*(.72+brF(i+j*4.7+g_)*.6)*(part<1?1.15-b*.5:1),ton+.24*Math.sin(u/l*2*PI+v/h*2*PI+g_),1,brF(i*.3+j*1.7)*90)}
-    x.putImageData(im,0,0);return c});
-  volutesM=[3,5,7,9,11,13,15,17].map(r=>{const n=r*4,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),im=x.createImageData(n,n);volute(new Uint32Array(im.data.buffer),n,n,r*2,r*2,r,-.3,0,r);x.putImageData(im,0,0);return c})}
+  f.pas(dt)}
+// La brume (0.44.0, demande de Jérôme : celle des ponts de la Somme, en plus épaisse, à la place des volutes) : elle cache ce qui n'est pas découvert, et le vent la chasse quand une mission s'ouvre.
+// Un seul champ de densité, à demi-résolution : le bruit qui défile, plus le terrain fermé. La lisière se déchire donc avec elle au lieu de suivre une frontière.
+const BRUME_C=['#5f7882','#7f99a2','#9db3b7','#bfcfcd','#dfe8e0'].map(c=>{const v=parseInt(c.slice(1),16);return(v&255)<<16|v&0xff00|v>>16});
+// moyenne glissante, deux passes : le bord du pochoir devient une pente
+const flouC=(a,w,h,r)=>{const b=new Float32Array(w*h),n=2*r+1;for(let k=0;k<2;k++){for(let y=0;y<h;y++){let s=0;for(let i=-r;i<=r;i++)s+=a[y*w+clamp(i,0,w-1)];for(let x=0;x<w;x++){b[y*w+x]=s/n;s+=a[y*w+Math.min(w-1,x+r+1)]-a[y*w+Math.max(0,x-r)]}}for(let x=0;x<w;x++){let s=0;for(let i=-r;i<=r;i++)s+=b[clamp(i,0,h-1)*w+x];for(let y=0;y<h;y++){a[y*w+x]=s/n;s+=b[Math.min(h-1,y+r+1)*w+x]-b[Math.max(0,y-r)*w+x]}}}return a};
+function merCarte(x,w,h,cache,neuve){const p=document.createElement('canvas');p.width=w;p.height=h;const y=p.getContext('2d'),im=y.createImageData(w,h),d=new Uint32Array(im.data.buffer),W2=(w>>1)+1,H2=(h>>1)+1,K=new Float32Array(W2*H2),V=new Float32Array(W2*H2);let reste=0,a=1e9;
+    for(let j=0;j<H2;j++)for(let i=0;i<W2;i++){const u=Math.min(w-1,i*2),v=Math.min(h-1,j*2);if(cache(u,v))K[j*W2+i]=1;else if(neuve(u,v)){V[j*W2+i]=1;reste=1;a=Math.min(a,u)}}
+  flouC(K,W2,H2,11);flouC(V,W2,H2,11);for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(K[(j>>1)*W2+(i>>1)]*1.5-.28+(liA(bruitA(16),i,j)-.5)*.8>B4[(j&3)*4+(i&3)]*.3+.2)d[j*w+i]=0xff443826;y.putImageData(im,0,0);x.drawImage(p,0,0);      // sous la brume, le terrain fermé n'est qu'une ombre, à la lisière mangée
+  return{K,V,w:W2,h:H2,a,part:reste?[1]:[],t:toileA(W2,H2),z:new Float32Array(W2*H2)}}
+function peindreMer(g,m,T){const M=m.mer,{K,V,w,h,z}=M,o=M.t.o,A=bruitA(32),B=bruitA(16),C=bruitA(8);o.fill(0);z.fill(0);let reste=0;
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const p=j*w+i,u=i*2,k=j*2;let c=K[p],s=0;
+    if(M.part.length&&V[p]>.01){const f=1-douxA(0,2.8,m.leve-.4-(u-M.a)/m.w*2.4);if(f>0){reste=1;c=Math.max(c,Math.min(1,c+V[p])*f);s=(1-f)*46*douxA(0,1,V[p])}}   // le vent : la brume file vers la droite en s'effilochant
+    if(c<.02)continue;const q=u-s;
+    const n=liA(A,q*.36-T*8+512|0,k*1.05+liA(B,q*.3+T*4|0,k*.8|0)*34|0)*.6+liA(B,q*.5-T*14+512|0,k*1.3+liA(A,q*.4|0,k|0)*20|0)*.28+liA(C,q*.7-T*19+512|0,k*1.2|0)*.12;
+    z[p]=(n-.5)*1.9+c*1.62-.5}
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){const p=j*w+i,d=z[p]+B4[(j&3)*4+(i&3)]*.05;if(d<.3)continue;const a=d<.38?92:d<.48?156:d<.6?212:d<.74?240:252,s=(z[p]-(z[p-w-1]??z[p]))*6,c=clamp(Math.floor(1.15+s+(z[p]-.62)*2.7+B4[(j&3)*4+(i&3)]*.6),0,4);o[p]=(a<<24|BRUME_C[c])>>>0}
+  M.t.x.putImageData(M.t.im,0,0);g.drawImage(M.t.c,0,0,w*2,h*2);if(!reste)M.part=[]}
 const coupDeVent=()=>S.siffle();
-const poserVolute=(g,x,y,r)=>{if(r<2)return;const c=volutesM[clamp(Math.round((r-3)/2),0,7)];g.drawImage(c,x-c.width/2|0,y-c.height/2|0)};
-// le pochoir, sa lisière, et les volutes que le vent va chasser des terres neuves
-function merCarte(x,w,h,cache,neuve){preparerMer();const p=document.createElement('canvas');p.width=w;p.height=h;const y=p.getContext('2d'),im=y.createImageData(w,h),d=new Uint32Array(im.data.buffer),bord=[],part=[];
-  for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(cache(i,j))d[j*w+i]=0xff441f1b;y.putImageData(im,0,0);x.drawImage(p,0,0);
-  for(let j=0;j<=h+8;j+=6)for(let i=0;i<=w+8;i+=7){const u=i+(brF(i*3.7+j*9.1)-.5)*6,v=j+(brF(i*5.3+j*2.9)-.5)*6;if(cache(u,v)&&[[9,0],[-9,0],[0,8],[0,-8]].some(([a,b])=>!cache(u+a,v+b)))bord.push([u,v,brF(i*1.7+j*6.1),7+brF(i*2.3+j)*5])
-    if(neuve(u,v)&&brF(i*2.9+j*7.7)<.62)part.push([u,v,11+brF(i+j*3.3)*6,brF(i*4.1+j*1.3),brF(i*.7+j*8.9)])}
-  if(part.length){const a=Math.min(...part.map(q=>q[0]));for(const q of part)q.push(.45+(q[0]-a)/w*1.5+q[3]*.4)}
-  const c=document.createElement('canvas');c.width=w;c.height=h;return{pochoir:p,bord,part,c,g:c.getContext('2d')}}
-function peindreMer(g,m,T){const M=m.mer,q=M.g,[l,h]=TM;if(M.bord.length){q.globalCompositeOperation='source-over';bancs.forEach((b,n)=>{const X=T*[6,11,18][n]%l,Y=((Math.sin(T*.11+n)*7+n*61)%h+h)%h;for(let y=Y-h;y<m.h;y+=h)for(let x=X-l;x<m.w;x+=l)q.drawImage(b,x|0,y|0)});q.globalCompositeOperation='destination-in';q.drawImage(M.pochoir,0,0);g.drawImage(M.c,0,0);
-    for(const[u,v,k,r]of M.bord){const p=(T*.13+k)%1;poserVolute(g,u+(p-.45)*30,v+Math.sin(p*5+k*9)*3,r*Math.sin(p*PI)**.6)}}
-  if(M.part.length){let reste=0;for(const[u,v,r,a,b,d]of M.part){const t=Math.max(0,m.leve-d);if(t>1.5)continue;reste=1;poserVolute(g,u+t*t*150+t*30*a+Math.sin(T*2+a*6)*1.5,v-t*t*26*(b-.2)+Math.sin(t*5+b*6)*t*12,r*(1-t*.55))}if(!reste)M.part=[]}}
 // un petit drapeau planté sur chaque victoire
 function pavois(g,x,y,T){pointF(g,'#140a18',x-1,y-17,3,18);pointF(g,'#d8b078',x,y-16,1,16);for(let i=0;i<12;i++){const o=Math.round(Math.sin(i*.7-T*6)*1*(i/12));pointF(g,'#140a18',x+1+i,y-17+o,1,9);pointF(g,['#3a5ab0','#f6f0e0','#d0402e'][i/4|0],x+1+i,y-16+o,1,7)}pointF(g,'#140a18',x+13,y-16+Math.round(Math.sin(12*.7-T*6)),1,7)}
 function animerCarte(dt){

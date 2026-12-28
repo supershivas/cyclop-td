@@ -298,7 +298,7 @@ def pieces():
     from debout_feux import feux; feux(A)
     A['a_mitrailleuse']=[mitr(r) for r in range(16)];A['a_canon']=[canon75(r) for r in range(16)];A['a_crapouillot']=[crap(r) for r in range(16)];A['a_projecteur']=[projo(r) for r in range(16)]
     import debout_niveaux; debout_niveaux.ajouter(A)
-    import debout_evenements; debout_evenements.ajouter(A); import debout_evenements2; debout_evenements2.ajouter(A); import debout_barrage; debout_barrage.ajouter(A)
+    import debout_evenements; debout_evenements.ajouter(A); import debout_evenements2; debout_evenements2.ajouter(A); import debout_evenements3; debout_evenements3.ajouter(A); import debout_barrage; debout_barrage.ajouter(A)
     A['t_fond']=[muret(n,False) for n in range(3)];A['t_devant']=[muret(n,True) for n in range(3)];A['cagna']=[cagna(0),cagna(1),cagna(1)]
     for n,f in(('e_char',a7v),('e_beute',beute),('e_kwagen',kwagen),('m_char',schneider),('m_auto',auto)): A[n]=[f(r,k) for r in range(16) for k in range(2)]
     for n,f in(('e_char',a7v),('e_beute',beute),('e_kwagen',kwagen),('m_char',schneider)): A[n+'_x']=[abime(f,r,k) for r in range(16) for k in range(2)]   # troués, l'équipage à l'abri

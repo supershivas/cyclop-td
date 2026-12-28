@@ -16,7 +16,6 @@ class Soulevement{
   haut(X,Y){const x=X+cam.x-this.X|0,y=Y+cam.y-this.Y|0;return x<0||y<0||x>=this.w||y>=this.h?0:this.z[y*this.w+x]}}
 // Ceux qui marchent dessus montent avec lui
 function monterSol(){const b=evc&&evc.sols_;if(b&&pileD)for(const s of b)for(const q of pileD)if(q[1]&&!q[13]){const h=s.haut(q[7],q[8]);if(h>1)q[3]-=Math.round(h)}}
-const eauA=(x,y)=>wat[Math.min(CHh-1,y/(HT/CHh)|0)*CW+Math.min(CW-1,x/(W/CW)|0)]>.05;
 function sillon(v){       // le tunnel : un seul bourrelet, qui avance avec la tête
   if(!v.sil){let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const[x,y]of v.pts){a=Math.min(a,x);b=Math.max(b,x);c=Math.min(c,y);d=Math.max(d,y)}const s=v.sil=new Soulevement(a-26,b+26,c-26,d+26);s.u=new Float32Array(s.w*s.h).fill(-1);s.d=new Float32Array(s.w*s.h);const N=90,P=[];for(let i=0;i<=N;i++){const[x,y]=surP(v.pts,i/N);P.push([HT-1-y-s.X,x-s.Y])}
     for(let y=0;y<s.h;y++)for(let x=0;x<s.w;x++){let q=1e9,m=0;for(let i=0;i<=N;i++){const e=(P[i][0]-x)**2+((P[i][1]-y)*1.25)**2;if(e<q){q=e;m=i}}const k=y*s.w+x;s.u[k]=m/N;s.d[k]=Math.sqrt(q)}for(let y=0;y<s.h;y++)for(let x=0;x<s.w;x++){let e=0;for(let a=0;a<8;a++)e+=eauA(s.Y+y+Math.sin(a*.785)*6,HT-1-s.X-x-Math.cos(a*.785)*6);s.d[y*s.w+x]+=e*(2+s.n[y*s.w+x]*3)}v.silT=-9}

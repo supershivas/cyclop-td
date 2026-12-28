@@ -395,7 +395,7 @@ function tick(dt){
   secousse=Math.max(0,secousse-dt*14)}
 ui.passe=()=>{};
 /* ---------- sauvegarde (au repos seulement : entre deux vagues) ---------- */
-const etatPartie=()=>({v:2,trous_:trous_.slice(),evc:evc&&(evc.passe||evc.t>=0||evc.trou?2:evc.charge),colis:colis.filter(c=>!c.pris),colisN,cadeaux,fours,attentes,hero:hero&&{...hero,actif:-99,monte:-99},bonus,chargee,vent,gagnees,dif,mission:mission.id,comps,ponts,ph:plan.ph,moralMax,front,graine,argent,moral,vague,compte,prochaine,tirsPrets,heure,meteo,neige,nappe,pluieF,brume,flocons,arbres,decor,voies,defs:defs.map(({onde,cible,face,flux,tirs,tire,ne,trav,lance,w,mire,raf,repos,neuf,tousse,poud,bain,...d})=>d),morts,stats,idDef,H,M,N,wat,mud});
+const etatPartie=()=>({v:2,trous_:trous_.slice(),evc:evc&&(evc.passe||evc.t>=0||evc.trou?2:evc.charge),colis:colis.filter(c=>!c.pris),colisN,cadeaux,fours,attentes,hero:hero&&{...hero,actif:-99,monte:-99},bonus,chargee,vent,gagnees,dif,mission:mission.id,comps,ponts,ph:plan.ph,moralMax,front,graine,argent,moral,vague,compte,prochaine,tirsPrets,heure,meteo,neige,nappe,pluieF,brume,flocons,arbres,decor,voies,defs:defs.map(({onde,cible,face,flux,tirs,tire,ne,trav,lance,w,mire,raf,repos,neuf,tousse,poud,bain,noirci,...d})=>d),morts,stats,idDef,H,M,N,wat,mud});
 function restaurer(p){
   if(!p||!FRONTS[p.front]||!p.H||p.H.length!==H.length||p.v>2)return false;
   if(p.v===1)p={...p,mission:p.front,comps:[],ponts:[],ph:0,moralMax:MORAL};   // 0.1.x : une bataille libre, qu'on peut finir

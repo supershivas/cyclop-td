@@ -1,8 +1,9 @@
 {
-  "version": "0.43.0",
+  "version": "0.44.0",
   "date": "2026-12-28",
   "changes": [
-    "Une nouvelle intro, avec du son : touche « Jouer » pour la lancer.",
-    "Trois nouveaux plans : les cinq héros, la charge des poilus et la gueule du canon."
+    "Trois parties à la fois : chacun la sienne, sur le même appareil.",
+    "Six nouveaux événements : fusées, boue, marée, foudre, traîneau et métal brûlant.",
+    "Une vraie brume cache la carte du monde, et le vent la chasse."
   ]
 }

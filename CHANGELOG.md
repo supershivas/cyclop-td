@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.44.0 — 2026-12-28
+- Trois parties sur le même appareil : chacun a sa campagne, ses étoiles et son héros. Touche « Parties » à l'écran-titre. Ta partie d'avant est la première.
+- Aux ponts de la Somme, la brume cache l'ennemi : lance les fusées éclairantes.
+- Au bourbier, une pièce s'enlise : appelle les hommes, puis touche encore et encore pour la tirer de là.
+- Aux caillebotis, la mer monte d'un coup et emporte ceux qui sont sur la plage. Tes unités aussi ont les pieds dans l'eau !
+- À la dernière crête, la foudre tombe sur les engins, et une fois sur toi.
+- À la trêve de Noël, le Père Noël passe en traîneau. À l'usine, la grande poche verse son métal brûlant sur les robots.
+- Sur la carte du monde, une brume épaisse cache les missions à venir, et le vent la chasse quand une mission s'ouvre.
+
 ## 0.43.0 — 2026-12-28
 - L’intro a enfin du son : tambours, clameur, corne grave, explosion et coup de sabre, calés sur l’image. Touche « Jouer » pour la lancer, touche encore pour la passer.
 - Nouveaux plans, en coupes très courtes : le regard des trois autres héros, la charge des poilus, la gueule du canon du colosse.

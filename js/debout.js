@@ -59,7 +59,7 @@ const DECOR_=/^(caisse|t_)/;
 const HM=16,mursC=document.createElement('canvas'),murT=new Uint8Array(64*64);mursC.width=HT;mursC.height=W/4*(HM+4);const mursG=mursC.getContext('2d');
 const estMur=(x,y)=>{if(x<0||y<0||x>=W||y>=HT)return false;const k=y*W+x;return M[k]===PIERRE&&H[k]>1.15&&H[k]<2.6};
 const teint=(c,k)=>(255<<24)|(Math.min(255,((c>>16)&255)*k)<<16)|(Math.min(255,((c>>8)&255)*k)<<8)|Math.min(255,(c&255)*k);
-const grainM=(x,y)=>{const q=Math.sin(x*12.9898+y*78.233)*43758.5453;return q-Math.floor(q)},ondeM=(x,y,n)=>{const a=Math.floor(x/n),b=Math.floor(y/n),u=x/n-a,v=y/n-b,m=(p,q,t)=>p+(q-p)*t*t*(3-2*t);return m(m(grainM(a,b),grainM(a+1,b),u),m(grainM(a,b+1),grainM(a+1,b+1),u),v)};
+const ondeM=(x,y,n)=>{const a=Math.floor(x/n),b=Math.floor(y/n),u=x/n-a,v=y/n-b,m=(p,q,t)=>p+(q-p)*t*t*(3-2*t);return m(m(grainM(a,b),grainM(a+1,b),u),m(grainM(a,b+1),grainM(a+1,b+1),u),v)};
 const auFort=(x,y)=>mission.type==='fort'&&Math.abs(x-FX)<FL+4&&Math.abs(y-FY)<FH+4;
 function hautMur(x,y){if(auFort(x,y))return 10;const bas=voies&&voies.places.some(p=>x>p.x-6&&x-p.x<44&&Math.abs(y-p.y)<34);const h=4+ondeM(x+7,y+3,11)*15+grainM(x>>1,y>>1)*2.4;return Math.round(Math.min(bas?6:HM,h))}
 const BRIQUE_=['#54261d','#7e3a2a','#a04e38','#bd6c4e'].map(hex),ENDUIT_=['#7d6c58','#a8926f','#cbb48c','#e4d2ac'].map(hex);

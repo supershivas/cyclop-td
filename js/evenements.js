@@ -11,10 +11,11 @@ function preparerEv(charge){const c=EV_CARTE[mission.id];evc=null;if(!c)return;c
   if(REGLES_EV[c.n])REGLES_EV[c.n].pose(evc)}
 // Se charge-t-il pendant cette vague ?
 const chargeEv=v=>phase==='vague'&&v.t<0&&!v.passe&&!v.trou&&vague>=(v.vague||0);
-const refusEv=()=>!evc?'Pas ici.':evc.passe||evc.trou?'C’est déjà fait.':phase!=='vague'?'Garde ça pour la bataille.':evc.t>=0?'C’est déjà parti !':evc.charge<1?'Pas encore prêt.':'';
+// tire : la boue attend un effort de plus, donc un nouveau toucher (seule exception à « on touche une fois »)
+const refusEv=()=>!evc?'Pas ici.':evc.tire&&phase==='vague'?'':evc.passe||evc.trou?'C’est déjà fait.':phase!=='vague'?'Garde ça pour la bataille.':evc.t>=0?'C’est déjà parti !':evc.charge<1?'Pas encore prêt.':'';
 // Une seule fois par mission, pour tous : l'événement est passé dès qu'il se termine
 function finirEv(v){v.t=-1;v.charge=0;v.passe=1}
-function lancerEv(){const r=refusEv();if(r)return r;evc.t=0;evc.charge=0;evc.tirs_=0;evc.vus.clear();evc.gronde=evc.fini=0;S.evenement(evc.n,evc.x,evc.y);stats.evs=(stats.evs||0)+1;return ''}
+function lancerEv(){const r=refusEv();if(r)return r;if(evc.tire){tirerBoue();return ''}evc.t=0;evc.charge=0;evc.tirs_=0;evc.vus.clear();evc.gronde=evc.fini=0;S.evenement(evc.n,evc.x,evc.y);stats.evs=(stats.evs||0)+1;return ''}
 // Les groupes les plus serrés, pour les obus de la tourelle
 function paquets(){const l=ennemis.filter(e=>!e.mort&&e.y>90),r=[];for(const a of l){let n=0;for(const b of l)if(dst(a,b)<30)n+=ENNEMIS[b.t].lourd?3:1;r.push([n,a])}r.sort((a,b)=>b[0]-a[0]);return r.map(q=>q[1])}
 const largeurEv=u=>evc.demi*(.8+.35*Math.min(1,u*1.6));

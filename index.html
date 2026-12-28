@@ -16,7 +16,7 @@
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=0.43.0">
+<link rel="stylesheet" href="css/style.css?v=0.44.0">
 </head>
 <body>
 <div id="scene" class="scene">
@@ -44,6 +44,7 @@
 <section class="ecran" id="herosE"><div class="plein"><div class="tete"><h2 id="hT"></h2><button class="sec" id="hR">Retour</button></div><div id="hL"></div><div id="hD" class="email" hidden><div><i></i><p></p><p class="pv_"></p></div><button class="gros" id="hO"></button></div></div></section>
 <section class="ecran" id="bonus"><div class="plein"><div class="tete"><h2 id="bT"></h2><b id="bN"></b><button class="sec" id="bR">Retour</button></div><div id="bL"></div></div></section>
 <section class="ecran" id="arbre"><div class="plein"><div class="tete"><h2>Compétences</h2><b id="aReste"></b><button class="sec" id="retCarte">Retour</button></div><div id="aCorps"><div id="arbres"></div><div id="aFiche"><div id="aCarte"></div><div id="aActes"><button class="gros" id="aOk"></button><button class="discret" id="aRaz">Tout récupérer</button></div></div></div></div></section>
+<section class="ecran" id="places"><div class="plein"><div class="tete"><h2>Parties</h2><button class="sec" id="plR">Retour</button></div><div id="plL"></div></div></section>
 <section class="ecran" id="conf"><div class="duo"><h2 id="confT"></h2><div><button class="gros" id="confO">Commencer</button><button class="sec" id="confN">Annuler</button></div></div></section>
 <section class="ecran" id="diff"><div class="duo"><h2>Quelle difficulté&nbsp;?</h2><div><div id="difs"></div><button class="sec" id="retDif">Retour</button></div></div></section>
 <section class="ecran" id="decouv"><div class="dcadre"><canvas class="demo" id="dD" role="img"></canvas><span class="dqui" id="dQ"></span><div class="dbas"><div class="dmot"><h2 id="dN"></h2><p id="dT"></p><p id="dG"></p></div><div class="dfin"><span id="dP"></span><button class="gros" id="dS">Suivant</button></div></div></div></section>
@@ -60,54 +61,56 @@
 <div id="attente"><div class="une"><b id="atLieu"></b><h2 id="atNom"></h2></div><div id="atBas"><p class="email" id="atBut"></p><span id="atPret">On prépare le terrain</span></div></div>
 <div id="chargement" class="vu" role="status">Chargement</div>
 </div>
-<script src="js/atlas.js?v=0.43.0"></script>
-<script src="js/debout-atlas.js?v=0.43.0"></script>
-<script src="js/fumee.js?v=0.43.0"></script>
-<script src="js/terrain.js?v=0.43.0"></script>
-<script src="data/generique.js?v=0.43.0"></script>
-<script src="js/synthese.js?v=0.43.0"></script>
-<script src="js/generique.js?v=0.43.0"></script>
-<script src="js/son.js?v=0.43.0"></script>
-<script src="js/musique.js?v=0.43.0"></script>
-<script src="data/defenses.js?v=0.43.0"></script>
-<script src="data/heros.js?v=0.43.0"></script>
-<script src="data/ennemis.js?v=0.43.0"></script>
-<script src="data/fronts.js?v=0.43.0"></script>
-<script src="data/ambiances.js?v=0.43.0"></script>
-<script src="data/essences.js?v=0.43.0"></script>
-<script src="data/competences.js?v=0.43.0"></script>
-<script src="data/bonus.js?v=0.43.0"></script>
-<script src="data/campagne.js?v=0.43.0"></script>
-<script src="data/secretes.js?v=0.43.0"></script>
-<script src="data/voies.js?v=0.43.0"></script>
-<script src="data/evenements.js?v=0.43.0"></script>
-<script src="data/deblocages.js?v=0.43.0"></script>
-<script src="data/affiches.js?v=0.43.0"></script>
-<script src="data/intro.js?v=0.43.0"></script>
-<script src="js/regles.js?v=0.43.0"></script>
-<script src="js/chemins.js?v=0.43.0"></script>
-<script src="js/relief.js?v=0.43.0"></script>
-<script src="js/evenements-regles.js?v=0.43.0"></script>
-<script src="js/evenements.js?v=0.43.0"></script>
-<script src="js/jeu.js?v=0.43.0"></script>
-<script src="js/rendu.js?v=0.43.0"></script>
-<script src="js/feux.js?v=0.43.0"></script>
-<script src="js/eclats.js?v=0.43.0"></script>
-<script src="js/foret.js?v=0.43.0"></script>
-<script src="js/hommes.js?v=0.43.0"></script>
-<script src="js/debout.js?v=0.43.0"></script>
-<script src="js/affiche.js?v=0.43.0"></script>
-<script src="js/intro.js?v=0.43.0"></script>
-<script src="js/volutes.js?v=0.43.0"></script>
-<script src="js/evenements-scenes.js?v=0.43.0"></script>
-<script src="js/avalanche.js?v=0.43.0"></script>
-<script src="js/evenements-dessin.js?v=0.43.0"></script>
-<script src="js/passage.js?v=0.43.0"></script>
-<script src="js/vie.js?v=0.43.0"></script>
-<script src="js/cartes.js?v=0.43.0"></script>
-<script src="js/demos.js?v=0.43.0"></script>
-<script src="js/carte.js?v=0.43.0"></script>
-<script src="js/interface.js?v=0.43.0"></script>
-<script type="module" src="js/maj.js?v=0.43.0"></script>
+<script src="js/atlas.js?v=0.44.0"></script>
+<script src="js/debout-atlas.js?v=0.44.0"></script>
+<script src="js/fumee.js?v=0.44.0"></script>
+<script src="js/terrain.js?v=0.44.0"></script>
+<script src="data/generique.js?v=0.44.0"></script>
+<script src="js/synthese.js?v=0.44.0"></script>
+<script src="js/generique.js?v=0.44.0"></script>
+<script src="js/son.js?v=0.44.0"></script>
+<script src="js/musique.js?v=0.44.0"></script>
+<script src="data/defenses.js?v=0.44.0"></script>
+<script src="data/heros.js?v=0.44.0"></script>
+<script src="data/ennemis.js?v=0.44.0"></script>
+<script src="data/fronts.js?v=0.44.0"></script>
+<script src="data/ambiances.js?v=0.44.0"></script>
+<script src="data/essences.js?v=0.44.0"></script>
+<script src="data/competences.js?v=0.44.0"></script>
+<script src="data/bonus.js?v=0.44.0"></script>
+<script src="data/campagne.js?v=0.44.0"></script>
+<script src="data/secretes.js?v=0.44.0"></script>
+<script src="data/voies.js?v=0.44.0"></script>
+<script src="data/evenements.js?v=0.44.0"></script>
+<script src="data/deblocages.js?v=0.44.0"></script>
+<script src="data/affiches.js?v=0.44.0"></script>
+<script src="data/intro.js?v=0.44.0"></script>
+<script src="js/regles.js?v=0.44.0"></script>
+<script src="js/chemins.js?v=0.44.0"></script>
+<script src="js/relief.js?v=0.44.0"></script>
+<script src="js/evenements-regles.js?v=0.44.0"></script>
+<script src="js/evenements-regles2.js?v=0.44.0"></script>
+<script src="js/evenements.js?v=0.44.0"></script>
+<script src="js/jeu.js?v=0.44.0"></script>
+<script src="js/rendu.js?v=0.44.0"></script>
+<script src="js/feux.js?v=0.44.0"></script>
+<script src="js/eclats.js?v=0.44.0"></script>
+<script src="js/foret.js?v=0.44.0"></script>
+<script src="js/hommes.js?v=0.44.0"></script>
+<script src="js/debout.js?v=0.44.0"></script>
+<script src="js/affiche.js?v=0.44.0"></script>
+<script src="js/intro.js?v=0.44.0"></script>
+<script src="js/volutes.js?v=0.44.0"></script>
+<script src="js/evenements-scenes.js?v=0.44.0"></script>
+<script src="js/avalanche.js?v=0.44.0"></script>
+<script src="js/evenements-scenes2.js?v=0.44.0"></script>
+<script src="js/evenements-dessin.js?v=0.44.0"></script>
+<script src="js/passage.js?v=0.44.0"></script>
+<script src="js/vie.js?v=0.44.0"></script>
+<script src="js/cartes.js?v=0.44.0"></script>
+<script src="js/demos.js?v=0.44.0"></script>
+<script src="js/carte.js?v=0.44.0"></script>
+<script src="js/interface.js?v=0.44.0"></script>
+<script type="module" src="js/maj.js?v=0.44.0"></script>
 </body>
 </html>

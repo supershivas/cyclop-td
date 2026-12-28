@@ -1,5 +1,6 @@
 'use strict';
 // Les événements de carte, à l'écran : la tourelle, la vague et la crue, et la bulle qu'on touche. Ne modifie jamais la partie.
+const nuitEv=()=>{const v=evc,N=v&&SCENES_EV[v.n];if(N&&N.nuit)N.nuit(v)};   // ce qui brille passe par-dessus la nuit
 const imV=(n,i)=>D[n][i];
 function pileV(n,i,x,y,dy=0,sol=0,a=1){const f=imV(n,i),X=PX(x,y),Y=PY(x,y);pileD.push([Y+sol,f,X-f[4],Y-f[5]+dy,a,f[3],0,X,Y,imgD])}
 // Une masse qui roule d'eau : des boules peintes en trois passes, un seul contour pour toutes
@@ -27,12 +28,13 @@ function frontEv(){const v=evc;if(!v)return;const N=SCENES_EV[v.n];if(N){N.front
 const hautB=()=>evc.n==='tourelle'?58:evc.n==='avalanche'?-40:62;
 // Jamais sous un bouton, ni sous le panneau d'une leçon
 function placeBulle(){const v=evc;return[clamp(PX(v.x,v.y),Math.min(vw/3,112/ech),vw-Math.min(vw/4,40/ech))|0,clamp(PY(v.x,v.y)-hautB(),$('tuto').hidden?Math.min(vh/3,72/ech):Math.min(vh*.62,212/ech),vh-Math.min(vh/4,64/ech))|0]}
-function bulleEv(){const v=evc;if(!v||phase!=='vague'||v.t>=0||etat!=='jeu'||!chargeEv(v))return;const[X,Y0]=placeBulle(),pr=v.charge>=1,q=pr?T-v.pret:0,Y=Y0+(pr?Math.round(Math.sin(T*5)*2):0),R=pr?Math.round(17+Math.max(0,1-q*3)*9+Math.sin(T*5)):12;
+function bulleEv(){const v=evc;const tire=v&&v.tire;if(!v||phase!=='vague'||etat!=='jeu'||!tire&&!chargeEv(v))return;const[X,Y0]=placeBulle(),pr=tire||v.charge>=1,q=tire?T-v.der:pr?T-v.pret:0,Y=Y0+(pr?Math.round(Math.sin(T*5)*2):0),R=pr?Math.round(17+Math.max(0,1-q*3)*9+Math.sin(T*5)):12;
   g.fillStyle='#22121a';disque_(X,Y,R+3);if(pr){for(let i=0;i<9;i++)g.fillRect(X-(9-i),Y+R+i,(9-i)*2,1);g.fillStyle='#ff4a34';disque_(X,Y,R+1);for(let i=0;i<7;i++)g.fillRect(X-(6-i),Y+R+i-1,(6-i)*2,1);g.fillStyle='#fff1d2';disque_(X,Y,R-3)}else{g.fillStyle='#5b6480';disque_(X,Y,R);g.fillStyle='#ffd45a';for(let a=0;a<v.charge*60;a++){const q=a/60*6.283-1.57;g.fillRect(Math.round(X+Math.cos(q)*R)-1,Math.round(Y+Math.sin(q)*R)-1,3,3)}g.fillStyle='#2c3450';disque_(X,Y,R-4)}
-  const ic={tourelle:null,avalanche:'ic_flocon',ecluse:'ic_vague'}[v.n]??(SCENES_EV[v.n]?'v_ic_'+v.n:null);if(!pr)g.globalAlpha=.75;if(ic){const f=D[ic][0];g.drawImage(imgD,f[0],f[1],f[2],f[3],X-f[4],Y-f[5],f[2],f[3])}else{const f=D.t_obus?D.t_obus[4%D.t_obus.length]:null;g.fillStyle='#22121a';for(const x of[-5,3]){g.fillRect(X+x-1,Y-8,5,16);g.fillStyle='#e0a83c';g.fillRect(X+x,Y-1,3,8);g.fillStyle='#ffe08a';g.fillRect(X+x,Y-1,1,8);g.fillStyle='#8f98a6';g.fillRect(X+x,Y-7,3,6);g.fillStyle='#22121a'}}g.globalAlpha=1;
+  const ic={tourelle:null,avalanche:'ic_flocon',ecluse:'ic_vague',maree:'ic_vague'}[v.n]??(SCENES_EV[v.n]?'v_ic_'+v.n:null);if(!pr)g.globalAlpha=.75;if(ic){const f=D[ic][0];g.drawImage(imgD,f[0],f[1],f[2],f[3],X-f[4],Y-f[5],f[2],f[3])}else{const f=D.t_obus?D.t_obus[4%D.t_obus.length]:null;g.fillStyle='#22121a';for(const x of[-5,3]){g.fillRect(X+x-1,Y-8,5,16);g.fillStyle='#e0a83c';g.fillRect(X+x,Y-1,3,8);g.fillStyle='#ffe08a';g.fillRect(X+x,Y-1,1,8);g.fillStyle='#8f98a6';g.fillRect(X+x,Y-7,3,6);g.fillStyle='#22121a'}}g.globalAlpha=1;
   if(pr&&v.sursis){const k=1-Math.min(1,v.su/v.sursis),r=R+5;g.fillStyle='#ffd45a';for(let a=0;a<k*64;a++){const q=-a/64*6.283-1.57;g.fillRect(Math.round(X+Math.cos(q)*r)-1,Math.round(Y+Math.sin(q)*r)-1,3,3)}}   // le tunnel : le temps qui reste
-  if(pr&&q>.3)for(let i=0;i<2;i++){const k=(q*.9+i*.5)%1;g.globalAlpha=(1-k)*.8;cercle(X,Y,R+4+k*14,40,2)}g.globalAlpha=1}
-const toucheBulle=p=>{if(!evc||phase!=='vague'||evc.t>=0||evc.charge<1)return false;const[X,Y]=placeBulle();return Math.hypot(PX(p.x,p.y)-X,PY(p.x,p.y)-Y)<Math.max(24,30/ech)};
+  if(pr&&q>.3)for(let i=0;i<2;i++){const k=(q*.9+i*.5)%1;g.globalAlpha=(1-k)*.8;cercle(X,Y,R+4+k*14,40,2)}g.globalAlpha=1;
+  if(tire)for(let i=0;i<TRACTIONS;i++){const a=(-90+(i-1.5)*27)*PI/180,x=Math.round(X+Math.cos(a)*31),y=Math.round(Y+Math.sin(a)*31),ok=i<v.coups;g.fillStyle='#22121a';disque_(x,y,6);g.fillStyle=ok?'#ffd45a':'#5b6480';disque_(x,y,4);if(ok){g.fillStyle='#fff6c8';g.fillRect(x-2,y-2,2,2)}}}   // un point par effort
+const toucheBulle=p=>{if(!evc||phase!=='vague'||!evc.tire&&(evc.t>=0||evc.charge<1))return false;const[X,Y]=placeBulle();return Math.hypot(PX(p.x,p.y)-X,PY(p.x,p.y)-Y)<Math.max(24,30/ech)};
 // La fumée, la poudreuse et les embruns
 function fumeesEv(dt){const v=evc;if(!v||!dt||!fuG)return;const em=(ge,x,y,n,o,dy)=>{for(let i=cadence('ev'+ge+n,n,dt);i>0;i--)fumer(ge,x(),y(),o(),dy)};
   if(SCENES_EV[v.n]){if(SCENES_EV[v.n].fumee)SCENES_EV[v.n].fumee(v,(c,n,f)=>{for(let i=cadence('n'+c,n,dt);i>0;i--)f()});return}

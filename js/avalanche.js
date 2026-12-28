@@ -3,9 +3,6 @@
 // Rien n'est une image : une carte de hauteurs, éclairée d'en haut à gauche et peinte au pixel avec les teintes exactes du sol. Avant, des boules rondes d'un blanc bleu descendaient un couloir aux bords parallèles.
 const NEIGE_A=['#3f4a5c','#5b6672','#7d8994','#a0abb3','#bfc8cc','#d9dfe0','#eef1f0','#ffffff'].map(c=>{const v=parseInt(c.slice(1),16);return(0xff000000|(v&255)<<16|v&0xff00|v>>16)>>>0});
 const ROC_A=['#1f1f26','#353640','#4d4e58','#6a6a70'].map(c=>{const v=parseInt(c.slice(1),16);return(0xff000000|(v&255)<<16|v&0xff00|v>>16)>>>0});
-// Un bruit qui se répète tous les 256 pixels, calculé une fois : le lire coûte presque rien
-const bruitA=(()=>{const c={};return n=>{if(c[n])return c[n];const t=new Float32Array(65536),q=256/n;for(let y=0;y<256;y++)for(let x=0;x<256;x++){const a=x/n|0,b=y/n|0,u=x/n-a,v=y/n-b,G=(i,j)=>grainM((i%q)+n*7,(j%q)+n*3),l=(p,r,k)=>p+(r-p)*k*k*(3-2*k);t[y<<8|x]=l(l(G(a,b),G(a+1,b),u),l(G(a,b+1),G(a+1,b+1),u),v)}return c[n]=t}})();
-const liA=(t,x,y)=>t[(y&255)<<8|x&255],douxA=(a,b,x)=>{const u=clamp((x-a)/(b-a),0,1);return u*u*(3-2*u)};
 const toileA=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),im=x.createImageData(w,h);return{c,x,im,o:new Uint32Array(im.data.buffer),w,h}};
 // Peint les rangées a à b d'une carte de hauteurs z (largeur w) dans une toile qui a m pixels de marge en haut. teinte(k,lumière,x,y) rend 0 là où l'on voit le sol ; mur(k,j,haut) peint la face d'une cassure.
 function peindreA(q,z,w,h,a,b,m,teinte,mur){const o=q.o;o.fill(0);for(let x=0;x<w;x++){let bas=1e9;for(let y=b-1;y>=a;y--){const k=y*w+x,e=z[k];if(e<=0)continue;const l=x?z[k-1]:e,r=x<w-1?z[k+1]:e,u=y?z[k-w]:e,d=y<h-1?z[k+w]:e,c=teinte(k,(r-l)*.5+(d-u)*.4,x,y);if(!c)continue;
