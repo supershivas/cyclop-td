@@ -102,7 +102,7 @@ Commander une position, pas un soldat. On lit un terrain, on devine par où l'en
 
 - Demande de Jérôme : refaire l'image d'ouverture avec une animation, sans sous-titre, des effets sur le titre, le style manga des années 90, « rapide et impactante ».
 - Le découpage reprend la grammaire des génériques d'animés : deux regards en bandes, la menace qui ouvre les yeux, une image d'impact à l'encre, puis l'affiche. Le sabre tranche le titre.
-- 0.42.0, demande de Jérôme : du son et des plans en plus, très serrés. Entre les regards et le colosse, trois regards d'un coup puis la charge des poilus, avec les images du jeu ; la gueule du canon amène l'impact, après une image noire et muette. Tout tombe sur le tempo de la musique.
+- 0.43.0, demande de Jérôme : du son et des plans en plus, très serrés. Entre les regards et le colosse, trois regards d'un coup puis la charge des poilus, avec les images du jeu ; la gueule du canon amène l'impact, après une image noire et muette. Tout tombe sur le tempo de la musique.
 - Personnages et décors originaux, dessinés en aplats, traits d'encre et ombres franches.
 
 ## Style manga 90 partout (v0.17.0)

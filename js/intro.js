@@ -89,13 +89,13 @@ function peindreIntro(t){const x=intro.x,l=intro.l,pas=Math.floor(t*12),neuf=pas
   const P=PLANS;
   if(t<P.trois[0]){                           // les deux regards
     x.fillStyle='#140a18';x.fillRect(0,-HAUT,l,HI);const T1=P.tireuse,a=sortie(entre(t,0,.2)),b=sortie(entre(t,T1-.03,T1+.15)),m=l/2-280,q=t<T1?0:Math.sin(t*90)*3*(1-entre(t,T1,T1+.26));
-    bande('yeuxC',[[(a-1)*l*1.3,6],[l*a+(a-1)*l*.3,-4],[l*a+(a-1)*l*.3,112],[(a-1)*l*1.3,126]],m+70+(a-1)*l*1.2+t*16,q,'rouge',pas);
-    if(b>0)bande('yeuxT',[[(1-b)*l*1.3,132+q],[l+(1-b)*l,118+q],[l+(1-b)*l,236],[(1-b)*l*1.3,246]],m-20+(1-b)*l*1.2-t*16,120+q,'vert',pas);
-    if(t>.28&&t<.46)etoileI(m+318+t*16,98,Math.sin(entre(t,.28,.46)*PI)*22|0);if(t>T1+.27&&t<P.trois[0])etoileI(m+300-t*16,184,Math.sin(entre(t,T1+.27,P.trois[0])*PI)*22|0);return}
+    bande('yeuxC',[[(a-1)*l*1.3,6],[l*a+(a-1)*l*.3,-4],[l*a+(a-1)*l*.3,112],[(a-1)*l*1.3,126]],m-20+(a-1)*l*1.2+t*16,q-8,'rouge',pas);
+    if(b>0)bande('yeuxT',[[(1-b)*l*1.3,132+q],[l+(1-b)*l,118+q],[l+(1-b)*l,236],[(1-b)*l*1.3,246]],m-20+(1-b)*l*1.2-t*16,117+q,'vert',pas);
+    if(t>.28&&t<.46)etoileI(m+236+t*16,48,Math.sin(entre(t,.28,.46)*PI)*22|0);if(t>T1+.27&&t<P.trois[0])etoileI(m+214-t*16,166,Math.sin(entre(t,T1+.27,P.trois[0])*PI)*22|0);return}
   if(t<P.charge){                             // trois regards de plus, une bande par coup : elles s'empilent, l'écran ne clignote pas
     x.fillStyle='#140a18';x.fillRect(0,-HAUT,l,HI);const h=HI/3,y0=-HAUT;
     [['yeuxD','or'],['yeuxI','rose'],['yeuxB','bleu']].forEach(([n,c],i)=>{const e=sortie(entre(t,P.trois[i]-.02,P.trois[i]+.09));if(e<=0)return;const s=i%2?1:-1,d=(1-e)*l*1.15*s,Y=y0+i*h,p=i%2?-5:5,choc=Math.round(Math.sin(t*110)*3*(1-entre(t,P.trois[i]+.05,P.trois[i]+.16)));
-      bande(n,[[d-4,Y+4+p],[d+l+4,Y+4-p],[d+l+4,Y+h-3+(i<2?p:9)],[d-4,Y+h-3-(i<2?p:-9)]],l/2-480+d-s*(t-P.trois[i])*46,Y+(h-80)/2-22+choc,c,pas)});return}
+      bande(n,[[d-4,Y+4+p],[d+l+4,Y+4-p],[d+l+4,Y+h-3+(i<2?p:9)],[d-4,Y+h-3-(i<2?p:-9)]],l/2-300+d-s*(t-P.trois[i])*46,Y+h/2-59+choc,c,pas)});return}
   if(t<P.ombre)return chargeI(t);
   if(t<P.gueule){                             // le colosse sort de l'ombre et ouvre les yeux
     const k=entre(t,P.ombre,P.gueule),s=(t<P.yeux+.06?1:3)*(pas&1?1:-1);fondI('nuit',pas);fond();const z=1.25+k*.35;grosI('colosse',l/2+s,150-k*18,z);
@@ -116,12 +116,12 @@ function peindreIntro(t){const x=intro.x,l=intro.l,pas=Math.floor(t*12),neuf=pas
   creteI();
   const lueur=Math.sin(t*2.2)>.2?1:0;x.fillStyle='#fff2b0';for(const q of[-1,1])if(lueur)x.fillRect(m+q*36-9|0,93,18,1);
   // les héros bondissent, puis respirent
-  const R=clamp((l-520)*.18,-52,0),a=sortie(entre(t,P.affiche+.02,P.affiche+.2)),b=sortie(entre(t,P.affiche+.08,P.affiche+.26)),so=vie%10<5?0:1,cX=R-42+(a-1)*230,tX=l-190-R+(1-b)*230,Yh=44;
+  const R=clamp((l-520)*.18,-52,0),a=sortie(entre(t,P.affiche+.02,P.affiche+.2)),b=sortie(entre(t,P.affiche+.08,P.affiche+.26)),so=vie%10<5?0:1,cX=R-42+(a-1)*230,tX=l-182-R+(1-b)*230,Yh=44;
   ruban(tX+148,Yh+150,1,74,13,'#d8301e','#8a1622',pas,0);ruban(tX+150,Yh+158,1,54,10,'#ff6a42','#a81c1c',pas,1.4);
-  spI('capitaine',cX,Yh+so);spI('tireuse',tX,Yh+(so^1));
+  spI('capitaine',cX,Yh-12+so);spI('tireuse',tX,Yh-30+(so^1));
   // ils clignent des yeux
-  if(t>FIN_INTRO+.3&&t%4.3<.1)spI('closC',cX,Yh+so);
-  if(t>FIN_INTRO+.3&&(t+1.7)%3.7<.1)spI('closT',tX,Yh+(so^1));
+  if(t>FIN_INTRO+.3&&t%4.3<.1)spI('closC',cX,Yh-12+so);
+  if(t>FIN_INTRO+.3&&(t+1.7)%3.7<.1)spI('closT',tX,Yh-30+(so^1));
   braisesI(t);
   // bas de l'image assombri, pour les boutons
   for(let y=202;y<248;y++)for(let X=-(y&1);X<l;X+=2){if((y-202)/34>B4[(y&3)*4+(X&3)]+.5){x.fillStyle='#140a18';x.fillRect(X,y,2,1)}}
@@ -153,7 +153,7 @@ function peindreScene(t){const x=intro.x,l=intro.l,s=intro.scene,pas=Math.floor(
   }
 /* ---- un regard qui traverse l'écran : pouvoir d'un héros, arrivée du colosse. Le jeu continue dessous ---- */
 let coupe_=null;
-const REGARDS={capitaine:['yeuxC','rouge',-240,-32],tireuse:['yeuxT','vert',-250,-34],dynamiteur:['yeuxD','or',-480,-18],infirmiere:['yeuxI','rose',-480,-18],costaud:['yeuxB','bleu',-480,-18],colosse:['','rouge',0,0]};
+const REGARDS={capitaine:['regC','rouge',-300,0],tireuse:['regT','vert',-300,0],dynamiteur:['regD','or',-300,0],infirmiere:['regI','rose',-300,0],costaud:['regB','bleu',-300,0],colosse:['','rouge',0,0]};
 function bandeau_(qui){if(calmeI()||!intro.img)return;tailleIntro();const c=$('regard');c.width=intro.l;c.height=92;coupe_={qui,t:0};c.hidden=false}
 function animerRegard(dt){if(!coupe_)return;const c=$('regard'),x=c.getContext('2d'),l=c.width,t=coupe_.t,pas=Math.floor(t*12),q=coupe_.qui,a=sortie(entre(t,0,.16)),z=entre(t,.72,.9),dx=(a-1)*l*1.15+z*z*l*1.2|0;coupe_.t+=dt;if(t>.92){coupe_=null;c.hidden=true;return}
   x.imageSmoothingEnabled=false;x.clearRect(0,0,l,92);x.save();x.beginPath();x.moveTo(dx-20,12);x.lineTo(dx+l+20,2);x.lineTo(dx+l+20,80);x.lineTo(dx-20,90);x.closePath();x.clip();fondI(REGARDS[q][1],pas);x.drawImage(intro.fond,0,0);

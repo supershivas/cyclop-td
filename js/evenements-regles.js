@@ -18,18 +18,18 @@ function meulesTick(v,dt){if(v.t<0)return;if(!v.t||!v.plan)courirFeu(v);v.t+=dt;
   for(const e of[...ennemis])if(!e.mort){const q=allume(e.x,e.y),c=ENNEMIS[e.t];if(q>=0&&q<v.feu&&!c.geant){toucher(e,e.max*(c.lourd?v.lourd:v.brule)*dt,1);e.ebloui=Math.max(e.ebloui||0,.3)}}
   for(const d of defs){let n=0;for(let a=0;a<8;a++){const q=allume(d.x+Math.cos(a*.785)*46,d.y+Math.sin(a*.785)*46);if(q>=0&&q<3.4)n++}if(n){d.trempe=.25;d.tousse=T}}
   for(const d of decor)if(d.n==='moyette'&&allume(d.x,d.y)>.6){d.n='cendre';d.i=0}
-  if(v.t>12){v.t=-1;v.passe=1}}
+  if(v.t>12)finirEv(v)}
 // Projeté en l'air : un casque, un fusil, jamais un corps
 function jeter(e,x,y,F){evc.vus.add(e);const c=ENNEMIS[e.t];if(c.geant){e.sonne=3;return}if(c.lourd){toucher(e,e.max*evc.lourd);e.sonne=3;return}evc.restes.push({x:e.x,y:e.y,t:0,k:hz(),vx:(e.x-x)*.8+(hz()-.3)*F,vy:(e.y-y)*2+(hz()-.5)*F*1.4,h:60+hz()*50});toucher(e,1e5);
   for(let i=morts.length-1,n=0;i>=0&&n<2;i--,n++)if(Math.abs(morts[i].x-e.x)<12&&Math.abs(morts[i].y-e.y)<14)morts.splice(i,1);for(let i=fx.length-1;i>=0;i--)if(/_chute$/.test(fx[i].n)&&Math.hypot(fx[i].x-e.x,fx[i].y-e.y)<2)fx.splice(i,1)}
 function tunnelTick(v,dt){
-  if(v.t<0&&!v.trou){if(phase!=='vague')return;if(v.charge>=1)v.su+=dt;const s=v.charge<1?v.charge*.74:.74+Math.min(1,v.su/v.sursis)*.26;v.tete_=Math.max(v.tete_,s);[v.x,v.y]=surP(v.pts,v.tete_);if(v.tete_>=1){v.derniere=vague;v.charge=0;v.sort=0;v.trou=T;S.boum(8,v.x,v.y);secousse=4}return}
+  if(v.t<0&&!v.trou){if(phase!=='vague')return;if(v.charge>=1)v.su+=dt;const s=v.charge<1?v.charge*.74:.74+Math.min(1,v.su/v.sursis)*.26;v.tete_=Math.max(v.tete_,s);[v.x,v.y]=surP(v.pts,v.tete_);if(v.tete_>=1){v.charge=0;v.sort=0;v.trou=T;S.boum(8,v.x,v.y);secousse=4}return}
   if(v.t>=0){v.t+=dt;const u=clamp((v.t-.35)/1.5,0,1),n=u*v.tete_*13|0;while(v.t>.35&&(v.rang||0)<=n&&v.rang!==99){const k=v.rang||0,s=v.tete_-k/13;if(s<0){v.rang=99;break}const[x,y]=surP(v.pts,s);v.rang=k+1;bombarder(x,y,k===0?15:11);secousse=Math.max(secousse,k?4:7);S.boum(k?8:15,x,y);(v.jets=v.jets||[]).push({x,y,t:T,g:k===0?1.5:1,s:k});
       for(let i=0;i<(k===0?3:k%2);i++)v.restes.push({x,y,t:0,k:hz(),vx:(hz()-.2)*50,vy:(hz()-.5)*110,h:90+hz()*60});for(const e of[...ennemis])if(!e.mort&&Math.hypot(e.x-x,e.y-y)<26)jeter(e,x,y,40)}
-    if(v.t>4){v.t=-1;v.derniere=vague;recreuser(v)}return}
+    if(v.t>4){finirEv(v);recreuser(v)}return}
   // trop tard : ils sortent de terre
   if(v.trou&&v.sort<v.nb&&T-v.trou>1&&(v.at=(v.at||0)-dt)<0){v.at=.42;v.sort++;naitre({t:v.sort%4===3?'grenadier':'fantassin',x:v.x+5+alea()*8,y:v.y+(alea()-.5)*16,r:0,a:PI/2});}
-  if(v.sort>=v.nb&&T-v.trou>9){v.vieux={x:v.x,y:v.y};recreuser(v)}}
+  if(v.sort>=v.nb&&T-v.trou>9){v.vieux={x:v.x,y:v.y};recreuser(v);finirEv(v)}}
 function recreuser(v){v.trou=v.rang=v.su=v.tete_=v.sort=v.at=0;v.sil=null}
 const finR=r=>1.02-.05*(r.i%3)-(r.i===4?.12:0);   // chaque rocher s'arrête un peu plus loin ou plus près
 function rochersTick(v,dt){if(v.t<0)return;v.t+=dt;const q=v.t-.7;if(q<0){secousse=Math.max(secousse,1+v.t*3);return}
@@ -39,7 +39,7 @@ function rochersTick(v,dt){if(v.t<0)return;v.t+=dt;const q=v.t-.7;if(q<0){secous
     if(r.z<16){for(const e of[...ennemis])if(!e.mort&&!v.vus.has(e)&&Math.hypot(e.x-r.x,e.y-r.y)<r.R+(ENNEMIS[e.t].r||3)+3)jeter(e,r.x-14,r.y,50);for(const d of[...defs])if(!v.vus.has(d)&&Math.hypot(d.x-r.x,d.y-r.y)<r.R+6){v.vus.add(d);if(DEFENSES[d.id].trait){defs.splice(defs.indexOf(d),1);boum(d.x,d.y,14,40,true)}else blesserDef(d,st(d).pv*.25)}}
     for(const t of[...arbres])if(!t.tombe&&Math.hypot(t.x-r.x,t.y-r.y)<r.R+5)tomber(t,PI/3);
     if(r.u>=f||r.vu<.03){r.etat=2;r.z=0;r.pose=T}}
-  if(q>5.5){v.t=-1;v.passe=1}}
+  if(q>5.5)finirEv(v)}
 // Le cratère de la mine : une cuvette de craie, à sec
 function cuvette(cx,cy,R){for(let y=cy-R-8|0;y<cy+R+8;y++)for(let x=cx-R-8|0;x<cx+R+8;x++){if(!inb(x,y))continue;const k=y*W+x,a=Math.atan2(y-cy,x-cx),q=Math.hypot(x-cx,y-cy)/(R*contour(a,1.3))+N[k]*.05;if(q>=1)continue;const m=(a,b)=>{const u=clamp((q-a)/(b-a),0,1);return u*u*(3-2*u)},ra=Math.sin(a*13+q*4)*.12*m(.3,.6)*(1-m(.8,1));H[k]=-2+1.15*m(.2,.5)+2.6*m(.55,.86)-1.3*m(.86,1)+ra+N[k]*.12;M[k]=q<.3+N[k]*.06?BRULE:BOUE}touche(cx-R-9|0,cy-R-9|0,cx+R+9|0,cy+R+9|0)}
 function garer(v){v.boum=v.u=v.va=v.sauve=v.fb=0;v.fus=[];v.cap=-PI*.1;v.charge=Math.min(v.charge,.999);[v.x,v.y]=v.arrive[0]}
@@ -55,7 +55,7 @@ const REGLES_EV={
   tick:rochersTick},
  camion:{pose(v){v.epaves=[];garer(v);const[x,y]=v.pts[0];vide(x,y,36);v.arrive.forEach(q=>vide(q[0],q[1],24))},
  tick(v,dt){const L=v.pts,n=L.length-1;
-  if(v.boum){const a=T-v.boum;for(const f of v.fus)if(!f.mort&&a>f.d+f.vol){f.mort=1;boum(f.x,f.y,11,evc.fusees,false)}if(v.t>=0){v.t+=dt;if(v.t>9){v.t=-1;v.epaves.push({x:v.x,y:v.y,f:v.epave});garer(v)}}return}
+  if(v.boum){const a=T-v.boum;for(const f of v.fus)if(!f.mort&&a>f.d+f.vol){f.mort=1;boum(f.x,f.y,11,evc.fusees,false)}if(v.t>=0){v.t+=dt;if(v.t>9){v.epaves.push({x:v.x,y:v.y,f:v.epave});garer(v);finirEv(v)}}return}
   if(v.t<0&&v.charge<1){const u=Math.min(1,v.charge/.4),p=surP(v.arrive,u),q=surP(v.arrive,Math.min(1,u+.05));if(u<.95)v.cap=Math.atan2(q[0]-p[0],-(q[1]-p[1]));v.roule=u<1&&chargeEv(v);[v.x,v.y]=p}
   if(v.t<0)return;v.t+=dt;if(v.t<.55)return;v.va=Math.min(118,v.va+dt*105);v.u+=v.va*dt/(n*36);const p=surP(L,v.u),q=surP(L,Math.min(1,v.u+.03));if(v.u<.97){const a=Math.atan2(q[0]-p[0],-(q[1]-p[1]));v.cap=a}[v.x,v.y]=p;
   let gros=0;for(const e of[...ennemis])if(!e.mort){const r=Math.hypot(e.x-v.x,e.y-v.y);if(r<17&&!v.vus.has(e)&&!ENNEMIS[e.t].lourd)jeter(e,v.x,v.y+14,60);if(r<44)gros++}
@@ -69,11 +69,11 @@ const REGLES_EV={
   if(v.t>1.75&&!v.boum){v.boum=T;for(const q of defs)if(Math.hypot(q.x-v.mx,q.y-v.my)<v.R+95){q.trempe=4;q.poud=T}bombarder(v.mx,v.my,32);decor=decor.filter(d=>Math.hypot(d.x-v.mx,d.y-v.my)>66);cuvette(v.mx,v.my,62);
    for(const e of[...ennemis])if(!e.mort){const r=Math.hypot(e.x-v.mx,e.y-v.my);if(r<v.R){if(r<v.coeur||ENNEMIS[e.t].lourd)jeter(e,v.mx,v.my,130);else{toucher(e,e.max*v.deg,1);e.sonne=Math.max(e.sonne||0,2)}}else if(r<v.R+70)e.sonne=Math.max(e.sonne||0,2)}secousse=12;S.boum(20,v.mx,v.my);eclairs.push({x:v.mx,y:v.my,r:260,t:.35});
    for(const t of arbres)if(!t.tombe&&Math.hypot(t.x-v.mx,t.y-v.my)<v.R+20)tomber(t,PI/3)}
-  if(v.t>7){v.t=-1;v.passe=1}}},
+  if(v.t>7)finirEv(v)}},
  rafales:{pose(v){const[x,y]=v.src;v.tas=[{x,y,i:0}];v.x=x;v.y=y;v.raf=0;v.bois=[[0,0],[-20,8],[17,11],[-9,-19],[10,-15],[-34,-6]].map(([a,b],i)=>({x:x+a,y:y+b,v:i%4,feu:30,brule:0}));vide(x,y,42);arbres.push(...v.bois);feuillage()},
  tick(v,dt){for(const t of v.bois)t.feu=30;v.raf+=((v.t>=0&&v.t<4.6?1:0)-v.raf)*Math.min(1,dt*3);if(v.t<0)return;if(!v.t||!v.plan){v.vieux=v.toile||v.vieux;v.toile=null;courirFeu(v)}v.t+=dt;
   for(const e of[...ennemis])if(!e.mort){const q=allume(e.x,e.y),c=ENNEMIS[e.t];if(q>=0&&q<v.feu&&!c.geant){toucher(e,e.max*(c.lourd?v.lourd:v.brule)*dt,1);e.ebloui=Math.max(e.ebloui||0,.4)}}
   for(const t of arbres)if(!t.feu&&!t.tombe){const q=allume(t.x,t.y);if(q>0&&q<.3)t.feu=6+alea()*5}
   for(const d of defs){let n=0;for(let a=0;a<8;a++){const q=allume(d.x+Math.cos(a*.785)*44,d.y+Math.sin(a*.785)*44);if(q>=0&&q<1.6)n++}if(n){d.tousse=T;blesserDef(d,n*dt*v.roussit)}}
-  if(v.t>9)v.t=-1}}
+  if(v.t>9)finirEv(v)}}
 };

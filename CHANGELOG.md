@@ -1,8 +1,15 @@
 # Changelog
 
-## 0.42.0 — 2026-12-28
+## 0.43.0 — 2026-12-28
 - L’intro a enfin du son : tambours, clameur, corne grave, explosion et coup de sabre, calés sur l’image. Touche « Jouer » pour la lancer, touche encore pour la passer.
 - Nouveaux plans, en coupes très courtes : le regard des trois autres héros, la charge des poilus, la gueule du canon du colosse.
+
+## 0.42.0 — 2026-12-28
+- Les cinq héros ont un nouveau visage, dessiné à la main : sur leurs cartes, à l'écran-titre et dans les gros plans, mieux cadrés sur les yeux.
+- L'avalanche du col est toute neuve : la neige s'accumule en haut de la pente, se fissure, puis dévale en langues et laisse sa trace.
+- L'événement de chaque carte ne sert plus qu'une seule fois par mission. Choisis bien ton moment !
+- Baïonnette au canon : tes hommes sautent de la tranchée en face de l'ennemi, courent sur lui, le frappent, puis rentrent.
+- Un ennemi qui passe saute dans la tranchée, au lieu de disparaître juste avant.
 
 ## 0.41.0 — 2026-12-28
 - Six cartes de plus ont leur événement. Il se charge pendant la bataille ; quand la bulle devient rouge, touche-la.

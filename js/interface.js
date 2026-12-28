@@ -8,7 +8,7 @@ const texte=(id,t)=>{const e=$(id);if(e.textContent!==t)e.textContent=t};
 // Les portraits viennent des grands dessins de l'intro, cadrés sur le visage
 // Les icônes des améliorations vivent dans l'image de l'intro (outils/intro_icones.py)
 for(const n in INTRO.p)if(n.startsWith('k_')){F[n]=[[0,0,48,48]];F[n].intro=INTRO.p[n]}
-const CADRES={p_capitaine:['capitaine',34,2,122,132],p_tireuse:['tireuse',84,2,128,132],p_dynamiteur:['dynamiteur',26,0,128,138],p_infirmiere:['infirmiere',26,8,122,132],p_costaud:['costaud',20,2,140,150]};
+const CADRES={p_capitaine:['capitaine',46,0,130,141],p_tireuse:['tireuse',6,0,152,165],p_dynamiteur:['dynamiteur',28,22,136,147],p_infirmiere:['infirmiere',20,3,150,163],p_costaud:['costaud',14,32,144,156]};
 // L'étoile : dix facettes, un trait d'encre, et le même vide de chaque côté
 function etoilePx(pleine,k){const c=document.createElement('canvas'),N=23;c.className='ic etoile_';c.width=c.height=N;c.style.width=c.style.height=21*k+'px';const x=c.getContext('2d'),im=x.createImageData(N,N),d=new Uint32Array(im.data.buffer),C=(pleine?['#ffe98a','#ffc83c','#f09a1e']:['#5a6274','#4a5164','#3c4254']).map(hex),dans=(X,Y,R)=>{const a=(Math.atan2(X,-Y)/.62832+10)%2,b=Math.min(a,2-a),r=Math.hypot(X,Y),p=R*.46,t=b*.62832;return r*Math.cos(t)+r*Math.sin(t)*((R-p*Math.cos(.62832))/(p*Math.sin(.62832)))<=R};
   for(let j=0;j<N;j++)for(let i=0;i<N;i++){const X=i-11,Y=j-12;if(dans(X,Y,9.6)){const a=(Math.atan2(X,-Y)/.62832+10)%2;d[j*N+i]=C[a<1?2:Y<1?0:1]}else if([[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]].some(([u,v])=>dans(X+u,Y+v,9.6)))d[j*N+i]=hex('#140a18')}x.putImageData(im,0,0);return c}
@@ -196,15 +196,15 @@ const DITS={
  regarde:['fr_tir','Tes soldats tirent tout seuls. Regarde !'],
  sous:['caisse','Un ennemi arrêté te donne des caisses. Elles servent à construire.'],
  coeur:['i_vie','Aïe, un ennemi est entré. Quand tu n’as plus de cœur, c’est perdu.'],
- tourelle:['tourelle_','La tourelle du fort est prête. Touche la bulle rouge !','La tourelle du fort est prête. Clique la bulle rouge !','La tourelle du fort est prête. Croix droite !'],
- avalanche:['ic_flocon','La neige va tomber sur eux ! Touche la bulle rouge.','La neige va tomber sur eux ! Clique la bulle rouge.','La neige va tomber sur eux ! Croix droite.'],
- ecluse:['ic_vague','Ouvre l’écluse, l’eau les emporte ! Touche la bulle rouge.','Ouvre l’écluse, l’eau les emporte ! Clique la bulle rouge.','Ouvre l’écluse, l’eau les emporte ! Croix droite.'],
- meules:['v_ic_meules','Mets le feu aux meules de foin. Touche la bulle rouge !','Mets le feu aux meules de foin. Clique la bulle rouge !','Mets le feu aux meules de foin. Croix droite !'],
+ tourelle:['tourelle_','La tourelle du fort est prête, une seule fois. Touche la bulle rouge !','La tourelle du fort est prête, une seule fois. Clique la bulle rouge !','La tourelle du fort est prête, une seule fois. Croix droite !'],
+ avalanche:['ic_flocon','La neige peut tomber une seule fois. Attends qu’ils passent dessous. Touche la bulle rouge.','La neige peut tomber une seule fois. Attends qu’ils passent dessous. Clique la bulle rouge.','La neige peut tomber une seule fois. Attends qu’ils passent dessous. Croix droite.'],
+ ecluse:['ic_vague','Ouvre l’écluse, une seule fois. L’eau les emporte ! Touche la bulle rouge.','Ouvre l’écluse, une seule fois. L’eau les emporte ! Clique la bulle rouge.','Ouvre l’écluse, une seule fois. L’eau les emporte ! Croix droite.'],
+ meules:['v_ic_meules','Mets le feu aux meules de foin, une seule fois. Touche la bulle rouge !','Mets le feu aux meules de foin, une seule fois. Clique la bulle rouge !','Mets le feu aux meules de foin, une seule fois. Croix droite !'],
  tunnel:['v_ic_tunnel','Ils creusent sous la terre ! Fais sauter leur tunnel. Touche la bulle rouge !','Ils creusent sous la terre ! Fais sauter leur tunnel. Clique la bulle rouge !','Ils creusent sous la terre ! Fais sauter leur tunnel. Croix droite !'],
- rochers:['v_ic_rochers','Fais tomber les rochers sur eux. Touche la bulle rouge !','Fais tomber les rochers sur eux. Clique la bulle rouge !','Fais tomber les rochers sur eux. Croix droite !'],
- camion:['v_ic_camion','Un camion plein de dynamite ! Lance-le sur eux. Touche la bulle rouge !','Un camion plein de dynamite ! Lance-le sur eux. Clique la bulle rouge !','Un camion plein de dynamite ! Lance-le sur eux. Croix droite !'],
+ rochers:['v_ic_rochers','Fais tomber les rochers sur eux, une seule fois. Touche la bulle rouge !','Fais tomber les rochers sur eux, une seule fois. Clique la bulle rouge !','Fais tomber les rochers sur eux, une seule fois. Croix droite !'],
+ camion:['v_ic_camion','Un camion plein de dynamite ! Lance-le sur eux, une seule fois. Touche la bulle rouge !','Un camion plein de dynamite ! Lance-le sur eux, une seule fois. Clique la bulle rouge !','Un camion plein de dynamite ! Lance-le sur eux, une seule fois. Croix droite !'],
  mine:['v_ic_mine','La grosse mine est prête. Attends qu’ils marchent dessus. Touche la bulle rouge !','La grosse mine est prête. Attends qu’ils marchent dessus. Clique la bulle rouge !','La grosse mine est prête. Attends qu’ils marchent dessus. Croix droite !'],
- rafales:['v_ic_rafales','Le vent se lève et pousse le feu sur eux. Touche la bulle rouge !','Le vent se lève et pousse le feu sur eux. Clique la bulle rouge !','Le vent se lève et pousse le feu sur eux. Croix droite !'],
+ rafales:['v_ic_rafales','Le vent peut pousser le feu sur eux, une seule fois. Touche la bulle rouge !','Le vent peut pousser le feu sur eux, une seule fois. Clique la bulle rouge !','Le vent peut pousser le feu sur eux, une seule fois. Croix droite !'],
  pont:['i_pont','Le pont est cassé ! Attention, l’ennemi va le reconstruire.'],
  charge:['i_vie','Plus que 8 cœurs ! Tes hommes chargent et repoussent l’ennemi. Une seule fois par mission.'],
  obus1:['i_barrage','Ils sont trop nombreux ! Touche les obus.','Ils sont trop nombreux ! Clique les obus.','Ils sont trop nombreux ! Appuie sur la croix, en bas.'],
