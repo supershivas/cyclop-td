@@ -18,7 +18,7 @@ const DEFENSES={
  robot:{nom:'Petit robot',txt:'Ton robot ! Il fonce au contact et cogne sans s’arrêter.',prix:130,r:34,cad:.75,deg:19,tour:6,z:1.6,pv:260,armure:1,ecart:12,mobile:1,v:26,bloque:4,max:1,poings:1}
 };
 // Chaque niveau multiplie dégâts et portée ; prix en part du prix d'achat.
-const NIVEAUX=[{deg:1,r:1,pv:1},{deg:1.45,r:1.1,pv:1.5,prix:.8},{deg:2.4,r:1.22,pv:2.2,prix:1.35,plus:'Tire plus loin, plus fort'}];
+const NIVEAUX=[{deg:1,r:1,pv:1},{deg:1.45,r:1.1,pv:1.5,prix:.8},{deg:2.4,r:1.22,pv:2.2,prix:1.35,plus:'Tire plus loin, plus fort'},{deg:3.2,r:1.3,pv:3,prix:2.6}];
 // Au niveau 2, chaque unité apprend une action nouvelle, gardée au niveau 3. Elle doit se voir sur le terrain, pas seulement dans les chiffres.
 const NIVEAU2={
  tirailleurs:{nom:'Grenades',txt:'lancent aussi des grenades'},
@@ -31,6 +31,20 @@ const NIVEAU2={
  auto:{nom:'Plein gaz',txt:'roule presque deux fois plus vite',v:1.8},
  schneider:{nom:'Mitrailleuse',txt:'fauche aussi les hommes autour de lui'},
  robot:{nom:'Poings électriques',txt:'étourdit ceux qu’il frappe'}
+};
+// Niveau 4 : une seule unité de chaque sorte, qui prolonge la spécialité choisie par un effet nouveau (Jérôme, 0.37.0). Mêmes rangs que SPECIALITES.
+// or, orgue, eclair : secondes entre deux ; cibles : ennemis visés à la fois ; mur, tonnerre : rayon ; sonne : secondes assommé ; souffle : pas de recul ; releve : part de vie par seconde.
+const NIVEAU4={
+ tirailleurs:[{nom:'Balle d’or',txt:'vise le plus costaud',or:6},{nom:'Triple feu',txt:'tirent sur trois ennemis à la fois',cibles:3}],
+ mitrailleuse:[{nom:'Double cible',txt:'tire sur deux ennemis à la fois',cibles:2},{nom:'Mur de balles',txt:'couche même les cuirassiers',mur:34}],
+ crapouillot:[{nom:'Bombe géante',txt:'assomme tous ceux autour',sonne:1.6},{nom:'Grand orgue',txt:'lâche six bombes d’un coup',orgue:10}],
+ canon:[{nom:'Traversant',txt:'l’obus traverse toute la file',ligne:1},{nom:'Double obus',txt:'tire deux obus à la fois',cibles:2}],
+ projecteur:[{nom:'Éclair',txt:'aveugle : l’ennemi s’arrête',eclair:7},{nom:'Alerte',txt:'tes défenses proches tirent plus vite',alerte:1.25}],
+ sapeurs:[{nom:'Sauvetage',txt:'sauve une défense à chaque vague',sauve:.4},{nom:'Champ de mines',txt:'pose six mines au lieu de deux',mines:6}],
+ section:[{nom:'Pluie de grenades',txt:'lancent trois grenades d’un coup',gerbe:3},{nom:'Le drapeau',txt:'les soldats perdus reviennent',releve:.04}],
+ auto:[{nom:'Triple cible',txt:'tire sur trois ennemis à la fois',cibles:3},{nom:'Bélier',txt:'renverse ceux qu’elle croise',belier:22}],
+ schneider:[{nom:'Souffle',txt:'repousse tous ceux autour',souffle:16},{nom:'Deux tourelles',txt:'tire sur deux ennemis à la fois',cibles:2}],
+ robot:[{nom:'Coup de tonnerre',txt:'frappe tous ceux autour',tonnerre:32},{nom:'Aimant',txt:'retient dix ennemis à la fois',retient:10}]
 };
 // Le gaz (0.36.0) : l'ennemi l'apporte en bouteilles, le vent le pousse. portee : à quelle distance d'une défense il ouvre ; ouvre : secondes pour ouvrir ; plein, casse : bouffées d'une bouteille ouverte ou cassée ; dort : ce qui reste de la vitesse d'un ennemi endormi ; ralenti : attente d'une défense gazée
 const GAZ={portee:125,ouvre:5.5,plein:26,casse:13,v:17,dort:.35,ralenti:2.6};

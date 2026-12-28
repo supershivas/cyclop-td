@@ -16,5 +16,6 @@ const DEBLOCAGES=[
  {id:'auto',m:5,geste:'Envoie-la là où ça craque.'},
  {id:'fougasse',m:6,geste:'Pose-la sur la route de l’ennemi.'},
  {id:'sapeurs',m:7,geste:'Pose-le au milieu de tes défenses.'},
+ {id:'niveau4',m:6,nom:'Niveau 4',txt:'Une seule unité de chaque sorte devient géante.',ic:'k_niveau',geste:'Choisis ta meilleure : les autres restent au niveau 3.'},
  {id:'schneider',m:8,geste:'Envoie-le sur la route : il passe devant.'}
 ];

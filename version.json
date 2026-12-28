@@ -1,8 +1,9 @@
 {
-  "version": "0.36.3",
-  "date": "2026-12-27",
+  "version": "0.37.0",
+  "date": "2026-12-28",
   "changes": [
-    "Pour poser une unité, touche-la deux fois au même endroit : la coche apparaît sous ton doigt.",
-    "La bulle d'une défense perdue ne se cache plus sous les compteurs, en haut de l'écran."
+    "Chaque unité change d'aspect à chaque niveau.",
+    "Niveau 4 : une seule unité de chaque sorte devient géante, avec un effet nouveau.",
+    "Deux façons d'arriver au niveau 4, selon la spécialité choisie."
   ]
 }

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.37.0 — 2026-12-28
+
+- Chaque unité change d'aspect à chaque niveau : le petit canon finit géant, la tente des sapeurs devient une usine.
+- Un niveau 4, après six victoires : une seule unité de chaque sorte, avec un effet nouveau selon la spécialité choisie. L'obus traverse toute la file, le phare aveugle, l'usine sauve une défense à chaque vague…
+
 ## 0.36.3 — 2026-12-27
 
 - Pour poser une unité, touche-la deux fois au même endroit : la coche apparaît sous ton doigt.
