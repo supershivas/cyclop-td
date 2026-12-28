@@ -23,7 +23,7 @@ function enfant(id,g){
     if(phase==='prep'){coeurs.push(moral);construire(vague===0?Math.max(3,P.poses):P.poses);const h=leHeros();if(h&&al()<P.heros){const d=pris(defs);if(d)for(let k=0;k<20;k++)if(!ordonner(h,d.x+(al()-.5)*60,d.y+(al()-.5)*60))break}lancerVague();vu=0}
     tick(1/60);t++;if(phase!=='vague'||t%60)continue;
     const l=ennemis.filter(e=>!e.mort&&e.y>250);vu=l.length>P.groupe?vu+1:0;
-    if(vu>P.retard){if(tirsPrets<=0&&acces('artillerie')&&al()<P.art/4){const e=pris(l);artillerie(e.x+(al()-.5)*30,e.y+20)}if(hero&&hero.t<=0&&al()<P.pouv/5)pouvoir();for(const k of cartesP())if(!(attentes[k]>0)&&al()<P.pouv/6){const e=pris(l);jouerCarte(k,e.x,e.y+15)}}
+    if(vu>P.retard){if(tirsPrets<=0&&acces('artillerie')&&al()<P.art/4){const e=pris(l);artillerie(e.x+(al()-.5)*30,e.y+20)}if(evc&&!refusEv()&&al()<P.pouv/4)lancerEv();if(hero&&hero.t<=0&&al()<P.pouv/5)pouvoir();for(const k of cartesP())if(!(attentes[k]>0)&&al()<P.pouv/6){const e=pris(l);jouerCarte(k,e.x,e.y+15)}}
     if(t%900===0&&al()<.5)construire(1)}
   coeurs.push(moral);return{coeurs,vague,moral,argent,min:t/3600,tot:mission.vagues}}
 `);

@@ -1,9 +1,9 @@
 {
-  "version": "0.39.0",
+  "version": "0.40.0",
   "date": "2026-12-28",
   "changes": [
+    "Fort, col, canal : une bulle rouge ? Touche-la ! Tourelle, avalanche ou grande vague.",
     "En normal, moins de caisses : il faut choisir ce qu’on bâtit. Le canon est fait pour les blindés, faible contre les soldats.",
-    "Les ponts ont une barre de vie. S’ils tombent, l’ennemi en reconstruit un en bois.",
-    "Les trous d’obus ralentissent moins l’ennemi."
+    "Les ponts ont une barre de vie. S’ils tombent, l’ennemi en reconstruit un en bois."
   ]
 }

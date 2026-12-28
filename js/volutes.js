@@ -37,6 +37,7 @@ function fumees_(dt){
   for(const[i,r]of rideaux.entries())if(enVue(r.x,r.y,130)&&r.t>1.2)for(let n=cadence('w'+i,r.d-r.t<.6?90:26,dt);n>0;n--){const a=fuG.al()*6.28,l=Math.sqrt(fuG.al())*r.r*.92;fumer('blanche',r.x+Math.cos(a)*l*.8,r.y+Math.sin(a)*l,{r:11,vie:1.25,vy:-3})}
   k=0;for(const z of gazs){k++;if(z.t>1.5&&enVue(z.x,z.y,40))for(let n=cadence('g'+k,1.5,dt);n>0;n--)fumer('gaz',z.x,z.y,{r:9,etal:12,vie:.9,vx:-vent.v*14,vy:vent.l*8})}
   for(const e of ennemis)if(e.ouvre>0&&!e.vide&&enVue(e.x,e.y,40))for(let n=cadence('b'+(e.k*1e5|0),4,dt);n>0;n--)fumer('gaz',e.x,e.y,{r:3+e.ouvre*3,etal:4,vie:.5,vx:-vent.v*20,vy:-10},-12)
+  if(evc)fumeesEv(dt);
   fuG.pas(dt)}
 // Les plaques qui s'envolent quand un géant perd un tiers de sa vie : dessin seul, elles rebondissent et disparaissent
 let volt_=[];const voltP=new WeakMap();

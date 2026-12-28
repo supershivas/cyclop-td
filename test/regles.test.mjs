@@ -168,6 +168,18 @@ test('le canon est fait pour les blindés, pas pour les soldats', () => {
 test('en normal, chaque ennemi rapporte moins à mesure que la bataille avance', () => {
   f("nouvellePartie('voie',5,[],99,{},'normal')".replace(",{},'normal'", ",'normal'")); const b = v => f(`vague=${v};butin()`); egal(b(1), 1); vrai(b(3) < b(2)); vrai(b(6) >= .5); f("nouvellePartie('voie',5,[],99,'facile')"); egal(b(6), 1);
 });
+test('les événements de carte se chargent, partent une fois, et se sauvent', () => {
+  for (const id of ['fort', 'col', 'canal']) {
+    f(`nouvellePartie('${id}',7,[],99)`); vrai(f('!!evc'), id); vrai(f('lancerEv()') !== '', 'jamais en préparation'); f("lancerVague();evc.charge=0;file=[];ennemis=[];naitre({t:'fantassin',x:.5,d:0});ennemis[0].v0=1;for(let i=0;i<60*EV_CARTE[mission.id].attente+30;i++)evTick(1/60)"); egal(f('refusEv()'), '', id);
+    f('tick(1/60)'); egal(f('lancerEv()'), ''); vrai(f('lancerEv()') !== ''); f('for(let i=0;i<60*16;i++)evTick(1/60)'); egal(f('evc.t'), -1, id);
+    f('evc.charge=.6;restaurer({...etatPartie()})'); egal(f('evc.charge'), .6);
+  }
+  f("nouvellePartie('meuse',7)"); egal(f('evc'), null);
+});
+test('l’avalanche emporte l’ennemi et ensevelit une défense, l’écluse vide les ponts', () => {
+  f("nouvellePartie('col',7,[],99);argent=999;lancerVague();file=[];ennemis=[];for(let i=0;i<4;i++){naitre({t:'fantassin',x:.5,d:0});const e=ennemis[i];e.x=evc.x0+90+i*20;e.y=evc.cy}defs.push({...defs[0],id:'tirailleurs',niv:0,x:evc.x0+150,y:evc.cy,pv:50,k:.3});evc.charge=1;lancerEv();for(let i=0;i<60*3.4;i++)evTick(1/60)"); vrai(f('stats.tues') >= 4); vrai(f('defs.some(d=>d.neige>0)'));
+  f("nouvellePartie('canal',7,[],99);lancerVague();file=[];ennemis=[];naitre({t:'fantassin',x:.5,d:0});ennemis[0].x=ponts[1].x;ennemis[0].y=ponts[1].y;evc.charge=1;lancerEv();for(let i=0;i<60*4;i++)evTick(1/60)"); egal(f('stats.tues'), 1); vrai(f('evc.crue') > .9);
+});
 test('un trou d’obus ralentit peu, et se souvient après une sauvegarde', () => {
   f("nouvellePartie('saillant',5);bombarder(X0+200,420,14)"); const c = 'troue[cAt(X0+200,420)]'; egal(f(c), 1); f('restaurer({...etatPartie()})'); egal(f(c), 1); f("nouvellePartie('saillant',6);trous_=[];trouer()"); egal(f('troue.some(v=>v)'), false);
 });

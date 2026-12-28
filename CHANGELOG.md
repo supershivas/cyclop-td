@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.40.0 — 2026-12-28
+- Trois cartes ont leur événement : la tourelle du fort sort de terre et tire, l'avalanche du col balaie la route, l'écluse du canal lâche une grande vague. Il se charge pendant la bataille ; quand la bulle devient rouge, touche-la.
+- L'avalanche ensevelit aussi tes défenses un moment, et la crue ralentit celles qui ont les pieds dans l'eau.
+
 ## 0.39.0 — 2026-12-28
 - En normal et en dur, chaque ennemi rapporte moins à mesure que la bataille avance : il faut choisir ce qu'on bâtit.
 - Le canon perce mieux les blindés et les armes lourdes, mais il est faible contre les soldats. Au niveau 3, le Shrapnel change cela.

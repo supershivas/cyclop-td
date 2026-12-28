@@ -345,7 +345,7 @@ function rendre(dt){
   const sx=sec&&secousse?Math.round((alea2()-.5)*2*secousse):0,sy=sec&&secousse?Math.round((alea2()-.5)*2*secousse):0,gc={x:cam.x,y:cam.y};cam.x=Math.round(cam.x)+sx;cam.y=Math.round(cam.y)+sy;
   dtR=pause?0:Math.min(.05,dt)*(vitesse||1);repeindre(90);dessinerSol();
   tq=deboutPour();budgetA=pause?30:9;vivre(dtR);if(tq){teinter();pileD=[];dessus=[];traces();dessinerBetes()}fumees_(tq?dtR:0);
-  for(const d of decor){if(enVue(d.x,d.y,40))spr(d.n,d.anime?T*6|0:d.i,d.x,d.y);if(!d.anime)voisins(d,(x,y)=>spr(d.n,d.i,x,y))}
+  for(const d of decor){if(tq&&evc&&d.n==='tourelle'&&evc.n==='tourelle'&&d.x===evc.x&&d.y===evc.y)continue;if(enVue(d.x,d.y,40))spr(d.n,d.anime?T*6|0:d.i,d.x,d.y);if(!d.anime)voisins(d,(x,y)=>spr(d.n,d.i,x,y))}
   for(const[i,q]of figurants.entries())if(enVue(q.x,q.y)){spr('ombre',0,q.x,q.y,2,3);spr('de_marche',dE(regard(PI/2,i))*4,q.x,q.y)}
   for(const m of morts)if(m.n==='rire')dessinerRire(m);else if(enVue(m.x,m.y,14)&&!(m.ap>T&&m.ap<T+1))spr(m.n,m.i,m.x,m.y);
   if(etat==='jeu'&&!pause)dessinerRoutes();
@@ -354,7 +354,7 @@ function rendre(dt){
   ombres();
   dessinerPonts();
   for(const c of camions)if(enVue(c.x,c.y)){spr('camion',dE(c.a),c.x,c.y);jauge(PX(c.x,c.y),PY(c.x,c.y)-19,c.pv/CAMION.pv,18)}
-  dessinerPlaces();dessinerPertes();dessinerFours();dessinerAuras();for(const d of defs)if(enVue(d.x,d.y)){const n=pileD?pileD.length:0;dessinerDef(d);if(pileD&&!DEFENSES[d.id].trait)for(let i=n;i<pileD.length;i++)pileD[i][10]=d}
+  if(tq)solEv();dessinerPlaces();dessinerPertes();dessinerFours();dessinerAuras();for(const d of defs)if(enVue(d.x,d.y)){const n=pileD?pileD.length:0;dessinerDef(d);if(pileD&&!DEFENSES[d.id].trait)for(let i=n;i<pileD.length;i++)pileD[i][10]=d}
   for(const v of ennemis)if(enVue(v.x,v.y,80)){const q=T-v.ne,k=q>=0&&q<2.4?(1-q/2.4)*64:0,e=k&&v.y<120?Object.create(v,{y:{value:v.y-k}}):v,c=ENNEMIS[e.t],i=dE(e.a);qui_(v.k*31.7%1);if(!c.r)spr('ombre',0,e.x,e.y,2,3);
     if(e.c>0&&!(e.tenu>0)&&COUCHE[e.t])spr(COUCHE[e.t]+'_rampe',i*4+(e.k*4|0),e.x,e.y);else if(c.lourd){const ph=phaseDe(e),br=c.geant&&ph>0,ab=ph&&(F[c.sprite+'_'+ph]?'_'+ph:F[c.sprite+'_x']?'_x':'')||'';spr(c.sprite+ab,e.t==='colosse'?dS(e.a):dS(e.a)*2+(Math.floor(e.p)&1),e.x,e.y,0,c.geant&&!e.stop&&(T*10&1)?1:0);if(e.t==='colosse')spr('e_colosse_t',dS(e.vise??e.a),e.x,e.y);if(c.geant)for(let q=0;q<(br?3:1);q++){const[a,b]=coin(e.a,-c.r*1.1,(q-1)*9);spr(br?'fumee':'vapeur',(T*3+q|0)%4,e.x+a,e.y+b,0,-((T*14+q*7)%16))}}else{
       const t=depuis(e.tire),tenu=e.tenu>0&&!c.r,k=tenu?(T*3+e.k*9)%1:0,[a,b]=tenu?coin(e.a,k<.3?3:0,0):[0,0];   // au contact, il se fend
@@ -366,7 +366,7 @@ function rendre(dt){
   qui_(null);dessinerColis();
   for(const t of arbres)voisins(t,(x,y)=>tq?arbreDebout(t,x,y):spr(t.brule?'arbre_brule':fr().arbre,t.v,x,y));
   for(const t of arbres)if(enVue(t.x,t.y,tq?84:40)){const pres=!tq&&fr().epais&&(defs.some(d=>Math.abs(d.x-t.x)<26&&Math.abs(d.y-t.y)<26)||ennemis.some(e=>Math.abs(e.x-t.x)<18&&Math.abs(e.y-t.y)<18));if(pres)g.globalAlpha=.5;tq?arbreDebout(t):spr(t.brule?'arbre_brule':fr().arbre,t.v,t.x,t.y);g.globalAlpha=1}if(tq){dessinerAbattus();pousserEnAvance()}
-  if(tq&&fr().manche)dessinerManche();if(tq)poserDebout();
+  if(tq&&fr().manche)dessinerManche();if(tq){deboutEv();poserDebout();frontEv()}
   tGoutte-=dt;if(tGoutte<0&&pluieF>.3&&!pause){tGoutte=.03;const x=cam.y+alea2()*vh,y=HT-cam.x-alea2()*vw;if(inb(x,y))fx.push(eauAt(x,y)>.05?{n:'goutte',x,y,t:0,v:8,k:3}:{n:'impact',x,y,t:2,v:14,k:3})}
   for(const f of fx)if(f.n!=='explosion'&&!(tq&&f.n==='feu')&&enVue(f.x,f.y))spr(f.n,(f.i||0)+(f.t|0),f.x,f.y);
   if(!tq)for(const f of fumees)if(f.t>=0&&enVue(f.x,f.y))spr(f.n,Math.min(3,f.t/f.d*4|0),f.x,f.y);
@@ -396,7 +396,7 @@ function rendre(dt){
   if(A.vent&&!A.averse&&brume>.05){g.fillStyle='rgba(255,240,205,.5)';const n=110*Math.min(1,brume*8)|0;for(let i=0;i<n;i++){const p=pluie[i];p.x-=p.v*.9*dt;p.y+=Math.sin(T*2+i)*10*dt;if(p.x<-12){p.x=vw+8;p.y=alea2()*vh}g.fillRect(p.x%(vw+12)|0,((p.y%vh)+vh)%vh|0,6+i%5,1)}}
   if(A.lucioles)for(let i=0;i<26;i++){const x=(i*137.5+Math.sin(T*.3+i)*26)%W,y=150+(i*211)%620+Math.cos(T*.24+i*2)*22,k=Math.sin(T*1.7+i*2.3);if(k<.1||!enVue(x,y,4))continue;const X=PX(x,y),Y=PY(x,y);g.fillStyle='rgba(214,255,150,.25)';g.fillRect(X-2,Y-2,5,5);g.fillStyle=k>.6?'#f4ffc0':'#b9e070';g.fillRect(X-(k>.8?1:0),Y,k>.8?2:1,k>.8?2:1)}
   if(flocons>.05){g.fillStyle='#eef1f0';for(let i=0;i<neiges.length*flocons;i++){const p=neiges[i];p.y+=p.v*dt;p.x+=Math.sin(T*1.3+i)*9*dt-5*dt;if(p.y>vh)p.y=-2;if(p.x<0)p.x=vw;if(p.x>vw)p.x=0;g.fillRect(p.x|0,p.y|0,i%4?1:2,i%4?1:2)}}
-  bordsRouges(dt);bullesPertes();cam.x=gc.x;cam.y=gc.y}
+  bordsRouges(dt);bulleEv();bullesPertes();cam.x=gc.x;cam.y=gc.y}
 let gr2=1;const alea2=()=>(gr2=(gr2*16807)%2147483647)/2147483647;   // hasard du dessin, sans toucher à la graine du jeu
 function fanion(d){const X=PX(d.ox,d.oy),Y=PY(d.ox,d.oy),x=PX(d.x,d.y),y=PY(d.x,d.y),l=Math.hypot(X-x,Y-y);g.fillStyle='#ffd979';for(let i=(T*14%9)+14;i<l-8;i+=9)g.fillRect(x+(X-x)*i/l|0,y+(Y-y)*i/l|0,3,2);spr('i_ordre',0,d.ox,d.oy,4,-8)}
 function dessinerOutil(){

@@ -35,6 +35,10 @@ const SONS=(()=>{
     caisse:[3,()=>{const k=r(.98,1.02);return niveau(mix([peau(130,.05),.8],[env(pb(ph(bruit_(.2),400),1800),.004,.03),.9,.02],[bois(587.3*k,.1),.8,.1],[bois(880*k,.12),.7,.17],[bois(1174.7*k,.14),.4,.24]),.42)}],
     niveau:[2,()=>niveau(mix([peau(110,.1),.8],[vague_(air(.8,440,60),.3,.45),.3],...[220,293.7,349.2,440].map((f,i)=>[bois(f,.16+i*.03),.8,.05+i*.075])),.46)],
     ordre:[2,()=>niveau(mix([env(pb(ph(bruit_(.2),180),900),.008,.04),1],[bois(196,.05),.5],[env(pb(ph(bruit_(.2),180),1100),.008,.045),.9,.16],[bois(220,.06),.5,.16]),.4)],
+    // les événements de carte : l'acier qui monte et se cale, la neige qui craque puis roule, l'eau qui se rue
+    tourelle:[1,()=>{const l=[];for(let i=0;i<9;i++)l.push([bois(98+i*4,.03),.4,i*.09]);return niveau(mix(...l,[vague_(pb(ph(bruit_(1),90),420),.3,.3),.8],[peau(62,.2),1.3,.86],[bois(146.8,.12),.7,.87]),.6)}],
+    avalanche:[1,()=>niveau(mix([bois(210,.03),.8],[bois(160,.05),.9,.25],[vague_(pb(ph(bruit_(3.6),50),260),1.5,1.3),1.6,.3],[vague_(pb(ph(bruit_(3),300),1300),1.4,1),.4,.7],[peau(55,.4),1.2,1.1]),.7)],
+    ecluse:[1,()=>niveau(mix([bois(130,.09),.7],[bois(98,.12),.7,.3],[vague_(pb(ph(bruit_(3.6),160),900),1.1,1.6),1.2,.4],[vague_(air(3,147,40),1.2,1.2),.4,.5]),.62)],
     annonce:[2,()=>{const d=1.3,c=(f,g,s_)=>[vague_(mix([air(d-s_,f,16),.8],[onde(d-s_,f*.98,f,.1),.6]),.18,.7),g,s_];return niveau(mix(c(146.8,1,0),c(110,.9,.3),[peau(65,.22),.6,.3]),.5)}],
     flamme:[3,()=>{const d=2,x=pb(ph(bruit_(d),140),t=>380+520*Math.min(1,t/.25)+140*Math.sin(t*31)+90*Math.sin(t*47));for(let i=0;i<x.length;i++)x[i]*=.8+.2*Math.sin(TP*13*i/FE);return niveau(vague_(x,.12,.5),.6)}],
     arbre:[3,()=>{const l=[];let t=0;for(let i=0;t<1;i++){l.push([bois(r(170,420),r(.008,.022)),.35+.65*t,t]);t+=r(.05,.2)*(1.15-t)}return niveau(mix(...l,[vague_(pb(ph(bruit_(1),500),1900),.75,.2),.5,.35],[peau(58,.2),1.5,1.27],[env(pb(ph(bruit_(.7),350),1500),.02,.16),1.3,1.27]),.62)}],

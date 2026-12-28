@@ -66,7 +66,7 @@ function nouvellePartie(id,g,apprises=[],victoires=99,d='normal',b={},h=null,cad
   bonus={...b};resteP=0;charge=null;chargee=0;vent={s:1,v:1,l:0,t:9};
   dif=DIFFICULTES[d]?d:'normal';  gagnees=victoires;  mission={...(MISSIONS[id]||missionLibre(id)),id};id=mission.front;fours=mission.usine?FOURS_X.map((x,s)=>({t:'fourneau',x,y:104,s,pv:ENNEMIS.fourneau.pv*difD().pv,max:ENNEMIS.fourneau.pv*difD().pv,a:PI/2,c:0,stop:1,vu:9,mal:0,k:.5})):[];comps=apprises.slice();MODS=modsDe(comps);camions=[];fileC=[];
   graine=(g===undefined?Date.now():g)>>>0;palette(id);T=0;craie=0;abattus=[];ennemis=[];defs=[];colis=[];colisN=0;obus=[];feux=[];fumees=[];fx=[];balles=[];eclairs=[];gazs=[];bombier=null;barrage=0;morts=[];pertes=[];file=[];stats={tues:0,passes:0,perdues:0};idDef=1;secousse=0;flash=0;tEau=tFeu=tLum=tFlux=quart=0;eclairT=9;officiers=[];foule.fill(0);evVague=null;tVague=0;
-  fondation(id);garnir();sales.clear();neigeVue=neige;moyennes(0,0,W-1,HT-1);argent=mission.argent+MODS.argent+difD().argent;moralMax=MORAL+MODS.moral;moral=moralMax;vague=0;phase='prep';compte=-1;tirsPrets=0;prochaine=composerVague(1);chemins();etat='jeu';if(bon('mines'))miner(bon('mines'));appelerHeros();
+  fondation(id);garnir();preparerEv();sales.clear();neigeVue=neige;moyennes(0,0,W-1,HT-1);argent=mission.argent+MODS.argent+difD().argent;moralMax=MORAL+MODS.moral;moral=moralMax;vague=0;phase='prep';compte=-1;tirsPrets=0;prochaine=composerVague(1);chemins();etat='jeu';if(bon('mines'))miner(bon('mines'));appelerHeros();
 }
 /* ---------- les cartes pouvoir ---------- */
 const cartesP=()=>Object.keys(bonus).filter(k=>BONUS[k]?.p);
@@ -205,7 +205,7 @@ function toucherFour(f,deg,perce){if(f.mort)return;f.pv-=perce?deg*1.4:degatsRec
   for(let i=0;i<9;i++)fx.push({n:'explosion',x:f.x+rnd(-26,26),y:f.y+rnd(-22,16),t:-i*.7,v:10,k:8,R:14});feux.push({x:f.x-12,y:f.y+8,t:26,s:1},{x:f.x+14,y:f.y+4,t:20,s:2});secousse=8;S.boum(16,f.x,f.y);const n=fours.filter(q=>q.mort).length;ui.bandeau('Fourneau détruit !',n<3?n+' sur 3. Encore '+(3-n)+'.':'Plus un robot ! Mais le Colosse se réveille…');ui.maj()}
 function boum(x,y,R,deg,ami,perce,pied){                    // ami : un tir français épargne les Français
   if(ami)for(const f of fours){const q=Math.hypot(f.x-x,f.y-y)-20;if(q<R*1.4)toucherFour(f,deg*(q<R*.4?1:.6),perce)}
-  const mouille=eauAt(x,y)>.12;bombarder(x,y,R);userPont(x,y,R,deg);if(mouille)fx.push({n:'gerbe',x,y,t:0,v:10,k:5});
+  const mouille=eauAt(x,y)>.12;bombarder(x,y,R);ebranler(x,y);userPont(x,y,R,deg);if(mouille)fx.push({n:'gerbe',x,y,t:0,v:10,k:5});
   fx.push({n:'explosion',x,y,t:mouille?1.5:R<10?1:0,v:14,k:8,R});eclairs.push({x,y,r:R*7,t:.3});for(let i=0;i<3;i++)fumees.push({n:'fumee',x:x+rnd(-R,R),y:y+rnd(-R,R),t:-i*.12,d:rnd(2,4)});
   
   if(!mission.neige)decor=decor.filter(d=>{const q=Math.hypot(d.x-x,d.y-y);if(d.anime||d.fixe)return true;if(d.lourd){if(q<R*.8){cratere(d.x,d.y,9,.4);return false}return true}return q>R*.8});
@@ -255,6 +255,7 @@ function quatrieme(d,s,e,dt){const n=s.n4,k=n.or||n.orgue||n.eclair;if(!k||(d.t4
   if(n.orgue)for(let i=0;i<6;i++)tirer(e.x+rnd(-26,26),e.y+rnd(-26,26),s.R,s.deg*.6,true,1.1+i*.14,{x:d.x,y:d.y,n:'bombe'});
   if(n.eclair){eclairs.push({x:d.x,y:d.y,r:s.r,t:.3});for(const o of ennemis)if(!o.mort&&!ENNEMIS[o.t].geant&&dst(o,d)<s.r&&Math.abs(ecartA(Math.atan2(o.y-d.y,o.x-d.x),d.a))<s.large)o.sonne=Math.max(o.sonne||0,ENNEMIS[o.t].lourd?.7:1.5);S.elan()}}
 function defenseTick(d,dt){
+  if(d.neige>0){d.neige-=dt;d.cible=null;return}if(d.trempe>0)d.trempe-=dt;   // ensevelie par l'avalanche ; les pieds dans la crue
   const c=DEFENSES[d.id],s=st(d);d.mal-=dt;d.rec=Math.max(0,d.rec-dt*5);d.gaz=Math.max(0,d.gaz-dt);
   if(phase==='prep'&&d.pv<s.pv)d.pv=Math.min(s.pv,d.pv+s.pv*dt*.05);else if(phase!=='prep'&&d.pv<s.pv&&bon('soin'))d.pv=Math.min(s.pv,d.pv+s.pv*dt*bon('soin'));
   if(c.mobile){marcher(d,dt,c,s);if((d.id==='section'||c.heros)&&d.va){d.cible=null;return}}
@@ -271,7 +272,7 @@ function defenseTick(d,dt){
   const but=Math.atan2(e.y-d.y,e.x-d.x),reste=pivoter(d,but,dt,s.tour*(1+bon('pivot'))),juste=reste<(c.rafale?.3:.16);if(juste)d.mire=(d.mire||0)-dt;   // il aligne, prend sa visée, puis tire
   if(c.lampe||d.cd>0||!juste||d.mire>0)return;
   let att=s.cad;if(c.rafale&&(d.raf=(d.raf||0)+1)>=s.rafale){d.raf=0;att=s.pause}
-  d.cd=att*(d.gaz>0?GAZ.ralenti:1)*rnd(.9,1.1)/(moral<=moralMax/2?1+bon('carre'):1)/elanDe(d);if(d.neuf){s.deg*=1+bon('premier');d.neuf=0}if(bon('seul')&&!defs.some(q=>q!==d&&!DEFENSES[q.id].trait&&dst(q,d)<70))s.deg*=1+bon('seul');d.rec=1;d.tire=T;
+  d.cd=att*(d.gaz>0||d.trempe>0?GAZ.ralenti:1)*rnd(.9,1.1)/(moral<=moralMax/2?1+bon('carre'):1)/elanDe(d);if(d.neuf){s.deg*=1+bon('premier');d.neuf=0}if(bon('seul')&&!defs.some(q=>q!==d&&!DEFENSES[q.id].trait&&dst(q,d)<70))s.deg*=1+bon('seul');d.rec=1;d.tire=T;
   if(c.courbe){const v=1.25,k=e.c>0||e.stop?0:v*.8*ENNEMIS[e.t].v*.7,tx=e.x+Math.cos(e.a)*k+rnd(-6,6),ty=e.y+Math.sin(e.a)*k+rnd(-6,6);tirer(tx,ty,s.R,s.deg*(s.appris?.7:1),true,v,{x:d.x,y:d.y,n:c.heros?'dynamite':'bombe'},0,s.n4.sonne&&s.n4);if(s.appris)tirer(tx+rnd(-13,13),ty+rnd(-13,13),s.R,s.deg*.7,true,v+.4,{x:d.x,y:d.y,n:'bombe'});S.fusee(d.x,d.y);return}
   if(c.R){const v=.1+dst(d,e)/900;tirer(e.x+Math.cos(e.a)*3+rnd(-3,3),e.y+Math.sin(e.a)*3+rnd(-3,3),s.R,s.deg,true,v,{x:d.x,y:d.y,droit:1,n:s.n4.souffle?'gros':'obus'},s.perce,s.n4.souffle&&s.n4,s.pied);
     for(const o of autres(d,s,e,(s.n4.cibles||1)-1))tirer(o.x+rnd(-3,3),o.y+rnd(-3,3),s.R,s.deg*.7,true,v+.12,{x:d.x,y:d.y,droit:1,n:'obus'},s.perce,0,s.pied);
@@ -361,7 +362,7 @@ function tick(dt){
   for(const o of obus){o.t-=dt;if(o.t<=0){o.fini=1;boum(o.x,o.y,o.R,o.deg,o.ami,o.perce,o.pied);if(o.plus)secouer(o)}}obus=obus.filter(o=>!o.fini);
   if(barrage>0){barrage-=dt;if(rnd()<dt*1.5){const d=defs.length&&rnd()<.75?pris(defs):{x:rnd(X0,X1),y:rnd(400,YF-40)};tirer(clamp(d.x+rnd(-34,34),X0+4,X1-4),clamp(d.y+rnd(-34,34),120,YF-22),rnd(9,14),22,false)}}
   if(bombier){const b=bombier;b.x+=b.vx*dt;b.y+=b.vy*dt;b.b-=dt;if(b.b<0&&b.x>X0&&b.x<X1){b.b=.5;tirer(b.x,clamp(b.y+rnd(-10,10),120,YF-20),rnd(9,12),24,false,.9)}if(b.x<-70||b.x>W+70)bombier=null}
-  if(fr().manche)ventTick(dt);if(gazs.length)gazTick(dt);
+  if(evc)evTick(dt);if(fr().manche)ventTick(dt);if(gazs.length)gazTick(dt);
   // Un homme à terre s'efface dans un petit nuage : le terrain reste lisible, et rien ne s'entasse sous les yeux d'un enfant
   if(morts.length)morts=morts.filter(m=>{if(T<m.fin)return true;if(m.fin)fumees.push({n:'vapeur',x:m.x,y:m.y,t:0,d:.9});return false});
   for(const e of eclairs)e.t-=dt;eclairs=eclairs.filter(e=>e.t>0);for(const f of fx)f.t+=dt*f.v;fx=fx.filter(f=>f.t<f.k);
@@ -374,10 +375,10 @@ function tick(dt){
   secousse=Math.max(0,secousse-dt*14)}
 ui.passe=()=>{};
 /* ---------- sauvegarde (au repos seulement : entre deux vagues) ---------- */
-const etatPartie=()=>({v:2,trous_:trous_.slice(),colis:colis.filter(c=>!c.pris),colisN,cadeaux,fours,attentes,hero:hero&&{...hero,actif:-99,monte:-99},bonus,chargee,vent,gagnees,dif,mission:mission.id,comps,ponts,ph:plan.ph,moralMax,front,graine,argent,moral,vague,compte,prochaine,tirsPrets,heure,meteo,neige,nappe,pluieF,brume,flocons,arbres,decor,voies,defs:defs.map(({onde,cible,face,flux,tirs,tire,ne,trav,lance,w,mire,raf,repos,neuf,...d})=>d),morts,stats,idDef,H,M,N,wat,mud});
+const etatPartie=()=>({v:2,trous_:trous_.slice(),evc:evc&&evc.charge,colis:colis.filter(c=>!c.pris),colisN,cadeaux,fours,attentes,hero:hero&&{...hero,actif:-99,monte:-99},bonus,chargee,vent,gagnees,dif,mission:mission.id,comps,ponts,ph:plan.ph,moralMax,front,graine,argent,moral,vague,compte,prochaine,tirsPrets,heure,meteo,neige,nappe,pluieF,brume,flocons,arbres,decor,voies,defs:defs.map(({onde,cible,face,flux,tirs,tire,ne,trav,lance,w,mire,raf,repos,neuf,...d})=>d),morts,stats,idDef,H,M,N,wat,mud});
 function restaurer(p){
   if(!p||!FRONTS[p.front]||!p.H||p.H.length!==H.length||p.v>2)return false;
   if(p.v===1)p={...p,mission:p.front,comps:[],ponts:[],ph:0,moralMax:MORAL};   // 0.1.x : une bataille libre, qu'on peut finir
   mission={...(MISSIONS[p.mission]||missionLibre(p.front)),id:p.mission};comps=compsDe(p.comps);trous_=p.trous_||[];trouer();pertes=[];colis=p.colis||[];colisN=p.colisN||0;bonus=p.bonus||{};resteP=0;charge=null;chargee=p.chargee||0;vent=p.vent||{s:1,v:1,l:0,t:9};attentes=p.attentes||{};rideaux=[];allie=null;hero=p.hero&&HEROS[p.hero.id]?{xp:XP_HEROS[p.hero.niv-1],gain:0,reste:0,pas:0,verse:0,monte:-99,...p.hero}:null;gagnees=p.gagnees??99;dif=DIFFICULTES[p.dif]?p.dif:'normal';MODS=modsDe(comps);ponts=p.ponts;voies=p.voies||null;mesurerVoies();plan={ph:p.ph,murs:[],ponts:[]};moralMax=p.moralMax;camions=[];fileC=[];cadeaux=p.cadeaux||{};fours=p.fours||[];palette(p.front);({graine,argent,moral,vague,compte,prochaine,tirsPrets,heure,meteo,neige,nappe,pluieF,brume,flocons,arbres,decor,morts,stats,idDef}=p);prochaine=prochaine.map(g=>ENNEMIS[g.t]?g:{...g,t:'fantassin'});
   nappeMax=fr().eau[1];H.set(p.H);M.set(p.M);N.set(p.N);wat.set(p.wat);mud.set(p.mud);defs=p.defs.map(d=>({...d,cible:null,vieux:1}));ennemis=[];obus=[];feux=[];fumees=[];fx=[];balles=[];eclairs=[];gazs=[];bombier=null;barrage=0;file=[];evVague=null;phase='prep';if(vague>0&&!(compte>4))compte=lecon()?-1:35;gel=neige>.42;neigeVue=neige;tMeteo=50;vu.fill(-9);peur.fill(0);moyennes(0,0,W-1,HT-1);sales.clear();feuillage();chemins();if(vague>mission.vagues-1)vague=mission.vagues-1;   // sauvée quand la mission était plus longue
-  etat='jeu';return true}
+  preparerEv(p.evc??.25);etat='jeu';return true}
