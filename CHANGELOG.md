@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.43.1 — 2026-12-28
+
+- Écran-titre : « On ne passe pas » s'écrit sur trois lignes, et le titre ne cache plus les visages.
+- Les trois mots claquent l'un après l'autre, puis le sabre tranche « Passe ».
+
 ## 0.43.0 — 2026-12-28
 - L’intro a enfin du son : tambours, clameur, corne grave, explosion et coup de sabre, calés sur l’image. Touche « Jouer » pour la lancer, touche encore pour la passer.
 - Nouveaux plans, en coupes très courtes : le regard des trois autres héros, la charge des poilus, la gueule du canon du colosse.

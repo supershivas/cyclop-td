@@ -159,7 +159,7 @@ if __name__=='__main__':
     from fontTools.ttLib import TTFont
     ici=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..');ft=TTFont(ici+'/assets/polices/barlow-condensed-latin-700-normal.woff2');ft.flavor=None;ft.save('/tmp/bc7.ttf')
     I={'capitaine':capitaine(),'tireuse':tireuse(),'colosse':colosse(),'yeuxC':regard('capitaine',100,600,132),'yeuxT':regard('tireuse',100,600,132),**{'yeux'+k:regard(n,78,600,118) for k,n in(('D','dynamiteur'),('I','infirmiere'),('B','costaud'))},'dynamiteur':dynamiteur(),'infirmiere':infirmiere(),'costaud':costaud(),**{'reg'+k:regard(n,70,600,92) for k,n in(('C','capitaine'),('T','tireuse'),('D','dynamiteur'),('I','infirmiere'),('B','costaud'))}};L={}
-    for n,t,h in(('haut','ON NE',36),('bas','PASSE PAS',58)):
+    for n,t,h in(('haut','ON NE',32),('bas','PASSE',52),('fin','PAS',52)):
         l,w=lettres(t,h,'/tmp/bc7.ttf');L[n]={'w':w,'x':[int(a) for a,_ in l]}
         for i,(_,o) in enumerate(l):I[f'{n}{i}']=o
     for n in('capitaine','tireuse','dynamiteur','infirmiere','costaud'): I[n]=finir(I[n],{'tireuse':(56,88,126,122),'capitaine':(108,74,170,104),'dynamiteur':(74,92,148,134),'infirmiere':(82,68,164,114),'costaud':(38,78,122,127)}[n])

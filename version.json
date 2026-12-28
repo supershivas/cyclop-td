@@ -1,8 +1,7 @@
 {
-  "version": "0.43.0",
+  "version": "0.43.1",
   "date": "2026-12-28",
   "changes": [
-    "Une nouvelle intro, avec du son : touche « Jouer » pour la lancer.",
-    "Trois nouveaux plans : les cinq héros, la charge des poilus et la gueule du canon."
+    "Écran-titre : « On ne passe pas » s'écrit sur trois lignes, et le titre ne cache plus les visages"
   ]
 }

@@ -28,15 +28,20 @@ function etoileI(X,Y,r,c='#ffffff'){const x=intro.x;x.fillStyle=c;for(let i=-r;i
 /* ---- l'écharpe et la capote claquent au vent ---- */
 function ruban(X,Y,sens,L,ep,c1,c2,pas,ph){const x=intro.x;for(let i=0;i<L;i++){const k=i/L,y=Y+Math.sin(i*.085-pas*.75+ph)*(2+k*9)-k*16,e=ep*(1-k*.45)+Math.sin(i*.13-pas*.6)*1.5,xx=X+sens*i|0,creux=Math.cos(i*.085-pas*.75+ph)*sens>.15;x.fillStyle='#140a18';x.fillRect(xx,y-1|0,1,e+3|0);if(i<L-2){x.fillStyle=creux?c2:c1;x.fillRect(xx,y+1|0,1,e-1|0)}}}
 /* ---- le titre ---- */
+// Trois lignes (demande de Jérôme, 0.43.1) : « Passe pas » d'un seul tenant couvrait la bouche du capitaine et la joue de la tireuse
 let logo=null;
-function logoI(){if(logo)return logo;const f=(n,h)=>{const c=document.createElement('canvas'),d=INTRO.l[n];c.width=d.w+44;c.height=h;const g_=c.getContext('2d');d.x.forEach((x,i)=>spI(n+i,x+14,0,g_));return c};return logo={haut:f('haut',64),bas:f('bas',86)}}
+function logoI(){if(logo)return logo;const f=(n,h)=>{const c=document.createElement('canvas'),d=INTRO.l[n];c.width=d.w+44;c.height=h;const g_=c.getContext('2d');d.x.forEach((x,i)=>spI(n+i,x+14,0,g_));return c};return logo={haut:f('haut',60),bas:f('bas',80),fin:f('fin',80)}}
+const Y_PASSE=65,Y_PAS=125;
 function mot(c,X,Y,t,t0,force){const k=entre(t,t0,t0+.13);if(k<=0)return;const e=1+(force-1)*(1-k)**1.6,x=intro.x;if(k<1){x.globalAlpha=.35;const f=e*1.25;x.drawImage(c,X+c.width/2-c.width*f/2|0,Y+c.height/2-c.height*f/2|0,c.width*f|0,c.height*f|0);x.globalAlpha=1;x.drawImage(c,X+c.width/2-c.width*e/2|0,Y+c.height/2-c.height*e/2|0,c.width*e|0,c.height*e|0)}else x.drawImage(c,X|0,Y|0)}
-function titreI(t,dx,dy){const x=intro.x,l=intro.l,{haut,bas}=logoI(),X=(l-bas.width)/2+6+dx,Y=120+dy;mot(haut,X+4,Y-43,t,PLANS.haut-.12,3.4);
-  const coupe=entre(t,PLANS.sabre,PLANS.sabre+.06);if(!coupe){mot(bas,X,Y,t,PLANS.bas-.12,4.6);return}
-  // le coup de sabre : les deux moitiés du mot glissent le long de l'entaille
-  const g_=coupe*2,p=(a,b)=>{x.save();x.beginPath();if(a){x.moveTo(0,0);x.lineTo(l,0);x.lineTo(l,Y+30);x.lineTo(0,Y+56)}else{x.moveTo(0,HI);x.lineTo(l,HI);x.lineTo(l,Y+31);x.lineTo(0,Y+57)}x.closePath();x.clip();x.drawImage(bas,X+b|0,Y+(a?-.5:.5)*g_|0);x.restore()};p(1,g_*1.5);p(0,-g_*1.5);
+function refletI(c,X,Y,r){if(r<=0||r>=.55)return;const x=intro.x,q=X-60+r/.55*(c.width+100);if(!logo.r){logo.r=document.createElement('canvas');logo.r.width=logo.bas.width;logo.r.height=80}
+  const s=logo.r,m=s.getContext('2d');m.globalCompositeOperation='source-over';m.clearRect(0,0,s.width,80);m.drawImage(c,0,0);m.globalCompositeOperation='source-in';m.fillStyle='#fffdf0';m.fillRect(0,0,s.width,80);x.save();x.beginPath();for(const[o,e]of[[0,16],[24,5]]){x.moveTo(q+o+20,Y);x.lineTo(q+o+e+20,Y);x.lineTo(q+o+e,Y+80);x.lineTo(q+o,Y+80);x.closePath()}x.clip();x.globalAlpha=.75;x.drawImage(s,X|0,Y|0);x.restore()}
+function titreI(t,dx,dy){const x=intro.x,l=intro.l,{haut,bas,fin}=logoI(),X=(l-bas.width)/2+6+dx,Y=Y_PASSE+dy,YP=Y_PAS+dy;mot(haut,X+4,Y-39,t,PLANS.haut-.12,3.4);
+  const coupe=entre(t,PLANS.sabre,PLANS.sabre+.06);if(!coupe)mot(bas,X,Y,t,PLANS.bas-.12,4.6);
+  else{                                        // le coup de sabre : les deux moitiés de « passe » glissent le long de l'entaille
+    const g_=coupe*2,p=(a,b)=>{x.save();x.beginPath();if(a){x.moveTo(0,-HAUT);x.lineTo(l,-HAUT);x.lineTo(l,Y+23);x.lineTo(0,Y+49)}else{x.moveTo(0,HI);x.lineTo(l,HI);x.lineTo(l,Y+24);x.lineTo(0,Y+50)}x.closePath();x.clip();x.drawImage(bas,X+b|0,Y+(a?-.5:.5)*g_|0);x.restore()};p(1,g_*1.5);p(0,-g_*1.5)}
+  mot(fin,X-4,YP,t,PLANS.pas-.12,4.6);
   // un reflet passe sur les lettres, toutes les cinq secondes
-  const r=(t-FIN_INTRO)%5;if(r>0&&r<.55){const q=X-60+r/.55*(bas.width+100);if(!logo.r){logo.r=document.createElement('canvas');logo.r.width=bas.width;logo.r.height=bas.height}const c=logo.r,m=c.getContext('2d');m.globalCompositeOperation='source-over';m.clearRect(0,0,c.width,c.height);m.drawImage(bas,0,0);m.globalCompositeOperation='source-in';m.fillStyle='#fffdf0';m.fillRect(0,0,c.width,c.height);x.save();x.beginPath();for(const[o,e]of[[0,16],[24,5]]){x.moveTo(q+o+20,Y);x.lineTo(q+o+e+20,Y);x.lineTo(q+o+e,Y+86);x.lineTo(q+o,Y+86);x.closePath()}x.clip();x.globalAlpha=.75;x.drawImage(c,X|0,Y|0);x.restore()}}
+  const r=(t-FIN_INTRO)%5;refletI(bas,X,Y,r);refletI(fin,X-4,YP,r-.12)}
 /* ---- les colonnes de fumée : de grandes volutes qui montent lentement, couleur de feu à la base, noires en haut. Elles ne dépendent que de t ---- */
 // La forme d'une volute (s) reste la même toute sa vie : la faire varier avec la hauteur la faisait bouillonner à toute vitesse (0.22.0)
 function fumeeIntro(t){const l=intro.l,m=l/2;let f=intro.f;if(!f||f.w!==l+4||f.h!==HI+4)f=intro.f=new Fumee(l+4,HI+4,{max:9999});f.opaque=1;f.l=[];
@@ -107,11 +112,11 @@ function peindreIntro(t){const x=intro.x,l=intro.l,pas=Math.floor(t*12),neuf=pas
   if(t<P.affiche){                            // une seule image d'impact, à l'encre
     fondI('impact',7);fond();return}
   if(neuf||!intro.soir){fondI('soir',Math.floor(t*12));intro.soir=1}
-  const secousse=(t0,d,f)=>t>t0?f*(1-entre(t,t0,t0+d)):0,choc=secousse(P.affiche,.2,5)+secousse(P.haut,.16,3)+secousse(P.bas,.32,7)+secousse(P.sabre,.16,3),dx=Math.round(Math.sin(t*97)*choc),dy=Math.round(Math.cos(t*83)*choc);
+  const secousse=(t0,d,f)=>t>t0?f*(1-entre(t,t0,t0+d)):0,choc=secousse(P.affiche,.2,5)+secousse(P.haut,.16,3)+secousse(P.bas,.14,5)+secousse(P.pas,.32,7)+secousse(P.sabre,.16,3),dx=Math.round(Math.sin(t*97)*choc),dy=Math.round(Math.cos(t*83)*choc);
   fond();x.translate(dx,dy);
   // nuages et fumées
   x.fillStyle='#76183f';for(let i=0;i<7;i++){const w=60+i*17%50,X=((i*97+t*(3+i%3*2))%(l+160))-120|0,Y=18+i*19%90|0;for(let j=0;j<4;j++)x.fillRect(X+j*7,Y-j,w-j*15,1)}
-  const m=l/2,vie=Math.floor(t*6);x.fillStyle='#2a1530';if(HAUT)for(const q of[-1,1])x.fillRect(m+q*55-6|0,-30,11,40);spI('colosse',m-120,4+(vie%8<4?0:1));
+  const m=l/2,vie=Math.floor(t*6);x.fillStyle='#2a1530';if(HAUT)for(const q of[-1,1])x.fillRect(m+q*55-6|0,-30,11,40);{const Y=4+(vie%8<4?0:1);spI('colosse',m-120,Y);if(t>P.haut-.05){x.fillStyle='#120814';for(const X of[93,130])x.fillRect(m-120+X|0,Y+34,17,8)}}   // ses petits yeux dépassaient entre les lettres du titre
   fumeeIntro(t);x.save();x.setTransform(1,0,0,1,dx,dy);x.translate(-2,-2);intro.f.peindre(x,0,0,l+4,HI+4);x.restore();
   creteI();
   const lueur=Math.sin(t*2.2)>.2?1:0;x.fillStyle='#fff2b0';for(const q of[-1,1])if(lueur)x.fillRect(m+q*36-9|0,93,18,1);
@@ -126,10 +131,10 @@ function peindreIntro(t){const x=intro.x,l=intro.l,pas=Math.floor(t*12),neuf=pas
   // bas de l'image assombri, pour les boutons
   for(let y=202;y<248;y++)for(let X=-(y&1);X<l;X+=2){if((y-202)/34>B4[(y&3)*4+(X&3)]+.5){x.fillStyle='#140a18';x.fillRect(X,y,2,1)}}
   // l'onde de choc du titre
-  const o=entre(t,P.bas,P.bas+.4);if(o>0&&o<1){x.strokeStyle=o<.5?'#fff6d8':'#ffb040';x.lineWidth=Math.max(1,9*(1-o));x.beginPath();x.ellipse(m,165,40+o*l*.62,14+o*120,0,0,7);x.stroke();x.fillStyle='#1c0b2e';for(let i=0;i<22;i++){const A=i*.285,D=30+o*(110+i%5*34),z=2+i%3*2;x.fillStyle=i%3?'#2a1530':'#ff9630';x.fillRect(m+Math.cos(A)*D*1.5|0,165+Math.sin(A)*D*.7+o*o*50|0,z,z)}}
+  const o=entre(t,P.pas,P.pas+.4);if(o>0&&o<1){x.strokeStyle=o<.5?'#fff6d8':'#ffb040';x.lineWidth=Math.max(1,9*(1-o));x.beginPath();x.ellipse(m,165,40+o*l*.62,14+o*120,0,0,7);x.stroke();x.fillStyle='#1c0b2e';for(let i=0;i<22;i++){const A=i*.285,D=30+o*(110+i%5*34),z=2+i%3*2;x.fillStyle=i%3?'#2a1530':'#ff9630';x.fillRect(m+Math.cos(A)*D*1.5|0,165+Math.sin(A)*D*.7+o*o*50|0,z,z)}}
   titreI(t,0,0);
   // l'entaille
-  const s=entre(t,P.sabre-.07,P.sabre+.08);if(s>0&&s<1){const n=sortie(s*1.6),f=Math.max(0,s-.5)*2;x.fillStyle='#ffffff';for(let X=l*f|0;X<l*n;X++){const e_=Math.max(1,Math.sin(X/l*PI)*6*(1-f)|0);x.fillRect(X,177-X*26/l-e_/2|0,1,e_)}}
+  const s=entre(t,P.sabre-.07,P.sabre+.08);if(s>0&&s<1){const n=sortie(s*1.6),f=Math.max(0,s-.5)*2;x.fillStyle='#ffffff';for(let X=l*f|0;X<l*n;X++){const e_=Math.max(1,Math.sin(X/l*PI)*6*(1-f)|0);x.fillRect(X,Y_PASSE+50-X*26/l-e_/2|0,1,e_)}}
   x.setTransform(1,0,0,1,0,0);
   const v=entre(t,P.affiche,P.affiche+.12);if(v<1){const u=intro.u,c=u32(255,244,214);for(let y=0;y<HI;y++)for(let X=0;X<l;X++)u[y*l+X]=(1-v)*1.05>B4[(y&3)*4+(X&3)]+.55?c:0;intro.fx.putImageData(intro.d,0,0);x.drawImage(intro.fond,0,0);intro.soir=0}}   // d'un seul bloc : pixel par pixel, cette image coûtait 60 ms
 /* ---- la boucle ---- */
