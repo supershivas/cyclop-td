@@ -89,7 +89,14 @@ function habitDe(t){let p=poussesA.get(t);const n=p?p.n:nomArbre({x:t.x,y:t.y}),
   const c=document.createElement('canvas');c.width=q.w*3;c.height=q.h;c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(q.im.buffer),q.w*3,q.h),0,0);
   budgetA-=performance.now()-t0;return p.dernier=p[etat]={c,w:q.w,h:q.h,ax:q.ax,ay:q.ay,r:clamp(p.A.large*(etat==='vif'?.72:.4),4,20)}}
 const hauteurArbre=t=>habitDe(t)?.ay||D[nomArbre(t)][0][5];
-function arbreDebout(t,x=t.x,y=t.y){const q=habitDe(t);if(!q)return spr(nomArbre(t),t.v,x,y);const X=Math.round(HT-1-y-cam.x),sol=Math.round(x-cam.y),Y=sol+4,f=[0,1,0,2][(T*1.7+t.x*.37+t.y*.61|0)&3];
+// L'arbre qui tombe : il frémit, bascule de plus en plus vite, rebondit à peine et reste couché quelques secondes avec son feuillage. k : 0 debout, 1 à terre
+function arbrePenche(t,x,y,vers,k,rebond=0,voile=1){const q=habitDe(t);if(!q)return;const X=PX(x,y),sol=PY(x,y),ux=-Math.sin(vers),uy=Math.cos(vers),th=1.5708*(k<.12?Math.sin(k*160)*.012:((k-.12)/.88)**2.6)-rebond,s=Math.sin(th),c=Math.cos(th);
+  const vx=ux*s,vy=uy*s*.85-c,l=Math.hypot(vx,vy)||1,wx=-vy/l,wy=vx/l;   // la cime suit V, et tout l'arbre tourne avec elle
+  pileD.push([Math.min(sol,sol+uy*s*q.ay*.8)-(k<1?0:6),[0,0,q.w,q.h],-q.ax,-q.ay,voile,q.h,k<1?q.r:0,X,sol+4,q.c,undefined,[wx,wy,-vx,-vy,X,sol+2]]);
+  if(t.feu)for(const u of[.3,.6,.85])dessus.push(()=>dessinerFeu(g,u>.8?1:2,X+vx*q.ay*u,sol+vy*q.ay*u,T+u,u*9|0));return q}
+function dessinerAbattus(){for(const o of abattus){const u=T-o.ne;if(u>9||!enVue(o.x,o.y,90))continue;const q=arbrePenche(o.t,o.x,o.y,o.a,1,u<.3?Math.sin(u/.3*3.14)*.1:0,u<7?1:(9-u)/2);if(!q||u>1.6||o.t.brule)continue;
+    const E=poussesA.get(o.t).A.E.ete,X=PX(o.x,o.y)-Math.sin(o.a)*q.ay*.65,Y=PY(o.x,o.y)+Math.cos(o.a)*q.ay*.55;dessus.push(()=>{for(let i=0;i<16;i++){const h=n=>hasard(o.x+i*3,o.y,n),d=1.6*(.5+h(1)*.5);if(u>d)continue;g.fillStyle=E[i%E.length];g.fillRect(X+(h(2)-.5)*q.w*.9+(h(3)-.5)*22*u|0,Y-Math.sin(Math.min(1,u/d)*3.14)*(6+h(4)*13)|0,2,1)}})}}   // les feuilles volent au choc
+function arbreDebout(t,x=t.x,y=t.y){if(t.tombe)return arbrePenche(t,x,y,t.vers,1-t.tombe/CHUTE_A);const q=habitDe(t);if(!q)return spr(nomArbre(t),t.v,x,y);const X=Math.round(HT-1-y-cam.x),sol=Math.round(x-cam.y),Y=sol+4,f=[0,1,0,2][(T*1.7+t.x*.37+t.y*.61|0)&3];
   const cache=(o,m)=>Math.abs(PX(o.x,o.y)-X)<q.w/2+m&&sol-PY(o.x,o.y)>-2&&sol-PY(o.x,o.y)<q.ay-2,a=!t.feu&&!t.brule&&(ennemis.some(e=>!e.mort&&cache(e,-3))||defs.some(d=>cache(d,2)))?.4:g.globalAlpha;
   pileD.push([sol,[f*q.w,0,q.w,q.h],X-q.ax,Y-q.ay,a,q.h,q.r,X,Y,q.c])}
 // Les arbres qu'on ne voit pas encore poussent quand il reste du temps

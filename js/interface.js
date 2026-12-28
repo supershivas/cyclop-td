@@ -469,7 +469,7 @@ let suiteAttente=null;
 addEventListener('resize',()=>{const e=$('attente').classList.contains('vu')?'attente':document.querySelector('.ecran.vu')?.id;if(e)decorer(e);calibrer();if(e==='carte')fixerFiche();if(e==='arbre')mesurerArbre()});
 function patienter(debut,f){let fait=0;suiteAttente=()=>{if(fait++)return;suiteAttente=null;f()};texte('atPret',mode==='manette'?'Appuie sur A':mode==='tactile'?'Touche pour commencer':'Clique pour commencer');$('attente').classList.add('la');const s=suiteAttente;setTimeout(s,Math.max(900,4200-(performance.now()-debut)))}
 $('attente').onclick=()=>suiteAttente&&suiteAttente();
-function entrer(){$('attente').classList.remove('vu');enCours=true;pause=false;champK='';routesK='';dernier=0;majNec=true;montrer('');lacher()}
+function entrer(){Musique.morceau();$('attente').classList.remove('vu');enCours=true;pause=false;champK='';routesK='';dernier=0;majNec=true;montrer('');lacher()}
 // L'expérience d'une vague repoussée est gardée tout de suite : abandonner la bataille n'enlève pas un niveau déjà fêté
 function verserXp(){if(!hero||!MISSIONS[mission.id])return;const c=campagne.heros=campagne.heros||{},g=Math.floor(hero.gain+1e-6);c[hero.id]=(c[hero.id]||0)+g-hero.verse;hero.verse=g;pref()}
 // « Niveau 3 ! » au-dessus du héros, deux secondes

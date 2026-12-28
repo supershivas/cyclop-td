@@ -1,8 +1,9 @@
 {
-  "version": "0.37.1",
+  "version": "0.38.0",
   "date": "2026-12-28",
   "changes": [
-    "Quand le dernier ennemi tombe, la vague est finie : plus de soldats qui s'enfuient.",
-    "L'ennemi couché sous les balles est redessiné, avec tout son équipement."
+    "Les obus mettent le feu aux arbres ; un arbre soufflé bascule et tombe pour de vrai.",
+    "Le lance-flammes s'arrête et brûle vraiment tes défenses. Attention à lui !",
+    "Quatre musiques de plus, et un son différent pour chaque événement."
   ]
 }

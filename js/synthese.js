@@ -31,6 +31,13 @@ const SONS=(()=>{
     avion:[1,()=>{const d=4.6,x=neuf(d);let p=0,q=0;for(let i=0;i<x.length;i++){const t=i/FE,f=88-16*t/d;p+=f/FE;q+=f*1.011/FE;x[i]=((p%1)+(q%1)-1)*(.75+.25*Math.sin(TP*13*t))*Math.sin(Math.PI*t/d)**1.5}return niveau(pb(x,620),.6)}],
     pelle:[3,()=>niveau(mix([env(pb(ph(bruit_(.22),300),1500*r(.8,1.2)),.03,.045),1],[env(pb(ph(bruit_(.22),200),850),.012,.05),.9,.13]),.5)],
     prend:[2,()=>niveau(mix([bois(293.7,.11),1],[bois(440,.13),.85,.085]),.42)],
+    // un son par événement (0.38.0, demande de Jérôme) : la caisse s'ouvre et tinte, l'amélioration monte, l'ordre fait deux pas, l'assaut s'annonce par une corne grave
+    caisse:[3,()=>{const k=r(.98,1.02);return niveau(mix([peau(130,.05),.8],[env(pb(ph(bruit_(.2),400),1800),.004,.03),.9,.02],[bois(587.3*k,.1),.8,.1],[bois(880*k,.12),.7,.17],[bois(1174.7*k,.14),.4,.24]),.42)}],
+    niveau:[2,()=>niveau(mix([peau(110,.1),.8],[vague_(air(.8,440,60),.3,.45),.3],...[220,293.7,349.2,440].map((f,i)=>[bois(f,.16+i*.03),.8,.05+i*.075])),.46)],
+    ordre:[2,()=>niveau(mix([env(pb(ph(bruit_(.2),180),900),.008,.04),1],[bois(196,.05),.5],[env(pb(ph(bruit_(.2),180),1100),.008,.045),.9,.16],[bois(220,.06),.5,.16]),.4)],
+    annonce:[2,()=>{const d=1.3,c=(f,g,s_)=>[vague_(mix([air(d-s_,f,16),.8],[onde(d-s_,f*.98,f,.1),.6]),.18,.7),g,s_];return niveau(mix(c(146.8,1,0),c(110,.9,.3),[peau(65,.22),.6,.3]),.5)}],
+    flamme:[3,()=>{const d=2,x=pb(ph(bruit_(d),140),t=>380+520*Math.min(1,t/.25)+140*Math.sin(t*31)+90*Math.sin(t*47));for(let i=0;i<x.length;i++)x[i]*=.8+.2*Math.sin(TP*13*i/FE);return niveau(vague_(x,.12,.5),.6)}],
+    arbre:[3,()=>{const l=[];let t=0;for(let i=0;t<1;i++){l.push([bois(r(170,420),r(.008,.022)),.35+.65*t,t]);t+=r(.05,.2)*(1.15-t)}return niveau(mix(...l,[vague_(pb(ph(bruit_(1),500),1900),.75,.2),.5,.35],[peau(58,.2),1.5,1.27],[env(pb(ph(bruit_(.7),350),1500),.02,.16),1.3,1.27]),.62)}],
     vide:[2,()=>niveau(mix([bois(147*r(.97,1.03),.05),1],[bois(131,.04),.6,.07]),.4)],
     alerte:[2,()=>niveau(mix([peau(98,.13),1],[peau(82,.17),.9,.19],[vague_(air(.8,196,26),.12,.6),.16]),.55)],     // un cœur qui bat
     // la vague part : un long souffle de corne de bois, puis une peau, loin. L'assaut suivant : deux peaux seulement. Le héros : trois souffles qui montent

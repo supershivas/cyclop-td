@@ -167,6 +167,16 @@ test('dunes : le sable freine un blindé, les planches non', () => {
   const v = sol => f(`(()=>{nouvellePartie('caillebotis',4);argent=9999;ennemis.length=0;let o=null;for(let y=640;y<700&&!o;y+=5)for(let x=X0+60;x<X1-60&&!o;x+=5)if(!refusLieu('auto',x,y)){poser('auto',x,y);o=defs.find(d=>d.id==='auto')}for(let i=0;i<M.length;i++)M[i]=${sol};H.fill(0);wat.fill(0);arbres.length=0;decor.length=0;o.x=W/2;o.y=700;const x0=o.x;ordonner(o,o.x+90,o.y);for(let i=0;i<90;i++)tick(1/60);return Math.hypot(o.x-x0,o.y-700)})()`);
   const sable = v('BOUE'), bois = v('BOIS'); vrai(bois > sable * 1.5, bois + ' contre ' + sable);
 });
+test('un obus allume les arbres sans les effacer ; sous la pluie, ils tombent en prenant leur temps', () => {
+  f("nouvellePartie('lisiere',3);arbres.length=0;for(let i=0;i<20;i++)arbres.push({x:W/2+(i%5)*6-12,y:400+(i/5|0)*6,v:0});pluieF=0;boum(W/2,409,20,30,true)");
+  egal(f('arbres.length'), 20); vrai(f('arbres.filter(t=>t.feu).length') >= 10);
+  f("nouvellePartie('lisiere',3);arbres.length=0;arbres.push({x:W/2,y:400,v:0});pluieF=.9;meteo='pluie';tMeteo=99;boum(W/2,403,20,30,true)"); egal(f('arbres.length'), 1); vrai(f('arbres[0].tombe') > 1);
+  f('for(let i=0;i<90;i++)tick(1/60)'); egal(f('arbres.length'), 0); egal(f("decor[0].n"), 'souche');
+});
+test('le lance-flammes brûle une défense depuis la route', () => {
+  f("nouvellePartie('col',3,[],99);argent=9999;const pf=voies.places[0];poser('canon',pf.x,pf.y);phase='vague';naitre({t:'flamme',x:.5,d:0});ennemis[0].x=pf.x;ennemis[0].y=pf.y-45;ennemis[0].pv=9999;H.fill(0)"); const pv = f('defs[0].pv');
+  f('for(let i=0;i<60*3;i++)tick(1/60)'); vrai(f('defs[0].pv') < pv - 10);
+});
 test('forêt en feu : les arbres attendent le combat, puis le feu se propage', () => {
   f("nouvellePartie('casemates',2)"); const n = f('arbres.filter(t=>t.feu).length'); vrai(n >= 10); f('for(let i=0;i<1200;i++)tick(1/60)'); egal(f('arbres.filter(t=>t.feu).length'), n);
   f("lancerVague();for(let i=0;i<60*14;i++)tick(1/60)"); vrai(f('arbres.filter(t=>t.brule).length') > n);

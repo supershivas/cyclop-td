@@ -54,7 +54,7 @@ function souffles(){if(mission.neige)return;for(const e of ennemis){const c=ENNE
 const tailleFeu=(x,y)=>[2,3,1,4,3,2][(x*7+y*13|0)%6];
 function foyerDebout(x,y){const t=tailleFeu(x,y),s=x+y|0,X=PX(x,y),Y=PY(x,y)+2;if(X<-60||X>vw+60||Y<-20||Y>vh+70)return;const q=D['flamme_'+t],un=(k,dx,dy)=>{const f=D['flamme_'+k][((s+dx)&1)*8+((T*11+s*3+dx|0)&7)];pileD.push([Y+dy+.6,f,X+dx,Y+dy,1,f[3],0,X,Y,imgD])};un(t,0,0);if(t>2){un(t-2,-13,2);un(t-2,12,3)}}
 function incendies(){
-  for(const t of arbres)if(t.feu&&enVue(t.x,t.y,60)){const h=hauteurArbre(t)*.86,X=PX(t.x,t.y),Y=PY(t.x,t.y)+3,s=t.x*3+t.y|0,G=h>40;   // le feu monte le long du tronc et prend dans les branches
+  for(const t of arbres)if(t.feu&&!t.tombe&&enVue(t.x,t.y,60)){const h=hauteurArbre(t)*.86,X=PX(t.x,t.y),Y=PY(t.x,t.y)+3,s=t.x*3+t.y|0,G=h>40;   // le feu monte le long du tronc et prend dans les branches
     for(const[k,dx,dy]of[[1,-9,-h*.62],[1,9,-h*.7],[G?2:1,-5,-h*.45],[G?2:1,6,-h*.36],[G?3:2,0,-h*.12],[1,-9,1],[2,7,2]])dessinerFeu(g,k,X+dx,Y+dy,T+dx*.07,s+(dx&3));}
   for(const f of feux)if(enVue(f.x,f.y)){const k=f.t>6?2:f.t>2.5?1:0,X=PX(f.x,f.y),Y=PY(f.x,f.y)+2,s=f.s*7+f.x|0;if(k)dessinerFeu(g,k-1,X-6,Y+2,T+.2,s+1);dessinerFeu(g,k,X,Y,T,s);if(k>1)dessinerFeu(g,0,X+7,Y+1,T+.4,s)}}
 // Les lueurs suivent les flammes ; plafonnées, elles ne blanchissent jamais l'écran

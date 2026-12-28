@@ -4,7 +4,7 @@ const volumes={effets:.8,ambiance:.6,musique:.5};let son=true;
 const S=(()=>{
   let a,eff,amb,pl,plG,voix=0,tLoin=0,pluieV=-1;const pistes={},buf={},der={};
   // volume, délai mini entre deux départs (s), variation de hauteur
-  const REGLES={fusil:[.34,.05,.1],rafale:[.26,.075,.07],canon:[.62,.06,.08],mortier:[.42,.08,.08],petit:[.6,.05,.12],gros:[.85,.06,.12],siffle:[.11,2.6,.14],tonnerre:[.7,2,.1],avion:[.32,1,.03],pelle:[.32,.06,.1],fil:[.24,.05,.1],prend:[.3,.05,0],vide:[.35,.05,0],alerte:[.34,.25,0],sifflet:[.3,6,.03],peaux:[.36,3,.05],elan:[.36,1,.02]};
+  const REGLES={fusil:[.34,.05,.1],rafale:[.26,.075,.07],canon:[.62,.06,.08],mortier:[.42,.08,.08],petit:[.6,.05,.12],gros:[.85,.06,.12],siffle:[.11,2.6,.14],tonnerre:[.7,2,.1],avion:[.32,1,.03],pelle:[.32,.06,.1],fil:[.24,.05,.1],prend:[.3,.05,0],caisse:[.36,.08,.02],niveau:[.36,.08,0],ordre:[.32,.08,.05],annonce:[.4,2,.01],flamme:[.42,.9,.08],arbre:[.44,.35,.08],vide:[.35,.05,0],alerte:[.34,.25,0],sifflet:[.3,6,.03],peaux:[.36,3,.05],elan:[.36,1,.02]};
   const VOIX=16;
   // On prépare un son par tranche de temps libre, dès le chargement, pour ne rien figer au premier toucher
   const reste=typeof SONS==='undefined'?[]:Object.keys(SONS);
@@ -26,4 +26,4 @@ const S=(()=>{
     // appelé à chaque pas : la pluie monte et descend sans à-coup, et la canonnade lointaine tonne de temps en temps
     pluie(k){if(!a)return;if(plG&&Math.abs(k-pluieV)>.02){pluieV=k;plG.gain.setTargetAtTime(k<.02?0:.3+k*.4,a.currentTime,.5)}if(a.currentTime>tLoin){if(tLoin)joue('lointain',undefined,0,.35+Math.random()*.6,amb,.75+Math.random()*.5);tLoin=a.currentTime+2+Math.random()*6}},
     boum(R,x,y){if(mou())return joue('pelle',x,y,.9,undefined,.7);joue(R<10.5?'petit':'gros',x,y,clamp(.45+R/26,.5,1))},fusil:(x,y)=>joue(mou()?'pelle':'fusil',x,y,mou()?.4:1),balle:(x,y)=>joue(mou()?'pelle':'rafale',x,y,mou()?.3:1),canon:(x,y)=>joue(mou()?'pelle':'canon',x,y),fusee:(x,y)=>joue(mou()?'pelle':'mortier',x,y),siffle:(x,y)=>{if(!mou())joue('siffle',x,y)},
-    tonnerre:()=>joue('tonnerre'),avion:()=>joue('avion'),pelle:()=>joue('pelle'),prend:()=>joue('prend'),vide:()=>joue('vide'),alerte:()=>joue('alerte'),sifflet:()=>joue('sifflet'),peaux:()=>joue('peaux'),elan:()=>joue('elan')}})();
+    tonnerre:()=>joue('tonnerre'),avion:()=>joue('avion'),pelle:()=>joue('pelle'),prend:()=>joue('prend'),vide:()=>joue('vide'),alerte:()=>joue('alerte'),sifflet:()=>joue('sifflet'),caisse:()=>joue('caisse'),niveau:()=>joue('niveau'),ordre:()=>joue('ordre'),annonce:()=>joue('annonce'),flamme:(x,y)=>joue(mou()?'pelle':'flamme',x,y),arbre:(x,y)=>joue('arbre',x,y),peaux:()=>joue('peaux'),elan:()=>joue('elan')}})();

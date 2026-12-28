@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.38.0 — 2026-12-28
+
+- Un obus met le feu aux arbres. Ils brûlent debout, puis restent noirs ou s'abattent. Sous la pluie, ou écrasé par un char, un arbre craque, bascule et tombe avec son feuillage.
+- Le lance-flammes s'arrête à portée et brûle vraiment tes défenses, par longs jets. Avant, il passait sans jamais les atteindre.
+- Quatre musiques de plus : la lettre (mélodique), le convoi, le brouillard (minimaliste) et la première neige. Elles se relaient, et chaque bataille commence par la suivante.
+- Un son par événement : la caisse ramassée, l'amélioration, l'ordre de marche et l'annonce d'un assaut ne se confondent plus.
+
 ## 0.37.1 — 2026-12-28
 
 - Quand le dernier ennemi tombe, la vague est finie : plus de soldats qui s'enfuient, sortis de nulle part.

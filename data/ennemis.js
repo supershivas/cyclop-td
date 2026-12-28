@@ -8,7 +8,7 @@ const ENNEMIS={
  grenadier:{nom:'Grenadier',sprite:'e_grenadier',pv:17,v:27,cout:2.6,prime:7,grenade:78,teinte:'#6b43a0',txt:'Il lance des grenades par-dessus les murs.',conseil:'Tire de loin.'},
  officier:{nom:'Officier',sprite:'e_officier',pv:20,v:24,cout:3,prime:9,elan:46,teinte:'#d9cca6',txt:'Près de lui, les autres courent plus vite.',conseil:'Vise-le avec les obus !'},
  gazier:{nom:'Gazier',sprite:'e_gazier',pv:26,v:24,cout:2.5,prime:10,gaz:1,teinte:'#b2c242',txt:'Il apporte une bouteille de gaz.',conseil:'Abats-le avant qu’il l’ouvre !'},
- flamme:{nom:'Lance-flammes',sprite:'e_flamme',pv:30,v:21,cout:4,prime:10,feu:34,teinte:'#c8272a',txt:'De près, il brûle tout.',conseil:'Ne le laisse pas approcher.'},
+ flamme:{nom:'Lance-flammes',sprite:'e_flamme',pv:36,v:21,cout:4,prime:10,feu:58,teinte:'#c8272a',txt:'De près, il brûle tout.',conseil:'Ne le laisse pas approcher.'},
  mitrailleur:{nom:'Mitrailleur',sprite:'e_mitrailleur',pv:22,v:19,cout:4,prime:10,tir:135,deg:4.3,arret:1,teinte:'#1f8f8c',txt:'Il s’arrête loin et tire beaucoup.',conseil:'Le canon tire plus loin que lui.'},
  cuirasse:{nom:'Cuirassé',sprite:'e_cuirasse',pv:62,v:15,cout:5,prime:12,armure:1.3,tir:92,deg:1.35,teinte:'#7f858a',txt:'Son armure arrête les balles.',conseil:'Il faut des obus.'},
  char:{nom:'Char A7V',sprite:'e_char',pv:430,v:10,cout:30,prime:70,armure:2.6,canon:170,moral:6,r:15,lourd:1,teinte:'#465044',txt:'Il écrase tout sur son passage.',conseil:'Il faut des canons ou des mines.'},
