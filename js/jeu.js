@@ -304,7 +304,7 @@ function ennemiTick(e,dt){
     if(e.cd<0){e.tire=T;if(e.tenu>0&&l<20&&!c.canon&&!c.feu&&!c.arret){e.cd=.7;blesserDef(d,c.cogne||(c.armure?5:3))}else if(c.canon){e.cd=c.cad||3.6;const[R,deg]=c.obus||[9,26],l=c.canons?defs.filter(q=>q.id!=='fougasse'&&q!==d&&dst(q,e)<c.canon).sort((a,b)=>dst(a,e)-dst(b,e)).slice(0,c.canons-1):[];
         for(const[i,q]of[d,...l].entries()){const a=Math.atan2(q.y-e.y,q.x-e.x);tirer(q.x+rnd(-6,6),q.y+rnd(-6,6),R,deg,false,.35+i*.12,{x:e.x+Math.cos(a)*c.r*.6,y:e.y+Math.sin(a)*c.r*.6,droit:1,n:c.geant?'gros':'obus'})}e.cap=Math.atan2(d.y-e.y,d.x-e.x);S.canon(e.x,e.y)}
       else if(c.grenade){e.cd=3.4;tirer(d.x+rnd(-7,7),d.y+rnd(-7,7),7,15,false,.9,{x:e.x,y:e.y,n:'manche'})}
-      else if(c.feu){e.cd=.12;e.halte=.3;e.raf=(e.raf||0)+1;if(e.raf===1)S.flamme(e.x,e.y);if(e.raf>=15){e.raf=0;e.cd=1.3}blesserDef(d,1.6);const k=rnd();feuFx(e.x+(d.x-e.x)*k,e.y+(d.y-e.y)*k)}
+      else if(c.feu){e.cd=.12;e.halte=.3;e.raf=(e.raf||0)+1;if(e.raf===1)S.flamme(e.x,e.y);if(e.raf>=15){e.raf=0;e.cd=1.3}blesserDef(d,1.1);const k=rnd();feuFx(e.x+(d.x-e.x)*k,e.y+(d.y-e.y)*k)}
       else if(c.tir){if(c.arret&&(e.raf=(e.raf||0)+1)>=5){e.raf=0;e.cd=1.5}else e.cd=c.arret?.13:1.7;if(!c.arret)e.halte=.62;balles.push({x0:e.x,y0:e.y,x:d.x+rnd(-5,5),y:d.y+rnd(-5,5),t:.07,e:1,n:c.arret?'mitr':'fusil'});blesserDef(d,c.deg);if(c.arret)S.balle(e.x,e.y)}
       else if(l<15){e.cd=.6;blesserDef(d,c.cogne||(c.r?6:3))}}}
   if(e.cap!==undefined)e.vise=(e.vise??e.a)+clamp(ecartA(e.cap,e.vise??e.a),-dt*.7,dt*.7);   // la tourelle du Colosse suit lentement

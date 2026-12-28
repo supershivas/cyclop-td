@@ -10,7 +10,7 @@ const TYPES={
 const MISSIONS={
  lisiere:{nom:'La lisière',front:'ardennes',type:'ligne',date:'Août 1914',txt:'Première bataille. Les bois cachent l’ennemi.',vagues:4,av:5,ev:{},depart:0,k:.98,dure:.03,argent:290,x:.05,y:.5,suites:['meuse','col']},
  meuse:{nom:'Les ponts de la Meuse',front:'ardennes',type:'ponts',date:'Août 1914',txt:'Trois ponts. L’ennemi se cache dans les blés.',vagues:5,av:6,ev:{4:'barrage'},depart:1,k:.9,dure:.27,argent:365,x:.16,y:.24,suites:['saillant']},
- col:{nom:'Le col',front:'vosges',type:'convoi',date:'Décembre 1914',txt:'Une route dans la neige. La neige ralentit l’ennemi.',vagues:5,av:6,ev:{3:'barrage'},depart:1,k:.63,dure:.4,argent:350,x:.16,y:.76,suites:['saillant','redoute']},
+ col:{nom:'Le col',front:'vosges',type:'convoi',date:'Décembre 1914',txt:'Une route dans la neige. La neige ralentit l’ennemi.',vagues:5,av:6,ev:{3:'barrage'},depart:1,k:.63,dure:.35,argent:350,x:.16,y:.76,suites:['saillant','redoute']},
  saillant:{nom:'Le saillant',front:'ypres',type:'ligne',date:'Avril 1915',txt:'Une ville en ruine. Casse les bouteilles de gaz avant qu’ils les ouvrent !',vagues:6,av:8,ev:{1:'gaz',3:'gaz',4:'barrage',6:'gaz'},depart:1,k:.92,dure:.36,argent:410,x:.275,y:.24,suites:['canal']},
  redoute:{nom:'La redoute',front:'vosges',type:'fort',date:'Avril 1915',prete:['projecteur'],txt:'Il fait nuit. Le projecteur t’aide à voir.',vagues:5,av:7,ev:{3:'barrage',5:'avion'},depart:1,k:.855,dure:.12,argent:380,x:.275,y:.76,suites:['canal','cretes']},
  canal:{nom:'Le canal',front:'ypres',type:'ponts',date:'Mai 1915',txt:'Tout est inondé. Dans l’eau, l’ennemi avance lentement.',vagues:6,av:8,ev:{4:'barrage'},depart:2,k:1.4,dure:.42,argent:390,x:.39,y:.24,suites:['fort']},
