@@ -42,15 +42,21 @@ let poolB=null;apresNuit.fusees=v=>{if(!poolB){const n=v.R*2+20;poolB=toileA(n,n
     for(let i=0;i<5;i++){const s=(T*1.4+i*.21+f.i*.3)%1;g.fillStyle=s<.5?'#ffffff':'#ffe9a0';g.fillRect(x+Math.sin(i*7+f.i)*5*s|0,Z+s*s*46|0,1,2)}}};
 
 /* ================= Le bourbier : la pièce s'enlise, on la tire de là ================= */
-const TIREURS=5;
-REGLES_EV.boue={pose(v){v.enf=0;v.d=null;v.h=null},tick(v,dt){
+// Demande de Jérôme : plusieurs touchers. Le premier appelle les hommes ; chacun des suivants fait tirer tout le monde d'un coup. Rien ne se perd si l'on s'arrête.
+const TIREURS=6,TRACTIONS=4;
+const tirerBoue=()=>{const v=evc;if(!v||v.n!=='boue'||!v.tire||T-v.der<.4)return;v.coups++;v.der=T;secousse=Math.max(secousse,1+v.coups);S.boum(3+v.coups*2,v.d.x,v.d.y)};
+REGLES_EV.boue={pose(v){v.enf=v.coups=v.tire=v.effort=0;v.der=-9;v.u=-1;v.d=null;v.h=null},tick(v,dt){
   if(!v.d&&(v.charge>.15)){const l=defs.filter(d=>!DEFENSES[d.id].trait&&!DEFENSES[d.id].mobile&&!DEFENSES[d.id].heros).sort((a,b)=>(b.id==='canon')-(a.id==='canon')||dst(a,v)-dst(b,v));v.d=l[0]||null;if(v.d){v.x=v.d.x;v.y=v.d.y}}
   const d=v.d;if(!d||v.passe)return;if(v.t<0){v.enf=douxA(.2,1,v.charge)*.92+(v.charge>=1?Math.min(.08,(T-v.pret)*.03):0);if(v.enf>.5)d.neige=.12;return}
-  if(!v.t){v.enf0=v.enf;v.h=Array.from({length:TIREURS},(_,i)=>({i,k:hs(i,9),x0:d.x+(i-2)*15+4,y0:d.y+178+hs(i,3)*30,x:0,y:0}))}v.t+=dt;const t=v.t,H=[1.75,2.75,3.75];
-  let tire=0;for(const h of H)if(t>h)tire+=douxA(0,.42,t-h);v.effort=H.some(h=>t>h-.1&&t<h+.42)?1:0;v.enf=v.enf0*(1-(tire>2?1:tire*.27));if(t<4.1)d.neige=.12;for(const[i,h]of H.entries())if(t>h&&t-dt<=h){secousse=Math.max(secousse,2+i);S.boum(4+i*2,d.x,d.y)}
-  if(t>4&&!v.fini){v.fini=1;for(const e of ennemis)if(!e.mort&&dst(e,d)<96){e.ebloui=5;e.boueux=T+5}}
-  for(const h of v.h){const a=douxA(0,1.35,t-h.i*.05),r=t>4.9?t-4.9:0;h.x=h.x0+(d.x-h.x0)*.22*a;h.y=h.y0+(d.y+34+(h.i&1)*13+h.i*2-h.y0)*a+tire*3.2+r*46;h.m=t<1.3+h.i*.05||r>0?1:0;h.v=r>0?1:0}
-  if(t>7)finirEv(v)}};
+  if(!v.t){v.enf0=v.enf;v.h=Array.from({length:TIREURS},(_,i)=>({i,c:i&1,r:i>>1,k:hs(i,9),x0:d.x+(i&1?26:-6)+hs(i,4)*8,y0:d.y+190+i*13,x:0,y:0}))}v.t+=dt;const t=v.t,s=T-v.der;
+  const p=v.coups?(v.coups-1+douxA(0,.36,s))/TRACTIONS:0;v.effort=v.coups&&s<.5?1:0;if(!v.fini){v.enf=v.enf0*(1-p);d.neige=.12;v.tire=t>1.5&&v.coups<TRACTIONS?1:0}
+  if(v.coups>=TRACTIONS&&s>.34&&!v.fini){v.fini=1;v.enf=0;v.ft=t;for(const e of ennemis)if(!e.mort&&dst(e,d)<96){e.ebloui=5;e.boueux=T+5}}
+  v.u=v.fini?t-v.ft:-1;
+  for(const h of v.h){const a=douxA(0,1.4,t-h.r*.05),r=v.u>1.5+h.i*.07?v.u-1.5-h.i*.07:0,x1=d.x+(h.c?19:-3),y1=d.y+42+h.r*17+h.c*6;h.x=h.x0+(x1-h.x0)*a;h.y=h.y0+(y1-h.y0)*a+p*17+r*52;h.m=a<1||r>0?1:0;h.v=r>0?1:0}
+  if(v.u>4)finirEv(v)}};
+// La bulle revient tant qu'il faut tirer, avec un point par effort
+{const B=bulleEv;bulleEv=()=>{const v=evc;if(!v||v.n!=='boue'||!v.tire||v.passe||phase!=='vague')return B();const[t,c,q]=[v.t,v.charge,v.pret];v.t=-1;v.charge=1;v.pret=Math.max(v.der,T-(v.t0=v.t0??T,T-v.t0));B();v.t=t;v.charge=c;v.pret=q;
+  const[X,Y]=placeBulle();for(let i=0;i<TRACTIONS;i++){const a=(-90+(i-1.5)*27)*PI/180,x=Math.round(X+Math.cos(a)*31),y=Math.round(Y+Math.sin(a)*31),ok=i<v.coups;g.fillStyle='#22121a';disque_(x,y,6);g.fillStyle=ok?'#ffd45a':'#5b6480';disque_(x,y,4);if(ok){g.fillStyle='#fff6c8';g.fillRect(x-2,y-2,2,2)}}}}
 const VASE=['#120c0c','#221812','#37271b','#503a28','#6e523a','#957555','#c8b28c'].map(c=>rgbB(255,c));
 SCENES_EV.boue={
  mare(v){const d=v.d;if(!d||v.enf<.02&&!(v.t>=0||v.fini))return;const w=132,h=104,q=toileP('vase',w,h+10),z=q.z||(q.z=new Float32Array(w*h)),p=Math.floor(T*14);
@@ -58,18 +64,21 @@ SCENES_EV.boue={
    peindreA(q,z,w,h,0,h,8,(k,L,x,y)=>{const e=Math.min(1,z[k]*2);return z[k]<.7&&tramB(x,y)>e-.6?0:VASE[clamp(Math.floor(2.1+L*1.5+(liA(C,x*2+9,y*2)-.5)*1.1+tramB(x,y)*.5),0,6)]})}
   const X=PX(d.x,d.y),Y=PY(d.x,d.y);g.drawImage(q.c,X-w/2|0,Y-h/2-5|0);
   for(let i=0;i<9;i++){const s=(T*(.5+hs(i,1)*.4)+hs(i,2))%1,c=Math.floor(T*(.5+hs(i,1)*.4)+hs(i,2)),x=X+(hs(i,c)-.5)*58*Math.min(1,.4+v.enf)|0,y=Y+3+(hs(i,c+7)-.5)*32|0;if(v.enf<.15)break;const r=s<.8?1+s*3.4:0;if(r){g.fillStyle='#120c0c';disque_(x,y,r+1|0);g.fillStyle='#5e4630';disque_(x,y,r|0);g.fillStyle='#d8c4a0';g.fillRect(x-r/2|0,y-r/2-.5|0,1,1)}else{g.strokeStyle='#8f7050';cercle(x,y,4+(s-.8)*14,12,1)}}},   // des bulles qui crèvent
- debout(v){const d=v.d;if(!d)return;const X=PX(d.x,d.y),Y=PY(d.x,d.y),e=v.enf,saut=v.fini&&v.t>4&&v.t<4.45?Math.sin((v.t-4)/.45*PI)*9:0,bas=Y+7,s=Math.round(e*12-saut),pen=e*.2*(v.effort?1+.4*Math.sin(T*40):1);
+ debout(v){const d=v.d;if(!d)return;const X=PX(d.x,d.y),Y=PY(d.x,d.y),e=v.enf,saut=v.u>0&&v.u<.45?Math.sin(v.u/.45*PI)*10:0,bas=Y+7,s=Math.round(e*12-saut),pen=e*.2*(v.effort?1+.4*Math.sin(T*40):1);
   if(s||pen>.02)for(const q of pileD)if(q[10]===d&&q[1]){q[3]+=s;if(e>.03){const m=[Math.cos(pen),Math.sin(pen)*.7,-Math.sin(pen),Math.cos(pen)*1,0,0];m[4]=X-m[0]*X-m[2]*bas;m[5]=bas-m[1]*X-m[3]*bas;q[11]=m;q[5]=Math.max(1,Math.min(q[5],bas-q[3]));q[10]=undefined}}
   if(e>.08)empiler(Y+17,()=>{for(let i=-19;i<=19;i++){const b=Math.sin(i*.8+T*3)*1+Math.sin(i*.33)*1.6,l=Math.round((1-(i/20)**2)*6+b+2);if(l<=0)continue;const y=bas+Math.round((1-(i/20)**2)*2)-l+3;g.fillStyle='#120c0c';g.fillRect(X+i,y-1,1,l+1);g.fillStyle=(i*7&15)<4?'#957555':'#503a28';g.fillRect(X+i,y,1,1);g.fillStyle='#37271b';g.fillRect(X+i,y+1,1,Math.max(0,l-1))}});
-  if(v.passe||v.fini&&v.t>4.6){}
-  if(v.h&&v.t>=0&&v.t<7)for(const h of v.h){if(!enVue(h.x,h.y))continue;qui_(h.k);const eff=v.effort&&!h.m;spr(poilu('marche'),dE(h.v?PI/2:-PI/2)*4+(h.m?(T*9+h.i|0)&3:eff?1:0),h.x+(eff?(T*30+h.i&1)*.6:0),h.y);qui_(null);
-    if(!eff&&!h.m)continue;if(eff){const x=PX(h.x,h.y),y=PY(h.x,h.y)-15;dessus.push(()=>{g.fillStyle='#d8f0ff';const s=(T*3+h.i*.3)%1;g.fillRect(x-3-s*5|0,y-s*6|0,2,2);g.fillRect(x+4+s*4|0,y-1-s*5|0,1,2)})}}
-  if(v.h&&v.t>1.35&&v.t<4.3){const y1=bas-9+s*.35|0;for(let c=0;c<2;c++){const l=v.h.filter(h=>(h.i&1)===c).sort((a,b)=>a.y-b.y),P=[[X-9,y1+c*5],...l.map(h=>[PX(h.x,h.y)+1,PY(h.x,h.y)-6])];empiler(Y+15+c*8,()=>{for(let k=1;k<P.length;k++){const[a,b]=P[k-1],[u,w]=P[k],n=Math.max(1,Math.hypot(u-a,w-b)|0),m=k===1&&!v.effort?7:0;for(let i=0;i<=n;i++){const q=i/n,x=a+(u-a)*q|0,y=b+(w-b)*q+Math.sin(q*PI)*m|0;g.fillStyle='#22121a';g.fillRect(x,y-1,1,4);g.fillStyle=i%4<2?'#e4c890':'#a87c48';g.fillRect(x,y,1,2)}}})}}
-  if(v.t>3.98&&v.t<5.2){const u=v.t-3.98;for(let i=0;i<46;i++){const a=hs(i,1)*6.283,F=30+hs(i,2)*88,z=(40+hs(i,3)*70)*u*2-150*u*u;if(z<0)continue;const x=X+Math.cos(a)*F*u*1.3,y=Y+Math.sin(a)*F*u*.8;empiler(y,()=>eclat(g,'terre',i%6,1+hs(i,4)**2*5,u*6+i,x,y-z))}}},
+  if(v.h&&v.t>=0&&!v.passe){const s_=T-v.der,f=v.effort?(s_<.3?2:1):Math.sin(T*2.2)>.3?1:0;D.fr_hale=D.v_hale;
+   for(const h of v.h){if(!enVue(h.x,h.y))continue;const X=PX(h.x,h.y),Y=PY(h.x,h.y);qui_(h.k);
+    if(h.m)spr('fr_canon',(h.v?4:0)*4+((T*10+h.i|0)&3),h.x,h.y);else if(v.fini)spr('fr_joie',2+((T*6+h.i*.7|0)&1),h.x,h.y);else spr('fr_hale',f,h.x+(v.effort?(T*30+h.i&1)*.6:0),h.y);qui_(null);
+    if(v.effort&&!h.m&&!v.fini)empiler(Y+1,()=>{for(let i=0;i<4;i++){const s=(s_*2.4+i*.13)%1;g.fillStyle=i&1?'#6e523a':'#37271b';g.fillRect(X+5+s*(7+i*3)|0,Y-Math.sin(s*PI)*(4+i*2)|0,2,2)}g.fillStyle='#d8f0ff';const s=(T*3+h.i*.3)%1;g.fillRect(X-9-s*5|0,Y-16-s*6|0,1,2)})}
+   if(v.t>1.45&&!v.fini)for(let c=0;c<2;c++){const l=v.h.filter(h=>h.c===c).sort((a,b)=>b.y-a.y),H=h=>[PX(h.x,h.y),PY(h.x,h.y)-4],P=[...l.map(H)];P.unshift([P[0][0]-7,P[0][1]+4]);P.push([X-7,bas-8+c*3+s*.4|0]);
+     empiler(PY(l[0].x,l[0].y)+2,()=>{for(let k=1;k<P.length;k++){const[a,b]=P[k-1],[u,w]=P[k],n=Math.max(1,Math.ceil(Math.hypot(u-a,w-b))),m=v.effort?0:k===P.length-1?6:k>1?1.4:0;for(let i=0;i<=n;i++){const q=i/n,x=a+(u-a)*q|0,y=Math.round(b+(w-b)*q+Math.sin(q*PI)*m);g.fillStyle='#22121a';if(k===P.length-1)g.fillRect(x,y-1,1,4);else g.fillRect(x,y+2,1,1);g.fillStyle=(x&3)<2?'#e4c890':'#a87c48';g.fillRect(x,y,1,2)}}
+      for(const h of l){const[x,y]=H(h);for(const o of[3,7]){g.fillStyle='#ecb48a';g.fillRect(x+o,y-1,2,3);g.fillStyle='#b87a58';g.fillRect(x+o,y+1,2,1)}}})}}
+  if(v.u>=0&&v.u<1.2&&!v.passe){const u=v.u;for(let i=0;i<46;i++){const a=hs(i,1)*6.283,F=30+hs(i,2)*88,z=(40+hs(i,3)*70)*u*2-150*u*u;if(z<0)continue;const x=X+Math.cos(a)*F*u*1.3,y=Y+Math.sin(a)*F*u*.8;empiler(y,()=>eclat(g,'terre',i%6,1+hs(i,4)**2*5,u*6+i,x,y-z))}}},
  front(v){const d=v.d;if(d&&v.enf>.5&&v.t<0){const X=PX(d.x,d.y)|0,Y=PY(d.x,d.y)-30-Math.abs(Math.sin(T*6))*3|0;if(v.charge<1){g.fillStyle='#22121a';g.fillRect(X+15,Y-1,5,12);g.fillStyle='#ffd45a';g.fillRect(X+16,Y,3,6);g.fillRect(X+16,Y+8,3,2)}}
   for(const e of ennemis)if(e.boueux>T&&enVue(e.x,e.y)){const X=PX(e.x,e.y)|0,Y=PY(e.x,e.y)|0;for(let i=0;i<7;i++){g.fillStyle=i&1?'#503a28':'#221812';g.fillRect(X-4+hs(i,e.k*9|0)*7|0,Y-13+hs(i+4,e.k*9|0)*13|0,2+(i%3>1),2)}}}};
 // Après : des planches sous la pièce, elle ne s'enlisera plus
-{const F=SCENES_EV.boue.mare,Q=SCENES_EV.boue.debout;SCENES_EV.boue.debout=v=>{empiler(-1e5,()=>SCENES_EV.boue.mare(v));Q(v)};SCENES_EV.boue.mare=v=>{F(v);if(v.fini&&v.d&&(v.passe||v.t>4.5)){const n=v.passe?9:Math.min(9,(v.t-4.5)*7|0),X=PX(v.d.x,v.d.y)-24,Y=PY(v.d.x,v.d.y);for(let i=0;i<n;i++){const x=X+i*5+(i>4?1:0),y=Y-14+(i*7%4);g.fillStyle='#160f10';g.fillRect(x-1,y-1,6,31);g.fillStyle=['#8a6038','#7a5230','#96693e'][i%3];g.fillRect(x,y,4,29);g.fillStyle='#b88a56';g.fillRect(x,y,1,29);g.fillStyle='#3a2416';g.fillRect(x+2,y+4,1,1);g.fillRect(x+2,y+23,1,1)}}}}
+{const F=SCENES_EV.boue.mare,Q=SCENES_EV.boue.debout;SCENES_EV.boue.debout=v=>{empiler(-1e5,()=>SCENES_EV.boue.mare(v));Q(v)};SCENES_EV.boue.mare=v=>{F(v);if(v.fini&&v.d&&(v.passe||v.u>.5)){const n=v.passe?9:Math.min(9,(v.u-.5)*7|0),X=PX(v.d.x,v.d.y)-24,Y=PY(v.d.x,v.d.y);for(let i=0;i<n;i++){const x=X+i*5+(i>4?1:0),y=Y-14+(i*7%4);g.fillStyle='#160f10';g.fillRect(x-1,y-1,6,31);g.fillStyle=['#8a6038','#7a5230','#96693e'][i%3];g.fillRect(x,y,4,29);g.fillStyle='#b88a56';g.fillRect(x,y,1,29);g.fillStyle='#3a2416';g.fillRect(x+2,y+4,1,1);g.fillRect(x+2,y+23,1,1)}}}}
 
 D.v_ic_maree=D.ic_vague;
 /* ================= Les caillebotis : la marée ================= */
@@ -102,9 +111,9 @@ SCENES_EV.maree={
 function flotteM(r){const X=PX(r.x,r.y)|0,Y=PY(r.x,r.y)+Math.sin(T*4+r.k*9)*1.5|0,b=Math.sin(T*10+r.k*9)>0?1:0;empiler(PY(r.x,r.y),()=>{if(r.k>.72){g.fillStyle='#22121a';g.fillRect(X-8,Y-3,16,5);g.fillStyle='#a27444';g.fillRect(X-7,Y-2,14,3);g.fillStyle='#c4965e';g.fillRect(X-7,Y-2,14,1)}else{g.fillStyle='#22121a';g.fillRect(X-4,Y-7,8,7);g.fillRect(X+4,Y-9+b*3,3,6);g.fillRect(X-7,Y-6-b*3,3,6);g.fillStyle='#5c6850';g.fillRect(X-3,Y-6,6,3);g.fillStyle='#8a9870';g.fillRect(X-2,Y-6,3,1);g.fillStyle='#e8b08a';g.fillRect(X-3,Y-3,6,2);g.fillRect(X+5,Y-8+b*3,1,2);g.fillRect(X-6,Y-5-b*3,1,2)}g.fillStyle='#c4dcd8';g.fillRect(X-8,Y,16,1);g.fillStyle='#86aab0';g.fillRect(X-5+b,Y+2,9,1)})}
 
 /* ================= La dernière crête : la foudre ================= */
-const COUPS=[.7,1.75,2.7,3.75,4.8];
+const EFFORTS_=[.7,1.75,2.7,3.75,4.8];
 REGLES_EV.foudre={pose(v){v.nu=0;v.coups=[];v.brul=[]},tick(v,dt){v.nu+=clamp((v.t>=0?1:v.passe?0:v.charge)-v.nu,-dt*.35,dt*.6);if(v.t<0)return;v.t+=dt;
-  COUPS.forEach((h,i)=>{if(!v.coups[i]&&v.t>h-.55){const pris_=new Set(v.coups.map(c=>c&&c.o)),l=ennemis.filter(e=>!e.mort&&e.y>60&&!pris_.has(e)&&!v.coups.some(c=>c&&!c.def&&dst(c,e)<34)),gr=l.filter(e=>ENNEMIS[e.t].lourd).sort((a,b)=>hauteurDe(b.t)-hauteurDe(a.t)),b=defs.filter(d=>!DEFENSES[d.id].trait&&!DEFENSES[d.id].mobile);let o=i===2?b.find(d=>placeA(d.x,d.y,2)?.g==='butte')||b[0]:gr[0];if(!o)o=paquets().find(e=>l.includes(e))||l[0]||paquets()[0];if(o)v.coups[i]={o,def:defs.includes(o),x:o.x,y:o.y,t:T+.55,i,h:defs.includes(o)?22:ENNEMIS[o.t]?.lourd?hauteurDe(o.t)*.8:18}}
+  EFFORTS_.forEach((h,i)=>{if(!v.coups[i]&&v.t>h-.55){const pris_=new Set(v.coups.map(c=>c&&c.o)),l=ennemis.filter(e=>!e.mort&&e.y>60&&!pris_.has(e)&&!v.coups.some(c=>c&&!c.def&&dst(c,e)<34)),gr=l.filter(e=>ENNEMIS[e.t].lourd).sort((a,b)=>hauteurDe(b.t)-hauteurDe(a.t)),b=defs.filter(d=>!DEFENSES[d.id].trait&&!DEFENSES[d.id].mobile);let o=i===2?b.find(d=>placeA(d.x,d.y,2)?.g==='butte')||b[0]:gr[0];if(!o)o=paquets().find(e=>l.includes(e))||l[0]||paquets()[0];if(o)v.coups[i]={o,def:defs.includes(o),x:o.x,y:o.y,t:T+.55,i,h:defs.includes(o)?22:ENNEMIS[o.t]?.lourd?hauteurDe(o.t)*.8:18}}
     const c=v.coups[i];if(!c||c.fait)return;if(!c.o.mort){c.x=c.o.x;c.y=c.o.y}if(v.t<h)return;c.fait=1;c.t=T;c.l=[];S.boum(18,c.x,c.y);if(S.tonnerre)S.tonnerre();secousse=Math.max(secousse,6);v.brul.push({x:c.x,y:c.y,t:T,i});
     if(c.def){blesserDef(c.o,st(c.o).pv*.3);c.o.trempe=5;c.o.noirci=T+5}for(const e of[...ennemis])if(!e.mort&&dst(e,c)<(c.def?0:36)){const q=ENNEMIS[e.t];c.l.push(e);if(q.lourd){toucher(e,e.max*(q.geant?.15:v.lourd));e.sonne=4;e.elec=T+4}else{e.sonne=3.2;e.elec=T+3.2;e.noirci=T+9;toucher(e,Math.min(e.pv-1,e.max*.7))}}});
   if(v.t>7)finirEv(v)}};

@@ -93,6 +93,20 @@ CAD=["...ooo.ooo...","..ojjjojjjo..","..ojojojojo..","...ojjjjjo...",".ooooojooo
 CRO=["......oo.....",".....oajo....",".....oajo....",".....oajo....","....oaajo....","...oaaaajo...","...oaooaajo..","...oo..oaajo.","........oajo.",".oo.....oajo.","oajo...oaajo.",".oajoooaajo..","..oaaaaajo..."]
 L=[('renne',[renne(f,0) for f in range(4)]),('chef',[renne(f,1) for f in range(4)]),('traineau',[traineau(0),traineau(1)]),('poche',[poche(a) for a in(0,18,36,54,72)]+[poche(0,1)]),('chariot',[chariot()]),('poutre',[poutre()]),('para',[parachute(f) for f in range(4)]),
  ('jouet',[icone(m,JOU) for m in(OURS,TRAIN,BALLON)]),('ic_fusees',[icone(FUS,{'o':'#5a3414','w':'#ffd860','j':'#ffffff'})]),('ic_boue',[icone(BOU,{'o':'#22121a','c':'#7a8c5a','d':'#566640','b':'#7a4a2a','B':'#b07a4c'})]),('ic_foudre',[icone(FOU,{'o':'#22121a','j':'#ffc93a'})]),('ic_traineau',[icone(CAD,{'o':'#22121a','r':'#46a04a','R':'#2a6a34','j':'#e03a2c'})]),('ic_pont',[icone(CRO,{'o':'#22121a','a':'#98a8b0','j':'#e8b03a'})])]
+# Le poilu qui tire sur une corde, sans fusil (demande de Jérôme) : arc-bouté en arrière, les deux mains devant lui, les talons plantés. Trois efforts ; il regarde à droite, vers la pièce.
+import make_debout as M
+def hale(f):
+    s=M.SP['fr']; k=M.Spec(s.tete,s.coat,s.pant,0,s.mous,'rien',s.xyz,None,s.armc); pench=(2,4,7)[f]
+    jam=['.....XXxX....|......XXxX...|......KKKKK..','....XXXX.....|.....XXxXX...|.......XXxXX.|.........KKKK','..XXXXX......|...XXXxXXX...|......xXXxXX.|.........KKKK'][f]
+    im,d,q,ox,oy=M.grille(M.TETES[k.tete][0]+'|'+M.CORPS[0]+'|'+jam,k); M.equiper(k,d,q,'hale',0); o=Image.new('RGBA',im.size)
+    n=jam.count('|')+1; top=oy-13-n
+    for y in range(im.height):
+        j=y-top; o.alpha_composite(im.crop((0,y,im.width,y+1)).transform((im.width,1),Image.AFFINE,(1,0,round(pench*max(0,13-j)/13) if 0<=j<13 else 0,0,1,0)),(0,y))
+    d=ImageDraw.Draw(o); e=round(pench*5/13); q=lambda x,y:(ox-6+x,top+y)
+    M.trait(d,q(7-e,8),q(12,9),s.coat[1],2); M.trait(d,q(7-e,9),q(9,10),k.armc,2)
+    for x in(13,9): d.rectangle([q(x,9),q(x+1,10)],fill=rgb('#ecb48a'))
+    return cerne(o),(ox,oy)
+L.append(('hale',[hale(f) for f in range(3)]))
 X=Y=h=0; J={}; o=Image.new('RGBA',(700,900))
 for n,l in L:
     J[n]=[]
