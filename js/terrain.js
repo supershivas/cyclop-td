@@ -106,7 +106,10 @@ function eauTick(){                    // les creux se remplissent, l'eau s'éco
 
 // Les trous d'obus (demande de Jérôme : réalistes et organiques). Chacun garde sa place, son rayon et son contour `ph`, pour que les suivants composent avec lui.
 let trous_=[];
-const TROU={max:32,meme:.62,pres:1.28,lien:.42};
+const TROU={max:32,meme:.62,pres:1.28,lien:.42,frein:.84,abri:.012};   // frein : au pire, ce qu'il reste de vitesse dans un trou d'obus ; abri : chance par seconde de s'y coucher
+const troue=new Uint8Array(CW*CHh);   // les cases criblées, déduites de trous_
+function cribler(n){const e=n.R*1.6;for(let j=Math.max(0,n.y-e>>2);j<=Math.min(CHh-1,n.y+e>>2);j++)for(let i=Math.max(0,n.x-e>>2);i<=Math.min(CW-1,n.x+e>>2);i++)if(Math.hypot(i*4+2-n.x,j*4+2-n.y)<e)troue[j*CW+i]=1}
+const trouer=()=>{troue.fill(0);trous_.forEach(cribler)};
 // Le contour : jamais un rond. Un obus tombe en biais, la terre cède par paquets
 const contour=(a,ph)=>1+.1*Math.sin(2*a+ph*1.7)+.08*Math.sin(3*a+ph)+.055*Math.sin(5*a-ph)+.035*Math.sin(8*a+ph*3);
 const fondre=(a,b,k)=>{const h=Math.max(0,k-Math.abs(a-b))/k;return Math.min(a,b)-h*h*k*.25};
@@ -118,7 +121,7 @@ function bombarder(x,y,R){
   if(c){const v=R**3,w=c.R**3,k=v/(v+w);n.x=c.x+(x-c.x)*k;n.y=c.y+(y-c.y)*k;n.R=Math.max(c.R,Math.min(TROU.max,Math.cbrt(v+w*(1-m*m*.3))));n.ph=c.ph+k*.5;prof=.14+R*.028;trous_.splice(trous_.indexOf(c),1)}
   const L=trous_.filter(t=>Math.hypot(t.x-n.x,t.y-n.y)<(t.R+n.R)*TROU.pres);trous_.push(n);
   creuser_(n,L,prof);if(c||L.length)trainees(n)}
-function creuser_(n,L,prof){
+function creuser_(n,L,prof){cribler(n);
   const e=n.R*1.75;const x0=n.x-e|0,x1=Math.ceil(n.x+e),y0=n.y-e|0,y1=Math.ceil(n.y+e);
   const dans=(t,i,j)=>Math.hypot(i-t.x,j-t.y)/(t.R*contour(Math.atan2(j-t.y,i-t.x),t.ph));
   for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){if(!inb(i,j))continue;const k=j*W+i,g_=N[k]*.05,q0=dans(n,i,j)+g_;if(q0>=1.75)continue;let q=q0;for(const t of L)if(Math.hypot(i-t.x,j-t.y)<(q+TROU.lien+.1)*t.R*1.28)q=fondre(q,dans(t,i,j)+g_,TROU.lien);

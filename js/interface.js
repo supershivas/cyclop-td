@@ -1,6 +1,6 @@
 'use strict';
 // L'interface : doigts, souris, clavier, manette, menus, sauvegarde. Rien ici ne change les règles.
-let pause=false,vitesse=1,mode=TACTILE?'tactile':'clavier',outil=null,fantome=null,choisie=null,pontChoisi=null,unite=null,zone=null,curseur={x:W/2,y:640},vus={},campagne={etoiles:{},comps:[],bonus:{},graine:Date.now()>>>0};
+let pause=false,vitesse=1,mode=TACTILE?'tactile':'clavier',outil=null,fantome=null,choisie=null,unite=null,zone=null,curseur={x:W/2,y:640},vus={},campagne={etoiles:{},comps:[],bonus:{},graine:Date.now()>>>0};
 const CLE='cyclop-td:prefs',horl=()=>performance.now();
 const local=(dx,dy)=>debout_?[dy,-dx]:[dx,dy];
 const versMonde=(cx,cy)=>{const[sx,sy]=debout_?[cy,fenetre()[0]-cx]:[cx,cy];return{x:sy/ech+cam.y,y:HT-1-(sx/ech+cam.x)}};
@@ -62,7 +62,6 @@ function choix(){
     else if(q&&d.niv===2){const o=NIVEAU4[d.id][Math.max(0,d.spe)];l.push({ic:portrait(d.id,3,d.spe),prix:q,nom:o.nom,niv:3,spe:d.spe,txt:o.txt[0].toUpperCase()+o.txt.slice(1),non:argent<q,f:()=>monter(d,d.spe)})}
     else if(q)l.push({ic:icone('k_n_'+d.id,.72),prix:q,nom:NIVEAU2[d.id].nom,niv:d.niv+1,spe:d.spe,txt:NIVEAU2[d.id].txt[0].toUpperCase()+NIVEAU2[d.id].txt.slice(1),non:argent<q,f:()=>monter(d,0)});
     l.push({ic:signe(CROIX),oter:1,prix:'+'+valeurReprise(d.id,d.niv,d.pv/s.pv,d.base||0),nom:mob?'Renvoyer':'Démonter',f:()=>oter(d)});return{lieu:d,l}}
-  if(pontChoisi){const c=PONT.prix*MODS.pont,non=refusPont(pontChoisi);return{lieu:pontChoisi,l:[{ic:portrait('fougasse'),prix:c||'0',nom:'Faire sauter',txt:non||'Les vagues passeront ailleurs',non,f:()=>{if(dit(minerPont(pontChoisi)))lacher()},rouge:0}]}}
   if(pointRoue)return{lieu:pointRoue,l:arsenal().filter(id=>!aPlaces()||surPlace(id)===!!placeA(pointRoue.x,pointRoue.y,2)).map(id=>({ic:portrait(id,0),id,prix:DEFENSES[id].prix,nom:DEFENSES[id].nom,mob:DEFENSES[id].mobile,non:refus(id,pointRoue.x,pointRoue.y),f:()=>choisirDef(id)}))};
   return null}
 let roueCle='',plaqueCle='';
@@ -140,7 +139,7 @@ function barreGeant(){const e=ennemis.find(e=>ENNEMIS[e.t].geant&&!e.mort),b=$('
 /* un ordre : l'unité choisie suit le doigt, la souris ou le curseur, et part au toucher */
 function commander(d){lacher();unite=d;outil='ordre';if(mode==='manette')viserFantome(curseur.x,curseur.y);S.pelle();panneau()}
 let ancre=null;                                  // où l'on a touché l'unité dans la roue : la coche se met là, un second toucher au même endroit la pose (0.36.3, demande de Jérôme)
-function lacher(){ancre=null;zone=null;outil=null;unite=null;fantome=null;fixe=false;choisie=null;pontChoisi=null;pointRoue=null;panneau()}
+function lacher(){ancre=null;zone=null;outil=null;unite=null;fantome=null;fixe=false;choisie=null;pointRoue=null;panneau()}
 function prendre(id){                            // par une touche, une gâchette ou le bouton d'artillerie : la défense suit le pointeur
   if(etat!=='jeu'||pause)return;S.init();if(outil===id&&!zone)return lacher();zone=null;if(!acces(id))return;if(id!=='artillerie'&&argent<DEFENSES[id].prix)return void dit('Il manque '+(DEFENSES[id].prix-argent)+' caisses.');
   if(id==='artillerie'&&tirsPrets>0)return void dit('L’artillerie recharge : '+Math.ceil(tirsPrets)+' s.');
@@ -153,8 +152,8 @@ function valider(){if(!outil||!fantome)return;if(outil==='ordre'){if(dit(ordonne
 function semer(a,b){const n=Math.max(1,Math.hypot(b.x-a.x,b.y-a.y)/4|0);for(let i=1;i<=n;i++){const x=a.x+(b.x-a.x)*i/n,y=a.y+(b.y-a.y)*i/n;if(!refus(outil,x,y))poser(outil,x,y)}viserFantome(b.x,b.y)}
 const prendreColis=p=>{const c=colisSous(p.x,p.y,Math.max(COLIS.rayon,30/ech));if(!c)return false;ramasser(c);appris('colis');return true};
 function toucherTerrain(p){if(prendreColis(p)||toucherLanterne(p))return;const eT=tuto();if(eT==='ici'&&cible){lacher();pointRoue={x:cible.x,y:cible.y};S.pelle();return panneau()}if(eT==='choisir'||eT==='valider'&&fixe||eT==='obus1')return;
-  let m=null,q=22;for(const d of defs){const l=Math.hypot(d.x-p.x,d.y-p.y);if(l<q&&!DEFENSES[d.id].trait){q=l;m=d}}if(!m&&choisie&&DEFENSES[choisie.id].mobile&&mode!=='manette'){if(dit(ordonner(choisie,p.x,p.y)))lacher();return}const pt=!m&&ponts.find(o=>o.vif&&Math.abs(o.x-p.x)<17&&Math.abs(o.y-p.y)<o.demi+4),ouverte_=!!roue,av=choisie;lacher();
-  if(m){if(m!==av){choisie=m;panneau()}return}if(ouverte_)return;if(pt){pontChoisi=pt;return panneau()}
+  let m=null,q=22;for(const d of defs){const l=Math.hypot(d.x-p.x,d.y-p.y);if(l<q&&!DEFENSES[d.id].trait){q=l;m=d}}if(!m&&choisie&&DEFENSES[choisie.id].mobile&&mode!=='manette'){if(dit(ordonner(choisie,p.x,p.y)))lacher();return}const ouverte_=!!roue,av=choisie;lacher();
+  if(m){if(m!==av){choisie=m;panneau()}return}if(ouverte_)return;
   if(aPlaces()){const q=placeA(p.x,p.y,34);if(q){if(!placePrise(q)){pointRoue={x:q.x,y:q.y};appris('ronds');S.pelle();return panneau()}}else if(!arsenal().some(id=>!surPlace(id)&&!refusLieu(id,p.x,p.y)))return void dit('Bâtis sur la terre tassée.')}
   const r=arsenal().map(id=>refusLieu(id,p.x,p.y));if(r.every(Boolean))return void dit(r[0]);pointRoue={x:p.x,y:p.y};panneau()}
 // Les cartes pouvoir : un rond par carte, au-dessus de l'artillerie. On ne les reconstruit que si la liste change.
@@ -196,6 +195,7 @@ const DITS={
  regarde:['fr_tir','Tes soldats tirent tout seuls. Regarde !'],
  sous:['caisse','Un ennemi arrêté te donne des caisses. Elles servent à construire.'],
  coeur:['i_vie','Aïe, un ennemi est entré. Quand tu n’as plus de cœur, c’est perdu.'],
+ pont:['i_pont','Le pont est cassé ! Attention, l’ennemi va le reconstruire.'],
  charge:['i_vie','Plus que 8 cœurs ! Tes hommes chargent et repoussent l’ennemi. Une seule fois par mission.'],
  obus1:['i_barrage','Ils sont trop nombreux ! Touche les obus.','Ils sont trop nombreux ! Clique les obus.','Ils sont trop nombreux ! Appuie sur la croix, en bas.'],
  comps0:['i_etoile','Tu as gagné des étoiles ! Touche ici.','Tu as gagné des étoiles ! Clique ici.','Tu as gagné des étoiles ! Va sur Compétences.'],
@@ -244,7 +244,7 @@ function nouvelleLecon(){
     if(h&&v('heros')){if(vuA.hx===undefined){vuA.hx=h.ox;vuA.hy=h.oy}if(h.ox!==vuA.hx||h.oy!==vuA.hy)appris('heros');else return choisie===h||outil==='ordre'?'heros2':'heros1'}
     if(v('niveau2')&&vague>0){const d=choisie&&suite(choisie)&&choisie.niv===0?choisie:defs.find(d=>d.niv===0&&suite(d)&&suite(d)<=argent);if(vus.monter)appris('niveau2');else if(d&&!(roue&&!choisie))return choisie===d?'monter2':'monter1'}
     return ''}
-  if((charge||vuA.l_charge)&&brefs('l_charge',8))return 'charge';
+  if((charge||vuA.l_charge)&&brefs('l_charge',8))return 'charge';if((ponts.some(p=>!p.vif)||vuA.l_pont)&&brefs('l_pont',8))return 'pont';
   if(colis.length&&v('colis')&&colis[0].t>.7&&!colis[0].pris)return 'colis';
   if(ennemis.some(e=>e.ouvre>0&&!e.vide)&&brefs('l_gaz',8))return 'gaz';if(gazs.length&&brefs('l_vent',8))return 'vent';
   if(ennemis.length<4&&!zone)return '';
@@ -333,7 +333,7 @@ const K={};
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;K[e.code]=1;if(e.repeat)return;S.init();if($('attente').classList.contains('vu')){if(suiteAttente)suiteAttente();return}if(e.code==='KeyF'){pleinEcran();return}if(e.code==='Escape'){if(outil||roue)lacher();else basculerPause();return}
   if(etat!=='jeu'||pause)return;if(/^(Arrow|Space)/.test(e.code)){e.preventDefault()}
   if(/^(Digit|Numpad)[0-9]$/.test(e.code)){changerMode('clavier');const id=arsenal()[(+e.code.slice(-1)+9)%10];if(id)prendre(id)}
-  else if(e.code==='Space')vagueSuivante();else if(e.code==='KeyE'&&choisie)monter(choisie,0);else if(e.code==='KeyR'&&choisie)monter(choisie,1);else if(e.code==='KeyE'&&pontChoisi){if(dit(minerPont(pontChoisi)))lacher()}else if(e.code==='KeyG'&&choisie&&DEFENSES[choisie.id].mobile)commander(choisie);else if(e.code==='KeyX'&&choisie){if(!DEFENSES[choisie.id].heros)oter(choisie)}else if(e.code==='KeyB')prendre('artillerie');else if(e.code==='KeyJ')activer(cartesP()[0]);else if(e.code==='KeyK')activer(cartesP()[1]);else if(e.code==='KeyH')lancerPouvoir();else if(e.code==='KeyV')changerVitesse();else if(e.code==='KeyP')basculerPause();else if(e.code==='Equal'||e.code==='NumpadAdd')zoomer(1);else if(e.code==='Minus'||e.code==='NumpadSubtract')zoomer(-1)});
+  else if(e.code==='Space')vagueSuivante();else if(e.code==='KeyE'&&choisie)monter(choisie,0);else if(e.code==='KeyR'&&choisie)monter(choisie,1);else if(e.code==='KeyG'&&choisie&&DEFENSES[choisie.id].mobile)commander(choisie);else if(e.code==='KeyX'&&choisie){if(!DEFENSES[choisie.id].heros)oter(choisie)}else if(e.code==='KeyB')prendre('artillerie');else if(e.code==='KeyJ')activer(cartesP()[0]);else if(e.code==='KeyK')activer(cartesP()[1]);else if(e.code==='KeyH')lancerPouvoir();else if(e.code==='KeyV')changerVitesse();else if(e.code==='KeyP')basculerPause();else if(e.code==='Equal'||e.code==='NumpadAdd')zoomer(1);else if(e.code==='Minus'||e.code==='NumpadSubtract')zoomer(-1)});
 addEventListener('keyup',e=>{K[e.code]=0});addEventListener('blur',()=>{for(const k in K)K[k]=0;pts.clear();geste=null});
 /* ---------- manette (Backbone, Xbox, DualSense) ---------- */
 let pad=null,avantB=[],navT=0,padErreur='';
@@ -357,7 +357,7 @@ function manette(dt){
     if(outil&&!R&&(l>.18||!fantome))viserFantome(curseur.x,curseur.y);
     if(!R&&(vient(4)||vient(5))){const l=arsenal(),i=l.indexOf(outil),s=vient(5)?1:-1;for(let k=1;k<=l.length;k++){const n=l[((i<0?(s>0?-1:0):i)+s*k+l.length*4)%l.length];if(argent>=DEFENSES[n].prix){prendre(n);break}}if(!outil)dit('Pas assez de caisses.')}
     if(film){if(vient(0)||vient(1))planSuivant();avantB=B;return}if(vient(0)){if(R){const b=roue.l[Math.max(0,roue.sel)].b;tAppui=-1e9;b.click()}else if(outil)valider();else toucherTerrain(curseur)}else if(B[0]&&outil&&DEFENSES[outil]&&DEFENSES[outil].trait&&!refus(outil,curseur.x,curseur.y))poser(outil,curseur.x,curseur.y);
-    if(vient(1))lacher();if(vient(2)&&choisie&&!outil)monter(choisie,0);if(vient(2)&&pontChoisi&&dit(minerPont(pontChoisi)))lacher();if(vient(3))vagueSuivante();if(vient(13))prendre('artillerie');if(vient(12))changerVitesse();if(vient(11))lancerPouvoir();if(phase==='vague'&&!R){if(vient(14))activer(cartesP()[0]);if(vient(15))activer(cartesP()[1])}if(vient(14)&&!R&&phase==='prep')$('detail').hidden=!$('detail').hidden;if(vient(7))zoomer(1);if(vient(6))zoomer(-1)}
+    if(vient(1))lacher();if(vient(2)&&choisie&&!outil)monter(choisie,0);if(vient(3))vagueSuivante();if(vient(13))prendre('artillerie');if(vient(12))changerVitesse();if(vient(11))lancerPouvoir();if(phase==='vague'&&!R){if(vient(14))activer(cartesP()[0]);if(vient(15))activer(cartesP()[1])}if(vient(14)&&!R&&phase==='prep')$('detail').hidden=!$('detail').hidden;if(vient(7))zoomer(1);if(vient(6))zoomer(-1)}
   avantB=B}
 const boutonsMenu=()=>{const m=document.querySelector('.ecran.vu');return m?[...m.querySelectorAll('button,input,summary')].filter(b=>!b.hidden&&b.offsetParent!==null):[]};
 function viserMenu(){if(mode!=='manette')return;const l=boutonsMenu();if(l.length&&!l.includes(document.activeElement))(l.find(b=>b.matches('.noeud.sel,.comp.sel'))||l.find(b=>b.matches('.gros'))||l[0]).focus({preventScroll:true})}
@@ -478,7 +478,7 @@ ui.fin=ok=>{issueFin=ok?'gagne':'perdu';if(ok&&lecon()){vus.tuto=1}arret=false;e
   const trappe=ok&&id==='crete'&&!o.e,don=ok&&!o.e&&mission.secret&&mission.don;const neuves=Object.keys(MISSIONS).filter(m=>ouverte(m,campagne.etoiles)&&!av.includes(m));if(ok&&neuves.length)missionSel=neuves[0];
   const n=gagneesDe(campagne.etoiles),neuf=ok&&!o.e?DEBLOCAGES.filter(d=>d.m===n&&!d.v):[];
   $('fetoiles').replaceChildren(...(ok?[0,1,2].map(i=>icone(i<e?'i_etoile':'i_etoile0',2)):[]));texte('fnom',ok?(lecon()?'Bravo, c’est gagné !':id==='crete'?'La guerre s’arrête ici':id==='treve'?'Joyeux Noël !':id==='usine'?'L’usine est morte':'Victoire !'):'La ligne est rompue');
-  texte('ftxt',ok?[mission.nom+'.',plus?(plus>1?plus+' étoiles':'Une étoile')+' à placer dans les compétences.':'',neuves.length?(neuves.length>1?'Nouvelles missions : ':'Nouvelle mission : ')+neuves.map(m=>MISSIONS[m].nom).join(', ')+'.':'',trappe?'Sur la carte, les yeux du Colosse s’éteignent…':''].join(' ').trim():'Tombée à la vague '+vague+' sur '+mission.vagues+'. '+({fort:'Garde des défenses de chaque côté du fort.',ponts:'Fais sauter un pont pour réunir les vagues au même endroit.',convoi:'Place tes défenses entre la route et l’ennemi.'}[mission.type]||'Place tes défenses là où passent les flèches rouges.'));
+  texte('ftxt',ok?[mission.nom+'.',plus?(plus>1?plus+' étoiles':'Une étoile')+' à placer dans les compétences.':'',neuves.length?(neuves.length>1?'Nouvelles missions : ':'Nouvelle mission : ')+neuves.map(m=>MISSIONS[m].nom).join(', ')+'.':'',trappe?'Sur la carte, les yeux du Colosse s’éteignent…':''].join(' ').trim():'Tombée à la vague '+vague+' sur '+mission.vagues+'. '+({fort:'Garde des défenses de chaque côté du fort.',ponts:'Garde des défenses près de chaque pont.',convoi:'Place tes défenses entre la route et l’ennemi.'}[mission.type]||'Place tes défenses là où passent les flèches rouges.'));
   const dl=elem('dl','email');dl.append(...[['Cœurs',moral+' sur '+moralMax],['Ennemis arrêtés',stats.tues],['Ennemis passés',stats.passes],...(mission.type==='convoi'?[['Camions passés',stats.camions||0]]:[]),['Défenses perdues',stats.perdues]].flatMap(([a,b])=>[elem('dt','',a),elem('dd','',b)]));$('fhero').replaceChildren();if(gainH){const z=elem('p','gainH'),m=elem('span','mot');m.append(elem('b','',gainH),jaugeXp(campagne.heros[hero.id],xpA));z.append(icone('p_'+hero.id,1),m);$('fhero').append(z)}
   $('fcarte').replaceChildren(dl);aVoir=ok&&!o.e?[...(don?[{...don,id:don.demo}]:[]),...neuf,...(MISSIONS[id]&&!MISSIONS[id].secret?Object.keys(HEROS).filter(h=>HEROS[h].m===n).map(h=>({id:h})):[])]:[];$('autre').textContent=aVoir.length?(aVoir.length>1?aVoir.length+' nouveautés !':'Une nouveauté !'):ok?(bonusDus(campagne.etoiles,campagne.bonus)?'Choisir un bonus':'Continuer'):'Campagne';$('encore').textContent=ok?'Rejouer':'Recommencer';$('autre').className=ok?'gros':'sec';const aide_=!ok&&MISSIONS[id]&&dif!=='facile'&&campagne.echecs[id]>1;$('encore').className=ok?'sec':'gros';$('fbout').replaceChildren($('aider'),...(ok?[$('autre'),$('encore')]:[$('encore'),$('autre')]));$('aider').hidden=!aide_;if(aide_){$('encore').className='sec';texte('ftxt','C’est dur ? Essaie plus facile : tu gardes tout.')}setTimeout(()=>montrer('fin'),1100)};
 // Ce que la victoire vient de donner : quel que soit le bouton touché, on le voit une fois avant de partir

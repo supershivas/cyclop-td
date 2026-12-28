@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.39.0 — 2026-12-28
+- En normal et en dur, chaque ennemi rapporte moins à mesure que la bataille avance : il faut choisir ce qu'on bâtit.
+- Le canon perce mieux les blindés et les armes lourdes, mais il est faible contre les soldats. Au niveau 3, le Shrapnel change cela.
+- Les ponts ne se font plus sauter d'un toucher. Ils ont une barre de vie, tes tirs les usent, et celui du milieu tient toujours.
+- Un pont tombé est remplacé par un pont militaire de bois, que l'ennemi construit sous tes yeux.
+- Les trous d'obus ralentissent beaucoup moins l'ennemi.
+
 ## 0.38.0 — 2026-12-28
 
 - Un obus met le feu aux arbres. Ils brûlent debout, puis restent noirs ou s'abattent. Sous la pluie, ou écrasé par un char, un arbre craque, bascule et tombe avec son feuillage.

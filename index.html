@@ -16,7 +16,7 @@
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=0.38.0">
+<link rel="stylesheet" href="css/style.css?v=0.39.0">
 </head>
 <body>
 <div id="scene" class="scene">
@@ -53,52 +53,52 @@
 <section class="ecran" id="regl"><h2 id="rtitre">Pause</h2>
 <div class="pg_" id="pgPause"><p id="rbut"></p><button class="gros" id="rfer">Reprendre</button><div class="grille_"><button class="sec" id="rquit">Campagne</button><button class="sec" id="rtuto">Revoir le tuto</button><button class="sec" id="rdif"></button><button class="sec" id="rplein">Plein écran</button><button class="sec" id="ropt">Options</button></div><div class="curs"><label class="cur">Effets <input type="range" id="volE" min="0" max="100" step="10"></label><label class="cur">Ambiance <input type="range" id="volA" min="0" max="100" step="10"></label><label class="cur">Musique <input type="range" id="volM" min="0" max="100" step="10"></label></div></div>
 <div class="pg_" id="pgOptions" hidden><div class="grille_ trois_"><button class="sec" id="rcom">Commandes</button><button class="sec" id="rsec"></button><button class="sec" id="rvoix" hidden></button><button class="sec" id="exp">Exporter la partie</button><button class="sec" id="imp">Importer une partie</button><button class="sec" id="histo" hidden>Nouveautés</button></div><p id="rman"></p><p id="version"></p></div>
-<div class="pg_" id="pgCommandes" hidden><div class="onglets_"><button class="sec" data-com="tactile">Doigt</button><button class="sec" data-com="clavier">Clavier et souris</button><button class="sec" data-com="manette">Manette</button></div><dl class="coms_" data-coms="tactile" hidden><div><dt>Construire</dt><dd>touche le sol</dd></div><div><dt>Améliorer</dt><dd>touche une défense</dd></div><div><dt>Faire sauter un pont</dt><dd>touche le pont</dd></div><div><dt>Déplacer une unité</dt><dd>touche-la, puis le sol</dd></div><div><dt>Artillerie, héros, pouvoir</dt><dd>les ronds à gauche</dd></div><div><dt>Bouger la carte</dt><dd>un doigt</dd></div><div><dt>Zoomer</dt><dd>deux doigts</dd></div></dl><dl class="coms_" data-coms="clavier" hidden><div><dt>Construire</dt><dd>clic ou 1 à 8</dd></div><div><dt>Annuler</dt><dd>clic droit</dd></div><div><dt>Vague</dt><dd>Espace</dd></div><div><dt>Artillerie</dt><dd>B</dd></div><div><dt>Pouvoir du héros</dt><dd>H</dd></div><div><dt>Carte pouvoir</dt><dd>J</dd></div><div><dt>Améliorer</dt><dd>E et R</dd></div><div><dt>Démonter</dt><dd>X</dd></div><div><dt>Envoyer une unité</dt><dd>G</dd></div><div><dt>Vitesse</dt><dd>V</dd></div><div><dt>Plein écran</dt><dd>F</dd></div><div><dt>Carte</dt><dd>flèches ou ZQSD</dd></div><div><dt>Zoom</dt><dd>molette</dd></div></dl><dl class="coms_" data-coms="manette" hidden><div><dt>Viser, choisir</dt><dd>stick gauche</dd></div><div><dt>Ouvrir, valider</dt><dd>A</dd></div><div><dt>Annuler</dt><dd>B</dd></div><div><dt>Améliorer</dt><dd>X</dd></div><div><dt>Vague</dt><dd>Y</dd></div><div><dt>Prendre une défense</dt><dd>L1 et R1</dd></div><div><dt>Zoom</dt><dd>L2 et R2</dd></div><div><dt>Carte</dt><dd>stick droit</dd></div><div><dt>Pouvoir du héros</dt><dd>R3</dd></div><div><dt>Artillerie</dt><dd>croix bas</dd></div><div><dt>Carte pouvoir</dt><dd>croix gauche</dd></div><div><dt>Vitesse</dt><dd>croix haut</dd></div></dl></div>
+<div class="pg_" id="pgCommandes" hidden><div class="onglets_"><button class="sec" data-com="tactile">Doigt</button><button class="sec" data-com="clavier">Clavier et souris</button><button class="sec" data-com="manette">Manette</button></div><dl class="coms_" data-coms="tactile" hidden><div><dt>Construire</dt><dd>touche le sol</dd></div><div><dt>Améliorer</dt><dd>touche une défense</dd></div><div><dt>Déplacer une unité</dt><dd>touche-la, puis le sol</dd></div><div><dt>Artillerie, héros, pouvoir</dt><dd>les ronds à gauche</dd></div><div><dt>Bouger la carte</dt><dd>un doigt</dd></div><div><dt>Zoomer</dt><dd>deux doigts</dd></div></dl><dl class="coms_" data-coms="clavier" hidden><div><dt>Construire</dt><dd>clic ou 1 à 8</dd></div><div><dt>Annuler</dt><dd>clic droit</dd></div><div><dt>Vague</dt><dd>Espace</dd></div><div><dt>Artillerie</dt><dd>B</dd></div><div><dt>Pouvoir du héros</dt><dd>H</dd></div><div><dt>Carte pouvoir</dt><dd>J</dd></div><div><dt>Améliorer</dt><dd>E et R</dd></div><div><dt>Démonter</dt><dd>X</dd></div><div><dt>Envoyer une unité</dt><dd>G</dd></div><div><dt>Vitesse</dt><dd>V</dd></div><div><dt>Plein écran</dt><dd>F</dd></div><div><dt>Carte</dt><dd>flèches ou ZQSD</dd></div><div><dt>Zoom</dt><dd>molette</dd></div></dl><dl class="coms_" data-coms="manette" hidden><div><dt>Viser, choisir</dt><dd>stick gauche</dd></div><div><dt>Ouvrir, valider</dt><dd>A</dd></div><div><dt>Annuler</dt><dd>B</dd></div><div><dt>Améliorer</dt><dd>X</dd></div><div><dt>Vague</dt><dd>Y</dd></div><div><dt>Prendre une défense</dt><dd>L1 et R1</dd></div><div><dt>Zoom</dt><dd>L2 et R2</dd></div><div><dt>Carte</dt><dd>stick droit</dd></div><div><dt>Pouvoir du héros</dt><dd>R3</dd></div><div><dt>Artillerie</dt><dd>croix bas</dd></div><div><dt>Carte pouvoir</dt><dd>croix gauche</dd></div><div><dt>Vitesse</dt><dd>croix haut</dd></div></dl></div>
 <div class="pg_" id="pgNouveautes" hidden><div id="journal"></div></div>
 <p id="rmsg" role="status"></p><button class="gros" id="rret" hidden>Retour</button><input type="file" id="fic" accept=".json,application/json" hidden></section>
 <canvas id="passage" hidden aria-hidden="true"></canvas>
 <div id="attente"><div class="une"><b id="atLieu"></b><h2 id="atNom"></h2></div><div id="atBas"><p class="email" id="atBut"></p><span id="atPret">On prépare le terrain</span></div></div>
 <div id="chargement" class="vu" role="status">Chargement</div>
 </div>
-<script src="js/atlas.js?v=0.38.0"></script>
-<script src="js/debout-atlas.js?v=0.38.0"></script>
-<script src="js/fumee.js?v=0.38.0"></script>
-<script src="js/terrain.js?v=0.38.0"></script>
-<script src="js/synthese.js?v=0.38.0"></script>
-<script src="js/son.js?v=0.38.0"></script>
-<script src="js/musique.js?v=0.38.0"></script>
-<script src="data/defenses.js?v=0.38.0"></script>
-<script src="data/heros.js?v=0.38.0"></script>
-<script src="data/ennemis.js?v=0.38.0"></script>
-<script src="data/fronts.js?v=0.38.0"></script>
-<script src="data/ambiances.js?v=0.38.0"></script>
-<script src="data/essences.js?v=0.38.0"></script>
-<script src="data/competences.js?v=0.38.0"></script>
-<script src="data/bonus.js?v=0.38.0"></script>
-<script src="data/campagne.js?v=0.38.0"></script>
-<script src="data/secretes.js?v=0.38.0"></script>
-<script src="data/voies.js?v=0.38.0"></script>
-<script src="data/deblocages.js?v=0.38.0"></script>
-<script src="data/affiches.js?v=0.38.0"></script>
-<script src="data/intro.js?v=0.38.0"></script>
-<script src="js/regles.js?v=0.38.0"></script>
-<script src="js/chemins.js?v=0.38.0"></script>
-<script src="js/relief.js?v=0.38.0"></script>
-<script src="js/jeu.js?v=0.38.0"></script>
-<script src="js/rendu.js?v=0.38.0"></script>
-<script src="js/feux.js?v=0.38.0"></script>
-<script src="js/foret.js?v=0.38.0"></script>
-<script src="js/hommes.js?v=0.38.0"></script>
-<script src="js/debout.js?v=0.38.0"></script>
-<script src="js/affiche.js?v=0.38.0"></script>
-<script src="js/intro.js?v=0.38.0"></script>
-<script src="js/volutes.js?v=0.38.0"></script>
-<script src="js/passage.js?v=0.38.0"></script>
-<script src="js/vie.js?v=0.38.0"></script>
-<script src="js/cartes.js?v=0.38.0"></script>
-<script src="js/demos.js?v=0.38.0"></script>
-<script src="js/carte.js?v=0.38.0"></script>
-<script src="js/interface.js?v=0.38.0"></script>
-<script type="module" src="js/maj.js?v=0.38.0"></script>
+<script src="js/atlas.js?v=0.39.0"></script>
+<script src="js/debout-atlas.js?v=0.39.0"></script>
+<script src="js/fumee.js?v=0.39.0"></script>
+<script src="js/terrain.js?v=0.39.0"></script>
+<script src="js/synthese.js?v=0.39.0"></script>
+<script src="js/son.js?v=0.39.0"></script>
+<script src="js/musique.js?v=0.39.0"></script>
+<script src="data/defenses.js?v=0.39.0"></script>
+<script src="data/heros.js?v=0.39.0"></script>
+<script src="data/ennemis.js?v=0.39.0"></script>
+<script src="data/fronts.js?v=0.39.0"></script>
+<script src="data/ambiances.js?v=0.39.0"></script>
+<script src="data/essences.js?v=0.39.0"></script>
+<script src="data/competences.js?v=0.39.0"></script>
+<script src="data/bonus.js?v=0.39.0"></script>
+<script src="data/campagne.js?v=0.39.0"></script>
+<script src="data/secretes.js?v=0.39.0"></script>
+<script src="data/voies.js?v=0.39.0"></script>
+<script src="data/deblocages.js?v=0.39.0"></script>
+<script src="data/affiches.js?v=0.39.0"></script>
+<script src="data/intro.js?v=0.39.0"></script>
+<script src="js/regles.js?v=0.39.0"></script>
+<script src="js/chemins.js?v=0.39.0"></script>
+<script src="js/relief.js?v=0.39.0"></script>
+<script src="js/jeu.js?v=0.39.0"></script>
+<script src="js/rendu.js?v=0.39.0"></script>
+<script src="js/feux.js?v=0.39.0"></script>
+<script src="js/foret.js?v=0.39.0"></script>
+<script src="js/hommes.js?v=0.39.0"></script>
+<script src="js/debout.js?v=0.39.0"></script>
+<script src="js/affiche.js?v=0.39.0"></script>
+<script src="js/intro.js?v=0.39.0"></script>
+<script src="js/volutes.js?v=0.39.0"></script>
+<script src="js/passage.js?v=0.39.0"></script>
+<script src="js/vie.js?v=0.39.0"></script>
+<script src="js/cartes.js?v=0.39.0"></script>
+<script src="js/demos.js?v=0.39.0"></script>
+<script src="js/carte.js?v=0.39.0"></script>
+<script src="js/interface.js?v=0.39.0"></script>
+<script type="module" src="js/maj.js?v=0.39.0"></script>
 </body>
 </html>

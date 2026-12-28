@@ -6,7 +6,7 @@ const DEFENSES={
  tirailleurs:{nom:'Tirailleurs',txt:'Trois soldats. Pas chers et précis.',prix:45,r:115,cad:1.4,deg:13.5,tour:3.6,z:1.6,pv:60,ecart:15,camp:'poste'},
  mitrailleuse:{nom:'Mitrailleuse',txt:'Tire en rafales sur les groupes. Il lui faut une vue dégagée.',prix:115,r:138,cad:.13,rafale:5,pause:1.4,deg:10,tour:1.8,z:1.8,pv:80,ecart:17,cloue:.4,arme:'a_mitrailleuse',camp:'poste'},
  crapouillot:{nom:'Crapouillot',txt:'Tire par-dessus les murs.',prix:130,r:185,min:55,cad:5,deg:36,tour:1.3,R:13,z:3,pv:70,ecart:17,courbe:1,arme:'a_crapouillot',camp:'poste'},
- canon:{nom:'Canon de 75',txt:'Tire très loin et perce les chars.',prix:185,r:235,min:40,cad:4,deg:66,tour:1,R:11,z:1.9,pv:110,ecart:21,arme:'a_canon'},
+ canon:{nom:'Canon de 75',txt:'Perce les chars de très loin. Faible contre les soldats.',pied:.3,prix:185,r:235,min:40,cad:4,deg:66,tour:1,R:11,z:1.9,pv:110,ecart:21,arme:'a_canon'},
  projecteur:{nom:'Projecteur',txt:'Éclaire l’ennemi la nuit et dans la brume.',prix:60,r:225,tour:1.2,z:2.6,pv:50,ecart:15,lampe:1,arme:'a_projecteur'},
  sapeurs:{nom:'Abri des sapeurs',txt:'Répare tout autour de lui.',prix:90,r:95,z:1.5,pv:140,ecart:22,repare:4},
  fougasse:{nom:'Mine',txt:'Une mine : elle explose quand on marche dessus.',prix:30,ecart:9,trait:1,deg:70,R:13,icone:'a_mine'},
@@ -18,6 +18,7 @@ const DEFENSES={
  robot:{nom:'Petit robot',txt:'Ton robot ! Il fonce au contact et cogne sans s’arrêter.',prix:130,r:34,cad:.75,deg:19,tour:6,z:1.6,pv:260,armure:1,ecart:12,mobile:1,v:26,bloque:4,max:1,poings:1}
 };
 // Chaque niveau multiplie dégâts et portée ; prix en part du prix d'achat.
+const BLINDE=1.4;   // l'obus du canon contre un blindage ; pied : contre un soldat
 const NIVEAUX=[{deg:1,r:1,pv:1},{deg:1.45,r:1.1,pv:1.5,prix:.8},{deg:2.4,r:1.22,pv:2.2,prix:1.35,plus:'Tire plus loin, plus fort'},{deg:3.2,r:1.3,pv:3,prix:2.6}];
 // Au niveau 2, chaque unité apprend une action nouvelle, gardée au niveau 3. Elle doit se voir sur le terrain, pas seulement dans les chiffres.
 const NIVEAU2={
@@ -55,7 +56,7 @@ const SPECIALITES={
  tirailleurs:[{nom:'Tireurs',txt:'visent loin et juste',r:1.3,deg:1.5},{nom:'Fusil-mitr.',txt:'tirent deux fois plus vite',cad:.48}],
  mitrailleuse:[{nom:'Jumelée',txt:'tire bien plus vite',cad:.65},{nom:'Barrage',txt:'plaque presque tout le monde au sol',cloue:2.6,r:1.1}],
  crapouillot:[{nom:'Gros calibre',txt:'grosses explosions',R:1.5,deg:1.55,cad:1.2},{nom:'Cadence',txt:'tire deux fois plus vite',cad:.52}],
- canon:[{nom:'Perforant',txt:'ignore les blindages',perce:1,deg:1.3},{nom:'Shrapnel',txt:'arrose une large zone',R:1.7,cad:.85}],
+ canon:[{nom:'Perforant',txt:'ignore les blindages',perce:1,deg:1.3},{nom:'Shrapnel',txt:'arrose les soldats sur une large zone',pied:.85,R:1.7,cad:.85}],
  projecteur:[{nom:'Phare',txt:'éclaire plus loin et plus large',r:1.3,large:1.9},{nom:'Repérage',txt:'les ennemis éclairés prennent 25 % de dégâts en plus',marque:1}],
  sapeurs:[{nom:'Atelier',txt:'répare deux fois plus vite',repare:2},{nom:'Équipe',txt:'travaille bien plus loin',r:1.6}],
  section:[{nom:'Grenadiers',txt:'lancent des grenades',gren:1},{nom:'Nettoyeurs',txt:'plus solides, redoutables au contact',pv:1.4,melee:2}],

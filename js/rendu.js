@@ -54,6 +54,17 @@ const cercle=(X,Y,r,n,s,o=0)=>{for(let i=0;i<n;i++){const a=i/n*2*PI+o;g.fillRec
 // Les barres de vie : rouges pour tout le monde (0.34.0, demande de Jérôme). Sous un tiers, elles clignotent. Le héros montre toujours la sienne, et l'or de son expérience dessous.
 const barre_=(X,Y,k,l,a,b,f)=>{X-=l>>1;g.fillStyle='#140a18';g.fillRect(X-1,Y,l+2,4);g.fillStyle=f;g.fillRect(X,Y+1,l,2);const w=k>0?Math.max(1,Math.round(l*k)):0;g.fillStyle=a;g.fillRect(X,Y+1,w,1);g.fillStyle=b;g.fillRect(X,Y+2,w,1)};
 const jauge=(X,Y,k,l=14)=>k<.34&&T*6&1?barre_(X,Y,k,l,'#ffe0d0','#ff8a6a','#5a1218'):barre_(X,Y,k,l,'#ff6a50','#d8281e','#4a0e16');
+// Les ponts : leur barre de vie, et le pont militaire de bois que l'ennemi bâtit des deux rives à la fois (k : de 0 à 1)
+function pontBois(p,k){const Y=PY(p.x,p.y)|0,X0_=PX(p.x,p.y+p.demi+5)|0,L=p.demi*2+10,vu=i=>Math.abs(i-L/2)>L/2*(1-k);
+  for(const c of[.24,.5,.76]){const i=L*c|0;if(!vu(i))continue;const x=X0_+i,b=Math.sin(T*2+c*9)*.8|0;g.fillStyle='#160f16';g.fillRect(x-6,Y-21+b,12,43);g.fillRect(x-4,Y-23+b,8,47);g.fillStyle='#5f6a50';g.fillRect(x-5,Y-20+b,10,41);g.fillStyle='#82906a';g.fillRect(x-5,Y-20+b,3,41);g.fillStyle='#3c4436';g.fillRect(x+3,Y-20+b,2,41)}   // trois bateaux portent le tablier
+  for(let i=0;i<L;i+=4)if(vu(i)){const j=(i*7%5)-2;g.fillStyle='#1c1216';g.fillRect(X0_+i,Y-14,4,29);g.fillStyle=['#b98a52','#a87a45','#c79a60'][(i>>2)%3];g.fillRect(X0_+i,Y-13+(j>1),3,26);g.fillStyle='#d9b27a';g.fillRect(X0_+i,Y-13+(j>1),3,1);g.fillStyle='#5b3c22';g.fillRect(X0_+i+1,Y-9,1,1);g.fillRect(X0_+i+1,Y+8,1,1)}
+  for(const y of[-14,13])for(let i=0;i<L;i++)if(vu(i)){if(i%12===0){g.fillStyle='#1c1216';g.fillRect(X0_+i-1,Y+y-7,4,8);g.fillStyle='#8a6238';g.fillRect(X0_+i,Y+y-6,2,6)}else if(i%12>2){g.fillStyle='#d8c79a';g.fillRect(X0_+i,Y+y-4+(i%12>4&&i%12<10),1,1)}}}
+function dessinerPonts(){for(const p of ponts)if(enVue(p.x,p.y,60)){const X=PX(p.x,p.y)|0,Y=PY(p.x,p.y)|0,k=p.vif?1:p.refait||0;
+    if(tq&&p.vif&&!p.bois){spr('t_rail',0,p.x-12,p.y);spr('t_rail_bas',0,p.x+12,p.y)}
+    if((p.bois&&p.vif)||k>0)pontBois(p,k);
+    if(!p.vif&&k>0&&phase==='vague')for(const s of[-1,1]){const y=p.y+s*(p.demi*(1-k)+9),x=p.x+s*4,b=Math.sin(T*8+s)>0?1:0;spr('ombre',0,x,y,2,3);qui_(.3+s*.2);spr('de_marche',dE(s>0?-PI/2:PI/2)*4,x,y);qui_(null);const mx=PX(x,y)+s*6|0,my=PY(x,y)-(b?14:7)|0;dessus.push(()=>{g.fillStyle='#1c1216';g.fillRect(mx-3,my-2,7,5);g.fillRect(mx-1,my+2,3,7);g.fillStyle='#9aa3ad';g.fillRect(mx-2,my-1,5,3);g.fillStyle='#b98a52';g.fillRect(mx,my+2,1,6)})}
+    if(etat==='jeu'&&!pause&&!solide(p)){const f=()=>{if(p.vif){const q=clamp((p.pv??PONT.pv)/pvPont(p),0,1);g.fillStyle='#140a18';g.fillRect(X-21,Y-31,42,7);jaugeP(X,Y-30,q,38,p.mal>0?'#fff0d8':'#ff6a50',p.mal>0?'#ffb090':'#d8281e','#4a0e16')}else if(k>0){g.fillStyle='#140a18';g.fillRect(X-21,Y-31,42,7);jaugeP(X,Y-30,k,38,'#f4d48a','#b98a52','#3a2a1c')}};tq?dessus.push(f):f()}}}
+const jaugeP=(X,Y,k,l,a,b,f)=>{X-=l>>1;g.fillStyle=f;g.fillRect(X,Y,l,5);const w=Math.round(l*k);g.fillStyle=b;g.fillRect(X,Y,w,5);g.fillStyle=a;g.fillRect(X,Y,w,2)};
 const cadre4=(X,Y,r,c,l=5)=>{g.fillStyle=c;for(const[a,b,w,h]of[[-r,-r,l,1],[-r,-r,1,l],[r-l+1,-r,l,1],[r,-r,1,l],[-r,r,l,1],[-r,r-l+1,1,l],[r-l+1,r,l,1],[r,r-l+1,1,l]])g.fillRect(X+a,Y+b,w,h)};
 const pluie=Array.from({length:260},()=>({x:rnd(1000),y:rnd(440),v:rnd(270,380)})),neiges=Array.from({length:240},()=>({x:rnd(1000),y:rnd(440),v:rnd(18,42)}));
 /* ---------- animations ---------- */
@@ -341,8 +352,7 @@ function rendre(dt){
   coupe=5;if(mission.type!=='fort')for(let i=0;i<13;i++){const q=i%3===1,k=(T*.11+i*.37)%1,x=32+i*58+(q?(k<.5?k:1-k)*60-15:0);if(enVue(x,yTr(x))){qui_(i*.2371%1);q?spr(poilu('marche'),dE(k<.5?0:PI)*4+((T*5|0)&3),x,yTr(x)-3):auRepos(x,yTr(x)-3,regard(-PI/2,i),i);qui_(null)}}coupe=0;
   if(fr().trace==='dunes')ecume();
   ombres();
-  for(const p of ponts)if(p.vif&&enVue(p.x,p.y,50)){const X=PX(p.x,p.y),Y=PY(p.x,p.y);if(p.mine>0){if(T*8&1)spr('a_mine',0,p.x,p.y)}else if(etat==='jeu'&&!pause){cadre4(X,Y,15,p===pontChoisi?'#ffd979':'#ece6d8',4);if(phase==='prep'&&!pontChoisi&&!refusPont(p))spr('a_mine',0,p.x,p.y,0,Math.round(Math.sin(T*3)*1.5)-22);if(p.pv<PONT.pv)jauge(X,Y-20,p.pv/PONT.pv,24)}}
-  if(tq)for(const p of ponts)if(p.vif){spr('t_rail',0,p.x-12,p.y);spr('t_rail_bas',0,p.x+12,p.y)}
+  dessinerPonts();
   for(const c of camions)if(enVue(c.x,c.y)){spr('camion',dE(c.a),c.x,c.y);jauge(PX(c.x,c.y),PY(c.x,c.y)-19,c.pv/CAMION.pv,18)}
   dessinerPlaces();dessinerPertes();dessinerFours();dessinerAuras();for(const d of defs)if(enVue(d.x,d.y)){const n=pileD?pileD.length:0;dessinerDef(d);if(pileD&&!DEFENSES[d.id].trait)for(let i=n;i<pileD.length;i++)pileD[i][10]=d}
   for(const v of ennemis)if(enVue(v.x,v.y,80)){const q=T-v.ne,k=q>=0&&q<2.4?(1-q/2.4)*64:0,e=k&&v.y<120?Object.create(v,{y:{value:v.y-k}}):v,c=ENNEMIS[e.t],i=dE(e.a);qui_(v.k*31.7%1);if(!c.r)spr('ombre',0,e.x,e.y,2,3);
@@ -398,7 +408,7 @@ function dessinerOutil(){
     if(outil==='artillerie'){g.fillStyle='#a5d0ff';cercle(X,Y,zone?BONUS[zone].p.zone:ARTILLERIE.rayon,40,2,T);cadre4(X,Y,9,'#a5d0ff',5);return}
     const ok=!f.non;dessinerPortee(outil,f.x,f.y,0,ok);g.globalAlpha=ok?.95:.5;dessinerDef({id:outil,niv:0,x:f.x,y:f.y,a:orientDe(f.x,f.y),rec:0},1);g.globalAlpha=1;cadre4(X,Y,Math.max(10,DEFENSES[outil].ecart+2),ok?'#a5d0ff':'#ff5a3c',6)}
   else if(choisie){if(AURAS[choisie.id]);else if(DEFENSES[choisie.id].mobile){g.globalAlpha=.45;g.fillStyle='#cfe4ff';cercle(PX(choisie.x,choisie.y),PY(choisie.x,choisie.y),porteeDe(choisie),60,1);g.globalAlpha=1}else dessinerPortee(choisie.id,choisie.x,choisie.y,ap&&ap.niv||choisie.niv,true,ap&&ap.niv?ap.spe:choisie.spe);cadre4(PX(choisie.x,choisie.y),PY(choisie.x,choisie.y),DEFENSES[choisie.id].ecart+4,'#ffd979',6)}
-  if(mode==='manette'&&etat==='jeu'&&!pause&&!outil&&!pointRoue&&!choisie&&!pontChoisi){const X=PX(curseur.x,curseur.y),Y=PY(curseur.x,curseur.y);g.fillStyle='#0c0a09';g.fillRect(X-8,Y-1,17,3);g.fillRect(X-1,Y-8,3,17);g.fillStyle='#ffd979';g.fillRect(X-7,Y,15,1);g.fillRect(X,Y-7,1,15)}}
+  if(mode==='manette'&&etat==='jeu'&&!pause&&!outil&&!pointRoue&&!choisie){const X=PX(curseur.x,curseur.y),Y=PY(curseur.x,curseur.y);g.fillStyle='#0c0a09';g.fillRect(X-8,Y-1,17,3);g.fillRect(X-1,Y-8,3,17);g.fillStyle='#ffd979';g.fillRect(X-7,Y,15,1);g.fillRect(X,Y-7,1,15)}}
 // Une nappe de brume, dessinée une fois par couleur puis recopiée : un dégradé par image coûtait trop cher
 const nuages={};
 function nuage(r,v,b){const k=r+','+v+','+b;if(nuages[k])return nuages[k];const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),d=x.createRadialGradient(32,32,0,32,32,32);d.addColorStop(0,`rgba(${k},1)`);d.addColorStop(1,`rgba(${k},0)`);x.fillStyle=d;x.fillRect(0,0,64,64);return nuages[k]=c}

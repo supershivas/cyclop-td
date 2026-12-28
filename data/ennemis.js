@@ -8,8 +8,8 @@ const ENNEMIS={
  grenadier:{nom:'Grenadier',sprite:'e_grenadier',pv:17,v:27,cout:2.6,prime:7,grenade:78,teinte:'#6b43a0',txt:'Il lance des grenades par-dessus les murs.',conseil:'Tire de loin.'},
  officier:{nom:'Officier',sprite:'e_officier',pv:20,v:24,cout:3,prime:9,elan:46,teinte:'#d9cca6',txt:'Près de lui, les autres courent plus vite.',conseil:'Vise-le avec les obus !'},
  gazier:{nom:'Gazier',sprite:'e_gazier',pv:26,v:24,cout:2.5,prime:10,gaz:1,teinte:'#b2c242',txt:'Il apporte une bouteille de gaz.',conseil:'Abats-le avant qu’il l’ouvre !'},
- flamme:{nom:'Lance-flammes',sprite:'e_flamme',pv:30,v:21,cout:4,prime:10,feu:58,teinte:'#c8272a',txt:'De près, il brûle tout.',conseil:'Ne le laisse pas approcher.'},
- mitrailleur:{nom:'Mitrailleur',sprite:'e_mitrailleur',pv:22,v:19,cout:4,prime:10,tir:135,deg:4.3,arret:1,teinte:'#1f8f8c',txt:'Il s’arrête loin et tire beaucoup.',conseil:'Le canon tire plus loin que lui.'},
+ flamme:{nom:'Lance-flammes',sprite:'e_flamme',pv:30,v:21,cout:4,prime:10,feu:58,arme:1,teinte:'#c8272a',txt:'De près, il brûle tout.',conseil:'Ne le laisse pas approcher.'},
+ mitrailleur:{nom:'Mitrailleur',sprite:'e_mitrailleur',pv:22,v:19,cout:4,prime:10,tir:135,deg:4.3,arret:1,arme:1,teinte:'#1f8f8c',txt:'Il s’arrête loin et tire beaucoup.',conseil:'Le canon tire plus loin que lui.'},
  cuirasse:{nom:'Cuirassé',sprite:'e_cuirasse',pv:62,v:15,cout:5,prime:12,armure:1.3,tir:92,deg:1.35,teinte:'#7f858a',txt:'Son armure arrête les balles.',conseil:'Il faut des obus.'},
  char:{nom:'Char A7V',sprite:'e_char',pv:430,v:10,cout:30,prime:70,armure:2.6,canon:170,moral:6,r:15,lourd:1,teinte:'#465044',txt:'Il écrase tout sur son passage.',conseil:'Il faut des canons ou des mines.'},
  // L'usine du Colosse
@@ -23,11 +23,11 @@ const ENNEMIS={
  colosse:{nom:'Le Colosse',sprite:'e_colosse',pv:4600,v:6,cout:0,prime:500,armure:3.8,canon:215,canons:5,obus:[13,40],cad:3.2,moral:99,r:40,lourd:1,geant:1,teinte:'#26282b',txt:'Ne le laisse pas passer !',conseil:'Utilise tout ce que tu as.'}
 };
 // Les trois difficultés. k : nombre d'ennemis, pente : combien en plus à chaque vague, pv : solidité,
-// dure : part du durcissement de la mission, lecon : effectif des vagues du tuto, argent : matériel de départ, solde : prime de fin de vague
+// dure : part du durcissement de la mission, lecon : effectif des vagues du tuto, argent : matériel de départ, solde : prime de fin de vague, butin : ce que rapporte un ennemi au début, ce qu'il perd à chaque cran, et le plancher
 const DIFFICULTES={
- facile:{nom:'Facile',txt:'Pour découvrir, ou pour un enfant.',k:.72,pv:.85,argent:60,pente:0,dure:.35,lecon:1,solde:1.15},
- normal:{nom:'Normal',txt:'Chaque vague compte. On perd parfois.',k:1,pv:1,argent:0,pente:.02,dure:1.25,lecon:1.6,solde:1},
- dur:{nom:'Dur',txt:'Il faudra s’y reprendre.',k:1.04,pv:1.06,argent:0,pente:.03,dure:1.45,lecon:2,solde:.9}
+ facile:{nom:'Facile',txt:'Pour découvrir, ou pour un enfant.',k:.72,pv:.7,argent:60,pente:0,dure:.25,lecon:1,solde:1.15,butin:[1,0,1]},
+ normal:{nom:'Normal',txt:'Chaque vague compte. On perd parfois.',k:1,pv:1,argent:0,pente:.02,dure:1.25,lecon:1.6,solde:1,butin:[1,.07,.5]},
+ dur:{nom:'Dur',txt:'Il faudra s’y reprendre.',k:1.04,pv:1.06,argent:0,pente:.03,dure:1.45,lecon:2,solde:.9,butin:[.95,.07,.45]}
 };
 // Ceux dont l'épave a son propre dessin (ep_…)
 const EPAVES={bonhomme:1,beute:1,kwagen:1,colosse:1};

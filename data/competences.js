@@ -17,7 +17,7 @@ const COMPETENCES={
  depot:{arbre:'genie',l:0,c:.5,prix:1,nom:'Dépôt avancé',txt:'60 caisses de plus au début de chaque mission.',ic:'k_depot',mod:{argent:60}},
  nuit:{arbre:'genie',l:1,c:0,prix:2,apres:['depot'],nom:'Équipe de nuit',txt:'Entre deux vagues, tes défenses se réparent toutes seules.',ic:'k_nuit',mod:{nuit:.6}},
  beton:{arbre:'genie',l:1,c:1,prix:2,apres:['depot'],nom:'Béton armé',txt:'Toutes les défenses sont 40 % plus solides.',ic:'k_beton',mod:{pv:1.4}},
- charges:{arbre:'genie',l:2,c:0,prix:3,apres:['nuit'],nom:'Charges lourdes',txt:'Les mines font 70 % de dégâts en plus. Faire sauter un pont est gratuit.',ic:'k_charges',mod:{deg:{fougasse:1.7},pont:0}},
+ charges:{arbre:'genie',l:2,c:0,prix:3,apres:['nuit'],nom:'Charges lourdes',txt:'Les mines font deux fois plus de dégâts.',ic:'k_charges',mod:{deg:{fougasse:2}}},
  recup:{arbre:'genie',l:2,c:1,prix:3,apres:['beton'],nom:'Récupération',txt:'Démonter rend tout le prix. Une vague repoussée rapporte 25 % de plus.',ic:'k_recup',mod:{reprise:1,solde:1.25}},
  ateliers:{arbre:'genie',l:3,c:.5,prix:4,apres:['charges','recup'],nom:'Ateliers',txt:'Les améliorations coûtent 25 % de moins.',ic:'k_ateliers',mod:{ameli:.75}}
 };

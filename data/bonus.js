@@ -1,6 +1,6 @@
 'use strict';
 // Les caisses tombées : un ennemi sur « tous » en laisse une, à toucher avant « duree » secondes. Une sur « coeur » rend un cœur s'il en manque.
-const COLIS={tous:11,duree:14,base:12,vague:1.2,rayon:24,coeur:4};
+const COLIS={tous:11,rare:17,duree:14,base:12,vague:1.2,rayon:24,coeur:4};
 // Un bonus au choix parmi trois après chaque première victoire. Le reprendre le fait monter, jusqu'au niveau 3.
 // n : la valeur à chaque niveau ; dit : la phrase, avec cette valeur ; m : pas proposé avant autant de victoires ; ic, i : l'image.
 // Les compétences renforcent une arme ; les bonus récompensent une façon de jouer.
