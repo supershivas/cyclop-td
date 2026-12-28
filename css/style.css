@@ -269,7 +269,7 @@ button.tVoix{flex:none}.neuf>.tVoix{position:absolute;right:10px;top:10px;z-inde
 @media(max-height:430px){#aReste{padding:1px 14px 1px 10px;box-shadow:0 0 0 2px var(--ink),0 0 0 4px var(--creme),0 0 0 6px var(--ink)}#aReste b{font-size:38px}#aReste .ic{width:36px!important;height:auto!important}#aReste span{font-size:16px}}
 @media(max-height:350px){#arbre>.plein{min-height:0;gap:8px}#aReste b{font-size:32px}#aReste .ic{width:30px!important}}
 /* avant l'intro : un seul bouton, tout l'écran répond */
-#lancer{position:absolute;left:50%;bottom:calc(16px + var(--b));translate:-50% 0;min-width:190px;font-size:32px}#lancer[hidden]{display:none}#titre:has(#lancer:not([hidden])){cursor:pointer}
+#lancer{position:absolute;left:50%;top:50%;translate:-50% -50%;min-width:190px;font-size:32px}#lancer[hidden]{display:none}#titre:has(#lancer:not([hidden])){cursor:pointer}
 /* les trois parties (0.44.0) : une carte par joueur ; la ligne du bouton Effacer est toujours réservée, les cartes restent alignées */
 #plL{flex:1;min-height:0;display:flex;justify-content:center;align-items:center;gap:clamp(12px,2.4vw,36px);padding:4px 2px 0}
 .place_{flex:1 1 0;max-width:290px;height:100%;max-height:300px;display:grid;grid-template-rows:minmax(0,1fr) 44px;gap:9px;justify-items:center}.carteP_{position:relative;width:100%;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:5px 8px;color:#fff;font-size:19px;font-weight:600;line-height:1.12;white-space:normal;text-align:center}

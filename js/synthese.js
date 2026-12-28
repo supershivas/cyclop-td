@@ -55,6 +55,14 @@ const SONS=(()=>{
     foudre:[1,()=>{const l=[];for(let i=0;i<14;i++)l.push([env(pb(ph(bruit_(.05),700),2400),.001,.008),.15+i*.03,i*.045+r(0,.03)]);return niveau(mix(...l,[vague_(pb(bruit_(2.2),150),.5,1.4),1.6]),.6)}],
     traineau:[1,()=>{const l=[],n=[587.3,880,1174.7,880];for(let i=0;i<20;i++)l.push([bois(n[i&3]*r(.995,1.005),.05),(i&1?.45:.8)*(1-i/30),i*.16+(i&1?.02:0)]);return niveau(mix(...l,[vague_(air(3.2,440,50),1,1.8),.25]),.42)}],
     coulee:[1,()=>{const l=[];for(let i=0;i<12;i++)l.push([bois(150+(i&1)*22,.02),.4,i*.13]);return niveau(mix(...l,[peau(58,.25),1.2,1.75],[vague_(pb(ph(bruit_(3.2),90),t=>300+260*Math.min(1,t)),.4,1.8),1.2,2.2]),.64)}],
+    // un bouton (0.44.1, demande de Jérôme : minimaliste) : un petit coup de bois, sec et doux
+    touche:[3,()=>niveau(bois(293.7*r(.98,1.02),.016),.5)],
+    // l'illustration d'une mission arrive (0.44.1, demande de Jérôme) : l'image file, frappe, une corne grave s'ouvre, puis un tambour de marche s'éloigne
+    affiche:[1,()=>{const c=(f,g)=>[vague_(mix([air(2.5,f,14),.8],[onde(2.5,f*.985,f,.12),.55]),.12,2),g,.24];return niveau(mix([vague_(pb(ph(bruit_(.34),260),t=>500+3800*t),.26,.06),.7],[peau(62,.3),1.7,.23],[env(pb(bruit_(.5),1500),.003,.09),.8,.23],c(73.4,.62),c(110,.5),c(146.8,.34),...[.95,1.25,1.4,1.55,1.95].map((d,i)=>[peau(i===1||i===2?98:78,.13),.55-i*.07,d])),.62)}],
+    // l'obus qui troue l'illustration : le coup, le souffle qui s'ouvre avec l'image, la terre qui retombe
+    percee:[1,()=>{const l=[];for(let i=0;i<16;i++)l.push([bois(r(120,340),.018),r(.05,.16),.55+r(0,1.25)]);return niveau(mix([explosion(2.5,3000,46,.42),1.2],[env(onde(1.4,96,37,.12),.012,.28),.8],[vague_(pb(ph(bruit_(1.7),160),t=>2600*Math.exp(-t*1.5)+260),.14,1.3),.75,.12],...l),.92)}],
+    // à la trêve : une boule de neige qui s'écrase
+    flocon:[1,()=>niveau(mix([peau(120,.07),.9],[env(pb(ph(bruit_(.9),420),t=>2600*Math.exp(-t*5)+500),.004,.13),1.6],[vague_(pb(ph(bruit_(1.1),900),2300),.12,.9),.3,.08]),.55)],
     annonce:[2,()=>{const d=1.3,c=(f,g,s_)=>[vague_(mix([air(d-s_,f,16),.8],[onde(d-s_,f*.98,f,.1),.6]),.18,.7),g,s_];return niveau(mix(c(146.8,1,0),c(110,.9,.3),[peau(65,.22),.6,.3]),.5)}],
     flamme:[3,()=>{const d=2,x=pb(ph(bruit_(d),140),t=>380+520*Math.min(1,t/.25)+140*Math.sin(t*31)+90*Math.sin(t*47));for(let i=0;i<x.length;i++)x[i]*=.8+.2*Math.sin(TP*13*i/FE);return niveau(vague_(x,.12,.5),.6)}],
     arbre:[3,()=>{const l=[];let t=0;for(let i=0;t<1;i++){l.push([bois(r(170,420),r(.008,.022)),.35+.65*t,t]);t+=r(.05,.2)*(1.15-t)}return niveau(mix(...l,[vague_(pb(ph(bruit_(1),500),1900),.75,.2),.5,.35],[peau(58,.2),1.5,1.27],[env(pb(ph(bruit_(.7),350),1500),.02,.16),1.3,1.27]),.62)}],

@@ -54,11 +54,41 @@ function creteI(){const x=intro.x,l=intro.l;
   x.fillStyle='#1c0b2e';for(let X=-8;X<l+8;X+=2)x.fillRect(X,168+Math.sin(X/31)*4+Math.sin(X/11)*2|0,2,HI);for(let i=-1;i<l/38+1;i++){const X=i*38+i*i%7,Y=170+Math.sin(X/31)*4|0;for(let j=0;j<22;j++){x.fillRect(X+j*.5|0,Y+4-j,2,1);x.fillRect(X+11-j*.5|0,Y+4-j,2,1)}for(let j=0;j<38;j++)for(const q of[-10,-3])x.fillRect(X+5+j,Y+q+Math.sin(j/38*PI)*4|0,1,1)}}
 function braisesI(t){const x=intro.x,l=intro.l;
   for(let i=0;i<34;i++){const v=(t*(.12+bruitI(i)*.16)+bruitI(i*3))%1,X=(bruitI(i*7)*l+Math.sin(t*1.3+i)*9+v*26)%l,Y=240-v*(HI+20);x.fillStyle=i%3?'#ff9630':'#ffe88a';x.fillRect(X|0,Y|0,i%5?1:2,i%5?1:2)}}
+/* ---- la relève : des soldats passent à contre-jour sur la crête. Les images de marche du jeu, agrandies et noircies, faisaient des boules : ces silhouettes ont donc
+   les proportions de celles des affiches. Un squelette à douze temps, rempli au pixel, sans lissage. Tout ne dépend que de t ---- */
+const CONTREJ=new Map(),TEMPS_R=12;
+function ombreI(n,i,k,c){const cle=n+i+'_'+k+c;if(CONTREJ.has(cle))return CONTREJ.get(cle);const L=Math.ceil(76*k),H=Math.ceil(56*k),o=document.createElement('canvas');o.width=L;o.height=H;const q=o.getContext('2d');q.fillStyle=c;
+  const ox=L/2,oy=H-2,rang=(y,a,b)=>{const A=Math.round(a),B=Math.max(A+1,Math.round(b));q.fillRect(A,y,B-A,1)};
+  const poly=l=>{const P=l.map(([x,y])=>[ox+x*k,oy+y*k]);let a=1e9,b=-1e9;for(const m of P){a=Math.min(a,m[1]);b=Math.max(b,m[1])}for(let y=Math.round(a);y<Math.max(b,a+1);y++){const xs=[],Y=y+.5;for(let j=0;j<P.length;j++){const[A,B]=P[j],[C,D_]=P[(j+1)%P.length];if(B<=Y&&D_>Y||D_<=Y&&B>Y)xs.push(A+(Y-B)/(D_-B)*(C-A))}xs.sort((m,z)=>m-z);for(let j=0;j+1<xs.length;j+=2)rang(y,xs[j],xs[j+1])}};
+  const os=(x0,y0,x1,y1,e0,e1=e0)=>{const d=Math.hypot(x1-x0,y1-y0)||1,u=(y1-y0)/d/2,v=-(x1-x0)/d/2;poly([[x0+u*e0,y0+v*e0],[x1+u*e1,y1+v*e1],[x1-u*e1,y1-v*e1],[x0-u*e0,y0-v*e0]])};
+  const trait=(x0,y0,x1,y1)=>{const N=Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0))*k)||1;for(let j=0;j<=N;j++)q.fillRect(Math.round(ox+(x0+(x1-x0)*j/N)*k),Math.round(oy+(y0+(y1-y0)*j/N)*k),1,1)};
+  const f=i/TEMPS_R*6.2832;
+  const homme=(X,ph,genre)=>{const s_=Math.sin(ph),h=-17.5-Math.abs(Math.cos(ph))*.9,hx=X;
+    for(const m of[ph,ph+PI]){const a=Math.sin(m)*.5+.06,g_=Math.max(0,Math.cos(m))*.95+.08,kx=hx+Math.sin(a)*9,ky=h+Math.cos(a)*9,b=a-g_,fx=kx+Math.sin(b)*8.6,fy=Math.min(-1,ky+Math.cos(b)*8.6);os(hx,h,kx,ky,4.6,3.6);os(kx,ky,fx,fy,3.6,2.6);poly([[fx-1.6,fy-1.4],[fx+1.4,fy-1.4],[fx+3.6,fy+.2],[fx+3.6,fy+1.2],[fx-1.6,fy+1.2]])}
+    const y=h-1;poly([[hx-3.6,y-9],[hx+4.4,y-9.5],[hx+4.6,y],[hx+5+s_*1.6,y+7],[hx-5-s_*1.2,y+7.5],[hx-3.8,y]]);                               // le buste et les pans de la capote
+    poly([[hx-1,y-12],[hx+4,y-12],[hx+5,y-8],[hx-3,y-8]]);os(hx+2,y-11,hx+2.8,y-14,3);
+    poly([[hx+.2,y-18],[hx+5.4,y-18],[hx+6,y-15.4],[hx+5,y-13],[hx+1.4,y-12.8]]);                                                             // la tête
+    if(genre==='chef'){poly([[hx-.2,y-21.4],[hx+5,y-21.8],[hx+5.4,y-17.6],[hx-.4,y-17.4]]);poly([[hx+5,y-18.4],[hx+8,y-17],[hx+5,y-17]]);os(hx+1,y-8,hx+3-s_*4,y-1,2.6,2);trait(hx-3,y,hx-9+s_,y+9);trait(hx-3,y+1,hx-9+s_,y+10)}   // le képi et le sabre au côté
+    else{poly([[hx-1.6,y-17.2],[hx-.4,y-20.2],[hx+2.6,y-21.6],[hx+5.2,y-20],[hx+6.2,y-17.6],[hx+8,y-16.6],[hx-2.4,y-16.2]]);                    // le casque et son bord
+      if(genre!=='porte'){poly([[hx-9,y-11.4],[hx-3,y-12],[hx-3,y-2.6],[hx-8.6,y-2.2]]);poly([[hx-9.4,y-13.6],[hx-2.4,y-13.8],[hx-2.4,y-11],[hx-9.4,y-11]]);       // le sac et la couverture roulée
+        os(hx+2,y-9,hx+7,y-5,2.6,2.2);os(hx+7,y-5,hx+6.6,y-9,2);os(hx+7.4,y-6.4,hx-4.6,y-20,2.2,1.6);trait(hx-4.6,y-20,hx-12.5,y-29);poly([[hx-6,y+1],[hx-2.6,y],[hx-2.4,y+4],[hx-5.6,y+4.6]])}}
+    return y};
+  if(n==='brancard'){const y=homme(-19,f,'porte');homme(19,f+2.2,'porte');os(-17,y-8,-13,y-1,2.4);os(18,y-8,15,y-1,2.4);os(-21,y-.4,23,y-.4,1.4);poly([[-12,y-1],[-11,y-4],[-6,y-5.6],[6,y-4.6],[11,y-5.4],[12,y-1]]);poly([[-12.6,y-3],[-11,y-6],[-8,y-5.6],[-8,y-2]])}
+  else if(n==='chien'){const u=Math.sin(f),w=Math.cos(f);poly([[-8,-10.6],[5,-11],[7,-14.6],[8,-16.6],[9.4,-14.8],[13.6,-13],[13,-11.4],[9.6,-10.8],[7,-6.6],[-7,-6.4]]);for(const[x,m]of[[-6,u],[-5,-u],[5,w],[6,-w]])os(x,-7,x+m*3.4,-.4,2,1.4);os(-8,-10,-12.4,-13.6-u,1.6,1)}
+  else homme(0,f,n);
+  const r=[o,Math.round(ox),oy];CONTREJ.set(cle,r);return r}
+const solI=X=>168+Math.sin(X/31)*4+Math.sin(X/11)*2;
+const DEFILE=[['chef',0],['h',30],['h',21],['h',23],['h',20],['h',24],['chien',26],['h',84],['h',22],['h',21],['brancard',58],['h',52],['h',22],['h',20],['h',95],['h',21],['chef',24]],LONG_D=DEFILE.reduce((a,b)=>a+b[1],0)+70;
+// deux rangs : taille, vitesse, décalage de départ, enfoncement dans la crête
+const RELEVE=[[.62,8.5,150,-1],[1,15,60,3]];
+function releveI(t,c=['#4a1440','#160822']){const x=intro.x,l=intro.l;RELEVE.forEach(([k,v,d,bas],r)=>{if(!c[r])return;const tour=LONG_D*k,n=Math.ceil((l+120)/tour);let q=0;DEFILE.forEach(([g_,e],i)=>{q+=e;for(let j=0;j<n;j++){
+  const X=(((-q*k+t*v+d*k+l*.62+j*tour)%(tour*n))+tour*n)%(tour*n)-50;if(X>l+50)continue;const f=Math.floor((t*v/(29*k)+bruitI(i*3+r))*TEMPS_R)%TEMPS_R,o=ombreI(g_,f,k,c[r]);x.drawImage(o[0],Math.round(X)-o[1],Math.round(solI(X)+bas)-o[2])}})})}
 /* ---- avant le premier toucher : la nuit, une lueur qui bat comme un cœur derrière la crête ---- */
+const BAS_I=22;   // l'horizon de l'attente, plus bas que celui de l'affiche : le bouton est au milieu
 function peindreAttente(t){const c=intro.chaud||0;if(c<5&&deboutPour()){intro.chaud=c+1;c<4?chargeI(PLANS.charge+(c+.1)/14):peindreIntro(FIN_INTRO)}   // la charge et l'affiche se préparent ici : au premier passage, elles perdaient trois images
   const x=intro.x,l=intro.l,b=t%1.7,bat=Math.exp(-b*5)+.7*Math.exp(-Math.abs(b-.28)*9),{u,ray}=intro,C=PALU.nuit;x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;
-  if(Math.floor(t*12)!==intro.pas){intro.pas=Math.floor(t*12);for(let y=0;y<HI;y++)for(let X=0;X<l;X++){const i=y*l+X,dy=y-(HAUT+178),q=clamp(2.9+bat*.35-Math.hypot((X-l/2)*.55,dy*1.25)/46,0,3.4),k=q|0;u[i]=C[q-k>B4[(y&3)*4+(X&3)]+.5?k+1:k]}intro.fx.putImageData(intro.d,0,0)}
-  x.drawImage(intro.fond,0,0);x.setTransform(1,0,0,1,0,HAUT);creteI();braisesI(t);x.setTransform(1,0,0,1,0,0)}
+  if(Math.floor(t*12)!==intro.pas){intro.pas=Math.floor(t*12);for(let y=0;y<HI;y++)for(let X=0;X<l;X++){const i=y*l+X,dy=y-(HAUT+178+BAS_I),q=clamp(3.7+bat*.35-Math.hypot((X-l/2)*.36,dy*1.15)/48,0,4),k=q|0;u[i]=C[q-k>B4[(y&3)*4+(X&3)]+.5?k+1:k]}intro.fx.putImageData(intro.d,0,0)}
+  x.drawImage(intro.fond,0,0);x.setTransform(1,0,0,1,0,HAUT+BAS_I);releveI(t);creteI();x.setTransform(1,0,0,1,0,HAUT);braisesI(t);x.setTransform(1,0,0,1,0,0)}
 /* ---- la charge : les vrais soldats du jeu, leurs images de marche, agrandis quatre fois avec leur décor. Jérôme a refusé des silhouettes lisses : tout le plan a donc la même taille de pixel ---- */
 const GROS_I=4;
 function chargeI(t){const L=Math.ceil(intro.l/GROS_I),h=Math.ceil(HI/GROS_I),q=t-PLANS.charge,pas=Math.floor(t*14);let p=intro.petit;if(!p||p.width!==L||p.height!==h){p=intro.petit=document.createElement('canvas');p.width=L;p.height=h;intro.px=p.getContext('2d');intro.pd=intro.px.createImageData(L,h);intro.pu=new Uint32Array(intro.pd.data.buffer)}
@@ -118,7 +148,7 @@ function peindreIntro(t){const x=intro.x,l=intro.l,pas=Math.floor(t*12),neuf=pas
   x.fillStyle='#76183f';for(let i=0;i<7;i++){const w=60+i*17%50,X=((i*97+t*(3+i%3*2))%(l+160))-120|0,Y=18+i*19%90|0;for(let j=0;j<4;j++)x.fillRect(X+j*7,Y-j,w-j*15,1)}
   const m=l/2,vie=Math.floor(t*6);x.fillStyle='#2a1530';if(HAUT)for(const q of[-1,1])x.fillRect(m+q*55-6|0,-30,11,40);{const Y=4+(vie%8<4?0:1);spI('colosse',m-120,Y);if(t>P.haut-.05){x.fillStyle='#120814';for(const X of[93,130])x.fillRect(m-120+X|0,Y+34,17,8)}}   // ses petits yeux dépassaient entre les lettres du titre
   fumeeIntro(t);x.save();x.setTransform(1,0,0,1,dx,dy);x.translate(-2,-2);intro.f.peindre(x,0,0,l+4,HI+4);x.restore();
-  creteI();
+  releveI(t,[null,'#1c0b2e']);creteI();   // un seul rang ici : le second brouillait les flammes
   const lueur=Math.sin(t*2.2)>.2?1:0;x.fillStyle='#fff2b0';for(const q of[-1,1])if(lueur)x.fillRect(m+q*36-9|0,93,18,1);
   // les héros bondissent, puis respirent
   const R=clamp((l-520)*.18,-52,0),a=sortie(entre(t,P.affiche+.02,P.affiche+.2)),b=sortie(entre(t,P.affiche+.08,P.affiche+.26)),so=vie%10<5?0:1,cX=R-42+(a-1)*230,tX=l-182-R+(1-b)*230,Yh=44;

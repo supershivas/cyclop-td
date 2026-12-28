@@ -1,9 +1,9 @@
 {
-  "version": "0.44.0",
+  "version": "0.44.1",
   "date": "2026-12-28",
   "changes": [
-    "Trois parties à la fois : chacun la sienne, sur le même appareil.",
-    "Six nouveaux événements : fusées, boue, marée, foudre, traîneau et métal brûlant.",
-    "Une vraie brume cache la carte du monde, et le vent la chasse."
+    "Écran de départ : le bouton « Jouer » est au milieu, et la relève passe à contre-jour sur la crête",
+    "Un son quand l'illustration d'une mission arrive, un autre quand l'explosion lance la bataille",
+    "Un petit bruit de bois sur chaque bouton"
   ]
 }

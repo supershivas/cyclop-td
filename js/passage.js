@@ -5,7 +5,7 @@ let passage=null;
 const tonP=()=>mission.neige||blanche()?'blanche':fr().sombre||mission.usine?'noire':'poudre';
 const part=(t,a,b)=>clamp((t-a)/(b-a),0,1);
 function passer(genre){const s=$('intro');if(!sec||!s.width||!PASSAGES[genre])return;const c=$('passage'),w=c.width=s.width,h=c.height=s.height,A=document.createElement('canvas');A.width=w;A.height=h;A.getContext('2d').drawImage(s,0,0);
-  passage={genre,t:0,w,h,A,x:c.getContext('2d'),f:new Fumee(w,h,{max:900}),ton:tonP()};passage.f.opaque=1;passage.x.imageSmoothingEnabled=false;c.hidden=false;scene.classList.add('passe_');PREPARE[genre]?.(passage);animerPassage(0)}
+  passage={genre,t:0,w,h,A,x:c.getContext('2d'),f:new Fumee(w,h,{max:900}),ton:tonP()};passage.f.opaque=1;passage.x.imageSmoothingEnabled=false;c.hidden=false;scene.classList.add('passe_');S.percee(mission.neige);PREPARE[genre]?.(passage);animerPassage(0)}
 function animerPassage(dt){const p=passage;if(!p)return;p.t+=dt;const d=PASSAGES[p.genre];if(p.t>=d)return finirPassage();
   p.x.setTransform(1,0,0,1,0,0);p.x.globalAlpha=1;p.x.globalCompositeOperation='source-over';p.x.clearRect(0,0,p.w,p.h);PEINDRE_P[p.genre](p,p.x,p.t,p.t/d)}
 function finirPassage(){if(!passage)return;passage=null;$('passage').hidden=true;scene.classList.remove('passe_')}
