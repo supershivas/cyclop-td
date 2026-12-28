@@ -13,7 +13,7 @@ function fumees_(dt){
   if(!dt)return;fuG.vent=ventDe();const neige_=!!mission.neige,sol_=blanche()?'blanche':'terre';
   // les explosions : une boule de feu, de la terre soulevée, et l'air qui pousse tout autour
   for(const f of fx)if(f.n==='explosion'&&f.t>=0&&!fuVu.has(f)){fuVu.add(f);if(!enVue(f.x,f.y,120))continue;const R=f.R||10,X=FXx(f.x,f.y);if(neige_){fuG.souffle(X,f.x,90,R*4);fumer('blanche',f.x,f.y,{n:4+R*.5|0,r:R*.42,etal:R*.8,vie:.55,vy:-16},-4);continue}
-    fuG.souffle(X,f.x-4,60+R*9,R*5);fumer('noire',f.x,f.y,{n:3+R*.55|0,r:R*.56,etal:R*.75,chaud:1.1,vy:-24-R,vie:.62},-6);fumer(sol_,f.x,f.y,{n:3+R*.3|0,r:R*.42,etal:R*1.5,vie:.8},2)}
+    semerEclats(f.x,f.y,R,matiereA(f.x,f.y));fuG.souffle(X,f.x-4,60+R*9,R*5);fumer('noire',f.x,f.y,{n:3+R*.55|0,r:R*.56,etal:R*.75,chaud:1.1,vy:-24-R,vie:.62},-6);fumer(sol_,f.x,f.y,{n:3+R*.3|0,r:R*.42,etal:R*1.5,vie:.8},2)}
   // ce que la simulation annonce : poussière, vapeur, chantier
   for(const f of fumees)if(f.t>=0&&!fuVu.has(f)){fuVu.add(f);if(enVue(f.x,f.y,40)&&!neige_)fumer(f.n==='fumee'?'grise':sol_==='terre'&&f.d<2?'terre':'blanche',f.x,f.y,{r:f.n==='fumee'?6:4.5,vie:Math.min(1.1,f.d/2.6),vy:-8},-4)}
   // les feux : plus ils sont gros, plus la colonne est noire et haute
@@ -29,7 +29,7 @@ function fumees_(dt){
     if(!c.lourd&&(e.t==='cavalier'||e.t==='bobine')&&!e.stop)for(let n=cadence('v'+(e.k*1e5|0),5,dt);n>0;n--)fumer(mission.usine?'grise':sol_,e.x-Math.cos(e.a)*8,e.y-Math.sin(e.a)*8,{r:2.8,vie:.42,vy:-4});
     if(c.feu&&e.but&&t<.3)for(let n=cadence('j'+(e.k*1e5|0),7,dt);n>0;n--)fumer('noire',e.but.x,e.but.y,{r:4,vy:-24,vie:.6,chaud:.5},-10)}
   for(const e of ennemis)if(ENNEMIS[e.t].geant&&!e.mort){const p=phaseDe(e);if(p>(voltP.get(e)||0)&&enVue(e.x,e.y,60))arracher(e,neige_);voltP.set(e,p)}
-  for(const v of volt_){v.t+=dt;v.x+=v.vx*dt;v.z+=v.vz*dt;v.vz-=190*dt;if(v.z<0&&v.vz<0){v.z=0;v.vz*=-.32;v.vx*=.5;v.y+=1}}volt_=volt_.filter(v=>v.t<2.2);
+  for(const v of volt_){v.t+=dt;v.x+=v.vx*dt;v.z+=v.vz*dt;v.vz-=190*dt;if(v.z<0&&v.vz<0){v.z=0;v.vz*=-.32;v.vx*=.5;v.y+=1;if(v.vz<9){v.vz=0;v.vx=0;v.pose??=v.t}}}volt_=volt_.filter(v=>v.t<2.2);
   for(const d of defs)if(DEFENSES[d.id].roues&&(d.va||d.m)&&enVue(d.x,d.y,40))for(let n=cadence('r'+d.k,3,dt);n>0;n--)fumer(sol_,d.x-Math.cos(d.cap)*14,d.y-Math.sin(d.cap)*14,{r:3.4,vie:.5});
   if(!neige_){for(const d of defs)if(DEFENSES[d.id].roues)echapper(d.id,'d'+d.k,d.x,d.y,d.cap,dt,d.va||d.m);camions.forEach((c,i)=>echapper('camion','c'+i,c.x,c.y,c.a||0,dt,1))}
   for(const f of fours)if(enVue(f.x,f.y,130))for(let n=cadence('o'+f.s,f.mort?3:7,dt);n>0;n--){const q=n&1?-12:12;f.mort?fumer('noire',f.x,f.y,{r:7,vy:-20,chaud:.5,etal:16},-10):fuG.emettre('noire',FXx(f.x,f.y)+q,f.x-64,{r:5,vy:-34,chaud:.45,vie:.9})}
@@ -41,6 +41,6 @@ function fumees_(dt){
   fuG.pas(dt)}
 // Les plaques qui s'envolent quand un géant perd un tiers de sa vie : dessin seul, elles rebondissent et disparaissent
 let volt_=[];const voltP=new WeakMap();
-function arracher(e,neige_){const h=hauteurDe(e.t);for(let i=0;i<13;i++)volt_.push({x:FXx(e.x,e.y)+(alea2()-.5)*30,y:e.x+(alea2()-.5)*14,z:h*(.3+alea2()*.5),vx:(alea2()-.5)*170,vz:50+alea2()*90,t:0,l:3+alea2()*7|0,r:alea2()*4|0,c:neige_?'#e8f0f8':['#76806c','#525e54','#a8683a','#98a4b0'][i&3]})}
-function voltige(){for(const v of volt_){if(v.t>1.7&&(v.t*16&1))continue;const X=v.x-cam.x|0,Y=v.y-cam.y|0,o=(v.t*11+v.r|0)&3,l=v.z?v.l:v.l+1,[w,h]=o===0?[l,2]:o===2?[2,l]:[l*.7|0,l*.7|0];g.fillStyle='rgba(18,12,28,.35)';g.fillRect(X-2,Y,5,1);g.fillStyle='#22121a';g.fillRect(X-w/2-1|0,Y-v.z-h-1|0,w+2,h+2);g.fillStyle=v.c;g.fillRect(X-w/2|0,Y-v.z-h|0,w,h)}}
+function arracher(e,neige_){const h=hauteurDe(e.t);for(let i=0;i<13;i++)volt_.push({x:FXx(e.x,e.y)+(alea2()-.5)*30,y:e.x+(alea2()-.5)*14,z:h*(.3+alea2()*.5),vx:(alea2()-.5)*170,vz:50+alea2()*90,t:0,l:2+alea2()*5,r:alea2()*6,f:alea2()*6|0,w:(alea2()-.5)*16,m:neige_?'neige':['fer','feldgrau','rouille','fer'][i&3]})}
+function voltige(){for(const v of volt_){if(v.t>1.7&&(v.t*16&1))continue;const X=v.x-cam.x|0,Y=v.y-cam.y|0,l=v.l;if(l>=2.5){g.fillStyle='rgba(18,12,28,.35)';g.fillRect(X-l*.7|0,Y,l*1.4|0,1)}eclat(g,v.m,v.f,l,v.r+(v.pose??v.t)*v.w,X,Y-v.z-l*.4)}}
 function peindreFumees(){voltige();if(!fuG)return;fuG.peindre(g,Math.round(cam.x),Math.round(cam.y),vw,vh,.9)}

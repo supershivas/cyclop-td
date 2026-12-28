@@ -54,38 +54,96 @@ def roc(r,g,n=16):                          # un rocher à facettes, qui roule v
                 y0,z0=Y*ct+z*st,-Y*st+z*ct; s=math.sin(X*1.7+y0*.9)*math.sin(y0*1.9-z0*1.3+g)
                 if s>.78: v-=.8
                 k=rgb(teinte(RO,v))
-                if y0<-r*.45 and s>-.2: k=rgb(teinte(['#4a4a28','#66683a','#868a4c','#a6a864','#c0c07c'],v-.6))    # une plaque de mousse qui tourne avec lui
+                if y0<-r*.72 and s>.05: k=rgb(teinte(['#4a4a28','#66683a','#868a4c','#a6a864','#c0c07c'],v-.6))    # une plaque de mousse qui tourne avec lui
                 im.putpixel((X+m,Y+m),k)
         out.append((cerne(im),(m,m+r-2)))
     return out
-def eperon(e,bois=0):                              # la corniche rocheuse et ses étais : 0 tenue, 1 les étais plient, 2 vide, bois cassé
-    W,H=150,84; im=Image.new('RGBA',(W,H)); d=ImageDraw.Draw(im); R=random.Random(12); mid=75
-    haut=lambda x:22+4*math.sin(x/19+1)+2*math.sin(x/6); bas=lambda x:H-8-abs((x-mid)/mid)**2.6*30+3*math.sin(x/6)+2*math.sin(x/2.6)
-    for x in range(4,0 if bois else W-4):    # l'herbe rousse du dessus, puis la paroi
-        a,b=haut(x),bas(x); t=a-14+abs((x-mid)/mid)**3*13
-        for y in range(int(t),int(a)): d.point((x,y),fill=rgb(teinte(HE+['#d8a850','#ecc874'],1.6+math.sin(x*.7+y*2.1)*.7+(a-y)*.09)))
+SOLC=['#472a17','#653d20','#84542c','#934516','#b4601f','#cd7f2f','#e39a48']; RCC=['#2c1a14','#4d4641','#6a615a','#877c72','#a89c8e','#c9bdac']
+def falaise():                              # une croupe qui s'est effondrée : rien au-dessus (le vrai sol se voit), la roche, puis l'éboulis qui se perd dans l'herbe
+    W,H=176,104; im=Image.new('RGBA',(W,H)); d=ImageDraw.Draw(im); R=random.Random(31); mid=88
+    bosse=lambda x:max(0,1-abs((x-mid)/80)**2.3)
+    haut=lambda x:44-7*bosse(x)+2.2*math.sin(x/9)+1.3*math.sin(x/3.7+1); bas=lambda x:haut(x)+3+(40+4*math.sin(x/12+.6))*bosse(x)**.75
+    # la roche : de grands pans fendus de biais, puis des facettes de toutes tailles à l'intérieur ; aucune rangée
+    def semis(n,mn,sx,sy,inc):
+        P=[]
+        for _ in range(n*30):
+            x,y=R.uniform(-8,W+8),R.uniform(24,100)
+            if all(math.hypot((x-a)/sx,(y-b)/sy)>mn for a,b,*_ in P): P.append((x,y,R.uniform(-1,1),R.uniform(0,6.28)))
+            if len(P)>=n: break
+        def pres(x,y):
+            m=[(9e9,0),(9e9,0)]
+            for i,(a,b,_,_) in enumerate(P):
+                dx,dy=x-a,y-b; q=math.hypot((dx+dy*inc)/sx,(dy-dx*inc*.3)/sy)
+                if q<m[0][0]: m=[(q,i),m[0]]
+                elif q<m[1][0]: m[1]=(q,i)
+            return m[0][1],m[1][0]-m[0][0]
+        return P,pres
+    A_,gros=semis(11,1.0,17,26,.35); B_,petit=semis(120,.8,7,9,-.3)
+    for x in range(2,W-2):
+        a,b=haut(x),bas(x)
+        if b-a<4: continue
+        contre=math.sin(x/17+.8)+.45*math.sin(x/7.1)                 # des contreforts : un côté au jour, l'autre à l'ombre
         for y in range(int(a),int(b)):
-            u=x+y*.5+5*math.sin(y/10+x/27); fa=int(u//15); q=(y+fa*7)%19; v=2.7+.8*math.sin(fa*2.1)-(u%15)/15*1.4+(.9 if q<2 else 0)-(1.1 if q==18 else 0)-(1.2 if y>b-7 else 0); d.point((x,y),fill=rgb(teinte(RO,v)))
-        d.point((x,int(a)),fill=rgb('#ecc874' if x%3 else HE[0])); x%4==0 and d.line([(x,a),(x,a+R.randint(1,5))],fill=rgb(HE[1]))
-    for _ in range(0 if bois else 15): x=R.randint(14,W-14); y=R.randint(36,60); y<bas(x)-5 and (d.line([(x,y),(x+R.randint(2,6),y)],fill=rgb(HE[1])),d.point((x+2,y-1),fill=rgb(HE[2])))
-    def poutre(x0,y0,x1,y1,w=4):
-        n=int(max(abs(x1-x0),abs(y1-y0)))
-        for i in range(n+1):
-            x=x0+(x1-x0)*i/n; y=y0+(y1-y0)*i/n
-            for j in range(w): (d.point((x+j,y),fill=rgb(BO[[4,3,2,1][min(3,j)]])) if abs(y1-y0)>abs(x1-x0) else d.point((x,y+j),fill=rgb(BO[[4,3,2,1][min(3,j)]])))
-    im=cerne(im); d=ImageDraw.Draw(im)
-    if not bois: return im,(mid,H-12)
+            i,di=gros(x+2*math.sin(y/5),y); j,dj=petit(x,y); ga=A_[i]; pb=B_[j]
+            v=3.1+ga[2]*.7+contre*.62+pb[2]*.85-(y-a)/(b-a)*.75+((x-pb[0])*math.cos(pb[3])+(y-pb[1])*math.sin(pb[3]))*.07
+            if dj<.13 and pb[2]<.2: v-=.55
+            if di<.075: v-=1.9*(1-di/.09)                             # les grandes fentes
+            elif di<.16 and x<ga[0]: v+=.8                            # l'arête qui prend la lumière
+            if (x*7+y*13)%11<3: v+=.35
+            if y-a<5: v-=1.6*(1-(y-a)/5)                              # l'ombre de la lèvre
+            d.point((x,y),fill=rgb(teinte(RCC,max(.3,v))))
+    # la lèvre : la prairie rousse déborde, irrégulière, avec des racines
+    for x in range(1,W-1):
+        a=haut(x); k=bosse(x); l=int(3+3*k*(.5+.5*math.sin(x*.9)*math.sin(x*.31+2))+R.random()*3)
+        if bas(x)-a<4: continue
+        for j in range(-2,l): d.point((x,int(a)+j),fill=rgb(teinte(SOLC,(5.4 if j<0 else 4.6)-j*.7+R.choice((-.6,0,0,.5)))))
+        if R.random()<.14 and k>.4: n=R.randint(5,13); q=x; [ (d.point((q,int(a)+l+j),fill=rgb('#2c1a14' if j%2 else '#472a17')),) for j in range(n) if not (j%3==0 and (q:=q+R.choice((-1,0,1)))is None)]
+        if R.random()<.22: h=R.randint(2,5); d.line([(x,int(a)-1),(x+R.randint(-1,2),int(a)-1-h)],fill=rgb(R.choice(('#cd7f2f','#b4601f','#e39a48','#84542c'))))
+    # des touffes et de la mousse sur les ressauts
+    for _ in range(26):
+        x=R.randint(16,W-17); a,b=haut(x),bas(x)
+        if b-a<18: continue
+        y=int(R.uniform(a+9,b-5))
+        for j in range(R.randint(3,7)): d.point((x+j,y+(j%2)),fill=rgb(R.choice(('#6a6a38','#868a4c','#b4601f','#84542c'))))
+        if R.random()<.5: [d.line([(x+j*2,y),(x+j*2+R.randint(-1,1),y-R.randint(2,5))],fill=rgb(R.choice(('#868a4c','#a6a864','#cd7f2f')))) for j in range(3)]
+    # l'éboulis : l'ombre tramée au pied, puis des pierres de plus en plus rares
+    for x in range(3,W-3):
+        k=bosse(x); b=bas(x)
+        for j in range(int(9*k)+2):
+            if (x+int(b)+j)%2==0 or j<3*k: 
+                if int(b)+j<H: im.putpixel((x,int(b)+j),(44,26,20,int(200*(1-j/(9*k+3)))))
+    P=[]
+    for _ in range(74): x=R.gauss(mid,42); k=bosse(x); u=R.random()**1.6; P.append((bas(x)-3+u*17*(k+.15),x,(1.2+R.random()**2.2*7*(k+.15))*(1-u*.4)))
+    for y,x,r in sorted(P):
+        if not 6<x<W-7 or y>H-4 or bosse(x)<.05: continue
+        n=R.randint(5,7); pts=[(x+math.cos((i+R.uniform(-.3,.3))/n*6.283)*r*R.uniform(.7,1.05),y-r*.4+math.sin((i+R.uniform(-.3,.3))/n*6.283)*r*.72*R.uniform(.7,1.05)) for i in range(n)]
+        if r<1.8: d.point((x,y),fill=rgb(RCC[3])); d.point((x+1,y),fill=rgb(RCC[1])); continue
+        d.polygon([(a,b+1) for a,b in pts],fill=rgb(RCC[0]),outline=rgb(RCC[0])); d.polygon(pts,fill=rgb(RCC[2]),outline=rgb(RCC[1])); c=(x-r*.1,y-r*.35)
+        d.polygon([c]+sorted(pts,key=lambda p:p[0]+p[1]*1.4)[:3],fill=rgb(RCC[4])); r>4 and d.line([c,(x+r*.3,y+r*.1)],fill=rgb(RCC[1]))
+        if R.random()<.3: [d.line([(x+r+j,y),(x+r+j+R.randint(-1,1),y-R.randint(2,5))],fill=rgb(R.choice(('#868a4c','#cd7f2f','#84542c')))) for j in range(3)]
+    return im,(mid,90)
+def etais(e):                               # deux troncs couchés et leurs pieux : ils retiennent les rochers au bord. 0 tenus, 1 ils craquent, 2 cassés
+    W,H=130,46; im=Image.new('RGBA',(W,H)); d=ImageDraw.Draw(im); R=random.Random(5)
+    def tronc(x0,y0,x1,y1,w):
+        L=max(abs(x1-x0),abs(y1-y0))
+        for i in range(int(L)+1):
+            x=x0+(x1-x0)*i/L; y=y0+(y1-y0)*i/L; q=.5*math.sin(i*.35+x0)
+            for j in range(w):
+                c=BO[max(0,min(4,int(4-j*4/w+q+(.8 if (i*5+j*3)%13==0 else 0)-(1.2 if (i*3+j*7)%17==0 else 0))))]
+                d.point((x,y+j) if abs(x1-x0)>abs(y1-y0) else (x+j,y),fill=rgb(c))
+        if abs(x1-x0)>abs(y1-y0): d.ellipse([x1-2,y1,x1+2,y1+w-1],fill=rgb('#d8b07a')); d.point((x1,y1+w//2),fill=rgb(BO[1]))
     if e<2:
-        k=e*4
-        for x in(28,54,80,106,122): d.line([(x-1,10),(x-1,54)],fill=INK); d.line([(x+4,10),(x+4,54)],fill=INK); poutre(x,10,x+(k if x%4 else -k)*.5,54)
-        for y in(15,27):
-            d.rectangle([17,y-1+e,134,y+4+e],fill=INK); poutre(18,y+e,133,y+e+(2 if e else 0)*(1 if y>20 else -1))
-            for x in(30,56,82,108,124): d.point((x,y+1+e),fill=rgb(AC[5])); d.point((x+1,y+2+e),fill=rgb(AC[1]))
-        if e:                               # le bois éclate
-            for x in(44,70,98): d.line([(x,14),(x+3,20),(x-1,25),(x+3,32)],fill=rgb('#fff0c8')); d.line([(x+1,14),(x+4,20),(x,25)],fill=INK)
+        tronc(8,17+e,118,20-e,6); tronc(20,10,104,12+e*2,5)
+        im=cerne(im); d=ImageDraw.Draw(im); p2=Image.new('RGBA',(W,H)); d0=d; d=ImageDraw.Draw(p2)
+        for i,x in enumerate((22,45,66,88,108)): k=(i%2*2-1)*e*2; tronc(x+k,4+i%3,x-2,36+i%2*3,4); d.point((x+k+1,4+i%3-1),fill=rgb(BO[4]))
+        im.alpha_composite(cerne(p2)); d=ImageDraw.Draw(im)
+        for x in(22,66,108): [d.line([(x-3,17+q*2),(x+5,18+q*2)],fill=rgb('#d8c698' if q%2==0 else '#8e7a58')) for q in range(3)]   # la corde
+        if e:
+            for x in(35,57,79): d.line([(x,15),(x+3,18),(x,21),(x+4,26)],fill=rgb('#fff0c8')); d.line([(x+1,15),(x+4,18),(x+1,21)],fill=INK)
     else:
-        for x,l in((28,14),(54,9),(106,12),(122,7)): d.line([(x-1,24),(x-1,24+l+16)],fill=INK); d.line([(x+4,24),(x+4,24+l+16)],fill=INK); poutre(x,26,x,24+l+16); d.line([(x,25),(x+1,22),(x+2,26),(x+3,23)],fill=rgb(BO[4]))
-    return im,(mid,H-12)
+        for i,(x,l) in enumerate(((22,9),(45,5),(88,8),(108,4))): tronc(x,36-l-12,x-2,37,4); [d.line([(x+j,24-l),(x+j,24-l-R.randint(1,5))],fill=rgb(BO[4])) for j in range(4)]
+        im=cerne(im)
+    return im,(65,34)
 def trappe(e):                              # la sortie du tunnel : 0 la terre se fend, 1 le trou étayé
     W,H=62,46; im=Image.new('RGBA',(W,H)); d=ImageDraw.Draw(im); R=random.Random(3); cx,cy=31,30
     for a in range(0,360,3):
@@ -121,7 +179,7 @@ def icone(m,c):
 FLAMME=["......oo.....",".....oro.....","....orro.o...","...orrrooro..","..orrjrrrro..",".orrjjrrjrro.",".orjjjjjjrro.","orrjjbjjjjrro","orrjbbbjjjrro","orrjbbbbjjrro",".orrjbbbjrro.","..orrrrrrro..","...ooooooo..."]
 PELLE=["..........oo.","...ooooo.obbo","..offffoobbo.",".offooooobo..",".offo.obbo...","offo.obboo...","ofo.obbofo...","ofoobbo.ofo..",".oobbo..ofo..",".obbo...ofo..","obbo....ofo..","obo......o...",".o..........."]
 ROC=["....ooooo....","..oobbbbboo..",".obbbbbmmmbo.",".obbbbmmmmmo.","obbbbmmmmmmmo","obbbmmmmmdmmo","obbmmmmmddmmo","obmmmdmmdmmdo","ommmddmmmmddo",".ommdmmmmddo.",".ommmmmmdddo.","..oomddddoo..","....ooooo...."]
-L=[('meule',[meule(e) for e in range(4)]),('roc0',roc(9,3)),('roc1',roc(12,8)),('roc2',roc(15,21)),('eperon',[eperon(0)]),('etais',[eperon(e,1) for e in range(3)]),('trappe',[trappe(0),trappe(1)]),('motte',[motte(g) for g in range(5)]),('tete',[motte(9+g,1) for g in range(2)]),
+L=[('meule',[meule(e) for e in range(4)]),('roc0',roc(9,3)),('roc1',roc(12,8)),('roc2',roc(15,21)),('eperon',[falaise()]),('etais',[etais(e) for e in range(3)]),('trappe',[trappe(0),trappe(1)]),('motte',[motte(g) for g in range(5)]),('tete',[motte(9+g,1) for g in range(2)]),
  ('ic_meules',[icone(FLAMME,{'o':'#5a1414','r':'#f0522a','j':'#ffb030','b':'#fff4b0'})]),('ic_tunnel',[icone(PELLE,{'o':'#22121a','f':'#9aa8b4','b':'#a2703c'})]),('ic_rochers',[icone(ROC,{'o':'#22181c','b':'#d6d2c2','m':'#94908a','d':'#5e5a5a'})])]
 X=Y=h=0; J={}; o=Image.new('RGBA',(640,640))
 for n,l in L:

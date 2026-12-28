@@ -24,7 +24,8 @@ function dessinerVol(g,n,x0,y0,x1,y1,k,T,e,s=0){const[h,im,tourne]=VOL[n]||VOL.o
 // Un obus d'artillerie ou une bombe d'avion qui tombe du ciel. q : secondes avant l'impact
 function dessinerChute(g,n,X,Y,q){if(q>.5)return;const k=q/.5,x=X+34*k,y=Y-190*k;for(let j=1;j<9;j++){g.globalAlpha=.8-j*.09;pointF(g,n==='t_gros'?'#ff7a4a':'#cfe4ff',x+j*.9,y-6-j*5,1,4)}g.globalAlpha=1;imgF(g,n,4,x,y-4)}
 // f : de 0 à 1. La taille suit le rayon de l'obus : grenade, obus de 75, grosse bombe
-function dessinerExplosion(g,R,X,Y,f,s=0){const t=R<10?0:R<13.5?1:2,i=Math.min(9,f*10|0);imgF(g,'explosion_'+t,i,X,Y+2);if(f<.75)for(let j=0;j<[4,8,14][t];j++){const a=brF(j+s)*6.28,r=[14,26,40][t]*Math.sqrt(f)*(.5+brF(j*3+s)*.8);pointF(g,f<.35?'#fff0b8':'#ff8a3a',X+Math.cos(a)*r,Y+Math.sin(a)*r*.5-Math.sin(f*4)*(5+brF(j*7)*16)*(t+1)*.6,t&&j%3===0?2:1)}}
+function dessinerExplosion(g,R,X,Y,f,s=0,nus=0){const t=R<10?0:R<13.5?1:2,i=Math.min(9,f*10|0);imgF(g,'explosion_'+t,i,X,Y+2);if(f<.75)for(let j=0;j<[4,8,14][t];j++){const a=brF(j+s)*6.28,r=[14,26,40][t]*Math.sqrt(f)*(.5+brF(j*3+s)*.8);eclat(g,'braise',j,t&&j%3===0?1.6:1,a,X+Math.cos(a)*r,Y+Math.sin(a)*r*.5-Math.sin(f*4)*(5+brF(j*7)*16)*(t+1)*.6)}
+  if(!nus)for(let j=0;j<[4,8,13][t];j++){const q=brF(j*5+s),a=brF(j*11+s)*2-1,h=[16,26,38][t]*(.5+brF(j*9+s)*.8);eclat(g,j%4===3?'pierre':'sol',j+s,1.2+q*q*q*[3,5,7][t],j+f*(8+j%3*4),X+a*[16,28,42][t]*f*1.3,Y-Math.sin(Math.min(1,f*1.05)*Math.PI)*h)}}
 // Un feu : taille de 0 (braise) à 4 (brasier) ; fumée et étincelles à partir de 2
 function dessinerFeu(g,taille,X,Y,T,s=0){imgF(g,'flamme_'+taille,(s&1)*8+((T*11+s*3|0)&7),X,Y)}
 function dessinerFumeeFeu(g,taille,X,Y,T,s=0){const h=[7,14,23,33,46][taille];if(taille>1)for(let i=0;i<4;i++){const k=(T*.32+i/4+brF(s))%1,r=(1.5+k*5)*(.7+taille*.16);g.globalAlpha=.34*(1-k)*Math.min(1,k*5);g.fillStyle='#2c2428';g.beginPath();g.arc(X+Math.sin(k*5+s+i)*3+k*7,Y-h*.85-k*(22+taille*8),r,0,7);g.fill()}g.globalAlpha=1;
