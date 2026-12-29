@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.47.1 — 2026-12-29
+- Plus de feu ni de fumée devant les forts, plus d'objets qui traînent dans la cour : on voit la citadelle en entier.
+
 ## 0.47.0 — 2026-12-29
 - Chaque fort a le sien : palissade de rondins et tour de guet à la redoute, étoile de pierre sous la neige au fort, bunkers et coupoles d'acier aux casemates. La dernière crête devient une citadelle : deux enceintes, quatre tours à feu, un donjon.
 - L'infirmière : son cœur grossit, éclate, et l'onde rose soigne toute la ligne. Deux unités perdues se relèvent, avec leur niveau (trois au niveau 2, quatre au niveau 4), et toujours deux cœurs de plus.

@@ -65,7 +65,7 @@ function nouvellePartie(id,g,apprises=[],victoires=99,d='normal',b={},h=null,cad
   bonus={...b};resteP=0;charge=null;chargee=0;entres=[];vent={s:1,v:1,l:0,t:9};
   dif=DIFFICULTES[d]?d:'normal';  gagnees=victoires;  mission={...(MISSIONS[id]||missionLibre(id)),id};id=mission.front;fours=mission.usine?FOURS_X.map((x,s)=>({t:'fourneau',x,y:104,s,pv:ENNEMIS.fourneau.pv*difD().pv,max:ENNEMIS.fourneau.pv*difD().pv,a:PI/2,c:0,stop:1,vu:9,mal:0,k:.5})):[];comps=apprises.slice();MODS=modsDe(comps);camions=[];fileC=[];
   graine=(g===undefined?Date.now():g)>>>0;palette(id);T=0;craie=0;abattus=[];ennemis=[];defs=[];colis=[];colisN=0;obus=[];feux=[];fumees=[];fx=[];balles=[];eclairs=[];gazs=[];bombier=null;barrage=0;morts=[];pertes=[];tombees=[];file=[];stats={tues:0,passes:0,perdues:0};idDef=1;secousse=0;flash=0;tEau=tFeu=tLum=tFlux=quart=0;eclairT=9;officiers=[];foule.fill(0);evVague=null;tVague=0;
-  fondation(id);garnir();preparerEv();sales.clear();neigeVue=neige;moyennes(0,0,W-1,HT-1);argent=mission.argent+MODS.argent+difD().argent;moralMax=MORAL+MODS.moral;moral=moralMax;vague=0;phase='prep';compte=-1;tirsPrets=0;prochaine=composerVague(1);chemins();etat='jeu';if(bon('mines'))miner(bon('mines'));appelerHeros();
+  fondation(id);garnir();degagerFort();preparerEv();sales.clear();neigeVue=neige;moyennes(0,0,W-1,HT-1);argent=mission.argent+MODS.argent+difD().argent;moralMax=MORAL+MODS.moral;moral=moralMax;vague=0;phase='prep';compte=-1;tirsPrets=0;prochaine=composerVague(1);chemins();etat='jeu';if(bon('mines'))miner(bon('mines'));appelerHeros();
 }
 /* ---------- les cartes pouvoir ---------- */
 const cartesP=()=>Object.keys(bonus).filter(k=>BONUS[k]?.p);

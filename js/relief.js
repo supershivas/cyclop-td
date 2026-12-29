@@ -194,6 +194,8 @@ function fondation(id){voies=null;trous_=[];troue.fill(0);
 }
 const LOURD={char:[14,20,1.7],canon:[9,9,1.2],charrette:[11,8,1.1],puits:[8,8,1],meule:[9,9,1.3],rocher:[10,8,1.6],barque:[9,20,1.1],moyette:[8,8,1.2],bloc_beton:[12,10,1.6]};
 const duree=(x,y,q)=>{for(let a=0;a<6.2;a+=.785)if(mAt(x+Math.cos(a)*q,y+Math.sin(a)*q)===PIERRE&&hAt(x+Math.cos(a)*q,y+Math.sin(a)*q)>.8)return true;return false};
+// Rien ne traîne dans un fort, ni foyer juste devant : sa fumée monterait devant les murs (0.47.1). Après le tirage, pour ne rien changer au hasard
+function degagerFort(){if(mission.type==='fort')decor=decor.filter(d=>{const x=d.x-FX,y=Math.abs(d.y-FY);return d.n==='tourelle'||d.n==='drapeau'||!(d.n==='feu'?x>-85&&x<165&&y<84:Math.abs(x)<84&&y<80)})}
 function garnir(){
   const f=fr(),P=plan;arbres=[];decor=[];
   const pose=(n,x,y,i=0)=>{const d={n,x,y,i};decor.push(d);return d};
