@@ -34,7 +34,7 @@ function teinter(){const s=fr().sombre;if(!s){sombreK='';imgS=null;return}const 
 // Le décor respire : quatre images par variante, chacun à son rythme
 const LENT={meule:.8,rocher:.8,souche:.8,croix:2.4,fanion:5,feu:8,flaque:2.6,cendre:3,casque:.7,fusil:.7,caisse:.5,colis:4,tonneau:.5,douilles:.6,craie:.6,coquillage:.6,bloc_beton:.6,barque:1.2,peniche:1,nenuphar:1.2,tourelle:.7,drapeau:6,canon:.9,char:2};
 const PLATS=new Set(DEBOUT.plat),VIF=/^(feu|colis|cendre|drapeau|reverbere|ar_.*_brule)$/;
-const hauteurDe=t=>({cavalier:34,char:26,beute:34,kwagen:46,colosse:98,bonhomme:94,robot:36,bobine:22,fourneau:74}[t]||19);
+const hauteurDe=t=>({cavalier:34,char:26,beute:34,kwagen:46,colosse:98,bonhomme:94,robot:36,bobine:22,fourneau:104}[t]||19);
 const BIAIS={t_fond:-15,t_devant:15,...Object.fromEntries(['1','2','3a','3b','4a','4b'].flatMap(k=>[['t_guet'+k,-12],['t_guet_d'+k,15]])),bouche:4,t_rail:-3,t_rail_bas:3,caisse:-4};
 // demi-largeur de l'ombre au sol, par famille
 const OMBRES=[[/^(f14|f15|fr|de|d16)_(marche|tir|lance|pelle)|^e_(sap|gre|off|fla|mit)/,6],[/^e_cuirasse/,7],[/^h_/,8],[/^e_cavalier/,15],[/^e_char/,24],[/^e_beute/,31],[/^e_kwagen/,46],[/^e_colosse/,40],[/^ep_colosse/,46],[/^ep_beute/,31],[/^ep_kwagen/,46],[/^m_char/,21],[/^m_auto/,16],[/^camion/,18],[/^a_canon/,16],[/^a_(mit|cra|pro)/,9],[/^cagna/,24],[/^ar_.*_jeune/,8],[/^ar_(sapin|bouleau|peuplier).*(adulte|vieux)/,12],[/^ar_.*(adulte|vieux)/,18],[/^ar_/,7],[/^moyette/,8],[/^meule/,15],[/^(rocher|bloc_beton|buisson)/,11],[/^char$/,22],[/^canon$/,14],[/^puits/,12],[/^tourelle/,28],[/^(reverbere|croix|souche|fanion|fusil)/,4],[/^(tente)/,20],[/^(corbeau|mouette|pigeon|rat|lapin)$/,2.4],[/^(chien|chien_assis)$/,4.4],[/^(e|m)_(robot|bobine)$/,8],[/^e_bonhomme/,28],[/^bonhomme/,9],[/^(cadeau|lanterne)/,6],[/^sapin_fete/,18],[/^fourneau/,28],[/^(engrenage|caisson|bras|tuyau)/,12],[/^charrette/,16],[/^(caisse|tonneau)/,7]],ombreDe={};
@@ -61,7 +61,14 @@ const estMur=(x,y)=>{if(x<0||y<0||x>=W||y>=HT)return false;const k=y*W+x;return 
 const teint=(c,k)=>(255<<24)|(Math.min(255,((c>>16)&255)*k)<<16)|(Math.min(255,((c>>8)&255)*k)<<8)|Math.min(255,(c&255)*k);
 const ondeM=(x,y,n)=>{const a=Math.floor(x/n),b=Math.floor(y/n),u=x/n-a,v=y/n-b,m=(p,q,t)=>p+(q-p)*t*t*(3-2*t);return m(m(grainM(a,b),grainM(a+1,b),u),m(grainM(a,b+1),grainM(a+1,b+1),u),v)};
 const auFort=(x,y)=>mission.type==='fort'&&Math.abs(x-FX)<FL+4&&Math.abs(y-FY)<FH+4;
-function hautMur(x,y){if(auFort(x,y))return 10;const bas=voies&&voies.places.some(p=>x>p.x-6&&x-p.x<44&&Math.abs(y-p.y)<34);const h=4+ondeM(x+7,y+3,11)*15+grainM(x>>1,y>>1)*2.4;return Math.round(Math.min(bas?6:HM,h))}
+// Les forts (0.47.0, demande de Jérôme : chacun le sien, le dernier épique) : bâtis d'avance par outils/debout_forts.py, posés en six pièces (le sol, quatre angles, le cœur) pour que les hommes passent devant et derrière
+// haut : où flotte le drapeau, au-dessus du centre ; feux : les brasiers des tours [droite, bas, hauteur], à l'écran
+const FORTS_D={redoute:{haut:68},fort:{},casemates:{haut:40},crete:{haut:84,feux:[[-62,-60,47],[62,-60,47],[-62,60,47],[62,60,47]]}},fortD=()=>mission.type==='fort'&&FORTS_D[mission.id];
+function dessinerFort(){const o=fortD();if(!o||!pileD||!enVue(FX,FY,190))return;const X=PX(FX,FY),Y=PY(FX,FY),im=fr().sombre&&imgS||imgD,p=(k,s)=>{const f=D['f_'+mission.id+'_'+k][0];if(f[2]<3)return;const q=[s,f,X-f[4],Y-f[5],1,f[3],0,X,Y,im];q[13]=1;pileD.push(q);if(im!==imgD){const r=q.slice();r[0]+=.01;r[4]=.5;r[9]=imgD;r[13]=1;pileD.push(r)}};   // la nuit les teinte à moitié seulement : on doit reconnaître son fort
+  p('sol',-1.1e5);p('hg',Y-22);p('hd',Y-22);if(o.haut)p('c',Y+17);p('bg',Y+63);p('bd',Y+63);
+  if(o.haut){const f=D.drapeau[(T*6|0)&3];const q=[Y+17.5,f,X-f[4],Y-o.haut-f[5],1,f[3],0,X,Y,imgD];q[13]=1;pileD.push(q)}
+  for(const[i,[a,b,h]]of(o.feux||[]).entries())empiler(Y+(b<0?-21:64),()=>dessinerFeu(g,3,X+a,Y+b-h+3,T,i))}
+function hautMur(x,y){if(auFort(x,y))return fortD()?0:10;const bas=voies&&voies.places.some(p=>x>p.x-6&&x-p.x<44&&Math.abs(y-p.y)<34);const h=4+ondeM(x+7,y+3,11)*15+grainM(x>>1,y>>1)*2.4;return Math.round(Math.min(bas?6:HM,h))}
 const BRIQUE_=['#54261d','#7e3a2a','#a04e38','#bd6c4e'].map(hex),ENDUIT_=['#7d6c58','#a8926f','#cbb48c','#e4d2ac'].map(hex);
 const mele=(a,b,k)=>{let r=255<<24;for(const s of[0,8,16])r|=Math.round(((a>>s)&255)*(1-k)+((b>>s)&255)*k)<<s;return r};
 function faceMur(x,y,z,z0){const X=HT-1-y,sol=z0-z,p=RAMP[PIERRE];   // sol : la hauteur au-dessus du sol
@@ -81,7 +88,7 @@ const cLis=document.createElement('canvas'),gLis=cLis.getContext('2d');cLis.widt
 function lisere(l,d){const X0_=PX(d.x,d.y)-56|0,Y0_=PY(d.x,d.y)-76|0;gLis.globalCompositeOperation='source-over';gLis.clearRect(0,0,112,112);for(const[,f,X,Y,,h,,,,src,q]of l)if(q===d)gLis.drawImage(src,f[0],f[1],f[2],h,X-X0_,Y-Y0_,f[2],h);gLis.globalCompositeOperation='source-in';gLis.fillStyle='#fff1c4';gLis.fillRect(0,0,112,112);g.globalAlpha=.92;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])g.drawImage(cLis,X0_+a,Y0_+b);g.globalAlpha=1}
 // Un dessin libre (flamme, incendie) rangé avec les autres à sa profondeur : ce qui est devant le cache, il cache ce qui est derrière (0.40.1, demande de Jérôme)
 function empiler(sol,f){pileD?pileD.push([sol,null,0,0,1,0,0,0,0,null,undefined,undefined,f]):f()}
-function poserDebout(){monterSol();poserMurs();const l=pileD;pileD=null;l.sort((a,b)=>a[0]-b[0]);
+function poserDebout(){monterSol();monterSaut();poserMurs();const l=pileD;pileD=null;l.sort((a,b)=>a[0]-b[0]);
   g.fillStyle='rgba(44,20,46,.34)';g.beginPath();for(const q of l){const r=q[6];if(!r)continue;const X=q[7]+r*.45,Y=q[8]+1;g.moveTo(X+r,Y);g.ellipse(X,Y,r,Math.max(2.4,r*.34),0,0,7)}g.fill();
   voileOr();const vus_=new Set();for(const q of l){if(q[12]){g.globalAlpha=1;q[12]();continue}const[,f,X,Y,a,h,,,,src,d,mat]=q;if(d&&!vus_.has(d)){vus_.add(d);lisere(l,d)}g.globalAlpha=a;if(mat){g.save();g.transform(...mat);g.drawImage(src,f[0],f[1],f[2],h,X,Y,f[2],h);g.restore()}else g.drawImage(src,f[0],f[1],f[2],h,X,Y,f[2],h)}g.globalAlpha=1;for(const f of dessus)f();dessus=[]}
 // Les portraits de la roue, debout eux aussi

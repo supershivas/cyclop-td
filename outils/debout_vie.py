@@ -87,20 +87,6 @@ def bobine(r,f):                                   # une roue vivante : elle fil
     if r not in(5,6,7): p.ell(x,-R,3.4*max(.7,a),3.6,BR); p.pt(x,-R-2,'#ffffff',1,2)
     else: p.ell(x,-R,2,2,AC)
     return F_(p)
-def fourneau(etat,f):                              # 0 entier, 1 fendu, 2 détruit
-    p=T_(84,104,42,92); BQ=('#4a2424','#7a3a30','#a85a44')
-    if etat==2:
-        p.poly([(-26,0),(-28,-14),(-16,-20),(-10,-12),(2,-24),(12,-10),(22,-16),(28,0)],BQ,omb=4,lum=2); p.lig([(-8,-14),(10,-26)],3,AC); [p.pt(-20+((i*37+f*5)%40),-3-(i*7)%12,['#ff9a2a','#c8481c','#ffe08a'][(i+f)%3],2) for i in range(9)]; return F_(p)
-    p.poly([(-26,0),(-28,-30),(-20,-46),(20,-46),(28,-30),(26,0)],BQ,omb=5,lum=2); d=ImageDraw.Draw(p.im)
-    for j in range(5,44,6):
-        for i in range(-24,24,8): x=i+(4 if (j//6)%2 else 0); w=26-max(0,j-30)*.5; abs(x)<w-3 and p.pt(x,-j,'#5a2a26',6)
-    for x in(-12,12): p.poly([(x-5,-45),(x-4,-70),(x+4,-70),(x+5,-45)],AC,omb=2); p.lig([(x-5,-70),(x+5,-70)],3,NO); [p.pt(x-3+math.sin(f*1.57+i)*2,-76-i*5-f,['#6a6270','#4a4452'][i%2],5-i,3) for i in range(3)]
-    p.lig([(-28,-31),(28,-31)],4,AC); [p.pt(x,-32,'#c8d0dc') for x in range(-24,26,8)]
-    p.poly([(-15,0),(-15,-16),(-10,-25),(10,-25),(15,-16),(15,0)],NO); p.poly([(-12,0),(-12,-15),(-8,-22),(8,-22),(12,-15),(12,0)],('#c8481c','#ff8a2a','#ffc83c'),ink=0)
-    for i in range(6): x=-10+i*4; h=8+[3,7,1,5][(i+f)%4]; p.poly([(x-2,0),(x,-h),(x+3,0)],('#ffb23c','#ffe08a','#ffffff'),ink=0)
-    p.ell(0,-38,5,5,AC); p.lig([(0,-38),(math.cos(f*1.2-2)*4,-38+math.sin(f*1.2-2)*4)],1.4,RG,ink=0)
-    if etat: d.line([(24,40),(30,54),(26,62),(34,76)],fill=rgb('#ffb23c'),width=2); d.line([(58,44),(52,56),(60,68)],fill=rgb('#ff7a2a'),width=2)
-    return F_(p)
 def tuyau(g,f): p=T_(50,44,25,36); p.lig([(-18,0),(-18,-16),(-4,-22),(16,-22),(16,0)],6,[AC,RO][g%2],omb=2); [p.lig([(x-4,y),(x+4,y)],2.4,NO) for x,y in((-18,-4),(16,-6))]; p.lig([(-3,-26),(-3,-18)],2.4,NO); [p.pt(-4+math.sin(f*1.57+i)*2,-30-i*3-f,'#b8b0c0',4-i,2) for i in range(3)]; return F_(p)
 def engrenage(g,f):
     p=T_(48,46,24,38); R=[13,10][g%2]; t=f*.196*(1 if g%2 else -1); C=[JA,RO][g%2]; p.poly([(-9,0),(-4,-R),(4,-R),(9,0)],NO)
@@ -121,4 +107,4 @@ def ajouter(A,VAR,PLAT,feuille):
     for n,(fn,k) in {'cadeau':(cadeau,3),'guirlande':(guirlande,2),'bonhomme':(bonhomme,2),'tas_neige':(tas_neige,1),'tuyau':(tuyau,2),'engrenage':(engrenage,2),'caisson':(caisson,3),'bras':(bras,1),'lingot':(lingot,2),'piece':(piece,3)}.items(): A[n]=[fn(g,f) for g in range(k) for f in range(4)]; VAR[n]=k
     A['sapin_fete']=[sapin_fete(g,f,feuille) for g in(0,1) for f in range(4)]; VAR['sapin_fete']=2; PLAT|={'piece','lingot'}
     v=lambda r:2 if 9<r<15 else 1 if r in(15,0,1,7,8,9) else 0; A['e_bonhomme']=[(mir if r in(7,8,9) else lambda s:s)(bonhomme_geant(v(r),f)) for r in range(16) for f in(0,1)]; A['ep_bonhomme']=[tas_neige(0,0)]*8
-    A['e_robot']=[robot(r,f) for r in range(8) for f in range(4)]; A['m_robot']=[robot(r,f,1) for r in range(8) for f in range(4)]; A['e_bobine']=[bobine(r,f) for r in range(8) for f in range(4)]; A['fourneau']=[fourneau(e,f) for e in(0,1,2) for f in range(4)]
+    A['e_robot']=[robot(r,f) for r in range(8) for f in range(4)]; A['m_robot']=[robot(r,f,1) for r in range(8) for f in range(4)]; A['e_bobine']=[bobine(r,f) for r in range(8) for f in range(4)]

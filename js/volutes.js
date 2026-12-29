@@ -19,7 +19,7 @@ function fumees_(dt){
   // les feux : plus ils sont gros, plus la colonne est noire et haute
   const feu=(cle,x,y,t,h=0)=>{if(!enVue(x,y,110))return;for(let n=cadence(cle,[1.2,2,3,3.6,4.4][t],dt);n>0;n--)fumer('noire',x,y,{r:[2.6,3.6,5,6.4,8][t],vy:-22-t*5,chaud:.34,vie:.75+t*.14,etal:2+t*1.6},-[6,12,20,30,42][t]*.8-h)};
   let k=0;for(const d of decor)if(d.n==='feu')feu('d'+k++,d.x,d.y,tailleFeu(d.x,d.y));k=0;for(const t of arbres)if(t.feu&&k<26)feu('a'+k++,t.x,t.y,3,8);k=0;for(const f of feux)feu('f'+k++,f.x,f.y,f.t>6?2:f.t>2.5?1:0);
-  fumeeMeche();
+  fumeeMeche();fumeeSaut();
   for(const d of decor)if(d.n==='char'||/^ep_/.test(d.n)&&!neige_)if(enVue(d.x,d.y,60))for(let n=cadence('e'+(d.x|0)+(d.y|0),1.1,dt);n>0;n--)fumer('noire',d.x,d.y,{r:4,vy:-18,vie:.7},-20);
   // les bouches à feu, une bouffée dans l'axe du tir
   if(!neige_)for(const d of defs){const t=depuis(d.tire);if(t<.1&&fuR['t'+d.k]!==d.tire&&/^(canon|schneider|crapouillot)$/.test(d.id)&&enVue(d.x,d.y,50)){fuR['t'+d.k]=d.tire;const l=d.id==='crapouillot'?6:24,c=Math.cos(d.a),s=Math.sin(d.a);fumer('blanche',d.x+c*l,d.y+s*l,{n:d.id==='crapouillot'?5:8,r:4.6,vx:-s*95,vy:d.id==='crapouillot'?-70:c*95-8,vie:.62,etal:5},-7)}}
@@ -33,7 +33,7 @@ function fumees_(dt){
   for(const v of volt_){v.t+=dt;v.x+=v.vx*dt;v.z+=v.vz*dt;v.vz-=190*dt;if(v.z<0&&v.vz<0){v.z=0;v.vz*=-.32;v.vx*=.5;v.y+=1;if(v.vz<9){v.vz=0;v.vx=0;v.pose??=v.t}}}volt_=volt_.filter(v=>v.t<2.2);
   for(const d of defs)if(DEFENSES[d.id].roues&&(d.va||d.m)&&enVue(d.x,d.y,40))for(let n=cadence('r'+d.k,3,dt);n>0;n--)fumer(sol_,d.x-Math.cos(d.cap)*14,d.y-Math.sin(d.cap)*14,{r:3.4,vie:.5});
   if(!neige_){for(const d of defs)if(DEFENSES[d.id].roues)echapper(d.id,'d'+d.k,d.x,d.y,d.cap,dt,d.va||d.m);camions.forEach((c,i)=>echapper('camion','c'+i,c.x,c.y,c.a||0,dt,1))}
-  for(const f of fours)if(enVue(f.x,f.y,130))for(let n=cadence('o'+f.s,f.mort?3:7,dt);n>0;n--){const q=n&1?-12:12;f.mort?fumer('noire',f.x,f.y,{r:7,vy:-20,chaud:.5,etal:16},-10):fuG.emettre('noire',FXx(f.x,f.y)+q,f.x-64,{r:5,vy:-34,chaud:.45,vie:.9})}
+  for(const f of fours)if(enVue(f.x,f.y,130))for(let n=cadence('o'+f.s,f.mort?4:9,dt);n>0;n--){f.mort?fumer('noire',f.x,f.y,{r:7,vy:-20,chaud:.5,etal:16},-10):fuG.emettre('noire',FXx(f.x,f.y)+(alea2()-.5)*9,f.x-95,{r:6,vy:-30,vx:34,chaud:.7,vie:.95,etal:4})}
   // l'écran de fumée et le gaz : la simulation dit où, les volutes font le reste
   for(const[i,r]of rideaux.entries())if(enVue(r.x,r.y,130)&&r.t>1.2)for(let n=cadence('w'+i,r.d-r.t<.6?90:26,dt);n>0;n--){const a=fuG.al()*6.28,l=Math.sqrt(fuG.al())*r.r*.92;fumer('blanche',r.x+Math.cos(a)*l*.8,r.y+Math.sin(a)*l,{r:11,vie:1.25,vy:-3})}
   k=0;for(const z of gazs){k++;if(z.t>1.5&&enVue(z.x,z.y,40))for(let n=cadence('g'+k,1.5,dt);n>0;n--)fumer('gaz',z.x,z.y,{r:9,etal:12,vie:.9,vx:-vent.v*14,vy:vent.l*8})}

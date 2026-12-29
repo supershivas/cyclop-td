@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.47.0 — 2026-12-29
+- Chaque fort a le sien : palissade de rondins et tour de guet à la redoute, étoile de pierre sous la neige au fort, bunkers et coupoles d'acier aux casemates. La dernière crête devient une citadelle : deux enceintes, quatre tours à feu, un donjon.
+- L'infirmière : son cœur grossit, éclate, et l'onde rose soigne toute la ligne. Deux unités perdues se relèvent, avec leur niveau (trois au niveau 2, quatre au niveau 4), et toujours deux cœurs de plus.
+- Le costaud bondit au milieu du plus gros groupe, même loin de lui. Le sol ondule et se fend, les ennemis volent.
+- Le costaud et le char Schneider arrivent pour la septième mission, l'infirmière pour la sixième.
+- Des uhlans galopent au col, au saillant et à la redoute.
+- L'usine a de vrais hauts fourneaux : briques, cercles de fer, monte-charge, coulée de métal, et une vraie fumée. Ils se fendent, puis s'écroulent.
+
 ## 0.46.0 — 2026-12-29
 - Le dynamiteur a un nouveau pouvoir, la Grande mèche : une étincelle court sous les ennemis, figés de peur, et sept paquets de dynamite sautent l'un après l'autre. Un paquet de plus par niveau.
 - Avant, son pouvoir ne faisait rien du tout pendant les deux premières missions où on l'avait.

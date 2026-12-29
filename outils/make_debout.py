@@ -329,9 +329,15 @@ def decor():
     A['barbele']=[barbele(i) for i in range(4)];A['barbele_bas']=[barbele(i,1) for i in range(3)]
     import debout_vie; debout_vie.ajouter(A,VAR,PLAT,feuille)
     import debout_sacs; debout_sacs.ajouter(A)
+    import debout_forts; debout_forts.ajouter(A)
     A['t_rail']=[rail(0)];A['t_rail_bas']=[rail(1)]
 if __name__=='__main__':
-    hommes();pieces();decor(); vus={}; L=[]
+    if len(sys.argv)>2 and sys.argv[1]=='--seul':     # make_debout.py --seul debout_forts : ne refait que ce module, le reste vient de l'atlas en place (trois minutes de gagnées)
+        ici=os.path.dirname(os.path.abspath(__file__)); t=open(ici+'/../js/debout-atlas.js',encoding='utf8').read(); D_=json.loads(t[t.index('{'):t.rindex('}')+1]); P0=Image.open(io.BytesIO(base64.b64decode(D_['img'].split(',')[1]))).convert('RGBA')
+        for n,l in D_['frames'].items(): A[n]=[(P0.crop((f[0],f[1],f[0]+f[2],f[1]+f[3])),f[4],f[5]) for f in l]
+        VAR.update(D_['var']); PLAT|=set(D_['plat']); __import__(sys.argv[2]).ajouter(A); sys.argv=sys.argv[:1]
+    else: hommes();pieces();decor()
+    vus={}; L=[]
     for n,l in A.items():
         for i,(im,ox,oy) in enumerate(l):
             b=im.getbbox() or (0,0,1,1); c=im.crop(b); k=(c.size,c.tobytes()); 

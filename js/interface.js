@@ -548,8 +548,8 @@ document.addEventListener('visibilitychange',()=>{S.vol();if(document.hidden&&et
 /* ---------- boucle : pas fixe, dessin libre ---------- */
 let dernier=0,reste=0;const PAS=1/60;
 // Pendant la salve de la tireuse, le monde ralentit et la vue glisse vers ce qu'elle vise
-const allure=()=>hero&&hero.salve?HEROS.tireuse.pouvoir.lent:mecheVive()?HEROS.dynamiteur.pouvoir.lent:vitesse||1;
-function suivreSalve(dt){const s=hero&&hero.salve||mecheVive()&&{l:hero.meche.l,n:hero.meche.l.length},d=s&&leHeros();if(!d||!s.n)return;let x=d.x,y=d.y;for(const e of s.l)if(e){x+=e.x/s.n;y+=e.y/s.n}const k=Math.min(1,dt*5);cam.x+=(HT-1-y/2-vw/2-cam.x)*k;cam.y+=(x/2-vh/2-cam.y)*k;borner()}
+const allure=()=>hero&&hero.salve?HEROS.tireuse.pouvoir.lent:mecheVive()?HEROS.dynamiteur.pouvoir.lent:sautVif()?HEROS.costaud.pouvoir.lent:soinVif()?HEROS.infirmiere.pouvoir.lent:vitesse||1;
+function suivreSalve(dt){const s=hero&&hero.salve||mecheVive()&&{l:hero.meche.l,n:hero.meche.l.length}||sautVif()&&{l:[hero.saut],n:1}||hero&&hero.soin&&!hero.soin.boum&&{l:[hero.soin],n:1},d=s&&leHeros();if(!d||!s.n)return;let x=d.x,y=d.y;for(const e of s.l)if(e){x+=e.x/s.n;y+=e.y/s.n}const k=Math.min(1,dt*5);cam.x+=(HT-1-y/2-vw/2-cam.x)*k;cam.y+=(x/2-vh/2-cam.y)*k;borner()}
 function avancer(dt){manette(dt);
   if(!pause&&etat==='jeu'&&mode==='clavier'){const x=(K.ArrowRight||K.KeyD?1:0)-(K.ArrowLeft||K.KeyA?1:0),y=(K.ArrowDown||K.KeyS?1:0)-(K.ArrowUp||K.KeyW?1:0);if(x||y){cam.x+=x*360*dt;cam.y+=y*360*dt;borner()}}
   if((etat==='jeu'||etat==='fini')&&!pause&&!arret){suivreSalve(dt);reste=Math.min(reste+dt*(phase==='prep'?1:allure()),.2);while(reste>=PAS){reste-=PAS;tick(PAS)}}else if(etat==='titre')T+=dt;   // la pause entre deux vagues dure 35 vraies secondes, même en x2 ou x3

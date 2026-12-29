@@ -85,7 +85,7 @@ SCENES_EV.foudre={
   g.drawImage(q.c,0,0)}};
 // Un éclair : une ligne brisée, toujours la même pour un même coup, avec ses branches
 function eclairB(x0,y0,x1,y1,s){const P=[[x0,y0]],n=Math.max(4,Math.abs(y1-y0)/13|0);for(let i=1;i<n;i++){const k=i/n;P.push([x0+(x1-x0)*k+(hs(s,i)-.5)*30*(1-k*.6),y0+(y1-y0)*(k+(hs(s,i+50)-.5)*.5/n)])}P.push([x1,y1]);return P}
-function traitB(P,l){for(const[w,c]of l){g.fillStyle=c;for(let i=1;i<P.length;i++){const[a,b]=P[i-1],[u,v]=P[i],n=Math.max(1,Math.ceil(Math.max(Math.abs(u-a),Math.abs(v-b))));for(let k=0;k<=n;k++)g.fillRect(Math.round(a+(u-a)*k/n-w/2),Math.round(b+(v-b)*k/n-w/2),w,w)}}}
+function traitB(P,l,G=g){for(const[w,c]of l){G.fillStyle=c;for(let i=1;i<P.length;i++){const[a,b]=P[i-1],[u,v]=P[i],n=Math.max(1,Math.ceil(Math.max(Math.abs(u-a),Math.abs(v-b))));for(let k=0;k<=n;k++)G.fillRect(Math.round(a+(u-a)*k/n-w/2),Math.round(b+(v-b)*k/n-w/2),w,w)}}}
 let lueurB=null;const hautF=c=>c.def?22:ENNEMIS[c.o.t]?.lourd?hauteurDe(c.o.t)*.8:18;
 SCENES_EV.foudre.nuit=v=>{if(!lueurB){lueurB=toileA(260,220);for(let y=0;y<220;y++)for(let x=0;x<260;x++){const k=Math.floor((1-Math.hypot((x-130)/130,(y-110)/110)-(liB(16,x,y)-.5)*.1)*6+tramB(x,y)*.8);if(k>0)lueurB.o[y*260+x]=rgbB(Math.min(190,k*36),'#b8b0ff')}lueurB.x.putImageData(lueurB.im,0,0)}
   const arcs=(X,Y,r,h,n)=>{const f=T*14|0;for(let i=0;i<n;i++){if(hs(i,f)>.62)continue;const a=hs(i,f+1)*6.283,P=[[X+Math.cos(a)*r,Y-h*hs(i,f+2)]];for(let k=1;k<4;k++)P.push([P[k-1][0]+(hs(i*7+k,f)-.5)*r*.95,P[k-1][1]+(hs(i*7+k,f+3)-.5)*h*.6]);traitB(P,[[2,'#6a58ff'],[1,'#f2f4ff']])}};

@@ -60,6 +60,10 @@ const SONS=(()=>{
     foudre:[1,()=>{const l=[];for(let i=0;i<14;i++)l.push([env(pb(ph(bruit_(.05),700),2400),.001,.008),.15+i*.03,i*.045+r(0,.03)]);return niveau(mix(...l,[vague_(pb(bruit_(2.2),150),.5,1.4),1.6]),.6)}],
     traineau:[1,()=>{const l=[],n=[587.3,880,1174.7,880];for(let i=0;i<20;i++)l.push([bois(n[i&3]*r(.995,1.005),.05),(i&1?.45:.8)*(1-i/30),i*.16+(i&1?.02:0)]);return niveau(mix(...l,[vague_(air(3.2,440,50),1,1.8),.25]),.42)}],
     coulee:[1,()=>{const l=[];for(let i=0;i<12;i++)l.push([bois(150+(i&1)*22,.02),.4,i*.13]);return niveau(mix(...l,[peau(58,.25),1.2,1.75],[vague_(pb(ph(bruit_(3.2),90),t=>300+260*Math.min(1,t)),.4,1.8),1.2,2.2]),.64)}],
+    // l'infirmière (0.47.0) : un cœur qui bat, puis un accord qui s'ouvre ; le costaud : le sol qui se fend
+    secours:[1,()=>{const l=[];[0,.36,.66,.9].forEach((t,i)=>l.push([peau(73+i*6,.16),.8+i*.12,t],[peau(98+i*8,.1),.5,t+.11]));return niveau(mix(...l,[vague_(air(1.9,293.7,24),1.4,.4),.35]),.6)}],
+    eclot:[1,()=>{const d=2.4,c=(f,g,t)=>[vague_(mix([air(d-t,f,20),.8],[onde(d-t,f*.985,f,.1),.6]),.1,1.5),g,t];return niveau(mix([peau(73,.3),1.1],c(146.8,1,0),c(220,.8,.06),c(293.7,.6,.12),c(370,.4,.2),[bois(587.3,.14),.3,.05]),.6)}],
+    coup:[2,()=>{const l=[];for(let i=0;i<13;i++)l.push([bois(r(110,300),.02),r(.1,.3),.06+r(0,.7)]);return niveau(mix([explosion(2,1500,38,.36),1.3],[env(onde(1.2,120,34,.09),.004,.3),1],[peau(55,.35),1],...l),.95)}],
     // un bouton (0.44.1, demande de Jérôme : minimaliste) : un petit coup de bois, sec et doux
     touche:[3,()=>niveau(bois(293.7*r(.98,1.02),.016),.5)],
     // l'illustration d'une mission arrive (0.44.1, demande de Jérôme) : l'image file, frappe, une corne grave s'ouvre, puis un tambour de marche s'éloigne

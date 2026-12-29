@@ -159,7 +159,7 @@ let halo_=null;
 function lueurs(){if(!tq&&!eclairs.length&&!feux.length&&!lanterne)return;
   if(!halo_){halo_=document.createElement('canvas');halo_.width=halo_.height=64;const x=halo_.getContext('2d'),r=x.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'#fff0b8');r.addColorStop(.25,'#ffb84a');r.addColorStop(.6,'#8a2c0c');r.addColorStop(1,'#000');x.fillStyle=r;x.fillRect(0,0,64,64)}
   g.globalCompositeOperation='lighter';const un=(x,y,r,a)=>{if(!enVue(x,y,r))return;g.globalAlpha=a;g.drawImage(halo_,PX(x,y)-r|0,PY(x,y)-r|0,r*2|0,r*2|0)};
-  const jour_=tq&&nuit()<.3&&!fr().noir?.55:1;if(!mission.neige)for(const e of eclairs)un(e.x,e.y,e.r*.9,Math.min(.62,e.t*2.1)*(e.r>60?1:.6)*jour_);for(const f of feux)un(f.x,f.y,24,.26+.05*Math.sin(T*7+f.s*2));if(tq)lueursFeu(un);g.globalAlpha=1;g.globalCompositeOperation='source-over'}
+  const jour_=tq&&nuit()<.3&&!fr().noir?.55:1;if(!mission.neige)for(const e of eclairs)un(e.x,e.y,e.r*.9,Math.min(.62,e.t*2.1)*(e.r>60?1:.6)*jour_);for(const f of feux)un(f.x,f.y,24,.26+.05*Math.sin(T*7+f.s*2));if(tq){lueursFeu(un);const o=fortD();if(o&&o.feux)for(const[i,[a,b,h]]of o.feux.entries())un(FX+b-h-8,FY-a,46+Math.sin(T*9+i*2)*3,.42)}g.globalAlpha=1;g.globalCompositeOperation='source-over'}
 // Des mottes et des braises jaillissent de l'explosion et retombent
 function gerbe(f){const k=f.t/8;if(k>1)return;const X=PX(f.x,f.y),Y=PY(f.x,f.y);for(let i=0;i<9;i++){const a=i*.7+f.x,r=(10+i%3*8)*Math.sqrt(k),h=Math.sin(k*PI)*(8+i%4*5);g.fillStyle=i%3?'#3a2718':k<.5?'#fff0b8':'#ff8a3a';const q=i%3===1&&k<.7?2:1;g.fillRect(X+Math.cos(a)*r|0,Y+Math.sin(a)*r*.7-h|0,q,q)}}
 function dessinerCharge(){for(const[i,h]of charge.h.entries()){if(h.d>0||!enVue(h.x,h.y))continue;qui_(h.k);const u=h.etat===0?h.t/CHARGE.grimpe:h.etat===4?1-h.t/.3:1,saut=u<1?Math.sin(u*PI)*5:0;
@@ -183,13 +183,13 @@ function dessinerAuras(){const h=leHeros();if(!h||!AURAS[h.id])return;const A=AU
 // Cri de guerre : l'aura des animés, de grandes langues de feu derrière chaque unité pendant tout le pouvoir
 function flammes(d,R){const X=PX(d.x,d.y),Y=PY(d.x,d.y),n=T*9|0;for(let i=0;i<13;i++){const u=(i/12)*2-1,b=Math.sqrt(1-u*u),x=X+u*R|0,H=(12+b*R*.95+bruitI(i*7+n*13)*11)|0,bas=Y+b*R*.35|0;for(const[c,k,w]of[['#7a1c14',1.08,7],['#ff6a20',1,5],['#ffc83c',.78,3],['#fffbd8',.5,1]]){const q=H*k|0;g.fillStyle=c;g.fillRect(x-(w>>1),bas-q,w,q);if(w>1)g.fillRect(x-(w>>2),bas-q-3,Math.max(1,w>>1),3)}}}
 // Le héros : un cercle d'or à ses pieds pour le retrouver d'un coup d'œil
-function dessinerHeros(d,fantome){const c=DEFENSES[d.id],X=PX(d.x,d.y),Y=PY(d.x,d.y),t=depuis(d.tire),va=d.va||d.m,a=va?d.cap:d.cible?d.a:regard(d.cap??-PI/2,d.k);
+function dessinerHeros(d,fantome){if(!fantome&&herosSaut(d))return;const c=DEFENSES[d.id],X=PX(d.x,d.y),Y=PY(d.x,d.y),t=depuis(d.tire),va=d.va||d.m,a=va?d.cap:d.cible?d.a:regard(d.cap??-PI/2,d.k);
   g.fillStyle='rgba(20,14,6,.4)';cercle(X,Y+1,12,30,2);g.fillStyle='#ffd979';cercle(X,Y,12,30,2);
   let n=c.sprite+'_marche',k=dE(a)*4;if(va)k=dE(d.cap)*4+(Math.floor(d.p)&3);else if(d.cible||t<1){n=c.sprite+'_tir';k=dE(d.a)*2+(t<.14?1:0)}
   spr(n,k,d.x,d.y);if(tq&&cadeaux.bonnet&&!fantome&&D[n]){const[u,v]=teteDe(n,k),r=va?dE(d.cap):n.endsWith('_tir')?dE(d.a):dE(a);spr('bonnet',bonnetDe(r,(T*3|0)&(va?1:0)),d.x+.4,d.y,u,v)}
   if(d.id==='tireuse'&&n.endsWith('_tir')&&!fantome)flammeH(n,k,2,d.x,d.y,t)}
 // Coup de tonnerre : un anneau qui s'ouvre d'un trait, et des étoiles qui tournent au-dessus des étourdis
-function dessinerOnde(){const d=leHeros(),t=d?depuis(d.onde):9,D=d&&AURAS[d.id]?.9:.45;if(t<D){const r=(D>.5?460:onde(hero.niv))*Math.sqrt(t/D),X=PX(d.x,d.y),Y=PY(d.x,d.y);g.globalAlpha=1-t/D;g.lineWidth=5;g.strokeStyle='#140a18';g.beginPath();g.arc(X,Y,r,0,7);g.stroke();g.lineWidth=3;g.strokeStyle=(AURAS[d.id]||['','#ffe9a0'])[1];g.stroke();g.globalAlpha=1}
+function dessinerOnde(){const d=leHeros(),t=d&&d.id==='capitaine'?depuis(d.onde):9,D=d&&AURAS[d.id]?.9:.45;if(t<D){const r=(D>.5?460:onde(hero.niv))*Math.sqrt(t/D),X=PX(d.x,d.y),Y=PY(d.x,d.y);g.globalAlpha=1-t/D;g.lineWidth=5;g.strokeStyle='#140a18';g.beginPath();g.arc(X,Y,r,0,7);g.stroke();g.lineWidth=3;g.strokeStyle=(AURAS[d.id]||['','#ffe9a0'])[1];g.stroke();g.globalAlpha=1}
   for(const e of ennemis)if(e.sonne>0&&!e.mort&&enVue(e.x,e.y,20))for(let i=0;i<3;i++){const a=T*4+i*2.1,X=PX(e.x,e.y)+Math.cos(a)*7|0,Y=PY(e.x,e.y)-(tq?hauteurDe(e.t)+2:11+(ENNEMIS[e.t].r||0)*.4)+Math.sin(a)*2.5|0;g.fillStyle='#140a18';g.fillRect(X-1,Y-1,4,4);g.fillStyle='#ffe05a';g.fillRect(X,Y,2,2)}}
 // Rassemblement : deux petits chevrons d'or au-dessus de chaque pièce, immobiles, le temps du pouvoir
 // Un niveau gagné : une colonne d'or, un anneau au sol, des étincelles qui montent. Le mot « Niveau 3 ! » est du DOM (suivreNiveau)
@@ -398,9 +398,9 @@ function dessinerVisee(){const s=hero&&hero.salve,d=s&&leHeros();if(!d)return;co
 let tGoutte=0;
 function rendre(dt){
   const sx=sec&&secousse?Math.round((alea2()-.5)*2*secousse):0,sy=sec&&secousse?Math.round((alea2()-.5)*2*secousse):0,gc={x:cam.x,y:cam.y};cam.x=Math.round(cam.x)+sx;cam.y=Math.round(cam.y)+sy;
-  dtR=pause?0:Math.min(.05,dt)*allure();if(!pause)voileS=clamp(voileS+(hero&&hero.salve||mecheVive()?dt*5:-dt*2.6),0,1);repeindre(90);dessinerSol();
-  tq=deboutPour();budgetA=pause?30:9;vivre(dtR);if(tq){teinter();pileD=[];dessus=[];traces();dessinerBetes();dessinerMeche()}fumees_(tq?dtR:0);
-  for(const d of decor){if(tq&&evc&&d.n==='tourelle'&&evc.n==='tourelle'&&d.x===evc.x&&d.y===evc.y)continue;if(enVue(d.x,d.y,40))spr(d.n,d.anime?T*6|0:d.i,d.x,d.y);if(!d.anime)voisins(d,(x,y)=>spr(d.n,d.i,x,y))}
+  dtR=pause?0:Math.min(.05,dt)*allure();if(!pause)voileS=clamp(voileS+(hero&&hero.salve||mecheVive()||soinVif()||sautVif()?dt*5:-dt*2.6),0,1);repeindre(90);dessinerSol();
+  tq=deboutPour();budgetA=pause?30:9;vivre(dtR);if(tq){teinter();pileD=[];dessus=[];traces();dessinerBetes();dessinerMeche();dessinerSoin();dessinerSaut()}fumees_(tq?dtR:0);
+  for(const d of decor){if(tq&&evc&&d.n==='tourelle'&&evc.n==='tourelle'&&d.x===evc.x&&d.y===evc.y)continue;if(tq&&fortD()?.haut&&(d.n==='tourelle'||d.n==='drapeau')&&Math.abs(d.x-FX)<4&&Math.abs(d.y-FY)<14)continue;if(enVue(d.x,d.y,40))spr(d.n,d.anime?T*6|0:d.i,d.x,d.y);if(!d.anime)voisins(d,(x,y)=>spr(d.n,d.i,x,y))}
   for(const[i,q]of figurants.entries())if(enVue(q.x,q.y)){spr('ombre',0,q.x,q.y,2,3);spr('de_marche',dE(regard(PI/2,i))*4,q.x,q.y)}
   for(const m of morts)if(m.n==='rire')dessinerRire(m);else if(enVue(m.x,m.y,14)&&!(m.ap>T&&m.ap<T+1))spr(m.n,m.i,m.x,m.y);
   if(etat==='jeu'&&!pause)dessinerRoutes();
@@ -409,7 +409,7 @@ function rendre(dt){
   ombres();
   dessinerPonts();
   for(const c of camions)if(enVue(c.x,c.y)){spr('camion',dE(c.a),c.x,c.y);jauge(PX(c.x,c.y),PY(c.x,c.y)-19,c.pv/CAMION.pv,18)}
-  gueules_=[];if(tq)solEv();dessinerPlaces();dessinerPertes();dessinerFours();dessinerAuras();for(const d of defs)if(enVue(d.x,d.y)){const n=pileD?pileD.length:0;dessinerDef(d);if(pileD&&!DEFENSES[d.id].trait)for(let i=n;i<pileD.length;i++)if(!pileD[i][12])pileD[i][10]=d}
+  gueules_=[];if(tq){solEv();dessinerFort()}dessinerPlaces();dessinerPertes();dessinerFours();dessinerAuras();for(const d of defs)if(enVue(d.x,d.y)){const n=pileD?pileD.length:0;dessinerDef(d);if(pileD&&!DEFENSES[d.id].trait)for(let i=n;i<pileD.length;i++)if(!pileD[i][12])pileD[i][10]=d}
   for(const v of ennemis)if(enVue(v.x,v.y,80)){const q=T-v.ne,k=q>=0&&q<2.4?(1-q/2.4)*64:0,e=k&&v.y<120?Object.create(v,{y:{value:v.y-k}}):v,c=ENNEMIS[e.t],i=dE(e.a);qui_(v.k*31.7%1);if(!c.r)spr('ombre',0,e.x,e.y,2,3);
     if(e.c>0&&!(e.tenu>0)&&COUCHE[e.t])spr(COUCHE[e.t]+'_rampe',i*4+(e.k*4|0),e.x,e.y);else if(c.lourd){const ph=phaseDe(e),br=c.geant&&ph>0,ab=ph&&(F[c.sprite+'_'+ph]?'_'+ph:F[c.sprite+'_x']?'_x':'')||'';spr(c.sprite+ab,e.t==='colosse'?dS(e.a):dS(e.a)*2+(Math.floor(e.p)&1),e.x,e.y,0,c.geant&&!e.stop&&(T*10&1)?1:0);if(e.t==='colosse')spr('e_colosse_t',dS(e.vise??e.a),e.x,e.y);if(c.geant)for(let q=0;q<(br?3:1);q++){const[a,b]=coin(e.a,-c.r*1.1,(q-1)*9);spr(br?'fumee':'vapeur',(T*3+q|0)%4,e.x+a,e.y+b,0,-((T*14+q*7)%16))}}else{
       const t=depuis(e.tire),tenu=e.tenu>0&&!c.r,k=tenu?(T*3+e.k*9)%1:0,[a,b]=tenu?coin(e.a,k<.3?3:0,0):[0,0];   // au contact, il se fend

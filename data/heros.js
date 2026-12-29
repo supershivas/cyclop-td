@@ -13,11 +13,13 @@ const HEROS={
  dynamiteur:{nom:'Le dynamiteur',m:4,place:'derrière tes soldats : il lance par-dessus.',txt:'Il lance des bâtons de dynamite dans les groupes, même derrière un mur.',phrase:'« Bouchez-vous les oreilles ! »',
   pouvoir:{nom:'Grande mèche',txt:'Sept paquets de dynamite sautent l’un après l’autre, sous les ennemis.',attente:40,ic:'botte',paquets:7,R:17,deg:46,loin:250,pose:.95,prep:1.45,pas:.13,lent:.55},
   prix:0,r:118,min:20,cad:4,deg:30,R:14,courbe:1,tour:4,z:1.7,pv:150,ecart:9,mobile:1,heros:1,v:27,max:1,sprite:'h_dynamiteur'},
- infirmiere:{nom:'L’infirmière',m:6,f:1,place:'près de tes soldats : son halo les soigne.',txt:'Son halo rose soigne tes soldats. +1 cœur après chaque vague.',phrase:'« Personne ne reste derrière. »',
-  pouvoir:{nom:'Secours',txt:'Rend 2 cœurs tout de suite, et répare toute la ligne.',attente:60,ic:'i_vie'},
+ infirmiere:{nom:'L’infirmière',m:5,f:1,place:'près de tes soldats : son halo les soigne.',txt:'Son halo rose soigne tes soldats. +1 cœur après chaque vague.',phrase:'« Personne ne reste derrière. »',
+  // 0.47.0. releve : les unités perdues qu'elle remet debout, une de plus tous les deux niveaux ; prep : l'instant où le cœur éclate ; vite : la vitesse de l'onde, qui soigne en passant
+  pouvoir:{nom:'Secours',txt:'Son cœur éclate : 2 cœurs de plus, tout le monde soigné, et 2 unités perdues se relèvent.',attente:60,ic:'i_vie',coeurs:2,releve:2,prep:1.05,vite:330,loin:660,lent:.6},
   prix:0,r:96,cad:1,deg:0,tour:4,z:1.7,pv:140,ecart:9,mobile:1,heros:1,v:30,max:1,sprite:'h_infirmiere'},
- costaud:{nom:'Le costaud',m:8,place:'devant : il arrête tout le monde.',txt:'Il arrête six ennemis à la fois et les assomme à coups de poing.',phrase:'« Ils ne passeront pas par ici. »',
-  pouvoir:{nom:'Coup de tonnerre',txt:'Frappe le sol : tout le monde recule, étourdi pendant 4 secondes.',attente:40,ic:'i_poing'},
+ costaud:{nom:'Le costaud',m:6,place:'devant : il arrête tout le monde.',txt:'Il arrête six ennemis à la fois et les assomme à coups de poing.',phrase:'« Ils ne passeront pas par ici. »',
+  // 0.47.0. loin : jusqu'où il saute ; elan et vol : les secondes avant de quitter le sol, puis en l'air ; onde() donne le rayon
+  pouvoir:{nom:'Coup de tonnerre',txt:'Il bondit au milieu des ennemis et fend le sol. Ils volent, étourdis 4 secondes.',attente:40,ic:'i_poing',loin:230,elan:.5,vol:.55,deg:24,sonne:4,lent:.55},
   prix:0,r:27,cad:.8,deg:36,tour:7,z:1.7,pv:540,ecart:11,mobile:1,heros:1,poings:1,bloque:6,v:25,max:1,sprite:'h_costaud'}
 };
 // Expérience totale pour chaque niveau. Une victoire rapporte environ 35 points, une défaite une dizaine.
