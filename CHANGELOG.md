@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.46.0 — 2026-12-29
+- Le dynamiteur a un nouveau pouvoir, la Grande mèche : une étincelle court sous les ennemis, figés de peur, et sept paquets de dynamite sautent l'un après l'autre. Un paquet de plus par niveau.
+- Avant, son pouvoir ne faisait rien du tout pendant les deux premières missions où on l'avait.
+- Ses bâtons de dynamite font une plus grosse explosion, un peu plus souvent.
+- Les ennemis spécialisés tombent avec leurs habits et leur matériel : réservoir du lance-flammes, bouteille du gazier, sabre de l'officier, mitrailleuse, grenades, armure.
+- Les mines gratuites du bonus « Travail de nuit » apparaissent dès qu'on a le bonus.
+
 ## 0.45.0 — 2026-12-29
 - La tireuse d'élite a un nouveau pouvoir, « Balles d'or » : le terrain s'assombrit, le temps ralentit, un viseur se pose sur chaque cible, puis cinq balles partent l'une après l'autre. Une balle de plus à chaque niveau. Un char en demande trois ; un géant est seulement blessé.
 - Les ponts se rebâtissent sous nos yeux, en cinq étapes : les pieux, les trois bateaux, les poutres, les planches clouées une à une, puis les cordes. Les bâtisseurs ont un marteau, plus de fusil.

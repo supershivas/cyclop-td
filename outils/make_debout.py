@@ -293,6 +293,8 @@ def hommes():
         if n[0]!='d': k=Spec(s.tete,s.coat,s.pant,s.sac,s.mous,'rien',s.xyz,None,s.armc); A[n+'_canon']=[homme(k,'marche',f,r) for r in range(8) for f in range(4)]; A[n+'_charge']=[homme(k,'charge',f,r) for r in range(8) for f in range(3)]; A[n+'_sert']=[homme(k,'sert',f,r) for r in range(8) for f in range(4)]; A[n+'_leve']=[homme(k,'leve',0,r) for r in range(8)]; A[n+'_pelle']=[homme(k,'pelle',f,r) for r in range(8) for f in range(3)]; A[n+'_rampe']=[homme(s,'abri',f,r) for r in range(8) for f in range(4)]
     [A.update({n+'_chute':[chute(SP[n],f,r) for r in range(8) for f in range(3)]}) for n in('de','d16')]; import debout_couche; debout_couche.ajouter(A,SP)
     for n in('gazier','grenadier','officier','flamme','mitrailleur','cuirasse'): A['e_'+n]=[homme(SP['e_'+n],'marche',f,r) for r in range(8) for f in range(4)]
+    for n in('gazier','grenadier','officier','flamme','mitrailleur','cuirasse'): A['e_'+n+'_chute']=[chute(SP['e_'+n],f,r) for r in range(8) for f in range(3)]; A['e_'+n+'_mort']=[couche(SP['e_'+n],v,n) for v in range(8)]   # chacun tombe avec ses habits et son matériel (0.46.0)
+    import debout_meche; debout_meche.ajouter(A)
     A['e_grenadier_lance']=[homme(SP['e_grenadier'],'lance',0,r) for r in range(8)]; import debout_chevaux; debout_chevaux.ajouter(A,homme,Spec,couche)
     for h in('capitaine','tireuse','dynamiteur','infirmiere','costaud'): A['h_'+h+'_marche']=[heros(h,'marche',f,r) for r in range(8) for f in range(4)]; A['h_'+h+'_tir']=[heros(h,'tir',f,r) for r in range(8) for f in range(2)]
 def pieces():

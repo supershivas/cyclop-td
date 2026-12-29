@@ -27,6 +27,8 @@ const SONS=(()=>{
     // la salve de la tireuse : un coup sec, une note de bois qui monte de balle en balle ; et le petit cran du viseur qui se pose
     salve:[2,()=>niveau(mix([explosion(1.3,3400,88,.13),1],[bois(146.8,.2),.5,.01],[bois(293.7,.24),.35,.02]),.85)],
     mire:[2,()=>niveau(mix([bois(440,.022),1],[bois(220,.03),.6,.012]),.4)],
+    // la mèche du dynamiteur : elle grésille et se rapproche, sans note tenue
+    meche:[2,()=>{const d=2.6,x=ph(bruit_(d),900);let e=0;for(let i=0;i<x.length;i++){const t=i/FE;if(Math.random()<.0016)e=r(.5,1);e*=.9988;x[i]*=(.16+e)*(.35+.65*Math.min(1,t/1.8))*Math.min(1,t/.08)*Math.min(1,(d-t)/.25)}return niveau(mix([pb(x,2600),1],[bois(146.8,.12),.35]),.5)}],
     canon:[3,()=>explosion(1.1,3000*r(.9,1.1),74,.2)],
     mortier:[2,()=>niveau(mix([env(onde(.4,240*r(.95,1.05),105,.045),.004,.09),1],[env(pb(bruit_(.4),900),.004,.06),.9]),.6)],
     petit:[3,()=>explosion(1,1900*r(.85,1.15),82,.17)],gros:[3,()=>explosion(1.9,2500*r(.85,1.15),54,.36)],

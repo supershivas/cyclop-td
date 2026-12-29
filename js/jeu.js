@@ -97,22 +97,35 @@ function salveTick(dt){const s=hero&&hero.salve;if(!s)return;const d=leHeros(),P
   if(s.t>P.visee+s.n*P.cadence+.12)hero.salve=null}
 function pouvoir(){const n=refusPouvoir();if(n)return n;const h=HEROS[hero.id],d=leHeros();hero.t=h.pouvoir.attente*(1-.06*(hero.niv-1));
   if(hero.id==='capitaine'){hero.actif=T+8;d.onde=T;S.elan();ui.maj()}
-  if(hero.id==='dynamiteur'){minerDevant(5);S.pelle()}
+  if(hero.id==='dynamiteur')preparerMeche();
   if(hero.id==='infirmiere'){moral=Math.min(moralMax,moral+2);for(const q of defs)if(!DEFENSES[q.id].trait)q.pv=Math.min(st(q).pv,q.pv+st(q).pv*(.4+.08*hero.niv));d.onde=T;S.elan();ui.maj()}
   if(hero.id==='costaud')tonnerre(d);
   if(hero.id==='tireuse')preparerSalve();
   ui.maj();return ''}
-// Le dynamiteur : des mines sur le chemin des ennemis les plus avancés, à quelques pas devant eux
-function minerDevant(n){const l=ennemis.filter(e=>!e.mort&&e.y>NORD-30).sort((a,b)=>champE(a)[gAt(a.x,a.y)]-champE(b)[gAt(b.x,b.y)]),a=argent;argent=1e6;for(let k=0;k<160&&n&&l.length;k++){const e=l[k%Math.min(l.length,8)],p=trajet(e.x,e.y,champE(e)),i=Math.min(p.length-2,(3+(k/6|0)%7)*2);if(i<0)continue;const x=p[i]+rnd(-9,9),y=p[i+1]+rnd(-5,5);if(refusLieu('fougasse',x,y))continue;poser('fougasse',x,y);fumees.push({n:'vapeur',x,y,t:0,d:1.5});n--}argent=a}
+// La grande mèche du dynamiteur (0.46.0) : des paquets de dynamite là où il y a le plus de monde, reliés par une mèche. Ceux qui les voient se figent de peur jusqu'à l'explosion.
+// Avant : cinq mines, qui ne sortaient jamais avant la sixième victoire (elles demandaient l'arsenal), et qu'on ne voyait pas ensuite.
+function preparerMeche(){const P=HEROS.dynamiteur.pouvoir,n=P.paquets+hero.niv-1,d=leHeros(),l=ennemis.filter(e=>!e.mort&&e.y>NORD-30),poids=e=>Math.min(6,ENNEMIS[e.t].cout||6),pts=[],vus_=new Set(),libre=q=>pts.every(p=>Math.hypot(p.x-q.x,p.y-q.y)>P.R*1.05);
+  while(pts.length<n){let m=null,s=0;for(const e of l){if(vus_.has(e)||!libre(e)||pts[0]&&Math.hypot(e.x-pts[0].x,e.y-pts[0].y)>P.loin)continue;let q=0;for(const o of l)if(!vus_.has(o)&&dst(o,e)<P.R*1.3)q+=poids(o);if(q>s){s=q;m=e}}if(!m)break;pts.push({x:m.x,y:m.y});for(const o of l)if(dst(o,m)<P.R*1.3)vus_.add(o)}
+  // moins de groupes que de paquets : le reste suit la route, juste devant et juste derrière eux
+  const e=l.slice().sort((a,b)=>Math.hypot(a.x-pts[0].x,a.y-pts[0].y)-Math.hypot(b.x-pts[0].x,b.y-pts[0].y))[0],t=trajet(e.x,e.y,champE(e));for(let i=2;i<t.length-1&&pts.length<n;i+=2){const q={x:t[i],y:t[i+1]};if(q.y<YF-24&&libre(q))pts.push(q)}
+  const o=[];let a=d;while(pts.length){let b=0;pts.forEach((p,i)=>{if(Math.hypot(p.x-a.x,p.y-a.y)<Math.hypot(pts[b].x-a.x,pts[b].y-a.y))b=i});a=pts.splice(b,1)[0];o.push(a)}
+  hero.meche={l:o,x:d.x,y:d.y,t:0,i:0,jets:[],vols:[]};d.tire=T;S.meche(d.x,d.y)}
+function mecheTick(dt){const m=hero&&hero.meche;if(!m)return;const P=HEROS.dynamiteur.pouvoir,d=leHeros(),n=m.l.length;m.t+=dt;for(const v of m.vols)v.t+=dt;if(m.i>=n){if(m.t>P.prep+n*P.pas+2.2)hero.meche=null;return}
+  if(etat!=='jeu'||phase!=='vague'){hero.meche=null;return}if(d)d.cd=Math.max(d.cd,1);
+  for(const e of ennemis)if(!e.mort&&!ENNEMIS[e.t].geant&&m.l.some((q,i)=>i>=m.i&&Math.hypot(q.x-e.x,q.y-e.y)<P.R*1.5))e.sonne=Math.max(e.sonne||0,.12);
+  while(m.i<n&&m.t>=P.prep+m.i*P.pas){const q=m.l[m.i++],fin=m.i===n,R=P.R*(fin?1.5:1),av=ennemis.filter(e=>!e.mort&&Math.hypot(e.x-q.x,e.y-q.y)<R*1.8);boum(q.x,q.y,R,P.deg*forceHeros(hero.niv)*(fin?1.5:1),true,1);
+    let k=0;for(const e of av){if(!e.mort){if(!ENNEMIS[e.t].geant)e.sonne=Math.max(e.sonne||0,1.2);continue}if(!ENNEMIS[e.t].lourd&&k++<4){const h=(j)=>hs(m.i*31+k*7+j,5);m.vols.push({x:e.x,y:e.y,t:0,k:h(1),vx:(e.x-q.x)*1.4+(h(2)-.3)*50,vy:(e.y-q.y)*2+(h(3)-.5)*90,h:80+h(4)*70})}}
+    m.jets.push({x:q.x,y:q.y,t:m.t,g:fin?1.5:1,s:m.i});secousse=Math.max(secousse,fin?9:5)}}
 // Le costaud : l'onde recule tout ce qui n'est pas un géant et l'étourdit
 function tonnerre(d){const R=onde(hero.niv);for(const e of ennemis){const l=dst(e,d),c=ENNEMIS[e.t];if(e.mort||l>R)continue;toucher(e,12*forceHeros(hero.niv));if(e.mort||c.geant)continue;e.sonne=4;if(!c.lourd){const a=Math.atan2(e.y-d.y,e.x-d.x),k=20*(1-l/R*.5);e.x=clamp(e.x+Math.cos(a)*k,X0+3,X1-3);e.y=clamp(e.y+Math.sin(a)*k,6,HT-6)}}d.onde=T;secousse=6;for(let i=0;i<14;i++)fumees.push({n:'fumee',x:d.x+Math.cos(i*.45)*R*.6,y:d.y+Math.sin(i*.45)*R*.6,t:-i*.01,d:1.6});S.boum(14,d.x,d.y)}
 // Travail de nuit : des fougasses déjà posées là où passera la première vague
-function miner(n){const pts=[];for(const g of prochaine)for(const l of trajetsDe({...g,t:0}))pts.push(...l);const a=argent;argent=1e6;for(let k=0;k<400&&n&&pts.length;k++){const i=(alea()*pts.length/2|0)*2,x=pts[i]+rnd(-12,12),y=pts[i+1]+rnd(-6,6);if(y<NORD+60||refusLieu('fougasse',x,y))continue;poser('fougasse',x,y);n--}argent=a}
+function miner(n){offert=1;const pts=[];for(const g of prochaine)for(const l of trajetsDe({...g,t:0}))pts.push(...l);const a=argent;argent=1e6;for(let k=0;k<400&&n&&pts.length;k++){const i=(alea()*pts.length/2|0)*2,x=pts[i]+rnd(-12,12),y=pts[i+1]+rnd(-6,6);if(y<NORD+60||refusLieu('fougasse',x,y))continue;poser('fougasse',x,y);n--}argent=a;offert=0}
 /* ---------- construire ---------- */
+let offert=0;                                   // 1 : le jeu offre des mines, l'arsenal n'a pas son mot à dire
 function refus(id,x,y){                          // '' si on peut poser, sinon la raison, dite à voix haute
   const p=DEFENSES[id].prix;return argent<p?'Il manque '+(p-argent)+' caisses.':refusLieu(id,x,y)}
 function refusLieu(id,x,y){
-  const d=DEFENSES[id];if(!acces(id))return 'Cette défense arrive plus tard.';
+  const d=DEFENSES[id];if(!offert&&!acces(id))return 'Cette défense arrive plus tard.';
   if(d.mobile)return refusOrdre(id,x,y);
   if(x<X0+9||x>X1-9||y>HT-14)return 'Hors du champ de bataille.';if(y<NORD)return 'Trop près de la ligne ennemie.';
   if(y>YF-10&&y<YF+26)return 'La tranchée doit rester libre.';
@@ -252,7 +265,7 @@ function abattre(t){const a=t.vers;abattus.push({t,x:t.x,y:t.y,a,ne:T});if(abatt
 const phaseDe=e=>e.pv>e.max*2/3?0:e.pv>e.max/3?1:2;
 function toucher(e,deg,perce){if(e.t==='fourneau')return toucherFour(e,deg,perce);if(e.mort)return;const c=ENNEMIS[e.t];if(e.marque>0)deg*=1.25;if(c.lourd)deg*=1+bon('chasse');e.pv-=perce&&c.armure?deg*1.4:degatsRecus(deg,c.armure);e.mal=.12;if(c.geant&&e.pv>0&&phaseDe(e)>(e.phase||0)){e.phase=phaseDe(e);for(let i=0;i<3;i++)fx.push({n:'explosion',x:e.x+(i-1)*c.r*.4,y:e.y+(i%2?-1:1)*c.r*.25,t:-i*1.6,v:10,k:8,R:9});secousse=5;S.boum(12,e.x,e.y);if(e.t==='colosse')ui.maj()}if(e.pv<=0){e.mort=1;{const p=c.prime*(1+bon('primes'))*(c.geant?1:foulee())*butin()+resteP;argent+=Math.floor(p+1e-9);resteP=p-Math.floor(p+1e-9)}tirsPrets=Math.max(0,tirsPrets-bon('fusees'));stats.tues++;if(hero)gagnerXp(Math.min(hero.reste,hero.pas));if(c.gaz&&!e.vide){lacherGaz(e.x,e.y,GAZ.casse);S.boum(4,e.x,e.y)}lacherColis(e);const g=gAt(e.x,e.y);peur[g]=Math.min(8,peur[g]+.8);if(c.lourd){fx.push({n:'explosion',x:e.x,y:e.y,t:0,v:10,k:8});const r=c.r,m=EPAVES[e.t]?{n:'ep_'+e.t,x:e.x,y:e.y,i:dir8(e.a+PI/2),lourd:1,ne:T}:{n:'char',x:e.x,y:e.y,i:0,lourd:1};decor.push(m);bloc(e.x,e.y,Math.max(14,r*.8),Math.max(18,r*.8),1.5);touche(e.x-r-4,e.y-r-6,e.x+r+4,e.y+r+6);
       if(c.geant){for(let i=0;i<r/4;i++){const x=e.x+rnd(-r,r),y=e.y+rnd(-r,r);fx.push({n:'explosion',x,y,t:-i*.8,v:10,k:8});if(i%2&&!mission.neige)feux.push({x,y,t:rnd(10,18),s:i})}secousse=8;S.boum(16,e.x,e.y)}mission.neige?ui.bandeau('Splatch !','Le bonhomme géant s’écroule en un gros tas de neige.'):ui.bandeau(c.nom+' détruit','Son épave fait un mur.')}else if(mission.neige)morts.push({fin:T+4.2,n:'rire',x:e.x,y:e.y,i:e.k*9|0,ap:0});   // touché : il rit, et il rentre chez lui
-    else if(c.machine){fx.push({n:'explosion',x:e.x,y:e.y,t:0,v:12,k:8,R:8});morts.push({fin:T+3.2,n:'piece',x:e.x+4,y:e.y+3,i:e.k*3|0,ap:0},{fin:T+3.2,n:'piece',x:e.x-5,y:e.y-2,i:(e.k*7|0)%3,ap:0})}else{const v=e.t==='cavalier';const o=((e.k*97|0)%3)*2+(Math.sin(e.a)>0?1:0);fx.push({n:v?'cheval_chute':'de_chute',x:e.x,y:e.y,t:0,v:7,k:3,i:v?o*3:dir8(e.a+PI/2)*3});if(v)morts.push({fin:T+2.6,n:'uhlan_mort',x:e.x+7,y:e.y-9,i:e.k*8|0,ap:T+.42});morts.push({fin:T+2.6,n:v?'cheval':'de_mort',x:e.x,y:e.y,i:v?o:alea()*8|0,ap:T+.42});if(morts.length>200)morts.splice(0,40)}ui.maj()}}
+    else if(c.machine){fx.push({n:'explosion',x:e.x,y:e.y,t:0,v:12,k:8,R:8});morts.push({fin:T+3.2,n:'piece',x:e.x+4,y:e.y+3,i:e.k*3|0,ap:0},{fin:T+3.2,n:'piece',x:e.x-5,y:e.y-2,i:(e.k*7|0)%3,ap:0})}else{const v=e.t==='cavalier';const o=((e.k*97|0)%3)*2+(Math.sin(e.a)>0?1:0),qui=/^e_/.test(c.sprite)?c.sprite:'de';fx.push({n:v?'cheval_chute':qui+'_chute',x:e.x,y:e.y,t:0,v:7,k:3,i:v?o*3:dir8(e.a+PI/2)*3});if(v)morts.push({fin:T+2.6,n:'uhlan_mort',x:e.x+7,y:e.y-9,i:e.k*8|0,ap:T+.42});morts.push({fin:T+2.6,n:v?'cheval':qui+'_mort',x:e.x,y:e.y,i:v?o:alea()*8|0,ap:T+.42});if(morts.length>200)morts.splice(0,40)}ui.maj()}}
 // Une caisse bonus tombe de temps en temps d'un ennemi arrêté (demande de Jérôme) : il faut la toucher. Le compte des ennemis décide, pas le hasard : la même graine donne la même bataille.
 let colis=[],colisN=0;
 const colisTous=()=>dif==='facile'?COLIS.tous:COLIS.rare;
@@ -381,7 +394,7 @@ function tick(dt){
     if(phase==='prep'){if(compte>0){compte-=dt;if(compte<=0){compte=0;lancerVague()}}}
     else{const av=assaut(),pr=departs[av],loin=pr-tVague;tVague+=dt;if(assaut()>av)S.peaux();else if(loin>ALERTE&&pr-tVague<=ALERTE){S.annonce();ui.maj()}while(file.length&&file[file.length-1].d<=tVague)naitre(file.pop());if(evVague&&(evVague.t-=dt)<0){EVS[evVague.n]();evVague=null}while(fileC.length&&fileC[0].d<=tVague){const c=fileC.shift(),s=c.s?1:-1,x=s>0?X0-90:X1+90;camions.push({camion:1,x,y:routeC(x),s,a:0,pv:CAMION.pv,mal:0})}for(const c of camions)camionTick(c,dt);camions=camions.filter(c=>!c.fini);
     if(etat==='jeu'&&!file.length&&!fileC.length&&!camions.length&&!ennemis.length&&!obus.some(o=>!o.ami))finVague()}}
-  if(charge&&etat==='jeu')charger(dt);if(phase==='vague')for(const k in attentes)attentes[k]=Math.max(0,attentes[k]-dt);for(const r of rideaux)r.t-=dt;rideaux=rideaux.filter(r=>r.t>0);if(allie&&(allie.x+=allie.vx*dt)>W+80)allie=null;if(hero&&phase==='vague')hero.t=Math.max(0,hero.t-dt);salveTick(dt);
+  if(charge&&etat==='jeu')charger(dt);if(phase==='vague')for(const k in attentes)attentes[k]=Math.max(0,attentes[k]-dt);for(const r of rideaux)r.t-=dt;rideaux=rideaux.filter(r=>r.t>0);if(allie&&(allie.x+=allie.vx*dt)>W+80)allie=null;if(hero&&phase==='vague')hero.t=Math.max(0,hero.t-dt);salveTick(dt);mecheTick(dt);
   tFlux-=dt;if(fluxSale&&tFlux<0){tFlux=.5;chemins()}
   // qui est éclairé ?
   tLum-=dt;if(tLum<0){tLum=.25;officiers=ennemis.filter(e=>e.t==='officier');foule.fill(0);for(const e of ennemis){const k=gAt(e.x,e.y);if(foule[k]<9)foule[k]++;
@@ -404,7 +417,7 @@ function tick(dt){
   secousse=Math.max(0,secousse-dt*14)}
 ui.passe=()=>{};
 /* ---------- sauvegarde (au repos seulement : entre deux vagues) ---------- */
-const etatPartie=()=>({v:2,trous_:trous_.slice(),evc:evc&&(evc.passe||evc.t>=0||evc.trou?2:evc.charge),colis:colis.filter(c=>!c.pris),colisN,cadeaux,fours,attentes,hero:hero&&{...hero,t:hero.salve?0:hero.t,salve:null,actif:-99,monte:-99},bonus,chargee,vent,gagnees,dif,mission:mission.id,comps,ponts,ph:plan.ph,moralMax,front,graine,argent,moral,vague,compte,prochaine,tirsPrets,heure,meteo,neige,nappe,pluieF,brume,flocons,arbres,decor,voies,defs:defs.map(({onde,cible,face,flux,tirs,tire,ne,trav,lance,w,mire,raf,repos,neuf,tousse,poud,bain,noirci,...d})=>d),morts,stats,idDef,H,M,N,wat,mud});
+const etatPartie=()=>({v:2,trous_:trous_.slice(),evc:evc&&(evc.passe||evc.t>=0||evc.trou?2:evc.charge),colis:colis.filter(c=>!c.pris),colisN,cadeaux,fours,attentes,hero:hero&&{...hero,t:hero.salve||hero.meche&&hero.meche.i<hero.meche.l.length?0:hero.t,salve:null,meche:null,actif:-99,monte:-99},bonus,chargee,vent,gagnees,dif,mission:mission.id,comps,ponts,ph:plan.ph,moralMax,front,graine,argent,moral,vague,compte,prochaine,tirsPrets,heure,meteo,neige,nappe,pluieF,brume,flocons,arbres,decor,voies,defs:defs.map(({onde,cible,face,flux,tirs,tire,ne,trav,lance,w,mire,raf,repos,neuf,tousse,poud,bain,noirci,...d})=>d),morts,stats,idDef,H,M,N,wat,mud});
 function restaurer(p){
   if(!p||!FRONTS[p.front]||!p.H||p.H.length!==H.length||p.v>2)return false;
   if(p.v===1)p={...p,mission:p.front,comps:[],ponts:[],ph:0,moralMax:MORAL};   // 0.1.x : une bataille libre, qu'on peut finir

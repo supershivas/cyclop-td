@@ -324,11 +324,11 @@ test('héros : hors de l’arsenal, blessé puis de retour, aura, pouvoirs, nive
 const ATLAS_ = readFileSync(new URL('../js/atlas.js', import.meta.url), 'utf8');
 test('dynamiteur, infirmière, costaud : chacun son pouvoir', () => {
   const debut = (id, t, dy) => f(`nouvellePartie('meuse',5,[],99,'normal',{},{id:'${id}',niv:2});phase='vague';ennemis.length=0;for(const t of ${JSON.stringify(t)})ennemis.push({t,x:leHeros().x,y:leHeros().y-${dy},pv:900,max:900,a:PI/2,k:.5,c:0,vu:0,p:0,cd:9,v:0})`);
-  debut('dynamiteur', ['fantassin', 'fantassin'], 200); egal(f('pouvoir()'), ''); egal(f("defs.filter(d=>d.id==='fougasse').length"), 5); vrai(f("defs.filter(d=>d.id==='fougasse').every(d=>d.y>ennemis[0].y)"), 'devant eux');
+  debut('dynamiteur', ['fantassin', 'fantassin'], 200); egal(f('pouvoir()'), ''); egal(f('hero.meche.l.length'), 8); f('for(let i=0;i<30;i++)mecheTick(1/60)'); vrai(f('ennemis.every(e=>e.sonne>0)'), 'figés de peur'); egal(f('etatPartie().hero.t'), 0, 'une mèche coupée se rejoue'); f('for(let i=0;i<60*5;i++)mecheTick(1/60)'); vrai(f('ennemis.every(e=>e.pv<900)'), 'tous touchés'); egal(f('hero.meche'), null);
   debut('infirmiere', ['fantassin'], 200); vrai(f('pouvoir()'), 'refusé si tout va bien'); f('moral=5'); egal(f('pouvoir()'), ''); egal(f('moral'), 7); f('finVague()'); egal(f('moral'), 8);
   debut('costaud', ['fantassin', 'char', 'colosse'], 30); egal(f('pouvoir()'), ''); egal(json('ennemis.map(e=>e.sonne||0)').join(), '4,4,0'); vrai(f('ennemis[0].y<ennemis[1].y'), 'le char ne recule pas');
   egal(f('xpRecrue({capitaine:181})'), 90);
-  for (const k of json('Object.keys(HEROS)')) { for (const n of [f(`HEROS.${k}.pouvoir.ic`), `h_${k}_marche`, `h_${k}_tir`]) vrai(ATLAS_.includes('"' + n + '"'), n); }
+  for (const k of json('Object.keys(HEROS)')) { for (const n of [f(`HEROS.${k}.pouvoir.ic`), `h_${k}_marche`, `h_${k}_tir`]) vrai(ATLAS_.includes('"' + n + '"') || DEB[n], n); }
 });
 test('cartes pouvoir : une proposée tôt, une seule en mission, et chacune agit', () => {
   for (let g = 1; g < 60; g++) { const b = {}; for (let i = 0; i < 15; i++) { const o = json(`offreBonus(${JSON.stringify(b)},${g})`); if (i === 1) vrai(o.some(k => json(`!!BONUS['${k}'].p`)), 'graine ' + g); const k = o.find(k => json(`!!BONUS['${k}'].p`) && !b[k]) || o[g % 3]; b[k] = (b[k] || 0) + 1; } egal(json(`Object.keys(bonusPour(${JSON.stringify(b)},'genie')).filter(k=>BONUS[k].p).length`), 1); }
@@ -341,6 +341,11 @@ test('affiches : une par mission, complète', () => {
   for (const id of json('Object.keys(MISSIONS)').concat('titre')) { vrai(A[id], id); egal(A[id].ciel.length, 6, id); vrai(A[id].plans.length && A[id].pres && A[id].lum && A[id].nu, id); }
 });
 
+test('chacun tombe avec ses habits : un corps et une chute par troupe à pied', () => {
+  for (const [k, c] of Object.entries(json('ENNEMIS'))) if (/^e_/.test(c.sprite) && !c.lourd && !c.machine && k !== 'cavalier') { egal(DEB[c.sprite + '_mort']?.length, 8, k); egal(DEB[c.sprite + '_chute']?.length, 24, k); }
+  f("nouvellePartie('fort',5);ennemis=[];naitre({t:'flamme',x:.5,d:0});toucher(ennemis[0],1e5)"); egal(f('morts.at(-1).n'), 'e_flamme_mort');
+});
+test('les mines offertes par un bonus sortent même avant de savoir en poser', () => { f("nouvellePartie('meuse',5,[],2,'normal',{mines:1})"); vrai(f('!acces("fougasse")')); egal(f("defs.filter(d=>d.id==='fougasse').length"), 3); vrai(f("refusLieu('fougasse',X0+140,400)") !== ''); });
 test('vue debout : neuf essences à cinq états, et quatre images par objet', () => {
   const src = readFileSync(new URL('../js/debout-atlas.js', import.meta.url), 'utf8'), D = new Function(src.replace("'use strict';", '') + ';return DEBOUT')();
   for (const e of ['chene', 'hetre', 'bouleau', 'peuplier', 'saule', 'platane', 'pommier', 'sapin', 'pin']) for (const a of ['jeune', 'adulte', 'vieux', 'mort', 'brule']) vrai(D.frames['ar_' + e + '_' + a], e + ' ' + a);

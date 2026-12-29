@@ -19,6 +19,7 @@ function fumees_(dt){
   // les feux : plus ils sont gros, plus la colonne est noire et haute
   const feu=(cle,x,y,t,h=0)=>{if(!enVue(x,y,110))return;for(let n=cadence(cle,[1.2,2,3,3.6,4.4][t],dt);n>0;n--)fumer('noire',x,y,{r:[2.6,3.6,5,6.4,8][t],vy:-22-t*5,chaud:.34,vie:.75+t*.14,etal:2+t*1.6},-[6,12,20,30,42][t]*.8-h)};
   let k=0;for(const d of decor)if(d.n==='feu')feu('d'+k++,d.x,d.y,tailleFeu(d.x,d.y));k=0;for(const t of arbres)if(t.feu&&k<26)feu('a'+k++,t.x,t.y,3,8);k=0;for(const f of feux)feu('f'+k++,f.x,f.y,f.t>6?2:f.t>2.5?1:0);
+  fumeeMeche();
   for(const d of decor)if(d.n==='char'||/^ep_/.test(d.n)&&!neige_)if(enVue(d.x,d.y,60))for(let n=cadence('e'+(d.x|0)+(d.y|0),1.1,dt);n>0;n--)fumer('noire',d.x,d.y,{r:4,vy:-18,vie:.7},-20);
   // les bouches à feu, une bouffée dans l'axe du tir
   if(!neige_)for(const d of defs){const t=depuis(d.tire);if(t<.1&&fuR['t'+d.k]!==d.tire&&/^(canon|schneider|crapouillot)$/.test(d.id)&&enVue(d.x,d.y,50)){fuR['t'+d.k]=d.tire;const l=d.id==='crapouillot'?6:24,c=Math.cos(d.a),s=Math.sin(d.a);fumer('blanche',d.x+c*l,d.y+s*l,{n:d.id==='crapouillot'?5:8,r:4.6,vx:-s*95,vy:d.id==='crapouillot'?-70:c*95-8,vie:.62,etal:5},-7)}}

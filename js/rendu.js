@@ -398,8 +398,8 @@ function dessinerVisee(){const s=hero&&hero.salve,d=s&&leHeros();if(!d)return;co
 let tGoutte=0;
 function rendre(dt){
   const sx=sec&&secousse?Math.round((alea2()-.5)*2*secousse):0,sy=sec&&secousse?Math.round((alea2()-.5)*2*secousse):0,gc={x:cam.x,y:cam.y};cam.x=Math.round(cam.x)+sx;cam.y=Math.round(cam.y)+sy;
-  dtR=pause?0:Math.min(.05,dt)*allure();if(!pause)voileS=clamp(voileS+(hero&&hero.salve?dt*5:-dt*2.6),0,1);repeindre(90);dessinerSol();
-  tq=deboutPour();budgetA=pause?30:9;vivre(dtR);if(tq){teinter();pileD=[];dessus=[];traces();dessinerBetes()}fumees_(tq?dtR:0);
+  dtR=pause?0:Math.min(.05,dt)*allure();if(!pause)voileS=clamp(voileS+(hero&&hero.salve||mecheVive()?dt*5:-dt*2.6),0,1);repeindre(90);dessinerSol();
+  tq=deboutPour();budgetA=pause?30:9;vivre(dtR);if(tq){teinter();pileD=[];dessus=[];traces();dessinerBetes();dessinerMeche()}fumees_(tq?dtR:0);
   for(const d of decor){if(tq&&evc&&d.n==='tourelle'&&evc.n==='tourelle'&&d.x===evc.x&&d.y===evc.y)continue;if(enVue(d.x,d.y,40))spr(d.n,d.anime?T*6|0:d.i,d.x,d.y);if(!d.anime)voisins(d,(x,y)=>spr(d.n,d.i,x,y))}
   for(const[i,q]of figurants.entries())if(enVue(q.x,q.y)){spr('ombre',0,q.x,q.y,2,3);spr('de_marche',dE(regard(PI/2,i))*4,q.x,q.y)}
   for(const m of morts)if(m.n==='rire')dessinerRire(m);else if(enVue(m.x,m.y,14)&&!(m.ap>T&&m.ap<T+1))spr(m.n,m.i,m.x,m.y);
