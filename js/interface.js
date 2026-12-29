@@ -156,7 +156,7 @@ function valider(){if(!outil||!fantome)return;if(outil==='ordre'){if(dit(ordonne
   const id=outil,r=poser(id,fantome.x,fantome.y);if(!dit(r))return;if(DEFENSES[id].trait){if(argent<DEFENSES[id].prix)lacher();else viserFantome(fantome.x,fantome.y);return}lacher()}
 function semer(a,b){const n=Math.max(1,Math.hypot(b.x-a.x,b.y-a.y)/4|0);for(let i=1;i<=n;i++){const x=a.x+(b.x-a.x)*i/n,y=a.y+(b.y-a.y)*i/n;if(!refus(outil,x,y))poser(outil,x,y)}viserFantome(b.x,b.y)}
 const prendreColis=p=>{const c=colisSous(p.x,p.y,Math.max(COLIS.rayon,30/ech));if(!c)return false;ramasser(c);appris('colis');return true};
-const declencher=()=>{if(etat!=='jeu'||pause||!evc)return;S.init();if(dit(lancerEv())){if(evc.n!=='boue'||evc.coups>=TRACTIONS)appris(evc.n);lacher()}};   // l'événement de la carte : la bulle rouge, T ou la croix droite
+const declencher=()=>{if(etat!=='jeu'||pause||!evc)return;S.init();if(dit(lancerEv()))lacher()};   // l'événement de la carte : la bulle rouge, T ou la croix droite
 function toucherTerrain(p){if(toucheBulle(p))return declencher();if(prendreColis(p)||toucherLanterne(p))return;const eT=tuto();if(eT==='ici'&&cible){lacher();pointRoue={x:cible.x,y:cible.y};S.pelle();return panneau()}if(eT==='choisir'||eT==='valider'&&fixe||eT==='obus1')return;
   let m=null,q=22;for(const d of defs){const l=Math.hypot(d.x-p.x,d.y-p.y);if(l<q&&!DEFENSES[d.id].trait){q=l;m=d}}if(!m&&choisie&&DEFENSES[choisie.id].mobile&&mode!=='manette'){if(dit(ordonner(choisie,p.x,p.y)))lacher();return}const ouverte_=!!roue,av=choisie;lacher();
   if(m){if(m!==av){choisie=m;panneau()}return}if(ouverte_)return;
@@ -201,22 +201,6 @@ const DITS={
  regarde:['fr_tir','Tes soldats tirent tout seuls. Regarde !'],
  sous:['caisse','Un ennemi arrêté te donne des caisses. Elles servent à construire.'],
  coeur:['i_vie','Aïe, un ennemi est entré. Quand tu n’as plus de cœur, c’est perdu.'],
- tourelle:['tourelle_','La tourelle du fort est prête, une seule fois. Touche la bulle rouge !','La tourelle du fort est prête, une seule fois. Clique la bulle rouge !','La tourelle du fort est prête, une seule fois. Croix droite !'],
- avalanche:['ic_flocon','La neige peut tomber une seule fois. Attends qu’ils passent dessous. Touche la bulle rouge.','La neige peut tomber une seule fois. Attends qu’ils passent dessous. Clique la bulle rouge.','La neige peut tomber une seule fois. Attends qu’ils passent dessous. Croix droite.'],
- ecluse:['ic_vague','Ouvre l’écluse, une seule fois. L’eau les emporte ! Touche la bulle rouge.','Ouvre l’écluse, une seule fois. L’eau les emporte ! Clique la bulle rouge.','Ouvre l’écluse, une seule fois. L’eau les emporte ! Croix droite.'],
- meules:['v_ic_meules','Mets le feu aux meules de foin, une seule fois. Touche la bulle rouge !','Mets le feu aux meules de foin, une seule fois. Clique la bulle rouge !','Mets le feu aux meules de foin, une seule fois. Croix droite !'],
- tunnel:['v_ic_tunnel','Ils creusent sous la terre ! Fais sauter leur tunnel. Touche la bulle rouge !','Ils creusent sous la terre ! Fais sauter leur tunnel. Clique la bulle rouge !','Ils creusent sous la terre ! Fais sauter leur tunnel. Croix droite !'],
- rochers:['v_ic_rochers','Fais tomber les rochers sur eux, une seule fois. Touche la bulle rouge !','Fais tomber les rochers sur eux, une seule fois. Clique la bulle rouge !','Fais tomber les rochers sur eux, une seule fois. Croix droite !'],
- camion:['v_ic_camion','Un camion plein de dynamite ! Lance-le sur eux, une seule fois. Touche la bulle rouge !','Un camion plein de dynamite ! Lance-le sur eux, une seule fois. Clique la bulle rouge !','Un camion plein de dynamite ! Lance-le sur eux, une seule fois. Croix droite !'],
- mine:['v_ic_mine','La grosse mine est prête. Attends qu’ils marchent dessus. Touche la bulle rouge !','La grosse mine est prête. Attends qu’ils marchent dessus. Clique la bulle rouge !','La grosse mine est prête. Attends qu’ils marchent dessus. Croix droite !'],
- rafales:['v_ic_rafales','Le vent peut pousser le feu sur eux, une seule fois. Touche la bulle rouge !','Le vent peut pousser le feu sur eux, une seule fois. Clique la bulle rouge !','Le vent peut pousser le feu sur eux, une seule fois. Croix droite !'],
- fusees:['v_ic_fusees','On ne voit rien ! Lance les fusées, une seule fois. Touche la bulle rouge !','On ne voit rien ! Lance les fusées, une seule fois. Clique la bulle rouge !','On ne voit rien ! Lance les fusées, une seule fois. Croix droite !'],
- boue:['v_ic_boue','Le canon s’enfonce ! Touche la bulle rouge, encore et encore !','Le canon s’enfonce ! Clique la bulle rouge, encore et encore !','Le canon s’enfonce ! Croix droite, encore et encore !'],
- maree:['ic_vague','La mer monte ! Elle emporte les soldats, une seule fois. Touche la bulle rouge !','La mer monte ! Elle emporte les soldats, une seule fois. Clique la bulle rouge !','La mer monte ! Elle emporte les soldats, une seule fois. Croix droite !'],
- foudre:['v_ic_foudre','L’orage gronde ! La foudre tombe sur eux, une seule fois. Touche la bulle rouge !','L’orage gronde ! La foudre tombe sur eux, une seule fois. Clique la bulle rouge !','L’orage gronde ! La foudre tombe sur eux, une seule fois. Croix droite !'],
- traineau:['v_ic_traineau','Le Père Noël arrive ! Il passe une seule fois. Touche la bulle rouge !','Le Père Noël arrive ! Il passe une seule fois. Clique la bulle rouge !','Le Père Noël arrive ! Il passe une seule fois. Croix droite !'],
- coulee:['v_ic_coulee','Verse le métal brûlant sur les robots, une seule fois. Touche la bulle rouge !','Verse le métal brûlant sur les robots, une seule fois. Clique la bulle rouge !','Verse le métal brûlant sur les robots, une seule fois. Croix droite !'],
- pont:['i_pont','Le pont est cassé ! Attention, l’ennemi va le reconstruire.'],
  charge:['i_vie','Plus que 8 cœurs ! Tes hommes chargent et repoussent l’ennemi. Une seule fois par mission.'],
  obus1:['i_barrage','Ils sont trop nombreux ! Touche les obus.','Ils sont trop nombreux ! Clique les obus.','Ils sont trop nombreux ! Appuie sur la croix, en bas.'],
  comps0:['i_etoile','Tu as gagné des étoiles ! Touche ici.','Tu as gagné des étoiles ! Clique ici.','Tu as gagné des étoiles ! Va sur Compétences.'],
@@ -225,8 +209,6 @@ const DITS={
  heros1:['Voici ton héros. Touche-le.','Voici ton héros. Clique-le.','Voici ton héros. Vise-le et appuie sur A.'],
  heros2:['i_ordre','Touche §','Clique §','Choisis Envoyer, puis vise §'],
  pouvoir:['Son pouvoir est prêt. Touche son portrait !','Son pouvoir est prêt. Clique son portrait !','Son pouvoir est prêt. Appuie sur le stick droit !'],
- gaz:['e_gazier','Casse la bouteille avant qu’il l’ouvre !'],
- vent:['manche_air','La manche rouge montre où part le gaz.'],
  monter1:['k_niveau','Une flèche verte ? Touche cette défense.','Une flèche verte ? Clique cette défense.','Une flèche verte ? Vise cette défense et appuie sur A.'],
  monter2:['k_niveau','Touche la flèche : elle apprend quelque chose de nouveau.','Clique la flèche : elle apprend quelque chose de nouveau.','Choisis la flèche : elle apprend quelque chose de nouveau.'],
  carte1:['Tu as un pouvoir : §. Touche-le !','Tu as un pouvoir : §. Clique-le !','Tu as un pouvoir : §. Croix gauche ou droite !'],
@@ -265,11 +247,9 @@ function nouvelleLecon(){
     if(h&&v('heros')){if(vuA.hx===undefined){vuA.hx=h.ox;vuA.hy=h.oy}if(h.ox!==vuA.hx||h.oy!==vuA.hy)appris('heros');else return choisie===h||outil==='ordre'?'heros2':'heros1'}
     if(v('niveau2')&&vague>0){const d=choisie&&suite(choisie)&&choisie.niv===0?choisie:defs.find(d=>d.niv===0&&suite(d)&&suite(d)<=argent);if(vus.monter)appris('niveau2');else if(d&&!(roue&&!choisie))return choisie===d?'monter2':'monter1'}
     return ''}
-  if((charge||vuA.l_charge)&&brefs('l_charge',8))return 'charge';if((ponts.some(p=>!p.vif)||vuA.l_pont)&&brefs('l_pont',8))return 'pont';
+  if((charge||vuA.l_charge)&&brefs('l_charge',8))return 'charge';   // ponts, gaz et événements de carte : aucun texte, ils se comprennent tout seuls (0.45.0, demande de Jérôme)
   if(colis.length&&v('colis')&&colis[0].t>.7&&!colis[0].pris)return 'colis';
-  if(ennemis.some(e=>e.ouvre>0&&!e.vide)&&brefs('l_gaz',8))return 'gaz';if(gazs.length&&brefs('l_vent',8))return 'vent';
   if(ennemis.length<4&&!zone)return '';
-  if(evc&&v(evc.n)&&(!refusEv()||evc.n==='boue'&&evc.t>=0&&evc.coups<TRACTIONS))return evc.n;
   if(hero&&v('pouvoir')){if(hero.t>0)appris('pouvoir');else if(!refusPouvoir()&&(hero.id!=='capitaine'||ennemis.some(e=>e.y>420)))return 'pouvoir'}
   for(const id of cartesP())if(v(id)){if(attentes[id]>0)appris(id);else if(zone===id)return groupe()?'carte2':'';else if(!refusCarte(id)&&groupe()&&(id!=='genie'||defs.some(d=>d.pv<st(d).pv*.7)))return 'carte1'}
   return ''}
