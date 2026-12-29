@@ -54,15 +54,37 @@ const cercle=(X,Y,r,n,s,o=0)=>{for(let i=0;i<n;i++){const a=i/n*2*PI+o;g.fillRec
 // Les barres de vie : rouges pour tout le monde (0.34.0, demande de Jérôme). Sous un tiers, elles clignotent. Le héros montre toujours la sienne, et l'or de son expérience dessous.
 const barre_=(X,Y,k,l,a,b,f)=>{X-=l>>1;g.fillStyle='#140a18';g.fillRect(X-1,Y,l+2,4);g.fillStyle=f;g.fillRect(X,Y+1,l,2);const w=k>0?Math.max(1,Math.round(l*k)):0;g.fillStyle=a;g.fillRect(X,Y+1,w,1);g.fillStyle=b;g.fillRect(X,Y+2,w,1)};
 const jauge=(X,Y,k,l=14)=>k<.34&&T*6&1?barre_(X,Y,k,l,'#ffe0d0','#ff8a6a','#5a1218'):barre_(X,Y,k,l,'#ff6a50','#d8281e','#4a0e16');
-// Les ponts : leur barre de vie, et le pont militaire de bois que l'ennemi bâtit des deux rives à la fois (k : de 0 à 1)
-function pontBois(p,k){const Y=PY(p.x,p.y)|0,X0_=PX(p.x,p.y+p.demi+5)|0,L=p.demi*2+10,vu=i=>Math.abs(i-L/2)>L/2*(1-k);
-  for(const c of[.24,.5,.76]){const i=L*c|0;if(!vu(i))continue;const x=X0_+i,b=Math.sin(T*2+c*9)*.8|0;g.fillStyle='#160f16';g.fillRect(x-6,Y-21+b,12,43);g.fillRect(x-4,Y-23+b,8,47);g.fillStyle='#5f6a50';g.fillRect(x-5,Y-20+b,10,41);g.fillStyle='#82906a';g.fillRect(x-5,Y-20+b,3,41);g.fillStyle='#3c4436';g.fillRect(x+3,Y-20+b,2,41)}   // trois bateaux portent le tablier
-  for(let i=0;i<L;i+=4)if(vu(i)){const j=(i*7%5)-2;g.fillStyle='#1c1216';g.fillRect(X0_+i,Y-14,4,29);g.fillStyle=['#b98a52','#a87a45','#c79a60'][(i>>2)%3];g.fillRect(X0_+i,Y-13+(j>1),3,26);g.fillStyle='#d9b27a';g.fillRect(X0_+i,Y-13+(j>1),3,1);g.fillStyle='#5b3c22';g.fillRect(X0_+i+1,Y-9,1,1);g.fillRect(X0_+i+1,Y+8,1,1)}
-  for(const y of[-14,13])for(let i=0;i<L;i++)if(vu(i)){if(i%12===0){g.fillStyle='#1c1216';g.fillRect(X0_+i-1,Y+y-7,4,8);g.fillStyle='#8a6238';g.fillRect(X0_+i,Y+y-6,2,6)}else if(i%12>2){g.fillStyle='#d8c79a';g.fillRect(X0_+i,Y+y-4+(i%12>4&&i%12<10),1,1)}}}
+// Les ponts : leur barre de vie, et le pont militaire de bois que l'ennemi rebâtit, k allant de 0 à 1. Demande de Jérôme (0.45.0) : on doit voir les étapes.
+// Pieux battus sur les rives, bateaux amenés un par un, poutres poussées des deux bords, planches clouées une à une, puis les cordes.
+const ETAPES_P={pieux:[0,.17],bateaux:[.17,.47],poutres:[.47,.62],planches:[.62,.93],cordes:[.93,1]},etapeP=(n,k)=>{const[a,b]=ETAPES_P[n];return clamp((k-a)/(b-a),0,1)};
+const PIEUX_P=[[1,-13],[-1,13],[-1,-13],[1,13]];      // rive (1 à gauche de l'écran), rangée : l'ordre où on les bat
+const bateauP=(k,i)=>{const e=clamp(etapeP('bateaux',k)*3-i,0,1);return[e,(1-e*e*(3-2*e))*-74]};
+function pontBois(p,k){const Y=PY(p.x,p.y)|0,L=p.demi*2+10,X0_=PX(p.x,p.y+p.demi+5)|0,R=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x|0,y|0,w,h)},N=Math.ceil(L/4);
+  [.24,.76,.5].forEach((c,i)=>{const[e,dy]=bateauP(k,i);if(e<=0)return;const x=X0_+(L*c|0),b=Y+dy+Math.sin(T*2+c*9)*.8|0;
+    if(e<1){g.globalAlpha=.6;for(let j=0;j<3;j++){const w=5+j*4+(T*6+j&1);R('#dceaf0',x-w,b-24-j*5,3,1);R('#dceaf0',x+w-3,b-24-j*5,3,1)}g.globalAlpha=1}   // le sillage
+    R('#160f16',x-6,b-21,12,43);R('#160f16',x-4,b-23,8,47);R('#5f6a50',x-5,b-20,10,41);R('#82906a',x-5,b-20,3,41);R('#3c4436',x+3,b-20,2,41);
+    if(k<ETAPES_P.poutres[1]){R('#2a2f26',x-2,b-16,4,33);for(const q of[-11,0,11])R('#9a7448',x-4,b+q,8,2)}});                                          // vide : on voit le fond et les bancs
+  const q=etapeP('poutres',k)*L/2|0;if(q)for(const y of[-10,8])for(const x of[X0_-3,X0_+L+3-q]){R('#1c1216',x-1,Y+y-1,q+2,6);R('#8a6238',x,Y+y,q,4);R('#c79a60',x,Y+y,q,1);for(let i=5;i<q;i+=11)R('#5b3c22',x+i,Y+y+1,1,3)}
+  const pose=etapeP('planches',k)*N/2;for(let n=0;n<N;n++){const m=Math.min(n,N-1-n),f=clamp(pose-m,0,1);if(f<=0)continue;const x=X0_+n*4,h=f<.35?Math.round((1-f/.35)*9):0,j=(n*28%5)-2;
+    if(h){g.globalAlpha=.35;R('#120a14',x,Y-12,4,26);g.globalAlpha=1}
+    R('#1c1216',x,Y-14-h,4,29);R(['#b98a52','#a87a45','#c79a60'][n%3],x,Y-13-h+(j>1),3,26);R('#d9b27a',x,Y-13-h+(j>1),3,1);if(f>.6){R('#5b3c22',x+1,Y-9,1,1);R('#5b3c22',x+1,Y+8,1,1)}}
+  PIEUX_P.forEach(([s,y],i)=>{const f=clamp(etapeP('pieux',k)*4-i,0,1);if(f<=0)return;const x=s>0?X0_-4:X0_+L+1,h=17-Math.floor(f*4)*2;R('#1c1216',x-1,Y+y-h-1,5,h+3);R('#8a6238',x,Y+y-h,3,h+1);R('#d9b27a',x,Y+y-h,3,2);R('#c79a60',x,Y+y-h+2,1,h-1)});
+  const c=etapeP('cordes',k)*L/2;if(c)for(const y of[-14,13])for(let i=0;i<L;i++)if(Math.min(i,L-1-i)<c){if(i%12===0){R('#1c1216',X0_+i-1,Y+y-7,4,8);R('#8a6238',X0_+i,Y+y-6,2,6)}else if(i%12>2)R('#d8c79a',X0_+i,Y+y-4+(i%12>4&&i%12<10),1,1)}}
+// Ceux qui le bâtissent : deux par rive, sans fusil. i va d'une rive à l'autre, en pixels d'écran ; o est l'écart en travers du pont
+function batisseurs(p,k){const L=p.demi*2+10,Y=PY(p.x,p.y)|0,X0_=PX(p.x,p.y+p.demi+5)|0,homme=(i,o,a,marche,n)=>{const x=p.x+o,y=p.y+p.demi+5-i;spr('ombre',0,x,y,2,3);qui_((.3+n*.17)%1,2);spr('de_marche',dE(a)*4+(marche?Math.floor(T*7+n)&3:0),x,y);qui_(null);return[PX(x,y)|0,PY(x,y)|0]};
+  const D_=-PI/2,G=PI/2,R=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x|0,y|0,w,h)},masse=([X,Y],s,n)=>{const b=Math.sin(T*7+n)>0;dessus.push(()=>{const x=X+s*7,y=Y-(b?19:9);R('#1c1216',x-4,y-3,8,6);R('#9aa3ad',x-3,y-2,6,4);R('#e0e6ea',x-3,y-2,6,1);R('#1c1216',Math.min(x,x-s*5)-1,y+3,7,3);R('#b98a52',Math.min(x,x-s*5),y+4,5,1);if(!b)for(let j=0;j<3;j++)R('#ffe9a0',x+s*(4+j*2),y+1-j*2,1,1)})};
+  const loin=k<ETAPES_P.bateaux[0]?'pieux':k<ETAPES_P.poutres[0]?'bateaux':k<ETAPES_P.planches[0]?'poutres':k<ETAPES_P.cordes[0]?'planches':'cordes';
+  for(const s of[1,-1]){const de=i=>s>0?i:L-i,a=s>0?D_:G;                                                                                      // de(i) : i pixels depuis la rive de ce côté
+    if(loin==='pieux'){const n=Math.min(3,etapeP('pieux',k)*4|0),y=PIEUX_P[n][0]===s?PIEUX_P[n][1]:0;const m=homme(de(-13),y+2,a,0,s);if(PIEUX_P[n][0]===s)masse(m,s,s);homme(de(-24),-7*s,a,0,s+3)}
+    else if(loin==='bateaux'){homme(de(-10),-6,a,0,s);homme(de(-19),7,a,1,s+3)}
+    else if(loin==='poutres'){homme(de(-8),-8,a,1,s);homme(de(-15),10,a,1,s+3)}
+    else{const f=loin==='planches'?etapeP('planches',k)*L/2:L/2-8;masse(homme(de(Math.max(-8,f-9)),-7,a,0,s),s,s*2);
+      const u=(T*.42+(s>0?0:.5))%1,va=u<.5,i=(va?u*2:2-u*2)*(f+12)-20,[X,Z]=homme(de(i),8,va?a:-a,1,s+3);if(va&&loin==='planches')dessus.push(()=>{R('#1c1216',X-10,Z-14,20,5);R('#c79a60',X-9,Z-13,18,3);R('#e6c48c',X-9,Z-13,18,1)})}}   // l'un cloue au bout, l'autre fait la navette avec une planche
+  if(loin==='bateaux'){const i=Math.min(2,etapeP('bateaux',k)*3|0),[e,dy]=bateauP(k,i);const[X,Z]=homme(L*[.24,.76,.5][i],dy+6,PI/2*0,0,i+7),b=Math.sin(T*3)*3;dessus.push(()=>{for(let j=0;j<24;j++)R(j&1?'#8a6238':'#b98a52',X+5+b*j/24,Z-18+j,2,1)});}}   // le batelier, à la perche
 function dessinerPonts(){for(const p of ponts)if(enVue(p.x,p.y,60)){const X=PX(p.x,p.y)|0,Y=PY(p.x,p.y)|0,k=p.vif?1:p.refait||0;
     if(tq&&p.vif&&!p.bois){spr('t_rail',0,p.x-12,p.y);spr('t_rail_bas',0,p.x+12,p.y)}
     if((p.bois&&p.vif)||k>0)pontBois(p,k);
-    if(!p.vif&&k>0&&phase==='vague')for(const s of[-1,1]){const y=p.y+s*(p.demi*(1-k)+9),x=p.x+s*4,b=Math.sin(T*8+s)>0?1:0;spr('ombre',0,x,y,2,3);qui_(.3+s*.2);spr('de_marche',dE(s>0?-PI/2:PI/2)*4,x,y);qui_(null);const mx=PX(x,y)+s*6|0,my=PY(x,y)-(b?14:7)|0;dessus.push(()=>{g.fillStyle='#1c1216';g.fillRect(mx-3,my-2,7,5);g.fillRect(mx-1,my+2,3,7);g.fillStyle='#9aa3ad';g.fillRect(mx-2,my-1,5,3);g.fillStyle='#b98a52';g.fillRect(mx,my+2,1,6)})}
+    if(!p.vif&&k>0&&phase==='vague')batisseurs(p,k);
     if(etat==='jeu'&&!pause&&!solide(p)){const f=()=>{if(p.vif){const q=clamp((p.pv??PONT.pv)/pvPont(p),0,1);g.fillStyle='#140a18';g.fillRect(X-21,Y-31,42,7);jaugeP(X,Y-30,q,38,p.mal>0?'#fff0d8':'#ff6a50',p.mal>0?'#ffb090':'#d8281e','#4a0e16')}else if(k>0){g.fillStyle='#140a18';g.fillRect(X-21,Y-31,42,7);jaugeP(X,Y-30,k,38,'#f4d48a','#b98a52','#3a2a1c')}};tq?dessus.push(f):f()}}}
 const jaugeP=(X,Y,k,l,a,b,f)=>{X-=l>>1;g.fillStyle=f;g.fillRect(X,Y,l,5);const w=Math.round(l*k);g.fillStyle=b;g.fillRect(X,Y,w,5);g.fillStyle=a;g.fillRect(X,Y,w,2)};
 const cadre4=(X,Y,r,c,l=5)=>{g.fillStyle=c;for(const[a,b,w,h]of[[-r,-r,l,1],[-r,-r,1,l],[r-l+1,-r,l,1],[r,-r,1,l],[-r,r,l,1],[-r,r-l+1,1,l],[r-l+1,r,l,1],[r,r-l+1,1,l]])g.fillRect(X+a,Y+b,w,h)};
@@ -364,11 +386,19 @@ function bullesPertes(){for(const p of pertes){const t=T-p.t-.35,X=PX(p.x,p.y),Y
     const c=bulles_p[p.id]||(bulles_p[p.id]=dessinDef(p.id));for(const[e,k]of[[3,'#22121a'],[1,'#ff5a3c']]){g.fillStyle=k;disque_(x,y,R+e);for(let i=0;i<8;i++){const l=8-i+(e>1?3:0);g.fillRect(Math.round(x+ca*(R+i)-l/2),Math.round(y+sa*(R+i)-l/2),l,l)}}g.fillStyle='#f3e6c8';disque_(x,y,R-1);
     if(n>=1&&c.width){const k=28/c.width;g.drawImage(c,x-14,y-14,28,Math.round(c.height*k))}}}
 const disque_=(x,y,r)=>{for(let j=-r;j<=r;j++){const l=Math.sqrt(r*r-j*j)|0;g.fillRect(x-l,y+j,l*2+1,1)}};
+/* ---------- la salve de la tireuse ---------- */
+// Le sol s'assombrit, les hommes restent en pleine lumière ; un viseur tombe sur chaque cible, puis une balle d'or part vers chacune
+let voileS=0;
+function voileOr(){if(voileS<=0)return;g.fillStyle='rgba(22,8,40,'+(voileS*.7).toFixed(3)+')';g.fillRect(0,0,vw,vh)}
+function dessinerVisee(){const s=hero&&hero.salve,d=s&&leHeros();if(!d)return;const P=HEROS.tireuse.pouvoir,fois=new Map();
+  for(let i=0;i<s.n;i++){const e=s.l[i];if(!e)continue;const m=fois.get(e)||0;fois.set(e,m+1);if(i<s.i||e.mort)continue;const t=s.t-P.visee*(.3+i/s.n*.55);if(t<0)continue;
+    const q=clamp(t/.09,0,1),c=ENNEMIS[e.t],r=Math.round((c.lourd||c.geant?17:11)+m*5+(1-q)*(1-q)*34),X=PX(e.x,e.y),Y=PY(e.x,e.y)-Math.round(Math.min(40,hauteurDe(e.t))*.45),prochain=i===s.i&&s.t>P.visee*.9;
+    g.globalAlpha=q;for(const[c_,l]of[['#140a18',4],[prochain?'#ffe28a':'#ff4a38',2]]){g.fillStyle=c_;const o=l>>1,n=r*5;for(let a=0;a<n;a++){const w=a/n*6.283+t*2.2;if((a*8/n%2)>1.45)continue;g.fillRect(Math.round(X+Math.cos(w)*r)-o,Math.round(Y+Math.sin(w)*r)-o,l,l)}for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const x=X+a*(r-1),y=Y+b*(r-1),z=6;g.fillRect(Math.min(x,x+a*z)-(a?0:o),Math.min(y,y+b*z)-(b?0:o),a?z:l,b?z:l)}}g.globalAlpha=1}}
 /* ---------- la scène ---------- */
 let tGoutte=0;
 function rendre(dt){
   const sx=sec&&secousse?Math.round((alea2()-.5)*2*secousse):0,sy=sec&&secousse?Math.round((alea2()-.5)*2*secousse):0,gc={x:cam.x,y:cam.y};cam.x=Math.round(cam.x)+sx;cam.y=Math.round(cam.y)+sy;
-  dtR=pause?0:Math.min(.05,dt)*(vitesse||1);repeindre(90);dessinerSol();
+  dtR=pause?0:Math.min(.05,dt)*allure();if(!pause)voileS=clamp(voileS+(hero&&hero.salve?dt*5:-dt*2.6),0,1);repeindre(90);dessinerSol();
   tq=deboutPour();budgetA=pause?30:9;vivre(dtR);if(tq){teinter();pileD=[];dessus=[];traces();dessinerBetes()}fumees_(tq?dtR:0);
   for(const d of decor){if(tq&&evc&&d.n==='tourelle'&&evc.n==='tourelle'&&d.x===evc.x&&d.y===evc.y)continue;if(enVue(d.x,d.y,40))spr(d.n,d.anime?T*6|0:d.i,d.x,d.y);if(!d.anime)voisins(d,(x,y)=>spr(d.n,d.i,x,y))}
   for(const[i,q]of figurants.entries())if(enVue(q.x,q.y)){spr('ombre',0,q.x,q.y,2,3);spr('de_marche',dE(regard(PI/2,i))*4,q.x,q.y)}
@@ -405,7 +435,7 @@ function rendre(dt){
   if(tq)peindreFumees();dessinerElan();dessinerOnde();if(hero)dessinerMontee();if(!tq)for(const r of rideaux)if(enVue(r.x,r.y,90)){const k=Math.min(1,r.t,(r.d-r.t)*2+.2),n=nuage(214,218,222);for(let i=0;i<8;i++){const a=i*.785+T*.05,l=i%2?.55:.25,q=r.r*(.8+.1*(i%3)),X=PX(r.x+Math.cos(a)*r.r*l,r.y+Math.sin(a)*r.r*l),Y=PY(r.x+Math.cos(a)*r.r*l,r.y+Math.sin(a)*r.r*l);g.globalAlpha=.55*k;g.drawImage(n,X-q|0,Y-q|0,q*2|0,q*2|0)}g.globalAlpha=1}
   for(const e of ennemis){const X=PX(e.x,e.y),Y=PY(e.x,e.y),c=ENNEMIS[e.t],h=tq?hauteurDe(e.t):c.geant?c.r+6:c.r?16:9;if(X<-20||X>vw+20)continue;
     if(e.pv<e.max)jauge(X,Y-h-2,e.pv/e.max,c.geant?Math.round(c.r*1.6):c.lourd?26:10);else if(obscur>.4&&!(e.vu>0)){g.fillStyle='#0c0a09';g.fillRect(X-2,Y-h-1,4,4);g.fillStyle='#ff7a45';g.fillRect(X-1,Y-h,2,2)}if(e.endormi>0)bulles_(X,Y-h-2,e.k);if(e.ouvre>0&&!e.vide)barre_(X,Y-h-7,e.ouvre,20,'#f2ffa0','#b2c242','#2c340c');if(e.elan){g.fillStyle='#ffd979';g.fillRect(X-1,Y+(tq?7:h-2),3,1)}}
-  if(tq)traits_();
+  dessinerVisee();if(tq)traits_();
   for(const o of obus){const k=1-o.t/o.d;if(tq){munition(o,k);if(o.o)continue}if(o.o){const x=o.o.x+(o.x-o.o.x)*k,y=o.o.y+(o.y-o.o.y)*k,X=PX(x,y),Y=PY(x,y)-(o.o.droit?0:Math.sin(k*PI)*34)|0;g.fillStyle='#0c0a09';g.fillRect(X-2,Y-2,4,4);g.fillStyle=o.ami?'#ffd979':'#ff7a45';g.fillRect(X-1,Y-1,2,2);continue}
     if(k<0||!enVue(o.x,o.y,60))continue;const R=o.R*1.15|0,X=PX(o.x,o.y),Y=PY(o.x,o.y);g.fillStyle=o.ami?'#a5d0ff':'#ff5a3c';for(let y=-R;y<=R;y+=2)for(let x=-R+((y>>1)&1)*2;x<=R;x+=4)if(x*x+y*y<=R*R)g.fillRect(X+x,Y+y,1,1);cercle(X,Y,R*(1+(1-k)*1.4),26,2)}
   if(!tq)for(const b of balles){g.fillStyle=b.e?'#ff9a6a':'#ffd979';const e_=tq?6:0,x0=PX(b.x0,b.y0),y0=PY(b.x0,b.y0)-e_,x1=PX(b.x,b.y),y1=PY(b.x,b.y)-e_,n=Math.max(4,Math.hypot(x1-x0,y1-y0)/(b.or?3:9)|0),o=alea2();if(b.or)g.fillStyle=`rgba(255,240,190,${Math.min(1,b.t*3).toFixed(2)})`;for(let i=0;i<n;i++){const k=(i+o)/n;g.fillRect(Math.round(x0+(x1-x0)*k),Math.round(y0+(y1-y0)*k),2,1)}}

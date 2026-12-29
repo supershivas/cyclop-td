@@ -39,4 +39,4 @@ function imageHomme(n,i,id,arti=0){const cle=id+n+i+(arti||''),deja=casesH.get(c
   const q=[X,Y,w+2,H2,f[4]+1,f[5]+T_];casesH.set(cle,q);return q}
 const melerHex=(a,b,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-k)+parseInt(b.slice(i,i+2),16)*k).toString(16).padStart(2,'0')).join('');
 // L'image à dessiner pour l'homme annoncé, ou rien
-function lHomme(n,i){if(quiK===null||!HOMMES.test(n))return null;const k=((quiK+quiN++*.618034)%1+1)%1;return imageHomme(n,i,(n[0]==='f'?INDIV:0)+(k*INDIV|0),n[0]==='f'?quiA:0)}
+function lHomme(n,i){if(quiK===null||!HOMMES.test(n))return null;const k=((quiK+quiN++*.618034)%1+1)%1;return imageHomme(n,i,(n[0]==='f'?INDIV:0)+(k*INDIV|0),n[0]==='f'||quiA===2?quiA:0)}

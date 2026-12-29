@@ -1,9 +1,9 @@
 {
-  "version": "0.44.1",
-  "date": "2026-12-28",
+  "version": "0.45.0",
+  "date": "2026-12-29",
   "changes": [
-    "Écran de départ : le bouton « Jouer » est au milieu, et les unités du jeu passent derrière, à contre-jour",
-    "Un son quand l'illustration d'une mission arrive, un autre quand l'explosion lance la bataille",
-    "Un petit bruit de bois sur chaque bouton"
+    "La tireuse d'élite tire des balles d'or : le temps ralentit, cinq balles, cinq ennemis abattus",
+    "On voit l'ennemi rebâtir un pont : pieux, bateaux, poutres, planches, cordes",
+    "Les portraits des héros ne sont plus coupés ni cachés par un bouton"
   ]
 }

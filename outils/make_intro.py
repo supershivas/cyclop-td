@@ -91,7 +91,7 @@ def dessin(n,l):                             # l : largeur voulue
 YEUX={'capitaine':(478,322,730,448),'tireuse':(278,428,592,580),'dynamiteur':(355,448,700,630),'infirmiere':(395,330,775,540),'costaud':(178,368,565,585)}
 def regard(n,yeux,w,h):                      # yeux : hauteur donnée à la boîte ; w, h : l'image
     im=Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'portraits',n+'.png')).convert('RGBA');a,b,c,d=YEUX[n]
-    if n=='tireuse': g=Image.new('RGBA',(2400,1000));g.paste(im,(0,0));[g.paste(im.crop((930,0,936,1000)),(q,0)) for q in range(936,2400,6)];im=g   # sa capuche sort de la feuille : on la prolonge
+    if n=='tireuse': g=Image.new('RGBA',(2400,1000));g.paste(im,(0,0));[g.paste(im.crop((810,0,816,1000)),(q,0)) for q in range(816,2400,6)];im=g   # sa capuche continue jusqu'au bord de la bande : son bord, presque droit, semblait coupé au couteau
     k=yeux/(d-b);W,H=w/k,h/k;x,y=(a+c-W)/2,(b+d-H)/2
     return vis.reduit(im.transform((w*3,h*3),Image.EXTENT,(x,y,x+W,y+H),Image.NEAREST),3)
 PAUPIERES={'capitaine':(('#f3bd90',[(484,412),(498,380),(530,350),(562,347),(604,372),(600,402),(572,430),(528,440),(498,428)],[(480,404),(512,424),(552,430),(604,408)]),('#f3bd90',[(640,352),(652,398),(690,412),(716,404),(718,346),(690,338)],[(644,388),(680,404),(718,396)])),

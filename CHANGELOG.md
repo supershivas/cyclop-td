@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.45.0 — 2026-12-29
+- La tireuse d'élite a un nouveau pouvoir, « Balles d'or » : le terrain s'assombrit, le temps ralentit, un viseur se pose sur chaque cible, puis cinq balles partent l'une après l'autre. Une balle de plus à chaque niveau. Un char en demande trois ; un géant est seulement blessé.
+- Les ponts se rebâtissent sous nos yeux, en cinq étapes : les pieux, les trois bateaux, les poutres, les planches clouées une à une, puis les cordes. Les bâtisseurs ont un marteau, plus de fusil.
+- Les portraits des héros sont entiers partout. À l'entrée d'une mission, le bouton ne cache plus le héros.
+
 ## 0.44.1 — 2026-12-28
 - Écran de départ : le bouton « Jouer » est au milieu. Derrière, les soldats du jeu, les cinq héros et un chien passent à contre-jour, de près et de loin.
 - Un tambour et une corne grave quand l'illustration d'une mission arrive ; une vraie explosion quand elle est trouée pour lancer la bataille. À la trêve, c'est une boule de neige.

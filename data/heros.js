@@ -7,7 +7,8 @@ const HEROS={
   pouvoir:{nom:'Cri de guerre',txt:'Toute la ligne s’enflamme et tire bien plus vite pendant 8 secondes.',attente:45,ic:'i_vague'},
   prix:0,r:96,cad:1.5,deg:13,tour:4,z:1.7,pv:190,ecart:9,mobile:1,heros:1,v:27,max:1,sprite:'h_capitaine'},
  tireuse:{nom:'La tireuse d’élite',m:3,f:1,place:'loin derrière : elle voit tout.',txt:'Elle vise de très loin, les officiers et les mitrailleurs d’abord.',phrase:'« Montre-moi lequel. »',
-  pouvoir:{nom:'Tir parfait',txt:'Abat l’ennemi le plus fort à portée, sauf un géant, qu’il blesse.',attente:40,ic:'i_tir'},
+  // La salve (0.45.0, demande de Jérôme : plusieurs balles, impressionnantes). balles : au niveau 1, une de plus par niveau ; char : ce qu'il en faut pour un engin ; geant : la part de vie que sa seule balle lui prend, plus deux centièmes par niveau ; visee et cadence en secondes de jeu ; lent : la vitesse du monde pendant la salve
+  pouvoir:{nom:'Balles d’or',txt:'Le temps ralentit : cinq balles, cinq ennemis abattus. Un char en demande trois.',attente:40,ic:'i_tir',balles:5,char:3,geant:.12,visee:.6,cadence:.12,lent:.4},
   prix:0,r:225,cad:4.4,deg:44,tour:3,z:2.6,pv:110,ecart:9,mobile:1,heros:1,v:23,max:1,sprite:'h_tireuse',prio:{officier:900,mitrailleur:700,flamme:600,grenadier:300}},
  dynamiteur:{nom:'Le dynamiteur',m:4,place:'derrière tes soldats : il lance par-dessus.',txt:'Il lance des bâtons de dynamite dans les groupes, même derrière un mur.',phrase:'« Bouchez-vous les oreilles ! »',
   pouvoir:{nom:'Terrain miné',txt:'Cinq mines sortent de terre juste devant les ennemis.',attente:45,ic:'a_mine'},

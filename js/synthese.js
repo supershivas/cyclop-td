@@ -24,6 +24,9 @@ const SONS=(()=>{
   return{
     fusil:[4,()=>{const k=r(.88,1.14);return niveau(mix([env(pb(ph(bruit_(.5),260),t=>500*k+3600*k*Math.exp(-t/.022)),.002,.045),1.5],[env(onde(.2,300*k,120,.02),.002,.04),.55],[env(pb(ph(bruit_(.5),260),1100*k),.02,.12),1.3]),.7)}],
     rafale:[4,()=>{const k=r(.9,1.12);return niveau(mix([env(pb(ph(bruit_(.2),220),t=>450*k+2300*k*Math.exp(-t/.014)),.002,.026),1.4],[env(onde(.14,330*k,190,.014),.002,.03),.45]),.6)}],
+    // la salve de la tireuse : un coup sec, une note de bois qui monte de balle en balle ; et le petit cran du viseur qui se pose
+    salve:[2,()=>niveau(mix([explosion(1.3,3400,88,.13),1],[bois(146.8,.2),.5,.01],[bois(293.7,.24),.35,.02]),.85)],
+    mire:[2,()=>niveau(mix([bois(440,.022),1],[bois(220,.03),.6,.012]),.4)],
     canon:[3,()=>explosion(1.1,3000*r(.9,1.1),74,.2)],
     mortier:[2,()=>niveau(mix([env(onde(.4,240*r(.95,1.05),105,.045),.004,.09),1],[env(pb(bruit_(.4),900),.004,.06),.9]),.6)],
     petit:[3,()=>explosion(1,1900*r(.85,1.15),82,.17)],gros:[3,()=>explosion(1.9,2500*r(.85,1.15),54,.36)],
